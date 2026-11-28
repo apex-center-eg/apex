@@ -648,10 +648,8 @@ function log(){
 function openSes(k){const [g,d]=k.split('|');cg=g;cd=d;at='log';go('att')}
 
 function honor(){
- const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
- const rows=sts().map(s=>{const g=(s.grades||[]).filter(x=>x.d>=wk);const a=g.length?Math.round(g.reduce((t,x)=>t+pct(x.sc,x.max),0)/g.length):0;
-  let pr=0,tt=0;for(const k in db.att){const r=db.att[k];if(r.d>=wk&&r.rec[s.id]){tt++;if(r.rec[s.id]!=='a')pr++}}const c=tt?Math.round(pr/tt*100):0;return {s,a,c,pr,tt,wg:g,sc:Math.round(a*.6+c*.4)}}).sort((x,y)=>y.sc-x.sc).slice(0,10);
- return `<div class=card><h3>🏆 لوحة الشرف (آخر 7 أيام)</h3>${rows.map((r,i)=>`<div class=row style="padding:8px 0;border-bottom:1px solid var(--bd)"><b>${['🥇','🥈','🥉'][i]||i+1}</b><span style=flex:1>${esc(r.s.name)}</span><span class=tag>درجات ${avT({grades:r.wg})}</span><span class=tag>التزام ${r.pr} من ${r.tt}</span></div>`).join('')||'<p>لا بيانات بعد</p>'}</div>`;
+ const rows=(window.apexRank?window.apexRank():[]),n=rows.length,top=rows.slice(0,10);
+ return `<div class=card><h3>🏆 ترتيب الطلاب · ${n} طالب</h3>${top.map(r=>{const v=r.v,pr=v.sessions.filter(x=>x.status!=='absent').length,hd=v.homework.filter(h=>h.status==='done').length;return `<div class=row style="padding:8px 0;border-bottom:1px solid var(--bd)"><b>${['🥇','🥈','🥉'][r.r-1]||r.r}</b><span style=flex:1>${esc(r.s.name)}</span><span class=tag>درجات ${avT(r.s)}</span><span class=tag>التزام ${pr} من ${v.sessions.length}</span><span class=tag>واجبات ${hd} من ${v.homework.length}</span></div>`}).join('')||'<p>لا بيانات بعد</p>'}<p class=mut style="margin-top:8px">نفس الترتيب اللي بيظهر للطالب وولي الأمر في صفحتهم.</p></div>`;
 }
 
 function tools(){
@@ -705,7 +703,7 @@ function openHelp(){openM(`<div class=row><h3 style="flex:1;margin:0">❓ دلي
 <details><summary>📲 تقرير أولياء الأمور</summary><ul><li>داخل كل حصة زر واحد <b>📢 تقرير أولياء الأمور</b> بيجهّز تقرير منظم (بيانات الحصة، الحضور، الغياب، الدرجات) من بيانات الحصة نفسها.</li><li>بتشوفه الأول، وتقدر تعدّله، وتنسخه أو تبعته لجروب أولياء الأمور (واتساب بيفتح وإنت بتختار الجروب).</li><li>لتظهر ساعة النهاية والمدة، أضف <b>ساعة نهاية الحصة</b> في المجموعة.</li><li>ولي الأمر الواحد: من ملف الطالب زر <b>تقرير لولي الأمر</b> (تقرير شامل) أو <b>رسالة مخصصة</b>.</li></ul></details>
 <details><summary>🧑‍🎓 ملف الطالب</summary><ul><li>إحصائيات سريعة فوق، وبعدها البيانات والحضور والامتحانات وتطور المستوى والملاحظات والسجل الزمني.</li><li>أزرار مباشرة: تقرير لولي الأمر، رسالة مخصصة، سجل الحضور، سجل الدرجات، إضافة ملاحظة، إضافة درجة، تسجيل متابعة.</li></ul></details>
 <details><summary>🔔 الإشعارات ومركز المتابعة</summary><ul><li>الإشعارات تتولد تلقائياً: غياب متكرر، تأخر متكرر، درجة منخفضة، انخفاض عن الامتحان السابق، ملاحظة تحتاج متابعة، وطالب لم يُسجَّل حضوره. مصنفة 🔴 عاجل / 🟠 يحتاج متابعة / 🔵 معلومة.</li><li>نفس الحالة لا تتكرر؛ يظهر إشعار جديد فقط لو الوضع اتغير (غياب جديد مثلاً).</li><li><b>تمت المتابعة</b> بتنقل الحالة لسجل المتابعات بتاريخ ووقت وملاحظتك، من غير حذف.</li><li>تبويب <b>🎯 المتابعة</b> فيه كل الحالات مع فلترة وسجل المتابعات.</li></ul></details><details><summary>📑 التقارير والتصدير</summary><ul><li>تبويب <b>📑 التقارير</b>: 10 أنواع تقارير حسب المجموعة والطالب والفترة، مع معاينة قبل التصدير.</li><li>طباعة، حفظ PDF (من شاشة الطباعة)، تصدير Excel، ومشاركة. شغالة بدون إنترنت.</li></ul></details>
-<details><summary>🏆 لوحة الشرف</summary><ul><li>أفضل الطلاب في آخر 7 أيام حسب الدرجات والالتزام.</li><li><b>الفايدة:</b> تحفيز للطلاب، وتشوف مين مجتهد من غير حسابات.</li></ul></details>
+<details><summary>🏆 لوحة الشرف</summary><ul><li>أفضل الطلاب في الترتيب العام حسب الحضور والدرجات والواجبات (نفس الرقم اللي بيشوفه الطالب).</li><li><b>الفايدة:</b> تحفيز للطلاب، وتشوف مين مجتهد من غير حسابات.</li></ul></details>
 <details><summary>🔎 البحث السريع</summary><ul><li>الزرار العايم بيجاوبك عن الأكثر غياباً، الدرجات الضعيفة، آخر حصة، متوسط المجموعات، أو اكتب اسم طالب تشوف ملخصه.</li><li>شغال بدون إنترنت ومن أي طريقة فتحت بيها المنصة.</li><li><b>الفايدة:</b> إجابة سريعة من غير ما تدوّر في الصفحات.</li></ul></details>
 <details><summary>🛡️ النسخ والأرشيف</summary><ul><li><b>مفيش حذف نهائي:</b> أي طالب أو مجموعة بتروح <b>الأرشيف</b> وبترجّعها وقت ما تحب بكل سجلاتها.</li><li><b>نسخة احتياطية:</b> نزّلها دورياً واستعدها لو غيّرت جهاز.</li><li><b>نسخ تلقائية:</b> المنصة بتاخد نسخ على جهازك لوحدها.</li><li><b>الفايدة:</b> بياناتك مش بتضيع حتى لو حصل غلط.</li></ul></details>
 <details><summary>☁️ المزامنة بين الأجهزة</summary><ul><li>لو فتحت المنصة من رابط Claude وإنت مسجّل دخولك، بياناتك بتتزامن على أي جهاز بنفس الحساب.</li><li>لو فتحتها بطريقة تانية بتشتغل عادي وبتحفظ على الجهاز نفسه. العلامة فوق بتوضّح الحالة.</li></ul></details>
@@ -1702,7 +1700,7 @@ window.honor=function(){
  const H=(db.honor||[]).map(id=>S(id)).filter(s=>s&&!s.arch);
  const rows=H.map(s=>`<div class=row style="padding:10px 0;border-bottom:1px solid var(--bd)"><span style=flex:1><b>${esc(s.name)}</b><br><span class=mut>${esc(gname(s.gid))}</span></span><button class=s onclick="certOpen('${s.id}')">🎓 شهادة</button><button class=g onclick="honRm('${s.id}')" aria-label="إزالة">✕</button></div>`).join('');
  return `<div class=card><h3 class=hd>🏆 لوحة الشرف</h3><p class=mut style="margin:0 0 10px">اختار الطلاب المتميزين، واضغط 🎓 شهادة بجانب أي طالب لتظهر شهادته باسمه جاهزة للطباعة.</p><div class=row style="margin-bottom:6px"><button onclick="honPick()">➕ إضافة طلاب</button>${H.length?`<button class=g onclick="certAll()">🖨️ طباعة الكل (${H.length})</button>`:''}</div>${rows||'<p class=mut>لسه ما اخترتش طلاب</p>'}</div>
- <details class=card><summary style="cursor:pointer;font-weight:700">📊 ترشيحات تلقائية (آخر 7 أيام)</summary><div style="margin-top:10px">${_honor0()}</div></details>`};
+ <details class=card><summary style="cursor:pointer;font-weight:700">📊 ترشيحات تلقائية (الترتيب العام)</summary><div style="margin-top:10px">${_honor0()}</div></details>`};
 window.honList=function(q){q=(q||'').trim();const set=new Set(db.honor||[]),e=$('#hl');if(!e)return;
  const L=sts().filter(s=>!q||s.name.includes(q)).sort((a,b)=>gname(a.gid).localeCompare(gname(b.gid),'ar')||a.name.localeCompare(b.name,'ar'));
  e.innerHTML=L.map(s=>`<label class=row style="padding:10px 4px;border-bottom:1px solid var(--bd);margin:0;color:var(--tx);font-size:15px;cursor:pointer;flex-wrap:nowrap"><input type=checkbox style="width:auto;margin:0" ${set.has(s.id)?'checked':''} onchange="honTg('${s.id}')"><span style=flex:1>${esc(s.name)}</span><span class=mut>${esc(gname(s.gid))}</span></label>`).join('')||'<p class=mut>لا يوجد طلاب</p>'};
@@ -2914,6 +2912,13 @@ function viewOf(s){const st=startDate(),ok=d=>!st||!d||d>=st,gr=(db.groups||[]).
  return {name:s.name,grade:'',group:gr?gr.name:'',summary:{attendancePct:sessions.length?Math.round(pres/sessions.length*100):null,avg,hwDone:homework.filter(h=>h.status==='done').length,hwTotal:homework.length,level:avg==null?'':lvl(avg),best:best?Math.round(best.max?best.score/best.max*100:best.score):null,bestTest:best?best.test:''},sessions,grades,homework,notes,next:null}}
 const archOf=s=>!!(s.arch||(((db.groups||[]).find(g=>g.id===s.gid))||{}).arch);
 const schOf=s=>{const g=(db.groups||[]).find(x=>x.id===s.gid);if(!g)return [];const t=gStart(g),d=gDays(g);if(t==null||!d.length)return [];const e=g.e24&&/^\d{1,2}:\d{2}$/.test(g.e24)?tmin(g.e24):0;return [{d,t,e:e>t?e:0}]};
+const rankScore=su=>{su=su||{};const c=[];const ok=x=>x!=null&&isFinite(x);
+ if(ok(su.attendancePct))c.push([.4,Math.max(0,Math.min(100,su.attendancePct))]);
+ if(ok(su.avg))c.push([.4,Math.max(0,Math.min(100,su.avg))]);
+ if(su.hwTotal>0&&ok(su.hwDone))c.push([.2,Math.max(0,Math.min(100,su.hwDone/su.hwTotal*100))]);
+ if(c.length<2)return null;let w=0,s=0;c.forEach(([x,y])=>{w+=x;s+=x*y});return Math.round(s/w*10)/10};
+window.apexRank=function(){const rows=(db.students||[]).filter(s=>s.id&&s.name&&!archOf(s)).map(s=>{const v=viewOf(s);return{s,v,sc:rankScore(v.summary)}}).filter(x=>x.sc!=null);
+ rows.forEach(x=>{x.r=1+rows.filter(y=>y.sc>x.sc).length});rows.sort((a,b)=>b.sc-a.sc);return rows};
 function payload(){const all=(db.students||[]).filter(s=>s.id&&s.name);
  const students=all.map(s=>({id:s.id,phone:s.gphone||'',hold:notViewable(s)?1:0,arch:archOf(s)?1:0,sch:schOf(s),view:viewOf(s)}));
  const t={students:students.length,sessions:0,grades:0,homework:0,notes:0};students.forEach(x=>{t.sessions+=x.view.sessions.length;t.grades+=x.view.grades.length;t.homework+=x.view.homework.length;t.notes+=x.view.notes.length});

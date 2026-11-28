@@ -2837,6 +2837,7 @@ window.att=function(){
 })();
 
 /* =====================================================================
+   v23) أسئلة أولياء الأمور والطلاب + إشعار التابلت
    v22) تنبيهات الموبايل من السيرفر (تجربة) — زرار تفعيل + إرسال تنبيه تجربة
    ===================================================================== */
 (function(){
@@ -3014,6 +3015,40 @@ window.parentSync=async function(){closeM();try{snap('قبل رفع بيانات
   msg(bad.length?'⚠️ الأعداد مش متطابقة في: '+bad.join('، ')+' (أرسلنا '+p.t.students+' طالب، السيرفر '+c.students+')':'✅ اترفع وتأكدنا: '+c.students+' طالب، '+c.sessions+' حصة، '+c.grades+' درجة، '+c.homework+' واجب، '+c.notes+' ملاحظة'+(c.students>c.eligible?' | ⏸️ '+(c.students-c.eligible)+' طالب مخفيين عن أولياء الأمور لحد ما تأكد أرقامهم':''));if(!bad.length){LS('plast',String(Date.now()));LS('psig',psig());LS('pviews',JSON.stringify(pvAll()))}if(page==='tools'){const m=($('#parmsg')||{}).innerHTML;render();const e=$('#parmsg');if(e&&m)e.innerHTML=m}}catch(e){msg('❌ مفيش اتصال بالسيرفر')}};
 window.parentRevoke=async function(id){const rv=rev(),to=!!rv[id];try{const r=await api('/admin/revoke','POST',{id,active:to});if(r.j.ok&&r.j.changed){if(to)delete rv[id];else rv[id]=1;LS('prev',JSON.stringify(rv));render()}else msg('❌ الطالب مش مرفوع على السيرفر (اعمل رفع الأول)')}catch(e){msg('❌ مفيش اتصال بالسيرفر')}};
 window.__parentPayload=payload;
+/* v23: أسئلة أولياء الأمور والطلاب (زرار 💬 فوق) + إشعار على التابلت */
+const asksL=()=>{try{return JSON.parse(LS('asks')||'[]')}catch(e){return[]}};
+function asksBadge(){const n=asksL().length,b=document.getElementById('qc'),q=document.getElementById('qb');if(b){b.textContent=n;b.style.display=n?'flex':'none'}if(q)q.classList.toggle('ring',n>0)}
+function asksMount(){if(document.getElementById('qb'))return;const bl=document.getElementById('bl');if(!bl||!bl.parentNode)return;const b=document.createElement('button');b.id='qb';b.title='أسئلة أولياء الأمور';b.setAttribute('style','position:relative;font-size:18px;padding:6px 10px');b.innerHTML='💬<span id=qc class=bdg></span>';b.onclick=()=>window.openAsks();bl.parentNode.insertBefore(b,bl);asksBadge()}
+async function asksPoll(){if(!key()||!srv()||navigator.onLine===false||window.__ap)return;window.__ap=1;
+ try{const r=await api('/admin/asks','GET');if(r.j&&r.j.ok){const l=r.j.asks||[],mx=l.reduce((a,x)=>Math.max(a,x.id),0),tz=+LS('asks_toast')||0;LS('asks',JSON.stringify(l));
+  const nw=l.filter(x=>x.id>tz);if(nw.length&&LS('asks_init')){if(document.hidden){try{const rg=await navigator.serviceWorker.getRegistration();if(rg&&Notification.permission==='granted')rg.showNotification('Ms.Samar',{body:'📩 عندك '+nw.length+' سؤال جديد',tag:'apex-ask',icon:'icons/icon-192.png',badge:'icons/icon-192.png',lang:'ar',dir:'rtl',data:{page:''}})}catch(e){}}else try{toast('📩 عندك '+nw.length+' سؤال جديد')}catch(e){}}
+  LS('asks_init','1');if(mx>tz)LS('asks_toast',String(mx));asksBadge();if(document.getElementById('askl'))asksRender();
+  if(LS('tpush')==='1'&&Date.now()-(+LS('tpush_t')||0)>864e5)asksPushReg(true)}}catch(e){}
+ window.__ap=0}
+const asksAgo=ts=>{const m=Math.round((Date.now()-ts*1000)/60000);return m<1?'دلوقتي':m<60?'من '+m+' دقيقة':m<1440?'من '+Math.round(m/60)+' ساعة':'من '+Math.round(m/1440)+' يوم'};
+function asksRender(){const e=document.getElementById('askl');if(!e)return;const l=asksL();
+ e.innerHTML=l.length?l.map(x=>{const s=S(x.sid),who=x.role==='s'?'الطالب':'ولي أمر';return `<div class=nt style="border-inline-start:5px solid #d97706"><div class=row><b style=flex:1>${esc(s?s.name:'طالب محذوف')}</b><span class=tag style="background:#d9770622;color:#d97706">${x.role==='s'?'🎓 طالب':'👨‍👩‍👦 ولي أمر'}</span></div><div class=mut style="margin:2px 0 6px">${esc(s?gname(s.gid):'')}</div><div style="margin:6px 0;white-space:pre-wrap;line-height:1.8">${esc(x.text)}</div><div class=mut style="font-size:12px;margin-bottom:8px">🕒 ${asksAgo(x.created)}</div><div class=row><button onclick="asksDone(${x.id})">✓ تم</button>${s&&s.gphone?`<button class=g onclick="asksWa('${esc(x.sid)}')">📲 واتساب لولي الأمر</button>`:''}</div></div>`}).join(''):`<div style="text-align:center;padding:26px 0"><div style="font-size:44px">✨</div><b>مفيش أسئلة جديدة</b></div>`}
+function asksPushOnUI(){const sup='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;if(!sup)return '<p class=mut style="font-size:12px">المتصفح ده مش بيدعم إشعارات التابلت.</p>';
+ if(Notification.permission==='denied')return '<p class=mut style="font-size:12px;color:#e5484d">الإشعارات متقفلة للبرنامج من إعدادات التابلت. افتحها من هناك وارجع جرّب.</p>';
+ return LS('tpush')==='1'?'<div class=row style="margin-top:8px"><span class=mut style="flex:1;font-size:12px">✅ إشعار التابلت شغال (بيوصل حتى لو البرنامج مقفول)</span><button class=g onclick="asksPushOff()">إيقاف</button></div>':'<button style="width:100%;margin-top:8px" onclick="asksPushOn()">🔔 فعّل إشعار الأسئلة على التابلت</button>'}
+window.openAsks=function(){asksPoll();openM(`<div class=row><h3 style="flex:1;margin:0">💬 أسئلة أولياء الأمور والطلاب</h3><button class=g onclick=closeM()>✕</button></div><div id=askl style="margin-top:8px"></div><div id=askp>${asksPushOnUI()}</div><p id=askpm class=mut style="font-size:12px;min-height:16px"></p>`);asksRender()};
+window.asksDone=async function(id){try{const r=await api('/admin/ask-done','POST',{ids:[id]});if(r.j&&r.j.ok){LS('asks',JSON.stringify(asksL().filter(x=>x.id!==id)));asksBadge();asksRender()}else toast('❌ ما اتمسحتش، جرّب تاني')}catch(e){toast('❌ مفيش اتصال بالسيرفر')}};
+window.asksWa=function(sid){const s=S(sid);if(s&&s.gphone)openWa(s.gphone,'السلام عليكم، بخصوص رسالتكم عن '+s.name+'..')};
+async function asksPushReg(silent){const m=document.getElementById('askpm');const say=t=>{if(m&&!silent)m.textContent=t};
+ try{const sup='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;if(!sup)return say('المتصفح مش بيدعم الإشعارات');
+  if(Notification.permission!=='granted'){if(silent)return;const pm=await Notification.requestPermission();if(pm!=='granted')return say('لازم توافق على الإذن عشان الإشعار يشتغل.')}
+  const reg=await navigator.serviceWorker.ready,vk=((await (await fetch(srv()+'/vapid')).json()).key||'').trim();if(!vk)return say('السيرفر مش جاهز للإشعارات دلوقتي.');
+  const raw=(b=>{const s=(b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'),r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a})(vk);
+  let sub=await reg.pushManager.getSubscription();
+  if(sub){const k=sub.options&&sub.options.applicationServerKey?new Uint8Array(sub.options.applicationServerKey):null;if(!k||k.length!==raw.length||k.some((v,i)=>v!==raw[i])){try{await sub.unsubscribe()}catch(e){}sub=null}}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});
+  const j=sub.toJSON(),r=await api('/admin/tpush','POST',{endpoint:sub.endpoint,keys:j.keys});
+  if(!(r.j&&r.j.ok))return say('معرفتش أفعّلها (السيرفر رفض).');
+  LS('tpush','1');LS('tpush_t',String(Date.now()));LS('apexpush',null);if(!silent){const p=document.getElementById('askp');if(p)p.innerHTML=asksPushOnUI();say('✅ اتفعّل. هيجيلك إشعار لما حد يبعت سؤال.')}
+ }catch(e){say('معرفتش أفعّل: '+(e&&e.message||e))}}
+window.asksPushOn=()=>{const m=document.getElementById('askpm');if(m)m.textContent='⏳ جاري التفعيل...';asksPushReg(false)};
+window.asksPushOff=async function(){try{const rg=await navigator.serviceWorker.getRegistration(),s=rg?await rg.pushManager.getSubscription():null;if(s){await api('/admin/tpush','POST',{endpoint:s.endpoint,off:1});await s.unsubscribe()}}catch(e){}LS('tpush',null);const p=document.getElementById('askp');if(p)p.innerHTML=asksPushOnUI()};
+window.asksPoll=asksPoll;asksMount();setTimeout(asksPoll,4000);setInterval(asksPoll,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)asksPoll()});
 /* تفعيل الجهاز: لينك لمرة واحدة */
 (async function(){const m=/^#claim=([A-Za-z0-9_-]{8,128})$/.exec(location.hash||'');if(!m)return;history.replaceState(null,'',location.pathname+location.search);
  const code=m[1],sv=srv();if(!sv||key())return;const raw=crypto.getRandomValues(new Uint8Array(32)),k=hex(raw);

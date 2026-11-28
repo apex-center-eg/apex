@@ -158,6 +158,7 @@ svg{display:block}
     async pushKey(){try{const r=await fetch(SRV+'/vapid');const j=await r.json();return j.key||''}catch(e){return ''}},
     async pushSub(endpoint,keys){const j=await call('/push-sub',{token:tok(),endpoint,keys:keys||undefined});return {ok:!!j.ok}},
     async pushOff(endpoint){await call('/push-off',{endpoint})},
+    async ask(text){const j=await call('/ask',{token:tok(),text});return j.ok?{ok:true,sent:!!j.sent,limit:!!j.limit,left:j.left}:j},
     async request(name,phone){const j=await call('/request-access',{name,phone});return j.ok?{ok:true}:j},
     async claim(code){const j=await call('/claim-code',{code});if(j.ok&&j.token){setTok(j.token);return {ok:true,student:j.student}}return j},
     async open(){const t=tok();if(!t)return {ok:false,locked:false};const j=await call('/view',{token:t});if(j.ok)return {ok:true,student:j.student};if(j.status===401)setTok('');return j},
@@ -334,14 +335,16 @@ window.ParentReport={make,months,data};
     <div class="cnav"><button type="button" class="cb" id="cpv" ${i<=0?'disabled':''} aria-label="الشهر السابق"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><b>${MONTHS[m-1]} ${AR(y)}</b><button type="button" class="cb" id="cnx" ${i>=ms.length-1?'disabled':''} aria-label="الشهر التالي"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
     <div class="cg">${cells}</div>
     <div class="lg3"><span><i class="dot present"></i>حضر ${AR(cn('present'))}</span><span><i class="dot absent"></i>غاب ${AR(cn('absent'))}</span><span><i class="dot late"></i>تأخر ${AR(cn('late'))}</span></div>`}
+  function daysTo(iso){const a=String(iso).split('-').map(Number),n=new Date();return Math.round((Date.UTC(a[0],a[1]-1,a[2])-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)}
   function childView(s){
     const sh=s.show||{},sm=s.summary||{};
     const first=(s.name||'').trim().charAt(0);
     let out=`<div class="hd"><div class="top"><div class="lg2"><u>S</u>Ms.Samar</div><button class="out" id="lo" type="button">خروج</button></div>
-    <div class="who"><div class="av">${esc(first)}</div><div><h1>${esc(s.name)}</h1><div class="chips"><span class="chip g">${esc(s.grade)}</span><span class="chip">${esc(s.group)}</span></div></div></div></div><div class="main">`;
-    if(sh.next&&s.next){
-      const d=dm(s.next.date);
-      out+=card(I.clock,'الحصة القادمة','',`<div class="nx"><div class="big"><b>${d.d}</b><span>${d.m}</span></div><div><p>${esc(s.next.topic)}</p><small>${d.w}، ${AR(esc(s.next.time))}</small></div></div>`)}
+    <div class="who"><div class="av">${esc(first)}</div><div><h1>${esc(s.name)}</h1><div class="chips">${s.grade?`<span class="chip g">${esc(s.grade)}</span>`:''}<span class="chip">${esc(s.group)}</span></div></div></div></div><div class="main">`;
+    if(sh.next&&s.next&&s.next.date){
+      const n=daysTo(s.next.date);
+      if(n>=0){const d=dm(s.next.date),ph=n===0?'الحصة النهاردة':n===1?'الحصة بكرة':n===2?'باقي يومين على الحصة':'باقي '+AR(n)+(n<=10?' أيام':' يوم')+' على الحصة';
+        out+=card(I.clock,'الحصة القادمة','',`<div class="nx"><div class="big"><b>${n===0?'اليوم':AR(n)}</b><span>${n===0?'':n===1?'يوم':n===2?'يومين':n<=10?'أيام':'يوم'}</span></div><div><p>${ph}</p><small>${d.w} ${d.d} ${d.m}${s.next.time?'، '+AR(esc(s.next.time)):''}${s.next.topic?' · '+esc(s.next.topic):''}</small></div></div>`)}}
     if(sh.summary){
       const ss=s.sessions||[],np=ss.filter(x=>x.status!=='absent').length,na=ss.length-np;
       out+=card(I.star,'ملخص','',`<div class="sum">
@@ -362,12 +365,20 @@ window.ParentReport={make,months,data};
       out+=card(I.book,'الواجبات','',s.homework.map(h=>{const d=dm(h.date),t=HW[h.status]||HW.done;return `<div class="hw"><div class="m">${esc(h.title)}<small>${d.d} ${d.m}</small></div><span class="pill ${t[1]}">${t[0]}</span></div>`}).join(''))}
     if(sh.notes&&s.notes.length){
       out+=card(I.chat,'ملاحظات المدرس','',s.notes.map(n=>{const d=dm(n.date);return `<div class="note ${n.star?'star':''}"><p>${esc(n.text)}</p><small>${d.d} ${d.m}</small></div>`}).join(''))}
+    out+=card(I.chat,'اسأل Ms.Samar','',`<p class="sub" style="color:var(--mut);font-size:12.5px;line-height:1.8;margin-bottom:10px">اكتب سؤالك أو رسالتك وهتوصل للميس. تقدر تبعت لحد ٣ رسايل في اليوم.</p><textarea id="askt" maxlength="300" rows="3" placeholder="اكتب رسالتك هنا..." style="width:100%;border:1px solid var(--bd);border-radius:14px;padding:12px;font:14px/1.7 inherit;font-family:inherit;background:#faf8f3;color:var(--tx);resize:none;outline:none"></textarea><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span id="askn" style="font-size:11.5px;color:var(--mut)">${AR(0)}/${AR(300)}</span><button type="button" class="btn" id="aks" style="margin:0;width:auto;height:44px;padding:0 24px;font-size:14.5px">ابعت الرسالة</button></div><p id="askm" style="margin-top:10px;font-size:12.5px;min-height:18px"></p>`);
     if(window.ParentReport&&(s.sessions.length||s.grades.length||s.homework.length)){const ms=ParentReport.months(s);
       out+=card(I.book,'تقرير الشهر PDF','',`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="rpm" style="flex:1;min-width:120px;padding:10px;border-radius:10px;border:1px solid #e3e7f1;font:inherit">${ms.map(m=>{const a=m.split('-');return `<option value="${m}">${MONTHS[+a[1]-1]} ${AR(a[0])}</option>`}).join('')}</select><button id="rpb" type="button" style="padding:10px 16px;border-radius:10px;border:0;background:#14204a;color:#fff;font:inherit;font-weight:700">📄 تحميل التقرير</button></div><div id="rpmsg" style="font-size:12px;color:#6b7280;margin-top:6px"></div>`)}
     out+=`<div class="card np" id="pushc"><h3><i>${I.shield}</i>تنبيهاتك</h3><div id="pushb"></div></div>`;
     out+=`<div class="ft">هذه الصفحة للقراءة فقط. لأي استفسار تواصل مع المدرس.</div></div>`;
     app.innerHTML=out;
     if(calMs.length){const draw=()=>{$('#calc').innerHTML=calHTML(s,calMs,calI);const pv=$('#cpv'),nx=$('#cnx');if(pv)pv.onclick=()=>{calI--;draw()};if(nx)nx.onclick=()=>{calI++;draw()}};draw()}
+    {const at=$('#askt'),ab=$('#aks');if(at&&ab){at.oninput=()=>{$('#askn').textContent=AR(at.value.length)+'/'+AR(300)};
+      ab.onclick=async()=>{const m=$('#askm'),tx=at.value.replace(/\s+/g,' ').trim();if(tx.length<2){m.style.color='#b5333a';m.textContent='اكتب رسالتك الأول.';return}
+        ab.disabled=true;m.style.color='var(--mut)';m.textContent='⏳ جاري الإرسال...';let r;try{r=await ParentAPI.ask(tx)}catch(e){r={ok:false}}ab.disabled=false;
+        if(r.ok&&r.sent){at.value='';at.oninput();m.style.color='#0e7e5c';m.textContent='✅ وصلت رسالتك للميس.'}
+        else if(r.ok&&r.limit){m.style.color='#a86d0c';m.textContent='وصلت للحد النهاردة (٣ رسايل). جرّب بكرة.'}
+        else if(r.offline){m.style.color='#b5333a';m.textContent='مفيش اتصال بالإنترنت. جرّب تاني.'}
+        else{m.style.color='#b5333a';m.textContent='معرفتش أبعتها. جرّب تاني.'}}}}
     pushUI();
     if($('#rpb'))$('#rpb').onclick=async()=>{const m=$('#rpmsg'),b=$('#rpb');b.disabled=true;m.textContent='⏳ جاري تجهيز التقرير...';try{const ym=$('#rpm').value,blob=await ParentReport.make(s,ym),fn='تقرير-'+ym+'.pdf',f=new File([blob],fn,{type:'application/pdf'});
       if(navigator.canShare&&navigator.canShare({files:[f]})&&isIos){try{await navigator.share({files:[f]});m.textContent='✅ تم';b.disabled=false;return}catch(e){}}

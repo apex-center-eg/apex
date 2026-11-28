@@ -351,7 +351,7 @@ window.ParentReport={make,months,data};
       <div class="kp"><div class="n" style="color:#18a37a">${AR(np)}</div><div class="l">حصة حضرها</div></div>
       <div class="kp"><div class="n" style="color:${na?'#d6454a':'#6c7290'}">${AR(na)}</div><div class="l">حصة غاب عنها</div></div>
       <div class="kp"><div class="n" style="color:#b8924a">${AR(sm.hwDone)}/${AR(sm.hwTotal)}</div><div class="l">الواجبات المسلّمة</div></div></div>
-      ${sm.level?`<div class="lvl">${I.star}<p>مستوى <b>${esc(sm.level)}</b></p></div>`:''}`)}
+      ${sm.level?`<div class="lvl">${I.star}<p>مستوى <b>${esc(sm.level)}</b></p></div>`:''}${s.rank&&s.rank.r>0&&s.rank.n>0?`<div class="lvl">${I.star}<p>ترتيب ابنك <b>${AR(s.rank.r)}</b> من <b>${AR(s.rank.n)}</b></p></div>`:''}`)}
     let calMs=[],calI=0;
     if(sh.attendance&&s.sessions.length){
       calMs=[...new Set(s.sessions.map(x=>x.date.slice(0,7)))].sort();calI=calMs.length-1;

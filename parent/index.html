@@ -114,7 +114,17 @@ svg{display:block}
 .lv{font-style:normal;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;display:inline-block}
 .lv.a{background:#e3f6ef;color:#0e7e5c}.lv.b{background:#e8ebfb;color:#2a3690}
 .gf{height:48px;background:#0b0f2e;color:#fff;grid-template-columns:1fr auto;font-size:13px}.gf b{font-family:Amiri,serif;font-size:22px;color:var(--gold2)}
-
+.cnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.cnav b{font-size:15px;font-weight:600}
+.cb{width:36px;height:36px;border-radius:12px;border:1px solid var(--bd);background:#faf8f3;display:grid;place-items:center;cursor:pointer}.cb svg{width:18px;height:18px;fill:none;stroke:var(--tx);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.cb[disabled]{opacity:.3;cursor:default}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.cg .wd{font-size:11px;color:var(--mut);padding-bottom:2px}
+.cg .dy{aspect-ratio:1;display:grid;place-items:center;border-radius:12px;font-size:13px;color:#9aa0b8;background:#faf8f3;font-variant-numeric:tabular-nums}
+.cg .dy.ok{background:var(--ok);color:#fff;font-weight:600}.cg .dy.ab{background:var(--bad);color:#fff;font-weight:600}.cg .dy.lt{background:var(--warn);color:#fff;font-weight:600}
+.lg3{display:flex;justify-content:center;gap:16px;margin-top:14px;font-size:12px;color:var(--tx)}.lg3 span{display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;background:var(--ok)}.dot.absent{background:var(--bad)}.dot.late{background:var(--warn)}
+.cls{margin-top:12px;border-top:1px dashed var(--bd)}
+.cl{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--bd);font-size:12.5px}.cl:last-child{border:0}
+.cl .cd{width:70px;font-weight:500;flex:none}.cl .ct{flex:1;color:var(--mut);min-width:0}.cl b{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:20px}
 .demo.on{display:block}
 .spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(11,15,46,.25);border-top-color:#0b0f2e;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -126,10 +136,7 @@ svg{display:block}
 </style></head><body>
 <div class="demo" id="demo">نموذج تجريبي - بيانات وهمية</div>
 <div id="app"></div>
-<script>/* Parent server address. Filled in at deploy time. */
-window.PARENT_SERVER='https://apex-parent-api.goo2182009.workers.dev';
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){var q=new URLSearchParams(location.search).get('srv');if(q)window.PARENT_SERVER=q}
-</script><script>/* Real adapter. Access = one-time code (sent by the teacher to the parent's WhatsApp) -> this phone gets a private device token.
+<script>window.PARENT_SERVER='https://apex-parent-api.goo2182009.workers.dev';</script><script>/* Real adapter. Access = one-time code (sent by the teacher to the parent's WhatsApp) -> this phone gets a private device token.
    The server enforces lockout, hashing and visibility. */
 (function(){
   const SRV=(window.PARENT_SERVER||'').replace(/\/$/,''),K='pp_dev';
@@ -313,21 +320,39 @@ window.ParentReport={make,months,data};
   const ST={present:['حضر','p-ok'],absent:['غاب','p-bad'],late:['تأخر','p-wr']};
   const HW={done:['تم التسليم','p-ok'],partial:['ناقص جزء','p-wr'],missing:['لم يُسلّم','p-bad']};
   function card(icon,title,small,body){return `<div class="card"><h3><i>${icon}</i>${title}${small?`<small>${small}</small>`:''}</h3>${body}</div>`}
+  const SW=['س','ح','ن','ث','ر','خ','ج'];
+  function calHTML(s,ms,i){
+    const [y,m]=ms[i].split('-').map(Number),days=new Date(y,m,0).getDate(),off=(new Date(y,m-1,1).getDay()+1)%7;
+    const rank={present:1,late:2,absent:3},by={};
+    s.sessions.forEach(x=>{if(x.date.slice(0,7)!==ms[i])return;const k=+x.date.slice(8,10);if(!by[k]||rank[x.status]>rank[by[k].status])by[k]=x});
+    const all=s.sessions.filter(x=>x.date.slice(0,7)===ms[i]).sort((a,b)=>a.date<b.date?1:-1);
+    const cn=st=>all.filter(x=>x.status===st).length;
+    let cells=SW.map(w=>`<span class="wd">${w}</span>`).join('');
+    for(let k=0;k<off;k++)cells+='<span></span>';
+    for(let d=1;d<=days;d++){const x=by[d];cells+=`<span class="dy${x?' '+(x.status==='absent'?'ab':x.status==='late'?'lt':'ok'):''}">${AR(d)}</span>`}
+    return `<h3><i>${I.cal}</i>سجل الحضور</h3>
+    <div class="cnav"><button type="button" class="cb" id="cpv" ${i<=0?'disabled':''} aria-label="الشهر السابق"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><b>${MONTHS[m-1]} ${AR(y)}</b><button type="button" class="cb" id="cnx" ${i>=ms.length-1?'disabled':''} aria-label="الشهر التالي"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+    <div class="cg">${cells}</div>
+    <div class="lg3"><span><i class="dot present"></i>حضر ${AR(cn('present'))}</span><span><i class="dot absent"></i>غاب ${AR(cn('absent'))}</span><span><i class="dot late"></i>تأخر ${AR(cn('late'))}</span></div>`}
   function childView(s){
     const sh=s.show||{},sm=s.summary||{};
-    const R=27,C=2*Math.PI*R;
     const first=(s.name||'').trim().charAt(0);
     let out=`<div class="hd"><div class="top"><div class="lg2"><u>S</u>Ms.Samar</div><button class="out" id="lo" type="button">خروج</button></div>
     <div class="who"><div class="av">${esc(first)}</div><div><h1>${esc(s.name)}</h1><div class="chips"><span class="chip g">${esc(s.grade)}</span><span class="chip">${esc(s.group)}</span></div></div></div></div><div class="main">`;
+    if(sh.next&&s.next){
+      const d=dm(s.next.date);
+      out+=card(I.clock,'الحصة القادمة','',`<div class="nx"><div class="big"><b>${d.d}</b><span>${d.m}</span></div><div><p>${esc(s.next.topic)}</p><small>${d.w}، ${AR(esc(s.next.time))}</small></div></div>`)}
     if(sh.summary){
-      out+=card(I.star,'ملخص الشهر','',`<div class="sum">
-      <div class="kp"><div class="ring"><svg width="64" height="64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="#ece6d6" stroke-width="6"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="#18a37a" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C*sm.attendancePct/100} ${C}"/></svg><b dir="ltr">${AR(sm.attendancePct)}٪</b></div><div class="l">نسبة الحضور</div></div>
-      <div class="kp"><div class="n" style="color:#2a3690">${sm.avg==null?'-':AR(sm.avg)}</div><div class="l">متوسط الدرجات</div></div>
+      const ss=s.sessions||[],np=ss.filter(x=>x.status!=='absent').length,na=ss.length-np;
+      out+=card(I.star,'ملخص','',`<div class="sum">
+      <div class="kp"><div class="n" style="color:#18a37a">${AR(np)}</div><div class="l">حصة حضرها</div></div>
+      <div class="kp"><div class="n" style="color:${na?'#d6454a':'#6c7290'}">${AR(na)}</div><div class="l">حصة غاب عنها</div></div>
       <div class="kp"><div class="n" style="color:#b8924a">${AR(sm.hwDone)}/${AR(sm.hwTotal)}</div><div class="l">الواجبات المسلّمة</div></div></div>
-      ${sm.level?`<div class="lvl">${I.star}<p>مستوى <b>${esc(sm.level)}</b> هذا الشهر.${sm.best?` أعلى درجة وصلت لها <b>${AR(sm.best)}</b> في ${esc(sm.bestTest)}.`:''}</p></div>`:''}`)}
+      ${sm.level?`<div class="lvl">${I.star}<p>مستوى <b>${esc(sm.level)}</b>${sm.avg!=null?` ومتوسط درجاتك <b>${AR(sm.avg)}</b>`:''}.${sm.best?` أعلى درجة وصلت لها <b>${AR(sm.best)}</b> في ${esc(sm.bestTest)}.`:''}</p></div>`:''}`)}
+    let calMs=[],calI=0;
     if(sh.attendance&&s.sessions.length){
-      out+=card(I.cal,'سجل الحضور',`آخر ${AR(s.sessions.length)} حصص`,'<div class="tl">'+s.sessions.map(x=>{const d=dm(x.date),t=ST[x.status]||ST.present;
-        return `<div class="row"><div class="dt"><b>${d.d}</b><span>${d.m}</span></div><div class="m">${AR(esc(x.title))}${x.topic?`<small>${esc(x.topic)}</small>`:''}</div><span class="pill ${t[1]}">${t[0]}</span></div>`}).join('')+'</div>')}
+      calMs=[...new Set(s.sessions.map(x=>x.date.slice(0,7)))].sort();calI=calMs.length-1;
+      out+=`<div class="card" id="calc"></div>`}
     if(sh.grades&&s.grades.length){
       const best=Math.max(...s.grades.map(g=>g.score));
       out+=card(I.chart,'الدرجات والاختبارات',`آخر ${AR(s.grades.length)} اختبارات`,`<div class="gt"><div class="gh"><span>الاختبار</span><span>التاريخ</span><span>الدرجة</span><span>التقدير</span></div>`+
@@ -337,14 +362,12 @@ window.ParentReport={make,months,data};
       out+=card(I.book,'الواجبات','',s.homework.map(h=>{const d=dm(h.date),t=HW[h.status]||HW.done;return `<div class="hw"><div class="m">${esc(h.title)}<small>${d.d} ${d.m}</small></div><span class="pill ${t[1]}">${t[0]}</span></div>`}).join(''))}
     if(sh.notes&&s.notes.length){
       out+=card(I.chat,'ملاحظات المدرس','',s.notes.map(n=>{const d=dm(n.date);return `<div class="note ${n.star?'star':''}"><p>${esc(n.text)}</p><small>${d.d} ${d.m}</small></div>`}).join(''))}
-    if(sh.next&&s.next){
-      const d=dm(s.next.date);
-      out+=card(I.clock,'الحصة القادمة','',`<div class="nx"><div class="big"><b>${d.d}</b><span>${d.m}</span></div><div><p>${esc(s.next.topic)}</p><small>${d.w}، ${AR(esc(s.next.time))}</small></div></div>`)}
     if(window.ParentReport&&(s.sessions.length||s.grades.length||s.homework.length)){const ms=ParentReport.months(s);
       out+=card(I.book,'تقرير الشهر PDF','',`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="rpm" style="flex:1;min-width:120px;padding:10px;border-radius:10px;border:1px solid #e3e7f1;font:inherit">${ms.map(m=>{const a=m.split('-');return `<option value="${m}">${MONTHS[+a[1]-1]} ${AR(a[0])}</option>`}).join('')}</select><button id="rpb" type="button" style="padding:10px 16px;border-radius:10px;border:0;background:#14204a;color:#fff;font:inherit;font-weight:700">📄 تحميل التقرير</button></div><div id="rpmsg" style="font-size:12px;color:#6b7280;margin-top:6px"></div>`)}
     out+=`<div class="card np" id="pushc"><h3><i>${I.shield}</i>تنبيهات ابنك</h3><div id="pushb"></div></div>`;
     out+=`<div class="ft">هذه الصفحة للقراءة فقط. لأي استفسار تواصل مع المدرس.</div></div>`;
     app.innerHTML=out;
+    if(calMs.length){const draw=()=>{$('#calc').innerHTML=calHTML(s,calMs,calI);const pv=$('#cpv'),nx=$('#cnx');if(pv)pv.onclick=()=>{calI--;draw()};if(nx)nx.onclick=()=>{calI++;draw()}};draw()}
     pushUI();
     if($('#rpb'))$('#rpb').onclick=async()=>{const m=$('#rpmsg'),b=$('#rpb');b.disabled=true;m.textContent='⏳ جاري تجهيز التقرير...';try{const ym=$('#rpm').value,blob=await ParentReport.make(s,ym),fn='تقرير-'+ym+'.pdf',f=new File([blob],fn,{type:'application/pdf'});
       if(navigator.canShare&&navigator.canShare({files:[f]})&&isIos){try{await navigator.share({files:[f]});m.textContent='✅ تم';b.disabled=false;return}catch(e){}}

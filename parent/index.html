@@ -147,6 +147,7 @@ svg{display:block}
     try{const r=await fetch(SRV+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
       const j=await r.json().catch(()=>({}));
       if(r.ok&&j.ok)return j;
+      if(j.paused)return {ok:false,paused:true};
       if(r.status===429||j.locked)return {ok:false,locked:true,retryAfterSec:Number(j.retryAfterSec||900)};
       return {ok:false,locked:false,status:r.status};
     }catch(e){return {ok:false,locked:false,offline:true}}
@@ -376,6 +377,7 @@ window.ParentReport={make,months,data};
         ab.disabled=true;m.style.color='var(--mut)';m.textContent='⏳ جاري الإرسال...';let r;try{r=await ParentAPI.ask(tx)}catch(e){r={ok:false}}ab.disabled=false;
         if(r.ok&&r.sent){at.value='';at.oninput();m.style.color='#0e7e5c';m.textContent='✅ وصلت رسالتك للميس.'}
         else if(r.ok&&r.limit){m.style.color='#a86d0c';m.textContent='وصلت للحد النهاردة (٣ رسايل). جرّب بكرة.'}
+        else if(r.paused){m.style.color='#a86d0c';m.textContent='الصفحة متوقفة مؤقتاً دلوقتي. جرّب بعدين.'}
         else if(r.offline){m.style.color='#b5333a';m.textContent='مفيش اتصال بالإنترنت. جرّب تاني.'}
         else{m.style.color='#b5333a';m.textContent='معرفتش أبعتها. جرّب تاني.'}}}}
     pushUI();
@@ -400,6 +402,7 @@ window.ParentReport={make,months,data};
       let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});
       const r=await ParentAPI.pushSub(sub.endpoint,keysOf(sub));if(!r.ok){m.textContent='معرفتش أفعّلها. جرّب تاني.';return}pushUI()}catch(e){m.textContent='معرفتش أفعّلها: '+(e&&e.message||e)}}}
   function u8(b){const p='='.repeat((4-b.length%4)%4),s=(b+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(s),o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+  function pausedView(){app.innerHTML=`<div class="lg"><div class="glow"></div><div style="height:90px"></div><div class="emb"><i></i>${I.cap}</div><div class="brand"><h1 style="font-weight:400;font-size:24px;line-height:1.6">الصفحة متوقفة مؤقتاً</h1></div><div class="orn"><span></span>${I.dia}<span></span></div><p style="text-align:center;padding:0 24px;color:#d7d9f2;font-size:15px;line-height:1.8;position:relative">هترجع تشتغل قريب. لو محتاج حاجة كلّم المدرسة.</p><div style="width:100%;max-width:340px;margin:0 auto;padding:18px 24px;box-sizing:border-box;position:relative"><button class="btn" id="rt" type="button" style="width:100%">جرّب تاني</button></div></div>`;const b=$('#rt');if(b)b.onclick=()=>location.reload()}
   function loginView(state){
     state=state||{};
     app.innerHTML=`<div class="lg"><div class="glow"></div><div style="height:14px"></div>
@@ -423,6 +426,7 @@ window.ParentReport={make,months,data};
       go.disabled=true;go.innerHTML='<span class="spin"></span>';msg.innerHTML='';
       let r;try{r=await ParentAPI.login(n,p)}catch(x){r={ok:false}}
       if(r.ok&&r.student){childView(r.student);return}
+      if(r.paused){pausedView();return}
       go.disabled=false;go.innerHTML='دخول '+I.arrow;
       msg.innerHTML=r.locked?`<div class="msg lk" role="alert">${I.lock}<div>محاولات كتير غلط. استنى حوالي 15 دقيقة وجرّب تاني، أو كلم المدرس.</div></div>`:`<div class="msg er" role="alert">${I.alert}<div>مش لاقيين بيانات مطابقة. اتأكد إن الاسم ثلاثي زي ما هو في المركز، وإن الرقم هو اللي سجلته عند المدرس. لو لسه مش راضي يفتح كلم المدرس.</div></div>`;
     });
@@ -431,11 +435,11 @@ window.ParentReport={make,months,data};
         const m=/^#c=([A-Za-z0-9-]{8,40})$/.exec(location.hash||'');
     if(m){history.replaceState(null,'',location.pathname+location.search);
       app.innerHTML='<div class="lg"><div style="height:120px"></div><div class="brand"><h1 style="font-weight:400;font-size:22px">جاري التحقق...</h1></div></div>';
-      const r=await ParentAPI.claim(m[1]);if(r.ok){childView(r.student);return}
+      const r=await ParentAPI.claim(m[1]);if(r.ok){childView(r.student);return}if(r.paused){pausedView();return}
       loginView(r.locked?{lock:r.retryAfterSec||900}:{err:1});return}
     if(ParentAPI.hasDevice&&ParentAPI.hasDevice()){
       app.innerHTML='<div class="lg"><div style="height:120px"></div><div class="brand"><h1 style="font-weight:400;font-size:22px">جاري التحميل...</h1></div></div>';
-      const r=await ParentAPI.open();if(r.ok){childView(r.student);return}
+      const r=await ParentAPI.open();if(r.ok){childView(r.student);return}if(r.paused){pausedView();return}
       if(r.offline){app.innerHTML='<div class="lg"><div style="height:120px"></div><div class="brand"><h1 style="font-weight:400;font-size:20px">مفيش اتصال بالإنترنت<br>جرّب تاني</h1></div></div>';return}}
     loginView();
   }

@@ -3386,7 +3386,7 @@ window.saveSubj=function(id){const g=db.groups.find(x=>x.id===id);if(!g)return;c
     return b});
    R.blocks=R.blocks.flatMap(b=>{if(b.h!=='تواريخ الغياب والتأخير'||!b.note)return [b];
     const ls=b.note.split('\n'),pk=p=>{const l=ls.find(x=>x.startsWith(p))||'',v=l.slice(l.indexOf(':')+1).trim();return v&&v!=='لا يوجد'?v.split('، '):[]};
-    return [{h:'تواريخ أيام الغياب',chips:pk('الغياب'),ck:'r',empty:'لا يوجد غياب خلال هذه الفترة'},{h:'تواريخ التأخير',chips:pk('التأخير'),ck:'o',empty:'لا يوجد تأخير خلال هذه الفترة'}]});
+    return [{h:'تواريخ الغياب',chips:pk('الغياب'),ck:'r',empty:'لا يوجد غياب خلال هذه الفترة'},{h:'تواريخ التأخير',chips:pk('التأخير'),ck:'o',empty:'كله تمام، مفيش تأخيرات الفترة دي'}]});
   }catch(e){}
   return R;
  };

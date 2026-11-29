@@ -2542,8 +2542,8 @@ function sprRef(){sprNorm();const D=sprData(sprS.id,sprS.from,sprS.to),p=$('#spr
 window.sprMode=function(m){const t=today();sprS.mode=m;if(m==='w'){sprS.from=addD(t,-6);sprS.to=t}else if(m==='m'){sprS.from=addD(t,-29);sprS.to=t}sprRef()};
 window.sprDt=function(){const f=$('#sprF').value,t=$('#sprT').value;if(f)sprS.from=f;if(t)sprS.to=t;sprS.mode='c';sprRef()};
 window.sprWa=function(){const s=S(sprS.id),x=$('#sprX');if(!s||!x||!x.value.trim())return;openWa(s.gphone||'',x.value)};
-const sprIntro='السلام عليكم\nتقرير شامل لأداء الطالب في مادة العلوم المتكامله أخر شهر👇🏻';
-window.sprPdfGo=async function(){const s=S(sprS.id);if(!s)return;sprNorm();const D=sprData(sprS.id,sprS.from,sprS.to);
+let sprIntro='';const sprIntroFor=s=>{const g=(db.groups||[]).find(x=>x.id===s.gid);return 'السلام عليكم\nتقرير شامل لأداء الطالب في مادة '+(typeof subjOf==='function'?subjOf(g):'العلوم المتكاملة')+' آخر شهر👇🏻'};
+window.sprPdfGo=async function(){const s=S(sprS.id);if(!s)return;sprIntro=sprIntroFor(s);sprNorm();const D=sprData(sprS.id,sprS.from,sprS.to);
  let w=null;try{w=window.open('','_blank')}catch(e){}
  toast('⏳ جاري تجهيز ملف PDF…','info');
  let blob;try{blob=await sprMake(D)}catch(e){console.error(e);try{if(w)w.close()}catch(_){}return toast('⚠️ تعذّر إنشاء PDF','warn')}
@@ -2552,7 +2552,7 @@ window.sprPdfGo=async function(){const s=S(sprS.id);if(!s)return;sprNorm();const
  const u=(s.gphone?'https://wa.me/'+phoneWa(s.gphone):'https://wa.me/')+'?text='+encodeURIComponent(sprIntro);
  let ok=false;if(w){try{w.location.href=u;ok=true}catch(e){}}
  openM(`<h3>📄 تم تجهيز التقرير</h3><p>${ok?'فُتحت محادثة ولي الأمر في واتساب.':'اضغط الزر لفتح محادثة ولي الأمر.'} الملف محفوظ على جهازك باسم:<br><b>${esc(fn)}</b></p><p class=mut>في واتساب: اضغط 📎 ← مستند ← اختر الملف من التنزيلات ← إرسال.</p><div class=row><a class=btn href="${u}" target=_blank style="text-decoration:none;text-align:center;flex:1;background:#16a34a">📲 ${ok?'فتح المحادثة مرة أخرى':'فتح محادثة ولي الأمر'}</a><button type=button class=g onclick=closeM()>إغلاق</button></div>`)};
-window.sprPdfShare=async function(){const s=S(sprS.id);if(!s)return;sprNorm();const D=sprData(sprS.id,sprS.from,sprS.to);toast('⏳ جاري تجهيز ملف PDF…','info');
+window.sprPdfShare=async function(){const s=S(sprS.id);if(!s)return;sprIntro=sprIntroFor(s);sprNorm();const D=sprData(sprS.id,sprS.from,sprS.to);toast('⏳ جاري تجهيز ملف PDF…','info');
  let blob;try{blob=await sprMake(D)}catch(e){console.error(e);return toast('⚠️ تعذّر إنشاء PDF','warn')}
  const fn='تقرير-'+s.name.replace(/\s+/g,'-')+'-'+sprS.from+'_'+sprS.to+'.pdf';
  try{const file=new File([blob],fn,{type:'application/pdf'});
@@ -3335,6 +3335,23 @@ applyBrand();setTimeout(()=>{try{render()}catch(e){}},0);
 function st(){var v=document.getElementById('v');if(!v)return setTimeout(st,200);new MutationObserver(chk).observe(v,{childList:true});chk()}st()})();</script><script>(function(){const op=window.prof;if(typeof op!=='function')return;
 window.prof=function(){const r=op.apply(this,arguments);try{document.querySelectorAll('#mc .tle>b').forEach(b=>{const t=b.textContent;b.classList.add(t.includes('🔴')?'tr':t.includes('🟠')?'to':t.includes('🟢')?'tg':'tn');b.textContent=t.replace(/[🔴🟠🟢🟡🔵⚪]\s*/gu,'')})}catch(e){}
 try{const id=arguments[0];document.querySelectorAll('#mc .s4>div').forEach(d=>{if(d.textContent.includes('متوسط الدرجات')){let v='—';try{const rs=window.apexRank();const me=rs.find(r=>r.s&&r.s.id===id);if(me)v=me.r+'/'+rs.length}catch(e){}const b=d.querySelector('b');if(b){b.textContent=v;b.removeAttribute('style');b.style.fontSize=v.length>5?'18px':''}d.lastChild.textContent='الترتيب العام'}})}catch(e){}return r}})();
+</script><script>(function(){
+const DEF='العلوم المتكاملة';
+window.subjOf=function(g){return g&&g.subject&&String(g.subject).trim()||DEF};
+const og=window.groups;
+if(typeof og==='function')window.groups=function(){let h=og.apply(this,arguments);
+ try{
+  h=h.replace('<label>اسم المجموعة</label><input id=gn></div>','<label>اسم المجموعة</label><input id=gn></div><div><label>المادة (تظهر في رسالة التقرير)</label><input id=gsub placeholder="'+DEF+'"></div>');
+  h=h.replace(/onclick="openDays\('([^']+)'\)">📅 الأيام<\/button>/g,(m,id)=>{const g=db.groups.find(x=>x.id===id);return m+'<button class=g onclick="openSubj(\''+id+'\')">📚 المادة: '+esc(g&&g.subject?g.subject:DEF+(g&&g.subject?'':' (افتراضي)'))+'</button>'});
+ }catch(e){}
+ return h};
+const oa=window.addG;
+if(typeof oa==='function')window.addG=function(){const el=document.getElementById('gsub'),v=el?el.value.trim():'',n=db.groups.length;oa.apply(this,arguments);
+ if(db.groups.length>n&&v){db.groups[db.groups.length-1].subject=v;save();render()}};
+window.openSubj=function(id){const g=db.groups.find(x=>x.id===id);if(!g)return;
+ openM('<h3>📚 مادة '+esc(g.name)+'</h3><p class=mut>تظهر في رسالة واتساب اللي بتتبعت مع التقرير. لو سبتها فاضية بتتكتب: '+DEF+'</p><input id=subjIn value="'+esc(g.subject||'')+'" placeholder="'+DEF+'" style="width:100%;font-size:16px"><div class=row style="margin-top:10px"><button class=s onclick="saveSubj(\''+id+'\')">💾 حفظ</button><button class=g onclick="closeM()">إلغاء</button></div>')};
+window.saveSubj=function(id){const g=db.groups.find(x=>x.id===id);if(!g)return;const v=document.getElementById('subjIn').value.trim();if(v)g.subject=v;else delete g.subject;save();closeM();toast('✓ تم حفظ المادة');render()};
+})();
 </script><script>/* ===== v27b: تقرير ولي الأمر: حذف بيانات، وإضافة الترتيب العام (عرض فقط، بدون كتابة في البيانات) ===== */
 (function(){
  const _cH=window.cH;window.cH=function(x){if(x&&typeof x==='object'&&x.k){return `<td class="rp-c"><span class="bd bd-${x.k}">${esc(x.t)}</span></td>`}return _cH(x)};

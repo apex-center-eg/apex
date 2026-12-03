@@ -657,6 +657,20 @@ button.pod,button.hrow{font:inherit;border:0;cursor:pointer;text-align:inherit;c
 #mc textarea{background:#fff;color:#0f172a;border:1.5px solid #94a3b8;font-size:16px}
 #mc textarea::placeholder{color:#64748b}
 #mc .phd .stg{background:#f3e3b8!important;color:#1a2160!important;font-weight:800;border:1px solid #d4a94f}
+
+#dlg{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(7,10,30,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#dlg.show{display:flex}
+#dlg .dc{width:100%;max-width:420px;max-height:90vh;overflow:auto;background:linear-gradient(160deg,#0c2142,#16345f);color:#fff;border:1px solid rgba(232,194,122,.45);border-radius:20px;padding:18px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.5);direction:rtl;font-family:inherit}
+#dlg .dt{font-size:18px;font-weight:800;color:#e8c27a;margin:0 0 10px;text-align:center}
+#dlg .dm{font-size:15px;line-height:1.7;white-space:pre-wrap;color:#e7edf7;margin:4px 0 14px}
+#dlg label{display:block;font-size:13px;color:#c9d4e6;margin:10px 2px 4px}
+#dlg input,#dlg select,#dlg textarea{width:100%;box-sizing:border-box;background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(232,194,122,.4)!important;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px}
+#dlg select option{color:#0c2142}
+#dlg textarea{min-height:130px}
+#dlg .db{display:flex;gap:8px;margin-top:16px}
+#dlg .db button{flex:1;border:0!important;border-radius:12px!important;padding:11px 6px!important;font:inherit;font-weight:800;font-size:15px!important;cursor:pointer;box-shadow:none!important;min-height:0!important;margin:0!important}
+#dlg .ok{background:#e8c27a!important;color:#0c2142!important}
+#dlg .no{background:rgba(255,255,255,.12)!important;color:#e7edf7!important}
 </style></head>
 <body>
 <header>
@@ -804,7 +818,7 @@ function groups(){
  <div class=card><h3 class=hd>المجموعات (${gs().length})</h3>${gs().map(g=>`<div class=gi><b>${esc(g.name)}</b><div class=row style="margin:6px 0"><span class=tag>${esc(g.time)}</span>${gStart(g)!=null?`<span class=tag>🕐 ${f12(String(Math.floor(gStart(g)/60))+':'+String(gStart(g)%60).padStart(2,'0'))}</span>`:'<span class="tag warn">حدد ساعة البدء</span>'}${g.e24?`<span class=tag>🏁 ${f12(g.e24)}</span>`:''}<span class=tag>${sts().filter(s=>s.gid===g.id).length} طالب</span></div><div class=row><button class=g onclick="editG('${g.id}')">تعديل</button></div></div>`).join('')||'<p>لا توجد مجموعات بعد</p>'}</div>`;
 }
 function addG(){const n=$('#gn').value.trim();if(!n)return alert('اكتب اسم المجموعة');db.groups.push({id:uid(),name:n,time:$('#gt').value,t24:$('#gt24').value,e24:$('#ge24').value});save();render()}
-function editG(id){const g=db.groups.find(x=>x.id===id);const n=prompt('اسم المجموعة',g.name);if(n===null)return;g.name=n||g.name;g.time=prompt('الموعد',g.time)??g.time;const t=prompt('ساعة بدء الحصة بصيغة 24 ساعة (مثال 17:00)',g.t24||'');if(t!==null&&/^\d{1,2}:\d{2}$/.test(t.trim()))g.t24=t.trim().padStart(5,'0');const te=prompt('ساعة نهاية الحصة بصيغة 24 ساعة (اختياري، مثال 18:30)',g.e24||'');if(te!==null){if(/^\d{1,2}:\d{2}$/.test(te.trim()))g.e24=te.trim().padStart(5,'0');else if(!te.trim())delete g.e24}save();render()}
+async function editG(id){const g=db.groups.find(x=>x.id===id);const v=await askForm('تعديل المجموعة',[['n','اسم المجموعة',g.name],['tm','الموعد',g.time||''],['t','ساعة بدء الحصة (24 ساعة، مثال 17:00)',g.t24||''],['e','ساعة نهاية الحصة (اختياري، مثال 18:30)',g.e24||'']]);if(!v)return;g.name=v.n.trim()||g.name;g.time=v.tm;const t=v.t;if(/^\d{1,2}:\d{2}$/.test(t.trim()))g.t24=t.trim().padStart(5,'0');const te=v.e;if(/^\d{1,2}:\d{2}$/.test(te.trim()))g.e24=te.trim().padStart(5,'0');else if(!te.trim())delete g.e24;save();render()}
 function archAsk(t,id){const o=t==='s'?S(id):db.groups.find(g=>g.id===id),n=db.students.filter(s=>s.gid===id).length;
  openM(`<h3>⚠️ نقل إلى الأرشيف</h3><p><b>${esc(o.name)}</b>${t==='g'?' ('+n+' طالب)':''}</p><p>مفيش حذف نهائي في المنصة. كل سجلات الحضور والدرجات والملاحظات هتفضل محفوظة بالكامل، بس ${t==='s'?'الطالب':'المجموعة'} هيختفي من القوائم والحضور. تقدر ترجّعه في أي وقت من تبويب <b>الأرشيف</b>.</p><div class=row><button class=d onclick="arch('${t}','${id}')">نعم، انقل للأرشيف</button><button class=g onclick=closeM()>إلغاء</button></div>`)}
 function arch(t,id){const o=t==='s'?S(id):db.groups.find(g=>g.id===id);o.arch=Date.now();if(t==='g')cg='';save();closeM();render()}
@@ -820,7 +834,7 @@ function reg(){
  <button class=s style="width:100%;padding:14px" onclick="addS()">💾 حفظ الطالب</button>`;
  return `<button style="width:100%;padding:14px;margin-bottom:14px" onclick="newS()">➕ تسجيل طالب جديد</button><input placeholder="🔍 بحث بالاسم أو الهاتف أو المدرسة" value="${esc(q)}" oninput="q=this.value;window.list()"><div id=ls></div>`;
 }
-function addS(){const n=$('#n').value.trim(),gp=$('#gp').value.trim();if(!n||!gp)return alert('الاسم ورقم ولي الأمر مطلوبان');{const w=window.gpWarn?gpWarn(gp,$('#p').value,''):[];if(w.length&&!confirm('تنبيه على رقم ولي الأمر:\n'+w.join('\n')+'\n\nتحفظ الطالب برضه؟'))return}
+async function addS(){const n=$('#n').value.trim(),gp=$('#gp').value.trim();if(!n||!gp)return alert('الاسم ورقم ولي الأمر مطلوبان');{const w=window.gpWarn?gpWarn(gp,$('#p').value,''):[];if(w.length&&!await ask('تنبيه على رقم ولي الأمر:\n'+w.join('\n')+'\n\nتحفظ الطالب برضه؟'))return}
  const nid=uid();db.students.push({id:nid,name:n,sex:$('#sxs').value,gid:$('#g').value,phone:$('#p').value,gphone:gp,school:$('#sc').value,notes:'',grades:[]});if(($('#gpv')||{}).checked&&validPh(gp)){const v=pver();v[nid]=gp;LS('pver',JSON.stringify(v))}save();rv='list';render();scrollTo(0,0)}
 function list(){const el=$('#ls');if(!el)return;const f=sts().filter(s=>(s.name+s.phone+s.gphone+s.school).includes(q));
  el.innerHTML=gs().map(g=>{const m=f.filter(s=>s.gid===g.id);return m.length?`<h3 class=hd style="margin-top:16px">${esc(g.name)} <span class=tag>${m.length}</span></h3>`+m.map(s=>`<button class="g gc" onclick="prof('${s.id}')"><b class="${alerts(s).length?'warn':''}">${esc(s.name)} ${alerts(s).length?'⚠️':''}</b><br><small>${esc(s.school)}${s.school&&s.phone?' · ':''}${esc(s.phone)}</small><br>${pBadge(s)}</button>`).join(''):''}).join('')||'<div class=card>لا يوجد طلاب</div>'}
@@ -878,7 +892,7 @@ function honor(){
 }
 window.honShare=function(){const rows=(window.apexRank?window.apexRank():[]).filter(r=>r.s.gid===window.__hg).sort((a,b)=>b.sc-a.sc).slice(0,3);const g=(db.groups||[]).find(x=>x.id===window.__hg)||{};
  const t='🏆 لوحة الشرف - '+(g.name||'')+'\n\n'+rows.map((r,i)=>['🥇','🥈','🥉'][i]+' '+r.s.name).join('\n')+'\n\nمبروك للمتميزين ❤\nMs.Samar';
- try{navigator.clipboard.writeText(t).then(()=>alert('اتنسخ، الصقه في الجروب'),()=>prompt('انسخ النص',t))}catch(e){prompt('انسخ النص',t)}};
+ try{navigator.clipboard.writeText(t).then(()=>alert('اتنسخ، الصقه في الجروب'),()=>askText('انسخ النص',t))}catch(e){askText('انسخ النص',t)}};
 
 function tools(){
  return `<div class=card><h3>🛡️ النسخ الاحتياطي</h3><p>الحفظ التلقائي يعمل باستمرار، ومفيش أي حذف نهائي للبيانات. نزّل نسخة دورياً للاحتياط.</p><div class="row np"><button onclick="bk()">⬇️ تنزيل نسخة</button><label class=btn style="background:var(--ac)">⬆️ استعادة<input type=file accept=.json hidden onchange="rs(this.files[0])"></label><button class=g onclick="print()">🖨️ طباعة الكشوفات</button></div></div>
@@ -921,7 +935,7 @@ function snapAsk(i){openM(`<h3>↩ استرجاع نسخة تلقائية</h3><p
 function snapGo(i){try{const a=JSON.parse(localStorage.getItem('csnaps')||'[]'),n=JSON.parse(a[i].json);snap('قبل استرجاع نسخة');db=n;save();closeM();render()}catch(e){alert('تعذّر الاسترجاع')}}
 
 
-function editS(id){const s=S(id);const n=prompt('الاسم',s.name);if(n===null)return;s.name=n||s.name;s.gphone=prompt('هاتف ولي الأمر',s.gphone)??s.gphone;s.phone=prompt('هاتف الطالب',s.phone)??s.phone;{const w=window.gpWarn?gpWarn(s.gphone,s.phone,s.id):[];if(w.length)alert('تنبيه على رقم ولي الأمر:\n'+w.join('\n'))}s.school=prompt('المدرسة',s.school)??s.school;const x=prompt('النوع (اكتب: ذكر أو أنثى)',s.sex==='f'?'أنثى':'ذكر');if(x!==null)s.sex=/أنث|بنت|f/i.test(x)?'f':'m';save();prof(id);render()}
+async function editS(id){const s=S(id);const v=await askForm('تعديل بيانات الطالب',[['n','الاسم',s.name],['gp','هاتف ولي الأمر',s.gphone||''],['p','هاتف الطالب',s.phone||''],['sc','المدرسة',s.school||''],['sx','النوع',s.sex==='f'?'f':'m',[['m','ذكر'],['f','أنثى']]]]);if(!v)return;s.name=v.n.trim()||s.name;s.gphone=v.gp;s.phone=v.p;{const w=window.gpWarn?gpWarn(s.gphone,s.phone,s.id):[];if(w.length)alert('تنبيه على رقم ولي الأمر:\n'+w.join('\n'))}s.school=v.sc;s.sex=v.sx==='f'?'f':'m';save();prof(id);render()}
 function openHelp(){openM(`<div class=row><h3 style="flex:1;margin:0">❓ دليل الاستخدام</h3><button class=g onclick=closeM()>✕</button></div><p class=mut>كل ميزة في المنصة وإيه فايدتها ليك. اضغط على أي عنوان.</p><div class=gd>
 <details open><summary>🚀 ابدأ في دقيقة</summary><ol><li>من <b>👥 المجموعات</b> أضف مجموعتك (الاسم + ميعاد الحصة).</li><li>من <b>🧑‍🎓 الطلاب</b> سجّل الطلاب واختار مجموعة كل واحد ورقم ولي الأمر.</li><li>من <b>🏠 الرئيسية</b> دوس <b>ابدأ الحصة</b>.</li><li>علّم حاضر/غائب، وفي الآخر <b>إنهاء الحصة</b>. خلاص!</li></ol></details>
 <details><summary>🏠 الرئيسية</summary><ul><li><b>إيه هي:</b> شاشة النهاردة، فيها كل مجموعاتك وحالة حصة كل واحدة (لم تبدأ / جارية / تمت).</li><li><b>الفايدة:</b> تعرف في ثانية إنت فين النهاردة، وتدخل على الحصة بضغطة واحدة من غير ما تدوّر.</li></ul></details>
@@ -1211,7 +1225,7 @@ function parentReport(k){
  return h}
 function prOpen(k){prK=k;prEd=false;prShow(parentReport(k))}
 function prShow(t){openM(`<div class=row><h3 style="flex:1;margin:0">📢 تقرير أولياء الأمور</h3><button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:6px 0">معاينة التقرير — تقدر تعدّل النص قبل الإرسال.</p><textarea id=prt class=prt oninput="prEd=true">${esc(t)}</textarea><div class=row style="margin-top:6px"><button class=g onclick="prRegen()">🔄 تحديث من بيانات الحصة</button></div><div class=ng style="margin-top:10px"><button class=g onclick="prCopy()">📋 نسخ التقرير</button><button class=s onclick="prSend()">📤 إرسال إلى جروب أولياء الأمور</button><button class=g style="grid-column:1/-1" onclick="prPdf()">📄 تنزيل التقرير PDF</button></div><p class=mut style="font-size:12px">هيفتح واتساب وتختار جروب أولياء الأمور من القائمة. لا تُرسل أي رسائل فردية من هذا الزر.</p>`)}
-function prRegen(){if(prEd&&!confirm('هيتم استبدال تعديلاتك بالتقرير المحدّث. متأكد؟'))return;$('#prt').value=parentReport(prK);prEd=false}
+async function prRegen(){if(prEd&&!await ask('هيتم استبدال تعديلاتك بالتقرير المحدّث. متأكد؟'))return;$('#prt').value=parentReport(prK);prEd=false}
 async function prCopy(){const el=$('#prt');try{await navigator.clipboard.writeText(el.value)}catch(e){el.select();try{document.execCommand('copy')}catch(_){}}toast('✓ تم نسخ التقرير')}
 async function prSend(){const v=$('#prt').value;if(encodeURIComponent(v).length>7000){await prCopy();return alert('التقرير طويل، فتم نسخه. افتح جروب أولياء الأمور في واتساب والصقه.')}openWa('',v)}
 
@@ -2198,7 +2212,7 @@ let hubK='',hubTab='pdf',hubEd={};
 window.prOpen=function(k,tab){prK=k;prEd=false;if(hubK!==k)hubEd={};hubK=k;if(tab)hubTab=tab;hubShow()};
 window.hubGo=function(t){hubTab=t;hubShow()};
 window.hubInp=function(el){hubEd[hubK+'|'+hubTab]=el.value;if(hubTab==='full')prEd=true};
-window.hubReset=function(){if(hubEd[hubK+'|'+hubTab]!==undefined&&!confirm('هيتم استبدال تعديلاتك بالنص المحدّث من بيانات الحصة. متأكد؟'))return;delete hubEd[hubK+'|'+hubTab];prEd=false;hubShow()};
+window.hubReset=async function(){if(hubEd[hubK+'|'+hubTab]!==undefined&&!await ask('هيتم استبدال تعديلاتك بالنص المحدّث من بيانات الحصة. متأكد؟'))return;delete hubEd[hubK+'|'+hubTab];prEd=false;hubShow()};
 function hubShow(){
  const k=hubK,t=hubTab,ek=k+'|'+t;
  const tabs=[['weak','⚠️ المقصرين'],['pdf','📄 PDF الحصة']];
@@ -2373,7 +2387,7 @@ window.lgWa=function(id,k){const s=S(id);if(!s)return;const dd=sesDate(k),r=sesR
 window.lgEditAsk=function(k){const [g,dd]=k.split('|');
  openM(`<h3>✏️ تعديل الحصة</h3><p>هل أنت متأكد من رغبتك في تعديل بيانات هذه الحصة؟</p><p class=mut>${esc(gname(g))} — ${fd(dd,1)}<br>ستُفتح الحصة في وضع التعديل، ولن يُحفظ أي تغيير إلا بعد الضغط على «حفظ التعديلات».</p><div class=row><button type=button class=s onclick="lgEditGo('${k}')">نعم، أريد التعديل</button><button type=button class=g onclick="lgOpen('${k}')">إلغاء</button></div>`)};
 window.lgEditGo=function(k){closeM();const [g,d]=k.split('|');lgEditK=k;cg=g;cd=d;at='att';delete DR[k];saveDR();go('att')};
-window.lgEditCancel=function(k){if(!confirm('إلغاء التعديل؟ ستُتجاهل أي تغييرات لم تُحفظ.'))return;lgEditK='';delete DR[k];saveDR();cg='';page='log';render();lgOpen(k)};
+window.lgEditCancel=async function(k){if(!await ask('إلغاء التعديل؟ ستُتجاهل أي تغييرات لم تُحفظ.'))return;lgEditK='';delete DR[k];saveDR();cg='';page='log';render();lgOpen(k)};
 const lgProt=k=>{const [g,dd]=k.split('|'),r=sesRec(k),c=sesCnt(r);
  return `<div class=ahd><div class=row><button type=button class=bk onclick="cg='';render()">→</button><b style=flex:1>${esc(gname(g))}</b><span class=tag>${fd(dd)}</span></div></div>
  <div class=card><div class="note okk">🔒 هذه الحصة محفوظة ومحمية من التعديل غير المقصود.</div><div class=mini style="margin-top:10px"><div><b style="color:#16a34a">${c.p}</b>حاضر</div><div><b style="color:#d97706">${c.l}</b>متأخر</div><div><b style="color:#e5484d">${c.a}</b>غائب</div></div>
@@ -2837,7 +2851,7 @@ function nsSummaryObj(){
 function nsSummaryText(){const o=nsSummaryObj(),L=['📋 ملخص Ms.Samar — '+o.date,'طلاب: '+o.counts.students+' | حالات مفتوحة: '+o.counts.open_cases+' | عاجل: '+o.counts.urgent,''];
  o.cases.slice(0,40).forEach(c=>L.push((c.priority==='urgent'?'🔴 ':'🟠 ')+c.student+' ('+c.group+'): '+c.why));return L.join('\n')}
 window.nsSumDl=function(){const s=JSON.stringify(nsSummaryObj(),null,1),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download='apex-summary-'+today()+'.json';a.click();toast('✓ تم تصدير الملخص (من غير أرقام تليفونات)')};
-window.nsSumCopy=async function(){const t=nsSummaryText();try{await navigator.clipboard.writeText(t);toast('✓ اتنسخ الملخص')}catch(e){prompt('انسخ الملخص:',t)}};
+window.nsSumCopy=async function(){const t=nsSummaryText();try{await navigator.clipboard.writeText(t);toast('✓ اتنسخ الملخص')}catch(e){askText('انسخ الملخص',t)}};
 function nsCard(){const s=nsGet(),p=nsPerm(),https=/^https?:$/.test(location.protocol),inst=matchMedia('(display-mode: standalone)').matches;
  const st=!https?'⚠️ فاتح من ملف: التثبيت والتنبيهات مش شغالين. افتحه من لينك https.':p==='unsupported'?'⚠️ المتصفح مش بيدعم التنبيهات':p==='denied'?'⛔ التنبيهات مرفوضة من إعدادات الموقع في كروم':(s.on&&p==='granted')?'✅ التنبيهات شغالة':'⚪ التنبيهات مقفولة';
  return `<div class=card id=nfc><h3 class=hd>🔔 تنبيهات الموبايل <small class=mut>v${NS_V}</small></h3>
@@ -3206,25 +3220,25 @@ window.flushDel=flushDel;
 if(!window.__paOn){window.__paOn=1;setInterval(()=>{const pa=window.__pa;if(db._t!==pa.last){pa.last=db._t;clearTimeout(pa.t);pa.t=setTimeout(parentAuto,2500)}},1000);setInterval(parentAuto,60000);setInterval(flushDel,60000);addEventListener('online',()=>{setTimeout(parentAuto,1500);setTimeout(flushDel,1800)});document.addEventListener('visibilitychange',()=>{if(!document.hidden)parentAuto()})}
 window.parentGroupCopy=async function(){try{await navigator.clipboard.writeText(groupLink());msg('✅ اتنسخ لينك الجروب')}catch(e){msg(groupLink())}};
 window.parentAnnounce=async function(){const t=(document.getElementById('annt')||{}).value||'',a=(document.getElementById('anna')||{}).value||'',m=document.getElementById('annmsg');const tx=t.replace(/\s+/g,' ').trim();if(tx.length<2)return m&&(m.textContent='اكتب الإعلان الأول');
- const who=a==='p'?'أولياء الأمور':a==='s'?'الطلاب':'كل أولياء الأمور والطلاب';if(!confirm('هتبعت الإعلان ده لـ'+who+' كإشعار واحد:\n\n'+tx+'\n\nتأكيد؟'))return;
+ const who=a==='p'?'أولياء الأمور':a==='s'?'الطلاب':'كل أولياء الأمور والطلاب';if(!await ask('هتبعت الإعلان ده لـ'+who+' كإشعار واحد:\n\n'+tx+'\n\nتأكيد؟'))return;
  m.textContent='⏳ جاري الإرسال...';let off=0,sent=0,n=0;try{for(let i=0;i<40;i++){const r=await api('/admin/announce','POST',{text:tx,aud:a,offset:off});if(!r.j.ok){m.textContent='❌ فشل الإرسال'+(r.status===401?' (الجهاز مش متفعّل)':'');return}sent+=r.j.sent;n+=r.j.n;if(r.j.next<0)break;off=r.j.next}
   m.textContent='✅ اتبعت لـ'+sent+' جهاز'+(n>sent?' ('+(n-sent)+' ما وصلش)':'');document.getElementById('annt').value=''}catch(e){m.textContent='❌ مفيش اتصال بالسيرفر'}};
 window.parentSendNext=function(){const ps=pending();if(!ps.length)return msg('مفيش طلبات');window.__sentNow=window.__sentNow||{};window.__sentNow[ps[0].id]=1;parentSendCode(ps[0].id)};
 function gpAudit(){const out=[];(db.students||[]).forEach(s=>{const w=gpWarn(s.gphone,s.phone,s.id).filter(x=>!/طبيعي لو إخوات/.test(x));if(w.length)out.push({s,w})});return out}
 async function pRefresh(silent){if(!key()||!srv())return;try{const r=await api('/admin/status','GET');if(!r.j.ok)return silent||msg('❌ تعذّر تحديث الحالة');const st={},cf=pconf(),cd=pcodes();r.j.students.forEach(x=>{st[x.id]=x;const s=(db.students||[]).find(y=>y.id===x.id);if(s&&x.devices>0&&cd[x.id]&&cd[x.id].ph===s.gphone)cf[x.id]=s.gphone;if(x.devices===0&&!x.code&&cf[x.id]&&!cd[x.id])delete cf[x.id]});LS('ppaused',r.j.paused?'1':'0');window.__sentNow={};LS('pstat',JSON.stringify(st));LS('pconf',JSON.stringify(cf));LS('pstat_t',String(Date.now()));if(page==='tools')render();silent||msg('✅ اتحدثت الحالة')}catch(e){silent||msg('❌ مفيش اتصال بالسيرفر')}}
 window.parentRefresh=()=>pRefresh(false);
-window.parentPause=async function(off){if(off&&!confirm('تقفل صفحة أولياء الأمور والطلاب دلوقتي لكل الناس؟ (مفيش بيانات بتتمسح، وتقدر ترجّعها بنفس الزرار)'))return;
+window.parentPause=async function(off){if(off&&!await ask('تقفل صفحة أولياء الأمور والطلاب دلوقتي لكل الناس؟ (مفيش بيانات بتتمسح، وتقدر ترجّعها بنفس الزرار)'))return;
  try{const r=await api('/admin/pause','POST',{off:off?1:0});if(!r.j.ok)return msg('❌ معملتش (الجهاز مش متفعّل أو مفيش اتصال)');LS('ppaused',r.j.paused?'1':'0');msg(r.j.paused?'⛔ الدخول اتوقف':'✅ الدخول رجع');if(page==='tools')render()}catch(e){msg('❌ مفيش اتصال بالسيرفر')}};
 
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(10));return [...b].map(x=>A[x%32]).join('')}
 window.parentSendCode=async function(id){const s=(db.students||[]).find(x=>x.id===id);if(!s)return;if(!validPh(s.gphone))return alert('رقم ولي الأمر مش صحيح. صلّحه الأول من ملف الطالب.');
- const w=gpWarn(s.gphone,s.phone,id).filter(x=>!/طبيعي لو إخوات/.test(x));if(w.length&&!confirm('تنبيه:\n'+w.join('\n')+'\n\nتبعت الكود لنفس الرقم؟'))return;
+ const w=gpWarn(s.gphone,s.phone,id).filter(x=>!/طبيعي لو إخوات/.test(x));if(w.length&&!await ask('تنبيه:\n'+w.join('\n')+'\n\nتبعت الكود لنفس الرقم؟'))return;
  const code=genCode();try{const r=await api('/admin/code','POST',{id,code});if(!r.j.ok||!r.j.changed)return msg('❌ الطالب مش مرفوع على السيرفر (اعمل رفع الأول)');
   const cd=pcodes();cd[id]={ph:s.gphone,t:Date.now()};LS('pcodes',JSON.stringify(cd));
   const base=(location.origin+location.pathname).replace(/index\.html$/,'').replace(/\/$/,'')+'/parent/';
   openWa(s.gphone,'السلام عليكم، ده لينك صفحة متابعة '+s.name+' على Ms.Samar:\n'+base+'#c='+code+'\nافتحه من موبايلك مرة واحدة بس، وبعدها الصفحة هتفتح لوحدها على موبايلك. من فضلك متبعتهوش لأي حد، وهو صالح 14 يوم.');
   setTimeout(()=>pRefresh(true),1500)}catch(e){msg('❌ مفيش اتصال بالسيرفر')}};
-window.parentReset=async function(id){if(!confirm('هتتمسح كل الأجهزة المربوطة بالطالب ده، وهتحتاج تبعت كود جديد. متأكد؟'))return;try{const r=await api('/admin/reset','POST',{id});if(r.j.ok){const cf=pconf();delete cf[id];LS('pconf',JSON.stringify(cf));pRefresh(true);msg('✅ اتمسحت الأجهزة. ابعت كود جديد.')}}catch(e){msg('❌ مفيش اتصال بالسيرفر')}};
+window.parentReset=async function(id){if(!await ask('هتتمسح كل الأجهزة المربوطة بالطالب ده، وهتحتاج تبعت كود جديد. متأكد؟'))return;try{const r=await api('/admin/reset','POST',{id});if(r.j.ok){const cf=pconf();delete cf[id];LS('pconf',JSON.stringify(cf));pRefresh(true);msg('✅ اتمسحت الأجهزة. ابعت كود جديد.')}}catch(e){msg('❌ مفيش اتصال بالسيرفر')}};
 function msg(t){const m=document.getElementById('parmsg');if(m)m.textContent=t}
 window.parentCard=function(){if(key()&&srv()&&Date.now()-(+LS('pstat_t')||0)>60000){LS('pstat_t',String(Date.now()));setTimeout(()=>pRefresh(true),50)}const c=cnt(),k=!!key(),sv=srv(),rm=rangeM(),rv=rev();
  return `<div class=card id=parc><h3 class=hd>👨‍👩‍👦 صفحة ولي الأمر</h3>
@@ -3456,5 +3470,23 @@ if(typeof op==='function')window.prof=function(id){const r=op.apply(this,argumen
   return R;
  };
 })();
-</script></body>
+</script>
+<div id="dlg"><div class="dc" id="dc"></div></div>
+<script>
+(function(){
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cb=null;
+function show(h,done){const d=document.getElementById('dlg');if(cb){const f=cb;cb=null;f(null)}document.getElementById('dc').innerHTML=h;d.classList.add('show');cb=done}
+function hide(v){document.getElementById('dlg').classList.remove('show');const f=cb;cb=null;if(f)f(v)}
+window.__dlgOk=function(){const dc=document.getElementById('dc');const o={};dc.querySelectorAll('[data-k]').forEach(e=>o[e.dataset.k]=e.value);hide(Object.keys(o).length?o:true)};
+window.__dlgNo=function(){hide(null)};
+document.getElementById('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')hide(null)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('dlg').classList.contains('show'))hide(null)});
+window.ask=function(m,okT,noT){return new Promise(r=>show('<div class=dm>'+E(m)+'</div><div class=db><button class=ok onclick="__dlgOk()">'+E(okT||'تأكيد')+'</button><button class=no onclick="__dlgNo()">'+E(noT||'إلغاء')+'</button></div>',v=>r(!!v)))};
+window.alert=function(m){show('<div class=dm>'+E(m)+'</div><div class=db><button class=ok onclick="__dlgOk()">حسناً</button></div>',()=>{})};
+window.askText=function(t,v){show('<div class=dt>'+E(t)+'</div><textarea readonly data-k=x onfocus="this.select()">'+E(v)+'</textarea><div class=db><button class=ok onclick="__dlgOk()">تم</button></div>',()=>{});setTimeout(()=>{const a=document.querySelector('#dc textarea');if(a){a.focus();a.select()}},50)};
+window.askForm=function(title,fs){return new Promise(r=>{const h=fs.map(f=>'<label>'+E(f[1])+'</label>'+(f[3]?'<select data-k='+f[0]+'>'+f[3].map(o=>'<option value="'+E(o[0])+'"'+(o[0]===f[2]?' selected':'')+'>'+E(o[1])+'</option>').join('')+'</select>':'<input data-k='+f[0]+' value="'+E(f[2])+'">')).join('');show('<div class=dt>'+E(title)+'</div>'+h+'<div class=db><button class=ok onclick="__dlgOk()">حفظ</button><button class=no onclick="__dlgNo()">إلغاء</button></div>',v=>r(v&&v!==true?v:null))})};
+})();
+</script>
+</body>
 </html>

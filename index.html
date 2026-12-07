@@ -1029,7 +1029,7 @@ function nots(){
  const from=dsLocal(Date.now()-14*DM);
  sts().forEach(s=>{
   const rs=sRecs(s),ab=rs.filter(x=>x.c==='a'),n=activeAbs(s);
-  if(n>=3&&ab.length)add(s,'abs',n>=5?0:1,s.id+'|abs|'+n+'|'+ab[ab.length-1].d,`${s.sex==='f'?'غابت':'غاب'} ${n} حصص (آخر غياب ${fd(ab[ab.length-1].d)})`,n);
+  if(n>=2&&ab.length)add(s,'abs',0,s.id+'|abs|'+n+'|'+ab[ab.length-1].d,`${s.sex==='f'?'غابت':'غاب'} ${n} حصص (آخر غياب ${fd(ab[ab.length-1].d)})`,n);
   const l5=rs.slice(-5),lc=l5.filter(x=>x.c==='l');
   if(lc.length>=3)add(s,'late',1,s.id+'|late|'+lc.length+'|'+lc[lc.length-1].d,`${s.sex==='f'?'تأخرت':'تأخر'} ${lc.length} مرات في آخر ${l5.length} حصص`,lc.length);
   (s.nlog||[]).filter(x=>x.fl).forEach(x=>add(s,'note',1,s.id+'|note|'+x.id,'ملاحظة تحتاج متابعة: '+(x.t.length>70?x.t.slice(0,70)+'…':x.t),x.t));

@@ -1152,7 +1152,7 @@ function rHtml(R){return `<div class=rp-wrap><div class="rp-bar np"><button clas
  <div class=rp-paper><div class=rp-hd><div class=rp-brand>Ms. Samar</div>${ctrSub()}<h2>${esc(R.title)}</h2><div class=rp-meta>${R.meta.map(m=>`<span><b>${esc(m[0])}:</b> ${esc(m[1])}</span>`).join('')}</div></div>
  ${R.stats.length?`<div class=rp-stats>${R.stats.map(x=>`<div><b${x[2]?` style="color:${x[2]}"`:''}>${esc(x[1])}</b>${esc(x[0])}</div>`).join('')}</div>`:''}
  ${R.blocks.map(b=>`<h3>${esc(b.h)}</h3>`+(b.head?`<div class=tw><table class=rp-t><tr>${b.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${b.rows.length?b.rows.map(r=>`<tr>${r.map(cH).join('')}</tr>`).join(''):`<tr><td colspan=${b.head.length} style="text-align:center;color:#6b7280">لا توجد بيانات</td></tr>`}</table></div>`:'')+(b.chips?`<div class=rp-chips>${b.chips.length?b.chips.map(t=>`<span class="ch ch-${b.ck}">${esc(t)}</span>`).join(''):`<span class=rp-none>${esc(b.empty)}</span>`}</div>`:'')+(b.note?`<p class=rp-n>${esc(b.note)}</p>`:'')).join('')}
- <div class=rp-ft>تم إنشاء التقرير بتاريخ ${esc(fd(today(),1))}</div><div class=rp-close><div class=rp-cl>شاكرين لكم حسن تعاونكم ومتابعتكم.<br>وتفضلوا بقبول فائق الاحترام والتقدير.</div><div class=rp-sg>Ms. Samar</div></div></div></div>`}
+ <div class=rp-ft>تم إنشاء التقرير بتاريخ ${esc(fd(today(),1))}</div><div class=rp-close><div class=rp-cl>شاكرين لكم على حسن تعاونكم ومتابعتكم.<br>وتفضلوا بقبول فائق الاحترام والتقدير.</div><div class=rp-sg>Ms. Samar</div></div></div></div>`}
 function rText(R){let m=`📑 *${R.title}*\n`;R.meta.forEach(x=>m+=`${x[0]}: ${x[1]}\n`);m+='\n';R.stats.forEach(x=>m+=`• ${x[0]}: ${x[1]}\n`);R.blocks.forEach(b=>{m+=`\n*${b.h}*\n`;if(b.head){b.rows.slice(0,25).forEach(r=>m+='- '+r.map(cT).join(' | ')+'\n');if(b.rows.length>25)m+=`... و${b.rows.length-25} صف إضافي (راجع ملف Excel)\n`}if(b.note)m+=b.note+'\n'});return m+'\n🎓 Ms.Samar'}
 function rep(){
  const st=rp.g?sts().filter(s=>s.gid===rp.g):sts(),t=rp.t;
@@ -1671,7 +1671,7 @@ async function pdfMakeLook(R){
  /* الخاتمة والتوقيع */
  ensure(380);y+=10;x.fillStyle=GOLD;x.fillRect(M,y,W-2*M,3);y+=44;
  F(24,700);T('تم إنشاء التقرير بتاريخ '+fd(today(),1),W/2,y,NAVY2,'center');y+=70;
- F(32,500);T('شاكرين لكم حسن تعاونكم ومتابعتكم.',W/2,y,INK2,'center');y+=52;T('وتفضلوا بقبول فائق الاحترام والتقدير.',W/2,y,INK2,'center');y+=62;
+ F(32,500);T('شاكرين لكم على حسن تعاونكم ومتابعتكم.',W/2,y,INK2,'center');y+=52;T('وتفضلوا بقبول فائق الاحترام والتقدير.',W/2,y,INK2,'center');y+=62;
  F(76,400,SER,1);LS('4px');const sw=x.measureText('Ms. Samar').width;x.fillStyle=GOLD;x.fillRect(W/2-sw/2-20,y,sw+40,2);y+=78;T('Ms. Samar',W/2+2,y,NAVY,'center','ltr');LS('0px');
  flush();return window.pdfBuild(jp)}
 async function pdfDlLook(R,name){toast('⏳ جاري تجهيز ملف PDF…','info');try{const b=await pdfMakeLook(R);dl(b,name);toast('✓ تم تنزيل ملف PDF');return true}catch(e){console.error(e);errBox('تعذّر إنشاء ملف PDF','حصلت مشكلة أثناء تجهيز الملف (ممكن الذاكرة قليلة).','جرّب تاني، ولو استمرت استخدم الطباعة وحفظ كـ PDF من نافذة الطباعة.',()=>pdfDlLook(R,name));return false}}
@@ -3441,7 +3441,7 @@ if(typeof op==='function')window.prof=function(id){const r=op.apply(this,argumen
    if(isStu)R.stats=(R.stats||[]).filter(x=>x[0]!=='متوسط الدرجات'&&x[0]!=='الحالة');
    if(isStu&&R.title==='تقرير الطالب الشامل'&&rp&&rp.s&&typeof window.apexRank==='function'){
     const rows=window.apexRank(),me=rows.find(r=>r.s&&r.s.id===rp.s);
-    if(me)R.stats.push(['الترتيب في المجموعة',me.r+' من '+me.n]);
+    if(me)R.stats.push(['المركز',me.r+' من '+me.n]);
    }
    R.blocks=(R.blocks||[]).filter(b=>b.h!=='تطور مستوى الطالب'&&!(isStu&&(b.h==='المتابعات'||(b.head&&b.rows&&b.rows.length===0)))).map(b=>{
     if(isStu&&b.h==='سجل الحضور'&&b.head&&b.rows){

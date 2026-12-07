@@ -1030,9 +1030,6 @@ function nots(){
  sts().forEach(s=>{
   const rs=sRecs(s),ab=rs.filter(x=>x.c==='a'),n=activeAbs(s);
   if(n>=3&&ab.length)add(s,'abs',n>=5?0:1,s.id+'|abs|'+n+'|'+ab[ab.length-1].d,`${s.sex==='f'?'غابت':'غاب'} ${n} حصص (آخر غياب ${fd(ab[ab.length-1].d)})`,n);
-  const g=(s.grades||[]).slice().sort((a,b)=>(a.d||'').localeCompare(b.d||'')),L=g[g.length-1],P=g[g.length-2];
-  if(L){const lp=pct(L.sc,L.max),lk=L.k||L.id||(L.t+L.d).length;
-   if(P&&lp>50){const pp=pct(P.sc,P.max);if(lp-pp<=-10)add(s,'drop',1,s.id+'|drop|'+lk,`انخفض المستوى في ${exFull(L.t)} من ${P.sc}/${P.max} إلى ${L.sc}/${L.max}`,{L,P,pp,lp})}}
   const l5=rs.slice(-5),lc=l5.filter(x=>x.c==='l');
   if(lc.length>=3)add(s,'late',1,s.id+'|late|'+lc.length+'|'+lc[lc.length-1].d,`${s.sex==='f'?'تأخرت':'تأخر'} ${lc.length} مرات في آخر ${l5.length} حصص`,lc.length);
   (s.nlog||[]).filter(x=>x.fl).forEach(x=>add(s,'note',1,s.id+'|note|'+x.id,'ملاحظة تحتاج متابعة: '+(x.t.length>70?x.t.slice(0,70)+'…':x.t),x.t));

@@ -1205,27 +1205,7 @@ function xlsxBlob(R){const sum=[...ctrXl(),[{t:R.title,s:2}],[]];R.meta.forEach(
 
 /* ---------- 5) تقرير أولياء الأمور (زر واحد لكل حصة) ---------- */
 let prK='',prEd=false;
-function parentReport(k){
- const {gr,st,sd}=ginfo(k),rec=sd.rec||{},tm=sd.tm||{},sc=sd.sc||{},ex=sd.ex||{},mx=+ex.max;
- const D='━━━━━━━━━━━━━━',Pp=st.filter(x=>rec[x.id]==='p'),Lt=st.filter(x=>rec[x.id]==='l'),A=st.filter(x=>rec[x.id]==='a'),U=st.filter(x=>!rec[x.id]),att=st.filter(x=>rec[x.id]&&rec[x.id]!=='a');
- const s0=sd.ts?tmin(sd.ts):gStart(gr),en=sd.te?tmin(sd.te):(gr.e24?tmin(gr.e24):null),t12=m=>f12(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));
- let h=`السلام عليكم ورحمة الله وبركاته 🌷\n\nنحيط حضراتكم علمًا بملخص حصة اليوم، متمنين لأبنائنا الطلاب دوام التوفيق والنجاح.\n\n`;
- if(s0!=null)h+=`⏰ الحصة بدأت: ${t12(s0)}\n`;
- if(en!=null)h+=`⏰ وانتهت: ${t12(en)}\n`;
- if(s0!=null&&en!=null&&en>s0)h+='⏱️ مدة الحصة: '+dur(en-s0)+'\n';if(s0!=null||en!=null)h+='\n';
- h+=`${D}\n\n👥 الحضور\n\n`+(att.length?att.map((s,i)=>`${i+1}. ${s.name}`+(rec[s.id]==='l'?' — متأخر'+(tm[s.id]?' '+f12(tm[s.id]):''):'')).join('\n'):'لا يوجد حاضرون');
- h+=`\n\n🚫 الغياب\n\n`+(A.length?A.map((s,i)=>`${i+1}. ${s.name}`).join('\n'):'لا يوجد غياب في هذه الحصة.');
- const has=s=>sc[s.id]!==undefined&&sc[s.id]!=='',got=mx>0?att.filter(has):[];
- h+=`\n\n${D}\n\n📝 درجات امتحان الحصة\n\n`;
- if(got.length){h+=got.map(s=>`${s.name} — ${sc[s.id]}/${mx}`).join('\n');const ms=att.filter(s=>!has(s));if(ms.length)h+=`\n\nبدون درجة: ${ms.map(s=>s.name).join('، ')}`}
- else h+='لا يوجد امتحان في هذه الحصة.';
- h+=`\n\n${D}\n\n📊 ملخص الحصة\n\nإجمالي الطلاب: ${st.length}\nالحضور: ${Pp.length}\nالتأخير: ${Lt.length}\nالغياب: ${A.length}`+(U.length?`\nلم يُسجَّل: ${U.length}`:'')+`\n\n${D}\n\nشكرًا لحضراتكم على المتابعة والاهتمام، ونتمنى لأبنائنا الطلاب مزيدًا من التقدم والنجاح. 🤍`;
- return h}
-function prOpen(k){prK=k;prEd=false;prShow(parentReport(k))}
-function prShow(t){t=waSig(t);openM(`<div class=row><h3 style="flex:1;margin:0">📢 تقرير أولياء الأمور</h3><button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:6px 0">معاينة التقرير — تقدر تعدّل النص قبل الإرسال.</p><textarea id=prt class=prt oninput="prEd=true">${esc(t)}</textarea><div class=row style="margin-top:6px"><button class=g onclick="prRegen()">🔄 تحديث من بيانات الحصة</button></div><div class=ng style="margin-top:10px"><button class=g onclick="prCopy()">📋 نسخ التقرير</button><button class=s onclick="prSend()">📤 إرسال إلى جروب أولياء الأمور</button><button class=g style="grid-column:1/-1" onclick="prPdf()">📄 تنزيل التقرير PDF</button></div><p class=mut style="font-size:12px">هيفتح واتساب وتختار جروب أولياء الأمور من القائمة. لا تُرسل أي رسائل فردية من هذا الزر.</p>`)}
-async function prRegen(){if(prEd&&!await ask('هيتم استبدال تعديلاتك بالتقرير المحدّث. متأكد؟'))return;$('#prt').value=waSig(parentReport(prK));prEd=false}
-async function prCopy(){const el=$('#prt');try{await navigator.clipboard.writeText(waSig(el.value))}catch(e){el.select();try{document.execCommand('copy')}catch(_){}}toast('✓ تم نسخ التقرير')}
-async function prSend(){const v=$('#prt').value;if(encodeURIComponent(v).length>7000){await prCopy();return alert('التقرير طويل، فتم نسخه. افتح جروب أولياء الأمور في واتساب والصقه.')}openWa('',v)}
+
 
 
 setTheme((()=>{try{return localStorage.getItem('ctheme')}catch(e){return null}})()||'light');
@@ -1366,7 +1346,6 @@ window.ctrXl=function(){const r=[];if(cn())r.push([{t:'المركز',s:2},cn()])
 window.applyBrand=function(){const h=$('#brand');if(h)h.innerHTML='🎓 '+esc(cn()||'Ms.Samar')+(subLine()?'<small>'+esc(subLine())+'</small>':'');document.title=cn()?cn()+' · Ms.Samar':'Ms.Samar'};
 const _tools=window.tools;window.tools=function(){return _tools()};
 const _rText=window.rText;window.rText=function(R){return ctrHdr()+_rText(R)};
-const _pr=window.parentReport;window.parentReport=function(k){return ctrHdr()+_pr(k)};
 const _rep=window.report;window.report=function(k){return ctrHdr()+_rep(k)};
 
 /* ---------- الإشعارات (Toast) ---------- */
@@ -1679,9 +1658,7 @@ async function sprMake(D){const sv={t:rp.t,s:rp.s,g:rp.g,f:rp.f,e:rp.e,on:rp.on}
  if(!R||R.err)throw new Error(R&&R.err||'no report');return pdfMakeLook(R)}
 
 window.rpPdf=function(){if(!rpR)return;pdfDlLook(rpR,'report-'+rp.t+'-'+today()+'.pdf')};
-window.prPdf=function(){const ta=$('#prt');if(!ta)return;let v=ta.value;const h=ctrHdr();if(h&&v.startsWith(h))v=v.slice(h.length);const {gr,dt,sd}=ginfo(prK);
-  const meta=[['المجموعة',gr.name||''],['التاريخ',dt]];if(sd.ts||sd.te)meta.push(['وقت الحصة',(sd.ts?f12(sd.ts):'—')+' ← '+(sd.te?f12(sd.te):'—')]);
-  pdfDl({title:'تقرير الحصة لأولياء الأمور',meta,stats:[],blocks:[{h:'',note:v}]},'parents-report-'+(gr.name||'group').replace(/\s+/g,'-')+'-'+today()+'.pdf')};
+
 
 
 /* =====================================================================
@@ -1718,25 +1695,7 @@ const nm=a=>a.map(s=>s.name).join('، ');
    1) تقرير أولياء الأمور — الترتيب: ترحيب ← وقت وبداية ونهاية ومدة ← الحاضرون
       ← المتأخرون بوقت الوصول ← الغائبون ← درجات كل طالب ← ختام
    ===================================================================== */
-window.parentReport=function(k){
- const {gr,st,dt,sd}=ginfo(k),rec=sd.rec||{},tm=sd.tm||{},sc=sd.sc||{},ex=sd.ex||{},mx=+ex.max;
- const P=st.filter(x=>rec[x.id]==='p'),Lt=st.filter(x=>rec[x.id]==='l'),A=st.filter(x=>rec[x.id]==='a');
- const gs0=gStart(gr),s0=sd.ts?tmin(sd.ts):gs0,en=sd.te?tmin(sd.te):(gr.e24?tmin(gr.e24):null);
- const ref=gs0!=null?gs0:s0;
- let h=`السلام عليكم ورحمة الله وبركاته 🌷\n\nأهلًا بحضراتكم أولياء أمورنا الكرام${cn()?'، من أسرة '+cn():''} 🤍\nيسعدنا أن نوافيكم بتفاصيل حصة ${gr.name?'مجموعة «'+gr.name+'» ':''}يوم ${dt}.\n\n`;
- if(s0!=null)h+=`⏰ بداية الحصة: ${mmT(s0)}\n`;
- if(en!=null)h+=`🏁 نهاية الحصة: ${mmT(en)}\n`;
- if(s0!=null&&en!=null&&en>s0)h+=`⌛ مدة الحصة: ${dur(en-s0)}\n`;
- h+=`\n✅ الحاضرون (${P.length})\n`+(P.length?P.map(s=>`• ${s.name}`).join('\n'):'لا يوجد');
- h+=`\n\n⏰ المتأخرون (${Lt.length})\n`+(Lt.length?Lt.map(s=>{
-   const t=tm[s.id],m=t&&ref!=null?tmin(t)-ref:0;
-   return `• ${s.name} — `+(t?`وصل الساعة ${f12(t)}`+(m>0?` (متأخر ${dur(m)})`:''):'وقت الوصول غير مسجّل')}).join('\n'):'لا يوجد متأخرون 👏');
- h+=`\n\n❌ الغائبون (${A.length})\n`+(A.length?A.map(s=>`• ${s.name}`).join('\n'):'لا يوجد غياب 🌟');
- const got=mx>0?st.filter(s=>rec[s.id]&&rec[s.id]!=='a'&&sc[s.id]!==undefined&&sc[s.id]!==''):[];
- h+=`\n\n📝 درجات الطلاب`+(mx>0?` (الدرجة النهائية ${mx})`:'')+`\n`;
- h+=got.length?got.map(s=>`• ${s.name}: ${sc[s.id]}/${mx}`).join('\n'):(mx>0?'لم تُرصد الدرجات بعد.':'لا يوجد امتحان في هذه الحصة.');
- h+=`\n\nشكرًا لحضراتكم على متابعتكم واهتمامكم الدائم، ونسأل الله لأبنائنا دوام التوفيق والنجاح 🤍`+(tn()?`\n\nأ/ ${tn()}`:'');
- return h};
+
 
 /* =====================================================================
    2) تقرير المعلم — بالعامية وبدون نسب مئوية
@@ -1960,14 +1919,7 @@ function pGen(D){
   عدد_الحضور:D.att.length,قائمة_الحضور:att.join('\n')||'لا يوجد',عدد_الغياب:D.A.length,قائمة_الغياب:ab.join('\n')||'لا يوجد غياب 🌟',
   الدرجة_النهائية:D.mx||'',الدرجة_النهائية_نص:D.mx>0?` (الدرجة النهائية ${D.mx})`:'',
   درجات_الامتحان:gr.join('\n')||(D.mx>0?'لم تُرصد الدرجات بعد.':'لا يوجد امتحان في هذه الحصة.'),توقيع_المعلم:D.tn?'أ/ '+D.tn:''}))}
-window.parentReport=function(k){
- const {gr,st,dt,sd}=ginfo(k),rec=sd.rec||{},tm=sd.tm||{},sc=sd.sc||{},mx=+(sd.ex||{}).max||0;
- const gs0=gStart(gr),s0=sd.ts?tmin(sd.ts):gs0,en=sd.te?tmin(sd.te):(gr.e24?tmin(gr.e24):null),ref=gs0!=null?gs0:s0;
- const tl=[];if(s0!=null)tl.push('⏰ بداية الحصة: '+mmT(s0));if(en!=null)tl.push('🏁 نهاية الحصة: '+mmT(en));if(s0!=null&&en!=null&&en>s0)tl.push('⌛ مدة الحصة: '+dur(en-s0));
- return pGen({cn:cn(),tn:tn(),gn:gr.name,dt,times:tl.join('\n'),mx,
-  att:st.filter(x=>rec[x.id]==='p'||rec[x.id]==='l').map(s=>{const l=rec[s.id]==='l',t=tm[s.id],m=l&&t&&ref!=null?tmin(t)-ref:0;return {n:s.name,late:l,t:t?f12(t):'',m,md:m>0?dur(m):''}}),
-  A:st.filter(x=>rec[x.id]==='a').map(s=>({n:s.name})),
-  got:mx>0?st.filter(s=>rec[s.id]&&rec[s.id]!=='a'&&sc[s.id]!==undefined&&sc[s.id]!=='').map(s=>({n:s.name,sc:sc[s.id],s:rec[s.id]==='l'?'متأخر':'حاضر'})):[]})};
+
 
 /* رسالة ولي الأمر الفردية (التقرير الشامل) */
 function indVars(s){const o=sx(s),t=stt(s),tot=t.p+t.l+t.a,rate=tot?Math.round((t.p+t.l)/tot*100):null,g=(s.grades||[]).slice().sort((a,b)=>(a.d||'').localeCompare(b.d||'')),av=t.av,ab=absences(s.id);
@@ -2223,12 +2175,12 @@ window.endSesGo=function(k){const a=($('#est1')||{}).value||'',b=($('#est2')||{}
 let hubK='',hubTab='pdf',hubEd={};
 window.prOpen=function(k,tab){prK=k;prEd=false;if(hubK!==k)hubEd={};hubK=k;if(tab)hubTab=tab;hubShow()};
 window.hubGo=function(t){hubTab=t;hubShow()};
-window.hubInp=function(el){hubEd[hubK+'|'+hubTab]=el.value;if(hubTab==='full')prEd=true};
-window.hubReset=async function(){if(hubEd[hubK+'|'+hubTab]!==undefined&&!await ask('هيتم استبدال تعديلاتك بالنص المحدّث من بيانات الحصة. متأكد؟'))return;delete hubEd[hubK+'|'+hubTab];prEd=false;hubShow()};
+window.hubInp=function(el){hubEd[hubK+'|'+hubTab]=el.value;};
+window.hubReset=async function(){if(hubEd[hubK+'|'+hubTab]!==undefined&&!await ask('هيتم استبدال تعديلاتك بالنص المحدّث من بيانات الحصة. متأكد؟'))return;delete hubEd[hubK+'|'+hubTab];hubShow()};
 function hubShow(){
  const k=hubK,t=hubTab,ek=k+'|'+t;
  const tabs=[['weak','⚠️ المقصرين'],['pdf','📄 PDF الحصة']];
- const gen=t==='att'?grpAttText(k):t==='ex'?grpExText(k):t==='weak'?grpWeakText(k):t==='pdf'?'':parentReport(k);
+ const gen=t==='att'?grpAttText(k):t==='ex'?grpExText(k):t==='weak'?grpWeakText(k):t==='pdf'?'':'';
  const txt=hubEd[ek]!==undefined?waSig(hubEd[ek]):waSig(gen);
  let b='';
  if(t==='pdf')b=pdfPane(k);
@@ -2236,14 +2188,14 @@ function hubShow(){
  else{
   const empty=(t==='att'&&!attNames15(k).length)||(t==='weak'&&!weakList(k).length);
   b=`<p class=mut style="margin:6px 0">${t==='att'?'قائمة الحاضرين فقط (الحاضر والمتأخر). ':t==='ex'?'الدرجات مرتبة من الأعلى إلى الأقل. ':t==='weak'?'الطلاب اللي عليهم تقصير فعلي في هذه الحصة فقط. ':'معاينة التقرير الكامل. '}تقدر تعدّل النص قبل الإرسال.</p>
-  <textarea id=${t==='full'?'prt':'hubt'} class=prt style="height:${t==='full'?'44vh':'40vh'}" oninput="hubInp(this)">${esc(txt)}</textarea>
+  <textarea id=hubt class=prt style="height:40vh" oninput="hubInp(this)">${esc(txt)}</textarea>
   <div class=row style="margin-top:6px"><button type=button class=g onclick="hubReset()">🔄 تحديث من بيانات الحصة</button></div>
-  <div class=ng style="margin-top:10px"><button type=button class=g onclick="hubCopy()">📋 نسخ التقرير</button><button type=button class=s ${empty?'disabled':''} onclick="hubWa()">📲 إرسال واتساب</button>${t==='full'?`<button type=button class=g style="grid-column:1/-1" onclick="prPdf()">📄 تنزيل التقرير PDF</button>`:''}</div>
+  <div class=ng style="margin-top:10px"><button type=button class=g onclick="hubCopy()">📋 نسخ التقرير</button><button type=button class=s ${empty?'disabled':''} onclick="hubWa()">📲 إرسال واتساب</button></div>
   <p class=mut style="font-size:12px">يفتح واتساب وتختار جروب أولياء الأمور من القائمة.</p>`}
  openM(`<div class=row><h3 style="flex:1;margin:0">📢 تقارير أولياء الأمور</h3><button type=button class=g onclick=closeM()>✕</button></div><div class=tpt>${tabs.map(([x,l])=>`<button type=button class="${x===t?'on':'g'}" onclick="hubGo('${x}')">${l}</button>`).join('')}</div>`+b)}
-const hubVal=()=>{const e=document.getElementById(hubTab==='full'?'prt':'hubt');return e?e.value:''};
+const hubVal=()=>{const e=document.getElementById('hubt');return e?e.value:''};
 window.hubCopy=async function(){const v=waSig(hubVal());if(!v)return;let ok=false;try{await navigator.clipboard.writeText(v);ok=true}catch(e){}
- if(!ok){const e=document.getElementById(hubTab==='full'?'prt':'hubt');if(e){e.select();try{ok=document.execCommand('copy')}catch(_){}}}
+ if(!ok){const e=document.getElementById('hubt');if(e){e.select();try{ok=document.execCommand('copy')}catch(_){}}}
  toast(ok?'✓ تم نسخ التقرير':'⚠️ تعذّر النسخ — اضغط مطوّلاً على النص وانسخه يدوياً','warn')};
 window.hubWa=async function(){const v=hubVal();if(!v.trim())return;
  if(encodeURIComponent(v).length>7000){await hubCopy();return alert('التقرير طويل، فتم نسخه. افتح جروب أولياء الأمور في واتساب والصقه.')}

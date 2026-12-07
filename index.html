@@ -2561,14 +2561,12 @@ function sprDraw(){const s=S(sprS.id);
  <div class=tpt>${[['w','أسبوعي'],['m','شهري'],['c','فترة مخصصة']].map(([k,l])=>`<button type=button id=spm_${k} class="${sprS.mode===k?'on':'g'}" onclick="sprMode('${k}')">${l}</button>`).join('')}</div>
  <div class=lgf style="margin-top:8px"><div><label>من تاريخ</label><input type=date id=sprF value="${sprS.from}" onchange="sprDt()"></div><div><label>إلى تاريخ</label><input type=date id=sprT value="${sprS.to}" onchange="sprDt()"></div></div>
  <div id=sprP></div>
- <label style="margin-top:10px">نص رسالة واتساب (قابل للتعديل)</label><textarea id=sprX class=prt style="height:24vh"></textarea>
- <div class=ng style="margin-top:10px"><button type=button class=s onclick="sprWa()">📲 إرسال واتساب (نص)</button><button type=button onclick="sprPdfGo()">📄 إنشاء وإرسال PDF</button><button type=button class=g style="grid-column:1/-1" onclick="sprPdfShare()">📤 مشاركة الملف مباشرة (اختيار المحادثة بنفسك)</button></div>
+ <div class=ng style="margin-top:10px"><button type=button onclick="sprPdfGo()">📄 إنشاء وإرسال PDF</button><button type=button class=g style="grid-column:1/-1" onclick="sprPdfShare()">📤 مشاركة الملف مباشرة (اختيار المحادثة بنفسك)</button></div>
  <p class=mut style="font-size:12px">${s.gphone?'الإرسال لرقم ولي الأمر المسجّل: '+esc(s.gphone):'⚠️ لا يوجد رقم ولي أمر مسجّل — ستختار المحادثة بنفسك.'} · يفتح واتساب ويحتاج تأكيد الإرسال منك.</p>`);
  sprRef()}
 function sprRef(){sprNorm();const D=sprData(sprS.id,sprS.from,sprS.to),p=$('#sprP'),x=$('#sprX');if(p)p.innerHTML=sprPrev(D);if(x)x.value=sprText(D);const f=$('#sprF'),t=$('#sprT');if(f)f.value=sprS.from;if(t)t.value=sprS.to;['w','m','c'].forEach(k=>{const b=$('#spm_'+k);if(b)b.className=sprS.mode===k?'on':'g'})}
 window.sprMode=function(m){const t=today();sprS.mode=m;if(m==='w'){sprS.from=addD(t,-6);sprS.to=t}else if(m==='m'){sprS.from=addD(t,-29);sprS.to=t}sprRef()};
 window.sprDt=function(){const f=$('#sprF').value,t=$('#sprT').value;if(f)sprS.from=f;if(t)sprS.to=t;sprS.mode='c';sprRef()};
-window.sprWa=function(){const s=S(sprS.id),x=$('#sprX');if(!s||!x||!x.value.trim())return;openWa(s.gphone||'',x.value)};
 let sprIntro='';const sprIntroFor=s=>{const g=(db.groups||[]).find(x=>x.id===s.gid);return 'السلام عليكم\nتقرير شامل لأداء '+(s.sex==='f'?'الطالبة':'الطالب')+' في مادة '+(typeof subjOf==='function'?subjOf(g):'العلوم المتكاملة')+' آخر شهر👇🏻'};
 window.sprPdfGo=async function(){const s=S(sprS.id);if(!s)return;sprIntro=sprIntroFor(s);sprNorm();const D=sprData(sprS.id,sprS.from,sprS.to);
  let w=null;try{w=window.open('','_blank')}catch(e){}

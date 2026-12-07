@@ -734,7 +734,9 @@ function trend(s){const g=s.grades||[];if(g.length<2)return '';const a=pct(g[g.l
 function phoneWa(p){p=String(p).replace(/\D/g,'');if(p.startsWith('0'))p='20'+p.slice(1);return p}
 function stt(s){const c={p:0,a:0,l:0};for(const k in db.att){const v=db.att[k].rec[s.id];if(v)c[v]++}return {...c,av:avg(s)}}
 function srows(s){return Object.keys(db.att).filter(k=>k.startsWith(s.gid+'|')).sort().reverse().map(k=>{const a=db.att[k],se=db.sessions.find(x=>x.k===k)||{};return {k,d:a.d,c:a.rec[s.id],tm:(a.tm||{})[s.id],topic:se.topic,g:(s.grades||[]).find(x=>x.k===k)}})}
-function openWa(num,m){const u=(num?'https://wa.me/'+phoneWa(num):'https://wa.me/')+'?text='+encodeURIComponent(m);let w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w)openM(`<h3>📲 واتساب</h3><a class=btn style="display:block;background:#16a34a;text-decoration:none;margin-bottom:8px;text-align:center" href="${u}" target=_blank>فتح واتساب وإرسال الرسالة</a><button class=g style="width:100%" onclick=closeM()>إغلاق</button>`)}
+/* v43: توقيع Ms.Samar بولد في كل رسائل الواتساب (ومفيش أي اسم طالب بولد) */
+function waSig(t){if(!t||typeof t!=='string')return t;return t.replace(/(^|[^*])Ms\.Samar(?!\*)/g,'$1*Ms.Samar*')}
+function openWa(num,m){m=waSig(m);const u=(num?'https://wa.me/'+phoneWa(num):'https://wa.me/')+'?text='+encodeURIComponent(m);let w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w)openM(`<h3>📲 واتساب</h3><a class=btn style="display:block;background:#16a34a;text-decoration:none;margin-bottom:8px;text-align:center" href="${u}" target=_blank>فتح واتساب وإرسال الرسالة</a><button class=g style="width:100%" onclick=closeM()>إغلاق</button>`)}
 const lvl=p=>p>=85?'🟢':'🟡';
 const lvT=p=>p>=85?'ممتاز':p>50?'جيد':'مقبول';
 function repAll(id){const s=S(id),o=sx(s);if(!s.gphone)return alert('لا يوجد رقم ولي أمر');
@@ -891,7 +893,7 @@ function honor(){
  return `<div class=hbx><div class=hhd><div class=ht><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="vertical-align:-4px"><path d="M6 2h12v2h3v3c0 2.4-1.8 4.4-4.1 4.9A6 6 0 0 1 13 15.9V18h4v2H7v-2h4v-2.1a6 6 0 0 1-3.9-4C4.8 11.4 3 9.4 3 7V4h3V2zm-1 5c0 1.2.8 2.2 2 2.6A10 10 0 0 1 6 7H5zm14 0h-1a10 10 0 0 1-1 2.6c1.2-.4 2-1.4 2-2.6z"/></svg> لوحة الشرف</div><div class=hs>${esc(g.name)}</div></div><div class=hchips>${chips}</div><div class=hstats><div><b>${n}</b><span>طالب</span></div><div><b>${avg}</b><span>متوسط المجموعة</span></div><div><b>${L[0].sc}</b><span>أعلى نتيجة</span></div></div><div class=podium>${pod}</div>${aw?`<div class=hawd>${aw}</div>`:''}${rest?`<div class=hlist>${rest}</div>`:''}${more}<div class=hact><button onclick="honShare()"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-2px"><path d="M9 2h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V3a1 1 0 0 1 1-1zm0 4H6v14h12V6h-3v1H9V6z"/></svg> نسخ أول ٣ للمشاركة</button><button onclick="certPrint(${JSON.stringify(ids).replace(/"/g,"'")})"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-2px"><path d="M12 3 1 8l11 5 9-4.1V15h2V8L12 3zm-6 9.7V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.3l-6 2.7-6-2.7z"/></svg> شهادات أول ٣</button></div><p class=hnote>الترتيب جوه المجموعة لوحدها، حسب الحضور والدرجات والواجبات، وهو نفس الترتيب اللي بيشوفه الطالب وولي الأمر.</p></div>`;
 }
 window.honShare=function(){const rows=(window.apexRank?window.apexRank():[]).filter(r=>r.s.gid===window.__hg).sort((a,b)=>b.sc-a.sc).slice(0,3);const g=(db.groups||[]).find(x=>x.id===window.__hg)||{};
- const t='🏆 لوحة الشرف - '+(g.name||'')+'\n\n'+rows.map((r,i)=>['🥇','🥈','🥉'][i]+' '+r.s.name).join('\n')+'\n\nمبروك للمتميزين ❤\nMs.Samar';
+ const t='🏆 لوحة الشرف - '+(g.name||'')+'\n\n'+rows.map((r,i)=>['🥇','🥈','🥉'][i]+' '+r.s.name).join('\n')+'\n\nمبروك للمتميزين ❤\n*Ms.Samar*';
  try{navigator.clipboard.writeText(t).then(()=>alert('اتنسخ، الصقه في الجروب'),()=>askText('انسخ النص',t))}catch(e){askText('انسخ النص',t)}};
 
 function tools(){
@@ -1169,7 +1171,7 @@ addEventListener('afterprint',()=>document.body.classList.remove('pr-rep'));
 function rpPdf(){openM(`<h3>💾 حفظ كملف PDF</h3><p>هتفتح شاشة الطباعة — اختار منها <b>حفظ بتنسيق PDF / Save as PDF</b> (على الآيفون: زر المشاركة ثم Save to Files).</p><div class=row><button onclick="closeM();rpPrint()">متابعة</button><button class=g onclick=closeM()>إلغاء</button></div>`)}
 function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function rpXlsx(){if(!rpR)return;try{dl(xlsxBlob(rpR),'report-'+rp.t+'-'+today()+'.xlsx')}catch(e){errBox('تعذّر إنشاء ملف Excel','حصلت مشكلة أثناء تجهيز الملف.','جرّب تاني. لو استمرت، استخدم زر PDF أو الطباعة.',rpXlsx)}}
-async function rpShare(){if(!rpR)return;const tx=rText(rpR);try{if(navigator.share){await navigator.share({title:rpR.title,text:tx});return}}catch(e){if(e&&e.name==='AbortError')return}openWa('',tx)}
+async function rpShare(){if(!rpR)return;const tx=waSig(rText(rpR));try{if(navigator.share){await navigator.share({title:rpR.title,text:tx});return}}catch(e){if(e&&e.name==='AbortError')return}openWa('',tx)}
 
 /* --- مولّد Excel (.xlsx) بدون أي مكتبة خارجية --- */
 const xe=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -1952,9 +1954,11 @@ const tget=k=>TPL_DEF[k];
 /* تقرير أولياء الأمور: المتأخرون مدموجون مع الحضور */
 function pGen(D){
  const sv=(o,s)=>({اسم_الطالب:o.n,حالة_الحضور:s,درجة_الامتحان:o.sc??'',الدرجة_النهائية:D.mx||'',وقت_التأخير:o.md||'',وقت_الحضور:o.t||''});
- const att=D.att.map(o=>o.late?(o.t&&o.m>0?fillT(tget('prL'),sv(o,'متأخر')):o.t?`• ${o.n} - حضر الساعة ${o.t}`:`• ${o.n} - متأخر (وقت الوصول غير مسجّل)`):fillT(tget('prP'),sv(o,'حاضر')));
- const ab=D.A.map(o=>fillT(tget('prP'),sv(o,'غائب')));
- const gr=D.got.map(o=>fillT(tget('prG'),sv(o,o.s)));
+ const G=D.got.map(o=>+o.sc).filter(v=>!isNaN(v));
+ const gAvg=G.length?Math.round(G.reduce((a,b)=>a+b,0)/G.length*10)/10:0;
+ const att=D.att.length?['• عدد الحاضرين: '+D.att.length]:[];
+ const ab=D.A.length?['• عدد الغياب: '+D.A.length]:[];
+ const gr=D.got.length?['• عدد الطلاب اللي رصدت لهم درجة: '+D.got.length,'• أعلى درجة: '+Math.max(...G),'• أقل درجة: '+Math.min(...G),'• متوسط الدرجات: '+gAvg]:[];
  return tidy(fillT(tget('pr'),{من_أسرة:D.cn?'، من أسرة '+D.cn:'',مجموعة_نص:D.gn?'مجموعة «'+D.gn+'» ':'',اسم_المجموعة:D.gn,اسم_المركز:D.cn||'',اسم_المعلم:D.tn||'',التاريخ:D.dt,بيانات_الحصة:D.times,
   عدد_الحضور:D.att.length,قائمة_الحضور:att.join('\n')||'لا يوجد',عدد_الغياب:D.A.length,قائمة_الغياب:ab.join('\n')||'لا يوجد غياب 🌟',
   الدرجة_النهائية:D.mx||'',الدرجة_النهائية_نص:D.mx>0?` (الدرجة النهائية ${D.mx})`:'',
@@ -2199,17 +2203,18 @@ window.aqFu=function(id){const s=S(id);if(!s)return;
 
 /* ---------- 11 + 12) تقارير الجروب ---------- */
 function attNames15(k){const {st,sd}=ginfo(k),rec=sd.rec||{};return st.filter(s=>rec[s.id]==='p'||rec[s.id]==='l').map(s=>s.name)}
-window.grpAttText=function(k){return 'أسماء الحاضرين\n'+attNames15(k).join('\n')};
+window.grpAttText=function(k){const n=attNames15(k).length;return 'عدد الحاضرين: '+n};
 function exMax15(k){return +((ginfo(k).sd.ex||{}).max)||0}
 window.grpExText=function(k){
  const {st,sd}=ginfo(k),rec=sd.rec||{},sc=sd.sc||{},mx=exMax15(k);
- const L=st.filter(s=>rec[s.id]&&rec[s.id]!=='a'&&sc[s.id]!==undefined&&sc[s.id]!=='').map(s=>({n:s.name,v:+sc[s.id]})).filter(x=>!isNaN(x.v)).sort((a,b)=>b.v-a.v||a.n.localeCompare(b.n,'ar'));
- return `درجات امتحان إنهارده الامتحان من ${mx}\n`+L.map(x=>`${x.n}: ${x.v}`).join('\n')+`\n\nنشكر لكم حسن متابعتكم وتعاونكم، ونسأل الله لأبنائنا دوام التوفيق والنجاح 🤍`};
+ const V=st.filter(s=>rec[s.id]&&rec[s.id]!=='a'&&sc[s.id]!==undefined&&sc[s.id]!=='').map(s=>+sc[s.id]).filter(v=>!isNaN(v));
+ const avg=V.length?Math.round(V.reduce((a,b)=>a+b,0)/V.length*10)/10:0;
+ return `درجات امتحان إنهارده الامتحان من ${mx}\n`+(V.length?`عدد الطلاب اللي رصدت لهم درجة: ${V.length}\nأعلى درجة: ${Math.max(...V)}\nأقل درجة: ${Math.min(...V)}\nمتوسط الدرجات: ${avg}`:'لا توجد درجات مرصودة')+`\n\nنشكر لكم حسن متابعتكم وتعاونكم، ونسأل الله لأبنائنا دوام التوفيق والنجاح 🤍`};
 window.grpCard=function(k){return `<div class=card style="padding:12px 16px!important;border-radius:18px"><div class=row><b style=flex:1>📢 تقارير جروب أولياء الأمور</b></div><div class=ng style="margin-top:8px"><button type=button class=g onclick="prOpen('${k}','weak')">⚠️ المقصرين</button><button type=button class=g onclick="prOpen('${k}','pdf')">📄 PDF الحصة</button><button type=button class=g onclick="endSesWa('${k}')">🏁 نهاية الحصة</button></div></div>`};
 /* ---------- v40: زر نهاية الحصة — رسالة جروب أولياء الأمور ---------- */
 function sesTimes(k){const gr=db.groups.find(g=>g.id===String(k).split('|')[0])||{},sd=db.att[k]||{},ok=t=>/^\d{1,2}:\d{2}$/.test(String(t||''));
  const s=ok(sd.ts)?sd.ts:(ok(gr.t24)?gr.t24:null),e=ok(sd.te)?sd.te:(ok(gr.e24)?gr.e24:null);return {s,e,gr}}
-const endMsgTxt=(s,e)=>`الحصه بدأت | ${s?f12(s):'—'}\nوخلصت | ${e?f12(e):'—'}\nشاكرين لكم على حُسن المتابعه\nMs.Samar`;
+const endMsgTxt=(s,e)=>`الحصه بدأت | ${s?f12(s):'—'}\nوخلصت | ${e?f12(e):'—'}\nشاكرين لكم على حُسن المتابعه\n*Ms.Samar*`;
 window.endSesWa=function(k){const {s,e}=sesTimes(k);
  if(s&&e)return openWa('',endMsgTxt(s,e));
  openM(`<h3>🏁 نهاية الحصة</h3><p class=mut style="margin:6px 0">حدّد وقت بداية الحصة ونهايتها عشان الرسالة تطلع صح.</p><div class=fg><div><label>وقت البداية</label><input id=est1 type=time value="${s||''}"></div><div><label>وقت النهاية</label><input id=est2 type=time value="${e||''}"></div></div><div class=ng style="margin-top:10px"><button type=button class=s onclick="endSesGo('${k}')">📲 فتح واتساب</button><button type=button class=g onclick=closeM()>إلغاء</button></div>`)};
@@ -2630,7 +2635,7 @@ window.sprPdfShare=async function(){const s=S(sprS.id);if(!s)return;sprIntro=spr
  let blob;try{blob=await sprMake(D)}catch(e){console.error(e);return errBox('تعذّر إنشاء ملف PDF','حصلت مشكلة أثناء تجهيز التقرير.','جرّب تاني، ولو استمرت قلّل الفترة المختارة.',()=>sprPdfShare())}
  const fn='تقرير-'+s.name.replace(/\s+/g,'-')+'-'+sprS.from+'_'+sprS.to+'.pdf';
  try{const file=new File([blob],fn,{type:'application/pdf'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:(s.sex==='f'?'تقرير متابعة الطالبة':'تقرير متابعة الطالب'),text:sprIntro});toast('اختر واتساب ثم ولي أمر '+s.name+(s.gphone?' ('+s.gphone+')':'')+' وأكّد الإرسال');return}}
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:(s.sex==='f'?'تقرير متابعة الطالبة':'تقرير متابعة الطالب'),text:waSig(sprIntro)});toast('اختر واتساب ثم ولي أمر '+s.name+(s.gphone?' ('+s.gphone+')':'')+' وأكّد الإرسال');return}}
  catch(e){if(e&&e.name==='AbortError')return}
  dl(blob,fn);
  openM(`<h3>📄 تم حفظ ملف التقرير على جهازك</h3><p>لم يُرسل الملف بعد. افتح واتساب ثم أرفق ملف PDF من التنزيلات وأرسله لولي الأمر.</p><div class=row><button type=button class=s onclick="openWa(S('${s.id}').gphone||'',sprIntro);closeM()">📲 فتح واتساب</button><button type=button class=g onclick=closeM()>إغلاق</button></div>`)};
@@ -2638,7 +2643,7 @@ window.sprPdfShare=async function(){const s=S(sprS.id);if(!s)return;sprIntro=spr
 /* =====================================================================
    v20) رسائل جديدة (غياب / تقرير شامل) · المقصرون · PDF الحصة · تحسين شكل البروفايل
    ===================================================================== */
-absMsg=function(s){const f=s.sex==='f';return `ولي الأمر الفاضل\n\nنود إحاطتكم علماً بغياب ${f?'الطالبة':'الطالب'}/*${s.name}* عن حصة اليوم، برجاء التواصل مع الميس للأهمية القصوى، ونرجو منكم الاهتمام بانتظام${f?'ها':'ه'} في الحضور\n\nشكراً لحضراتكم على حسن تعاونكم\nMs.Samar`};
+absMsg=function(s){const f=s.sex==='f';return `ولي الأمر الفاضل\n\nنود إحاطتكم علماً بغياب ${f?'الطالبة':'الطالب'}/*${s.name}* عن حصة اليوم، برجاء التواصل مع الميس للأهمية القصوى، ونرجو منكم الاهتمام بانتظام${f?'ها':'ه'} في الحضور\n\nشكراً لحضراتكم على حسن تعاونكم\n*Ms.Samar*`};
 
 /* ---------- رسالة التقرير الشامل ---------- */
 const hs20=n=>n===1?'حصة واحدة':n===2?'حصتين':n>=3&&n<=10?n+' حصص':n+' حصة';
@@ -2713,7 +2718,7 @@ const hwSl=(r,id,s)=>{const it=hwIt(r,id),h=(r.hws||{})[id];
 function weakList(k){const r=sesRec(k),rec=r.rec||{},L=[];
  Object.keys(rec).forEach(id=>{const s=S(id);if(!s||!(rec[id]==='p'||rec[id]==='l'))return;const w=hwSl(r,id,s);if(w)L.push({s,why:[w]})});
  return L}
-window.grpWeakText=function(k){const L=weakList(k);return 'الطلبة المُقصرين\n\n'+(L.length?L.map(x=>`- ${x.s.name} — ${x.why.join('، ')}.`).join('\n'):'لا يوجد طلاب مقصرون في هذه الحصة.')};
+window.grpWeakText=function(k){const L=weakList(k);return 'الطلبة المُقصرين\n\n'+(L.length?'عدد الطلاب المقصرين: '+L.length:'لا يوجد طلاب مقصرون في هذه الحصة.')};
 
 /* ---------- تقرير PDF للحصة ---------- */
 function sesPdfRows(k){const r=sesRec(k),rec=r.rec||{},mx=+(r.ex||{}).max||0;
@@ -2793,7 +2798,7 @@ function pdfPane(k){const rows=sesPdfRows(k);
 function pfEnh(id){const s=S(id),mc=$('#mc');if(!s||!mc)return;const hd=mc.querySelector('.phd');if(!hd||hd.dataset.e)return;hd.dataset.e='1';
  const row=hd.firstElementChild,av=document.createElement('div');av.className='pav';av.textContent=(s.name||'?').trim().charAt(0);row.insertBefore(av,row.firstChild);
  const q=document.createElement('div');q.className='pqa';
- q.innerHTML=(s.gphone?`<a href="tel:${esc(s.gphone)}">📞 ولي الأمر</a><a href="https://wa.me/${phoneWa(s.gphone)}" target=_blank>💬 واتساب ولي الأمر</a>`:'')+(s.phone?`<a href="tel:${esc(s.phone)}">📱 الطالب</a>`:'');
+ q.innerHTML=(s.gphone?`<a href="tel:${esc(s.gphone)}">📞 ولي الأمر</a><a href="https://wa.me/${phoneWa(s.gphone)}" target=_blank>💬 واتساب ولي الأمر</a>`:'')+(s.phone?`<a href="tel:${esc(s.phone)}">📱 الطالب</a>`:'')+`<button type=button class=g onclick="rankWa('${s.id}')">🏅 رسالة الترتيب</button>`;
  if(q.innerHTML)hd.appendChild(q);
  const s4=mc.querySelector('.s4'),ng=s4&&s4.nextElementSibling;
  const kv=[...mc.querySelectorAll('.ps')].find(p=>{const h=p.querySelector('h4');return h&&h.textContent.includes('البيانات الأساسية')});
@@ -3188,6 +3193,15 @@ const rankScore=su=>{su=su||{};const c=[];const ok=x=>x!=null&&isFinite(x);
  if(c.length<2)return null;let w=0,s=0;c.forEach(([x,y])=>{w+=x;s+=x*y});return Math.round(s/w*10)/10};
 window.apexRank=function(){const rows=(db.students||[]).filter(s=>s.id&&s.name&&!archOf(s)).map(s=>{const v=viewOf(s);return{s,v,sc:rankScore(v.summary)}}).filter(x=>x.sc!=null);
  rows.forEach(x=>{const g=rows.filter(y=>y.s.gid===x.s.gid);x.r=1+g.filter(y=>y.sc>x.sc).length;x.n=g.length});rows.sort((a,b)=>b.sc-a.sc);return rows};
+/* ---------- v42: رسالة ترتيب الطالب لولي الأمر ---------- */
+function rankMsg(s,me){const f=s.sex==='f';
+ return `ولي الأمر الفاضل\n\nنحيطكم علماً بأن ${f?'ابنتكم':'ابنكم'} ${f?'مركزها':'مركزه'} ${me.r} من ${me.n} داخل مجموعة ${gname(s.gid)}.\n\nشاكرين لكم على حسن تعاونكم\n*Ms.Samar*`}
+window.rankWa=function(id){const s=S(id);if(!s)return;
+ if(!s.gphone)return alert('لا يوجد رقم ولي أمر لهذا الطالب');
+ let rows=[];try{rows=window.apexRank?window.apexRank():[]}catch(e){}
+ const me=rows.find(r=>r.s&&r.s.id===id);
+ if(!me||!me.n)return alert('مفيش ترتيب للطالب ده لسه — محتاج درجات الأول عشان يتحسب مركزه.');
+ openWa(s.gphone,rankMsg(s,me))};
 function payload(){const all=(db.students||[]).filter(s=>s.id&&s.name);
  const students=all.map(s=>({id:s.id,phone:s.gphone||'',hold:notViewable(s)?1:0,arch:archOf(s)?1:0,sch:schOf(s),view:viewOf(s)}));
  const t={students:students.length,sessions:0,grades:0,homework:0,notes:0};students.forEach(x=>{t.sessions+=x.view.sessions.length;t.grades+=x.view.grades.length;t.homework+=x.view.homework.length;t.notes+=x.view.notes.length});
@@ -3247,7 +3261,7 @@ window.parentSendCode=async function(id){const s=(db.students||[]).find(x=>x.id=
  const code=genCode();try{const r=await api('/admin/code','POST',{id,code});if(!r.j.ok||!r.j.changed)return msg('❌ الطالب مش مرفوع على السيرفر (اعمل رفع الأول)');
   const cd=pcodes();cd[id]={ph:s.gphone,t:Date.now()};LS('pcodes',JSON.stringify(cd));
   const base=(location.origin+location.pathname).replace(/index\.html$/,'').replace(/\/$/,'')+'/parent/';
-  openWa(s.gphone,'السلام عليكم، ده لينك صفحة متابعة '+s.name+' على Ms.Samar:\n'+base+'#c='+code+'\nافتحه من موبايلك مرة واحدة بس، وبعدها الصفحة هتفتح لوحدها على موبايلك. من فضلك متبعتهوش لأي حد، وهو صالح 14 يوم.');
+  openWa(s.gphone,'السلام عليكم، ده لينك صفحة متابعة '+(s.sex==='f'?'ابنتكم':'ابنكم')+' على *Ms.Samar*:\n'+base+'#c='+code+'\nافتحه من موبايلك مرة واحدة بس، وبعدها الصفحة هتفتح لوحدها على موبايلك. من فضلك متبعتهوش لأي حد، وهو صالح 14 يوم.');
   setTimeout(()=>pRefresh(true),1500)}catch(e){msg('❌ مفيش اتصال بالسيرفر')}};
 window.parentReset=async function(id){if(!await ask('هتتمسح كل الأجهزة المربوطة بالطالب ده، وهتحتاج تبعت كود جديد. متأكد؟'))return;try{const r=await api('/admin/reset','POST',{id});if(r.j.ok){const cf=pconf();delete cf[id];LS('pconf',JSON.stringify(cf));pRefresh(true);msg('✅ اتمسحت الأجهزة. ابعت كود جديد.')}}catch(e){msg('❌ مفيش اتصال بالسيرفر')}};
 function msg(t){const m=document.getElementById('parmsg');if(m)m.textContent=t}
@@ -3311,7 +3325,7 @@ function asksPushOnUI(){const sup='serviceWorker' in navigator&&'PushManager' in
  return LS('tpush')==='1'?'<div class=row style="margin-top:8px"><span class=mut style="flex:1;font-size:12px">✅ إشعار التابلت شغال (بيوصل حتى لو البرنامج مقفول)</span><button class=g onclick="asksPushOff()">إيقاف</button></div>':'<button style="width:100%;margin-top:8px" onclick="asksPushOn()">🔔 فعّل إشعار الأسئلة على التابلت</button>'}
 window.openAsks=function(){asksPoll();openM(`<div class=row><h3 style="flex:1;margin:0">💬 أسئلة أولياء الأمور والطلاب</h3><button class=g onclick=closeM()>✕</button></div><div id=askl style="margin-top:8px"></div><div id=askp>${asksPushOnUI()}</div><p id=askpm class=mut style="font-size:12px;min-height:16px"></p>`);asksRender()};
 window.asksDone=async function(id){try{const r=await api('/admin/ask-done','POST',{ids:[id]});if(r.j&&r.j.ok){LS('asks',JSON.stringify(asksL().filter(x=>x.id!==id)));asksBadge();asksRender()}else toast('❌ ما اتمسحتش، جرّب تاني')}catch(e){toast('❌ مفيش اتصال بالسيرفر')}};
-window.asksWa=function(sid){const s=S(sid);if(s&&s.gphone)openWa(s.gphone,'السلام عليكم، بخصوص رسالتكم عن '+s.name+'..')};
+window.asksWa=function(sid){const s=S(sid);if(s&&s.gphone)openWa(s.gphone,'السلام عليكم، بخصوص رسالتكم عن '+(s.sex==='f'?'ابنتكم':'ابنكم')+'..')};
 async function asksPushReg(silent){const m=document.getElementById('askpm');const say=t=>{if(m&&!silent)m.textContent=t};
  try{const sup='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;if(!sup)return say('المتصفح مش بيدعم الإشعارات');
   if(Notification.permission!=='granted'){if(silent)return;const pm=await Notification.requestPermission();if(pm!=='granted')return say('لازم توافق على الإذن عشان الإشعار يشتغل.')}

@@ -734,7 +734,8 @@ function trend(s){const g=s.grades||[];if(g.length<2)return '';const a=pct(g[g.l
 function phoneWa(p){p=String(p).replace(/\D/g,'');if(p.startsWith('0'))p='20'+p.slice(1);return p}
 function stt(s){const c={p:0,a:0,l:0};for(const k in db.att){const v=db.att[k].rec[s.id];if(v)c[v]++}return {...c,av:avg(s)}}
 function srows(s){return Object.keys(db.att).filter(k=>k.startsWith(s.gid+'|')).sort().reverse().map(k=>{const a=db.att[k],se=db.sessions.find(x=>x.k===k)||{};return {k,d:a.d,c:a.rec[s.id],tm:(a.tm||{})[s.id],topic:se.topic,g:(s.grades||[]).find(x=>x.k===k)}})}
-function openWa(num,m){const u=(num?'https://wa.me/'+phoneWa(num):'https://wa.me/')+'?text='+encodeURIComponent(m);let w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w)openM(`<h3>📲 واتساب</h3><a class=btn style="display:block;background:#16a34a;text-decoration:none;margin-bottom:8px;text-align:center" href="${u}" target=_blank>فتح واتساب وإرسال الرسالة</a><button class=g style="width:100%" onclick=closeM()>إغلاق</button>`)}
+function waSig(t){if(!t||typeof t!=='string')return t;return t.split('*').join('').replace(/\u0001([^\u0001]*)\u0001/g,'*$1*').replace(/Ms\.\s*Samar/g,'*Ms.Samar*')}
+function openWa(num,m){m=waSig(m);const u=(num?'https://wa.me/'+phoneWa(num):'https://wa.me/')+'?text='+encodeURIComponent(m);let w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w)openM(`<h3>📲 واتساب</h3><a class=btn style="display:block;background:#16a34a;text-decoration:none;margin-bottom:8px;text-align:center" href="${u}" target=_blank>فتح واتساب وإرسال الرسالة</a><button class=g style="width:100%" onclick=closeM()>إغلاق</button>`)}
 const lvl=p=>p>=85?'🟢':'🟡';
 const lvT=p=>p>=85?'ممتاز':p>50?'جيد':'مقبول';
 function repAll(id){const s=S(id),o=sx(s);if(!s.gphone)return alert('لا يوجد رقم ولي أمر');
@@ -1169,7 +1170,7 @@ addEventListener('afterprint',()=>document.body.classList.remove('pr-rep'));
 function rpPdf(){openM(`<h3>💾 حفظ كملف PDF</h3><p>هتفتح شاشة الطباعة — اختار منها <b>حفظ بتنسيق PDF / Save as PDF</b> (على الآيفون: زر المشاركة ثم Save to Files).</p><div class=row><button onclick="closeM();rpPrint()">متابعة</button><button class=g onclick=closeM()>إلغاء</button></div>`)}
 function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function rpXlsx(){if(!rpR)return;try{dl(xlsxBlob(rpR),'report-'+rp.t+'-'+today()+'.xlsx')}catch(e){errBox('تعذّر إنشاء ملف Excel','حصلت مشكلة أثناء تجهيز الملف.','جرّب تاني. لو استمرت، استخدم زر PDF أو الطباعة.',rpXlsx)}}
-async function rpShare(){if(!rpR)return;const tx=rText(rpR);try{if(navigator.share){await navigator.share({title:rpR.title,text:tx});return}}catch(e){if(e&&e.name==='AbortError')return}openWa('',tx)}
+async function rpShare(){if(!rpR)return;const tx=waSig(rText(rpR));try{if(navigator.share){await navigator.share({title:rpR.title,text:tx});return}}catch(e){if(e&&e.name==='AbortError')return}openWa('',tx)}
 
 /* --- مولّد Excel (.xlsx) بدون أي مكتبة خارجية --- */
 const xe=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -1221,9 +1222,9 @@ function parentReport(k){
  h+=`\n\n${D}\n\n📊 ملخص الحصة\n\nإجمالي الطلاب: ${st.length}\nالحضور: ${Pp.length}\nالتأخير: ${Lt.length}\nالغياب: ${A.length}`+(U.length?`\nلم يُسجَّل: ${U.length}`:'')+`\n\n${D}\n\nشكرًا لحضراتكم على المتابعة والاهتمام، ونتمنى لأبنائنا الطلاب مزيدًا من التقدم والنجاح. 🤍`;
  return h}
 function prOpen(k){prK=k;prEd=false;prShow(parentReport(k))}
-function prShow(t){openM(`<div class=row><h3 style="flex:1;margin:0">📢 تقرير أولياء الأمور</h3><button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:6px 0">معاينة التقرير — تقدر تعدّل النص قبل الإرسال.</p><textarea id=prt class=prt oninput="prEd=true">${esc(t)}</textarea><div class=row style="margin-top:6px"><button class=g onclick="prRegen()">🔄 تحديث من بيانات الحصة</button></div><div class=ng style="margin-top:10px"><button class=g onclick="prCopy()">📋 نسخ التقرير</button><button class=s onclick="prSend()">📤 إرسال إلى جروب أولياء الأمور</button><button class=g style="grid-column:1/-1" onclick="prPdf()">📄 تنزيل التقرير PDF</button></div><p class=mut style="font-size:12px">هيفتح واتساب وتختار جروب أولياء الأمور من القائمة. لا تُرسل أي رسائل فردية من هذا الزر.</p>`)}
-async function prRegen(){if(prEd&&!await ask('هيتم استبدال تعديلاتك بالتقرير المحدّث. متأكد؟'))return;$('#prt').value=parentReport(prK);prEd=false}
-async function prCopy(){const el=$('#prt');try{await navigator.clipboard.writeText(el.value)}catch(e){el.select();try{document.execCommand('copy')}catch(_){}}toast('✓ تم نسخ التقرير')}
+function prShow(t){t=waSig(t);openM(`<div class=row><h3 style="flex:1;margin:0">📢 تقرير أولياء الأمور</h3><button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:6px 0">معاينة التقرير — تقدر تعدّل النص قبل الإرسال.</p><textarea id=prt class=prt oninput="prEd=true">${esc(t)}</textarea><div class=row style="margin-top:6px"><button class=g onclick="prRegen()">🔄 تحديث من بيانات الحصة</button></div><div class=ng style="margin-top:10px"><button class=g onclick="prCopy()">📋 نسخ التقرير</button><button class=s onclick="prSend()">📤 إرسال إلى جروب أولياء الأمور</button><button class=g style="grid-column:1/-1" onclick="prPdf()">📄 تنزيل التقرير PDF</button></div><p class=mut style="font-size:12px">هيفتح واتساب وتختار جروب أولياء الأمور من القائمة. لا تُرسل أي رسائل فردية من هذا الزر.</p>`)}
+async function prRegen(){if(prEd&&!await ask('هيتم استبدال تعديلاتك بالتقرير المحدّث. متأكد؟'))return;$('#prt').value=waSig(parentReport(prK));prEd=false}
+async function prCopy(){const el=$('#prt');try{await navigator.clipboard.writeText(waSig(el.value))}catch(e){el.select();try{document.execCommand('copy')}catch(_){}}toast('✓ تم نسخ التقرير')}
 async function prSend(){const v=$('#prt').value;if(encodeURIComponent(v).length>7000){await prCopy();return alert('التقرير طويل، فتم نسخه. افتح جروب أولياء الأمور في واتساب والصقه.')}openWa('',v)}
 
 
@@ -1765,7 +1766,7 @@ window.report=function(k){
   if(miss.length)m+=`⚪ لسه ما اتحطش درجة: ${nm(miss)}\n`;
  }else m+='مفيش امتحان النهارده\n';
  m+=`\n📚 الواجب المنزلي: ${se.hw&&se.hw.trim()?se.hw.trim():'مفيش'}\n🗒️ ملاحظات: ${se.note&&se.note.trim()?se.note.trim():'مفيش'}`;
- return m};
+ return waSig(m)};
 
 /* ---------- حفظ الحصة + معاينة تقرير المعلم ---------- */
 window.endSes=function(){closeM();const k=cg+'|'+cd,d=getD(k),m=+d.ex.max,oa=db.att[k]||{},os=db.sessions.find(x=>x.k===k)||{};
@@ -1779,7 +1780,7 @@ window.endSes=function(){closeM();const k=cg+'|'+cd,d=getD(k),m=+d.ex.max,oa=db.
 window.trShow=function(k){
  openM(`<div class=row><h3 style="flex:1;margin:0">✅ تم حفظ الحصة</h3><button class=g onclick="trDone()">✕</button></div><p class=mut style="margin:6px 0">ده تقرير المعلم — راجعه أو عدّل فيه قبل الإرسال.</p><textarea id=trt class=prt>${esc(report(k))}</textarea><div class=ng style="margin-top:10px"><button class=g onclick="trCopy()">📋 نسخ التقرير</button><button class=s onclick="trSend()">📲 إرسال لرقمي على واتساب</button><button class=g style="grid-column:1/-1" onclick="prOpen('${k}')">📢 تقرير أولياء الأمور</button></div><button class=g style="width:100%;margin-top:8px" onclick="trDone()">تم</button>`)};
 window.trDone=function(){closeM();cg='';render()};
-window.trCopy=async function(){const el=$('#trt');try{await navigator.clipboard.writeText(el.value)}catch(e){el.select();try{document.execCommand('copy')}catch(_){}}toast('✓ تم نسخ التقرير')};
+window.trCopy=async function(){const el=$('#trt');try{await navigator.clipboard.writeText(waSig(el.value))}catch(e){el.select();try{document.execCommand('copy')}catch(_){}}toast('✓ تم نسخ التقرير')};
 window.trSend=async function(){const v=$('#trt').value;if(encodeURIComponent(v).length>7000){await trCopy();return alert('التقرير طويل، فتم نسخه. افتح واتساب والصقه.')}openWa(RN(),v)};
 
 /* =====================================================================
@@ -2228,7 +2229,7 @@ function hubShow(){
  const k=hubK,t=hubTab,ek=k+'|'+t;
  const tabs=[['weak','⚠️ المقصرين'],['pdf','📄 PDF الحصة']];
  const gen=t==='att'?grpAttText(k):t==='ex'?grpExText(k):t==='weak'?grpWeakText(k):t==='pdf'?'':parentReport(k);
- const txt=hubEd[ek]!==undefined?hubEd[ek]:gen;
+ const txt=hubEd[ek]!==undefined?waSig(hubEd[ek]):waSig(gen);
  let b='';
  if(t==='pdf')b=pdfPane(k);
  else if(t==='ex'&&!exMax15(k))b=`<div class=card style="margin:10px 0"><p class=mut style="margin:0">لم تُحدَّد الدرجة النهائية لامتحان هذه الحصة. افتح الحصة وأدخل <b>الدرجة النهائية</b> ثم درجات الطلاب ليظهر هذا التقرير.</p></div>`;
@@ -2241,7 +2242,7 @@ function hubShow(){
   <p class=mut style="font-size:12px">يفتح واتساب وتختار جروب أولياء الأمور من القائمة.</p>`}
  openM(`<div class=row><h3 style="flex:1;margin:0">📢 تقارير أولياء الأمور</h3><button type=button class=g onclick=closeM()>✕</button></div><div class=tpt>${tabs.map(([x,l])=>`<button type=button class="${x===t?'on':'g'}" onclick="hubGo('${x}')">${l}</button>`).join('')}</div>`+b)}
 const hubVal=()=>{const e=document.getElementById(hubTab==='full'?'prt':'hubt');return e?e.value:''};
-window.hubCopy=async function(){const v=hubVal();if(!v)return;let ok=false;try{await navigator.clipboard.writeText(v);ok=true}catch(e){}
+window.hubCopy=async function(){const v=waSig(hubVal());if(!v)return;let ok=false;try{await navigator.clipboard.writeText(v);ok=true}catch(e){}
  if(!ok){const e=document.getElementById(hubTab==='full'?'prt':'hubt');if(e){e.select();try{ok=document.execCommand('copy')}catch(_){}}}
  toast(ok?'✓ تم نسخ التقرير':'⚠️ تعذّر النسخ — اضغط مطوّلاً على النص وانسخه يدوياً','warn')};
 window.hubWa=async function(){const v=hubVal();if(!v.trim())return;
@@ -2630,7 +2631,7 @@ window.sprPdfShare=async function(){const s=S(sprS.id);if(!s)return;sprIntro=spr
  let blob;try{blob=await sprMake(D)}catch(e){console.error(e);return errBox('تعذّر إنشاء ملف PDF','حصلت مشكلة أثناء تجهيز التقرير.','جرّب تاني، ولو استمرت قلّل الفترة المختارة.',()=>sprPdfShare())}
  const fn='تقرير-'+s.name.replace(/\s+/g,'-')+'-'+sprS.from+'_'+sprS.to+'.pdf';
  try{const file=new File([blob],fn,{type:'application/pdf'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:(s.sex==='f'?'تقرير متابعة الطالبة':'تقرير متابعة الطالب'),text:sprIntro});toast('اختر واتساب ثم ولي أمر '+s.name+(s.gphone?' ('+s.gphone+')':'')+' وأكّد الإرسال');return}}
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:(s.sex==='f'?'تقرير متابعة الطالبة':'تقرير متابعة الطالب'),text:waSig(sprIntro)});toast('اختر واتساب ثم ولي أمر '+s.name+(s.gphone?' ('+s.gphone+')':'')+' وأكّد الإرسال');return}}
  catch(e){if(e&&e.name==='AbortError')return}
  dl(blob,fn);
  openM(`<h3>📄 تم حفظ ملف التقرير على جهازك</h3><p>لم يُرسل الملف بعد. افتح واتساب ثم أرفق ملف PDF من التنزيلات وأرسله لولي الأمر.</p><div class=row><button type=button class=s onclick="openWa(S('${s.id}').gphone||'',sprIntro);closeM()">📲 فتح واتساب</button><button type=button class=g onclick=closeM()>إغلاق</button></div>`)};
@@ -2638,7 +2639,7 @@ window.sprPdfShare=async function(){const s=S(sprS.id);if(!s)return;sprIntro=spr
 /* =====================================================================
    v20) رسائل جديدة (غياب / تقرير شامل) · المقصرون · PDF الحصة · تحسين شكل البروفايل
    ===================================================================== */
-absMsg=function(s){const f=s.sex==='f';return `ولي الأمر الفاضل\n\nنود إحاطتكم علماً بغياب ${f?'الطالبة':'الطالب'}/*${s.name}* عن حصة اليوم، برجاء التواصل مع الميس للأهمية القصوى، ونرجو منكم الاهتمام بانتظام${f?'ها':'ه'} في الحضور\n\nشكراً لحضراتكم على حسن تعاونكم\nMs.Samar`};
+absMsg=function(s){const f=s.sex==='f';return `ولي الأمر الفاضل\n\nنود إحاطتكم علماً بغياب ${f?'الطالبة':'الطالب'}/*\u0001${s.name}\u0001 عن حصة اليوم، برجاء التواصل مع الميس للأهمية القصوى، ونرجو منكم الاهتمام بانتظام${f?'ها':'ه'} في الحضور\n\nشكراً لحضراتكم على حسن تعاونكم\nMs.Samar`};
 
 /* ---------- رسالة التقرير الشامل ---------- */
 const hs20=n=>n===1?'حصة واحدة':n===2?'حصتين':n>=3&&n<=10?n+' حصص':n+' حصة';

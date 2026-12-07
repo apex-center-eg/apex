@@ -1029,7 +1029,7 @@ function nots(){
  const from=dsLocal(Date.now()-14*DM);
  sts().forEach(s=>{
   const rs=sRecs(s),ab=rs.filter(x=>x.c==='a'),n=activeAbs(s);
-  if(n>=2&&ab.length)add(s,'abs',0,s.id+'|abs|'+n+'|'+ab[ab.length-1].d,`${s.sex==='f'?'غابت':'غاب'} ${n} حصص (آخر غياب ${fd(ab[ab.length-1].d)})`,n);
+  if(n>=2&&ab.length)add(s,'abs',0,s.id+'|abs|'+n+'|'+ab[ab.length-1].d,`${s.sex==='f'?'غابت':'غاب'} ${n===2?'حصتين':(n<=10?n+' حصص':n+' حصة')} (آخر غياب ${fd(ab[ab.length-1].d)})`,n);
   const l5=rs.slice(-5),lc=l5.filter(x=>x.c==='l');
   if(lc.length>=3)add(s,'late',1,s.id+'|late|'+lc.length+'|'+lc[lc.length-1].d,`${s.sex==='f'?'تأخرت':'تأخر'} ${lc.length} مرات في آخر ${l5.length} حصص`,lc.length);
   (s.nlog||[]).filter(x=>x.fl).forEach(x=>add(s,'note',1,s.id+'|note|'+x.id,'ملاحظة تحتاج متابعة: '+(x.t.length>70?x.t.slice(0,70)+'…':x.t),x.t));
@@ -1149,7 +1149,7 @@ function rHtml(R){return `<div class=rp-wrap><div class="rp-bar np"><button clas
  <div class=rp-paper><div class=rp-hd><div class=rp-brand>Ms. Samar</div>${ctrSub()}<h2>${esc(R.title)}</h2><div class=rp-meta>${R.meta.map(m=>`<span><b>${esc(m[0])}:</b> ${esc(m[1])}</span>`).join('')}</div></div>
  ${R.stats.length?`<div class=rp-stats>${R.stats.map(x=>`<div><b${x[2]?` style="color:${x[2]}"`:''}>${esc(x[1])}</b>${esc(x[0])}</div>`).join('')}</div>`:''}
  ${R.blocks.map(b=>`<h3>${esc(b.h)}</h3>`+(b.head?`<div class=tw><table class=rp-t><tr>${b.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${b.rows.length?b.rows.map(r=>`<tr>${r.map(cH).join('')}</tr>`).join(''):`<tr><td colspan=${b.head.length} style="text-align:center;color:#6b7280">لا توجد بيانات</td></tr>`}</table></div>`:'')+(b.chips?`<div class=rp-chips>${b.chips.length?b.chips.map(t=>`<span class="ch ch-${b.ck}">${esc(t)}</span>`).join(''):`<span class=rp-none>${esc(b.empty)}</span>`}</div>`:'')+(b.note?`<p class=rp-n>${esc(b.note)}</p>`:'')).join('')}
- <div class=rp-ft>تم إنشاء التقرير بتاريخ ${esc(fd(today(),1))}</div><div class=rp-close><div class=rp-cl>شاكرين لكم على حسن تعاونكم ومتابعتكم.<br>وتفضلوا بقبول فائق الاحترام والتقدير.</div><div class=rp-sg>Ms. Samar</div></div></div></div>`}
+ <div class=rp-ft>تم إنشاء التقرير بتاريخ ${esc(fd(today(),1))}</div><div class=rp-close><div class=rp-cl>شاكرين لكم على حسن تعاونكم.<br>وتفضلوا بقبول فائق الاحترام والتقدير.</div><div class=rp-sg>Ms. Samar</div></div></div></div>`}
 function rText(R){let m=`📑 *${R.title}*\n`;R.meta.forEach(x=>m+=`${x[0]}: ${x[1]}\n`);m+='\n';R.stats.forEach(x=>m+=`• ${x[0]}: ${x[1]}\n`);R.blocks.forEach(b=>{m+=`\n*${b.h}*\n`;if(b.head){b.rows.slice(0,25).forEach(r=>m+='- '+r.map(cT).join(' | ')+'\n');if(b.rows.length>25)m+=`... و${b.rows.length-25} صف إضافي (راجع ملف Excel)\n`}if(b.note)m+=b.note+'\n'});return m+'\n🎓 Ms.Samar'}
 function rep(){
  const st=rp.g?sts().filter(s=>s.gid===rp.g):sts(),t=rp.t;
@@ -1668,7 +1668,7 @@ async function pdfMakeLook(R){
  /* الخاتمة والتوقيع */
  ensure(380);y+=10;x.fillStyle=GOLD;x.fillRect(M,y,W-2*M,3);y+=44;
  F(24,700);T('تم إنشاء التقرير بتاريخ '+fd(today(),1),W/2,y,NAVY2,'center');y+=70;
- F(32,500);T('شاكرين لكم على حسن تعاونكم ومتابعتكم.',W/2,y,INK2,'center');y+=52;T('وتفضلوا بقبول فائق الاحترام والتقدير.',W/2,y,INK2,'center');y+=62;
+ F(32,500);T('شاكرين لكم على حسن تعاونكم.',W/2,y,INK2,'center');y+=52;T('وتفضلوا بقبول فائق الاحترام والتقدير.',W/2,y,INK2,'center');y+=62;
  F(76,400,SER,1);LS('4px');const sw=x.measureText('Ms. Samar').width;x.fillStyle=GOLD;x.fillRect(W/2-sw/2-20,y,sw+40,2);y+=78;T('Ms. Samar',W/2+2,y,NAVY,'center','ltr');LS('0px');
  flush();return window.pdfBuild(jp)}
 async function pdfDlLook(R,name){toast('⏳ جاري تجهيز ملف PDF…','info');try{const b=await pdfMakeLook(R);dl(b,name);toast('✓ تم تنزيل ملف PDF');return true}catch(e){console.error(e);errBox('تعذّر إنشاء ملف PDF','حصلت مشكلة أثناء تجهيز الملف (ممكن الذاكرة قليلة).','جرّب تاني، ولو استمرت استخدم الطباعة وحفظ كـ PDF من نافذة الطباعة.',()=>pdfDlLook(R,name));return false}}
@@ -2205,7 +2205,19 @@ window.grpExText=function(k){
  const {st,sd}=ginfo(k),rec=sd.rec||{},sc=sd.sc||{},mx=exMax15(k);
  const L=st.filter(s=>rec[s.id]&&rec[s.id]!=='a'&&sc[s.id]!==undefined&&sc[s.id]!=='').map(s=>({n:s.name,v:+sc[s.id]})).filter(x=>!isNaN(x.v)).sort((a,b)=>b.v-a.v||a.n.localeCompare(b.n,'ar'));
  return `درجات امتحان إنهارده الامتحان من ${mx}\n`+L.map(x=>`${x.n}: ${x.v}`).join('\n')+`\n\nنشكر لكم حسن متابعتكم وتعاونكم، ونسأل الله لأبنائنا دوام التوفيق والنجاح 🤍`};
-window.grpCard=function(k){return `<div class=card style="padding:12px 16px!important;border-radius:18px"><div class=row><b style=flex:1>📢 تقارير جروب أولياء الأمور</b></div><div class=ng style="margin-top:8px"><button type=button class=g onclick="prOpen('${k}','weak')">⚠️ المقصرين</button><button type=button class=g onclick="prOpen('${k}','pdf')">📄 PDF الحصة</button></div></div>`};
+window.grpCard=function(k){return `<div class=card style="padding:12px 16px!important;border-radius:18px"><div class=row><b style=flex:1>📢 تقارير جروب أولياء الأمور</b></div><div class=ng style="margin-top:8px"><button type=button class=g onclick="prOpen('${k}','weak')">⚠️ المقصرين</button><button type=button class=g onclick="prOpen('${k}','pdf')">📄 PDF الحصة</button><button type=button class=s style="grid-column:1/-1" onclick="endSesWa('${k}')">🏁 نهاية الحصة</button></div></div>`};
+/* ---------- v40: زر نهاية الحصة — رسالة جروب أولياء الأمور ---------- */
+function sesTimes(k){const gr=db.groups.find(g=>g.id===String(k).split('|')[0])||{},sd=db.att[k]||{},ok=t=>/^\d{1,2}:\d{2}$/.test(String(t||''));
+ const s=ok(sd.ts)?sd.ts:(ok(gr.t24)?gr.t24:null),e=ok(sd.te)?sd.te:(ok(gr.e24)?gr.e24:null);return {s,e,gr}}
+const endMsgTxt=(s,e)=>`الحصه بدأت | ${s?f12(s):'—'}\nوخلصت | ${e?f12(e):'—'}\nشاكرين لكم على حُسن المتابعه\nMs.Samar`;
+window.endSesWa=function(k){const {s,e}=sesTimes(k);
+ if(s&&e)return openWa('',endMsgTxt(s,e));
+ openM(`<h3>🏁 نهاية الحصة</h3><p class=mut style="margin:6px 0">حدّد وقت بداية الحصة ونهايتها عشان الرسالة تطلع صح.</p><div class=fg><div><label>وقت البداية</label><input id=est1 type=time value="${s||''}"></div><div><label>وقت النهاية</label><input id=est2 type=time value="${e||''}"></div></div><div class=ng style="margin-top:10px"><button type=button class=s onclick="endSesGo('${k}')">📲 فتح واتساب</button><button type=button class=g onclick=closeM()>إلغاء</button></div>`)};
+window.endSesGo=function(k){const a=($('#est1')||{}).value||'',b=($('#est2')||{}).value||'';
+ if(!/^\d{1,2}:\d{2}$/.test(a)||!/^\d{1,2}:\d{2}$/.test(b))return alert('اكتب وقت البداية ووقت النهاية');
+ const A=a.padStart(5,'0'),B=b.padStart(5,'0'),r=db.att[k];
+ if(r){r.ts=A;r.te=B}else{const gr=db.groups.find(g=>g.id===String(k).split('|')[0]);if(gr){gr.t24=A;gr.e24=B}}
+ save();closeM();openWa('',endMsgTxt(A,B))};
 
 let hubK='',hubTab='pdf',hubEd={};
 window.prOpen=function(k,tab){prK=k;prEd=false;if(hubK!==k)hubEd={};hubK=k;if(tab)hubTab=tab;hubShow()};
@@ -2390,7 +2402,7 @@ window.lgEditCancel=async function(k){if(!await ask('إلغاء التعديل؟
 const lgProt=k=>{const [g,dd]=k.split('|'),r=sesRec(k),c=sesCnt(r);
  return `<div class=ahd><div class=row><button type=button class=bk onclick="cg='';render()">→</button><b style=flex:1>${esc(gname(g))}</b><span class=tag>${fd(dd)}</span></div></div>
  <div class=card><div class="note okk">🔒 هذه الحصة محفوظة ومحمية من التعديل غير المقصود.</div><div class=mini style="margin-top:10px"><div><b style="color:#16a34a">${c.p}</b>حاضر</div><div><b style="color:#d97706">${c.l}</b>متأخر</div><div><b style="color:#e5484d">${c.a}</b>غائب</div></div>
- <div class=ng><button type=button onclick="lgOpen('${k}')">👁️ عرض التفاصيل</button><button type=button class=g onclick="postRep('${k}')">📋 تقريري</button><button type=button class=g onclick="prOpen('${k}')">📢 تقارير الجروب</button><button type=button class=g onclick="lgEditAsk('${k}')">✏️ تعديل الحصة</button></div></div>`};
+ <div class=ng><button type=button onclick="lgOpen('${k}')">👁️ عرض التفاصيل</button><button type=button class=g onclick="postRep('${k}')">📋 تقريري</button><button type=button class=g onclick="prOpen('${k}')">📢 تقارير الجروب</button><button type=button class=g onclick="lgEditAsk('${k}')">✏️ تعديل الحصة</button><button type=button class=s style="grid-column:1/-1" onclick="endSesWa('${k}')">🏁 نهاية الحصة</button></div></div>`};
 const lgBanner=k=>`<div class="note warn" style="margin-bottom:10px"><b>✏️ وضع التعديل</b> — التغييرات لا تُحفظ إلا بعد الضغط على «حفظ التعديلات».<div class=row style="margin-top:8px"><button type=button class=s onclick="endAsk()">💾 حفظ التعديلات</button><button type=button class=g onclick="lgEditCancel('${k}')">✖ إلغاء والعودة</button></div></div>`;
 const _att17=window.att;
 window.att=function(){if(cg){const k=cg+'|'+cd;if(db.att[k]){if(lgEditK!==k)return lgProt(k);return lgBanner(k)+_att17()}}return _att17()};

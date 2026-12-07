@@ -3195,7 +3195,7 @@ window.apexRank=function(){const rows=(db.students||[]).filter(s=>s.id&&s.name&&
  rows.forEach(x=>{const g=rows.filter(y=>y.s.gid===x.s.gid);x.r=1+g.filter(y=>y.sc>x.sc).length;x.n=g.length});rows.sort((a,b)=>b.sc-a.sc);return rows};
 /* ---------- v42: رسالة ترتيب الطالب لولي الأمر ---------- */
 function rankMsg(s,me){const f=s.sex==='f';
- return `ولي الأمر الفاضل\n\nنحيطكم علماً بأن ${f?'ابنتكم':'ابنكم'} ${f?'مركزها':'مركزه'} ${me.r} من ${me.n} داخل مجموعة ${gname(s.gid)}.\n\nشاكرين لكم على حسن تعاونكم\n*Ms.Samar*`}
+ return `ولي الأمر الفاضل\n\nنحيطكم علماً بأن ${f?'الطالبة':'الطالب'} *${s.name}* ${f?'مركزها':'مركزه'} ${me.r} من ${me.n} داخل مجموعة ${gname(s.gid)}.\n\nشاكرين لكم على حسن تعاونكم\n*Ms.Samar*`}
 window.rankWa=function(id){const s=S(id);if(!s)return;
  if(!s.gphone)return alert('لا يوجد رقم ولي أمر لهذا الطالب');
  let rows=[];try{rows=window.apexRank?window.apexRank():[]}catch(e){}

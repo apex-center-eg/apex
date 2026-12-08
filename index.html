@@ -3163,6 +3163,23 @@ window.asksPoll=asksPoll;asksMount();setTimeout(asksPoll,4000);setInterval(asksP
  const code=m[1],sv=srv();if(!sv||key())return;const raw=crypto.getRandomValues(new Uint8Array(32)),k=hex(raw);
  try{const r=await fetch(sv+'/admin/claim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,key:k})});const j=await r.json().catch(()=>({}));if(j.ok){LS('pkey',k);setTimeout(()=>{try{toast('✅ الجهاز اتفعّل')}catch(e){}},500)}else setTimeout(()=>{try{toast('❌ اللينك منتهي أو اتستخدم')}catch(e){}},500)}catch(e){}})();
 const _t=window.tools;window.tools=function(){return _t()+parentCard()};
+
+/* v66) مساحة التخزين + نسخة تلقائية قبل الامتلاء */
+const stoLs=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+window.stoB=s=>{let n=0;try{for(let i=0;i<s.length;i++)n+=s.charCodeAt(i)<128?1:2}catch(e){}return n};
+window.stoInfo=function(){const used=stoB(stoLs('cdb')||'')+stoB(stoLs('cdb_prev')||'')+stoB(stoLs('csnaps')||''),cap=5242880;
+ return {used,cap,pct:Math.min(100,Math.round(used/cap*100))}};
+window.stoMb=n=>{const v=n/1048576;return v<0.1?Math.max(1,Math.round(n/1024))+' كيلو':v.toFixed(1).replace('.0','')+' ميجا'};
+window.stoDt=t=>{try{return new Date(t).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
+window.stoCard=function(){const i=stoInfo(),le=db._lastExp,warn=i.pct>=70;
+ return `<div class=card id=stc><h3 class=hd>💾 مساحة التخزين · ${i.pct}%</h3>
+ <div class="note ${warn?'warn':'okk'}">${i.pct>=90?'🔴 المساحة على وشك تمتلئ. صدّري نسخة حالاً.':warn?'⚠️ المساحة بتزيد. الأفضل تصدّري نسخة.':'✅ المساحة مريحة.'}<br><small>مستخدم ${stoMb(i.used)} من حوالي ${stoMb(i.cap)} (${i.pct}%).</small></div>
+ <div style="height:10px;background:#eceff5;border-radius:6px;overflow:hidden;margin:10px 0"><div style="height:100%;width:${i.pct}%;background:${warn?'#e2674a':'#3aa76d'}"></div></div>
+ <p class=mut style="font-size:12px;margin:0 0 10px">آخر تصدير لملف: ${le?stoDt(le):'لسه معملتش تصدير'}. لو المساحة وصلت 70% البرنامج بينزّل نسخة لوحده كل أسبوع.</p>
+ <div class=row><button class=g onclick=bk()>⬇️ تصدير نسخة الآن</button></div></div>`};
+window.stoAuto=function(){try{if(window._stoBz||!db.students.length)return;if(stoInfo().pct<70)return;if(Date.now()-(db._lastExp||0)<6048e5)return;window._stoBz=1;bk();toast('⚠️ المساحة بتزيد — نزّلنا نسخة احتياطية');setTimeout(()=>{window._stoBz=0},4000)}catch(e){window._stoBz=0}};
+const _pst=window.persist;window.persist=function(){_pst.apply(this,arguments);const n=Date.now();if(!window._stoT||n-window._stoT>60000){window._stoT=n;setTimeout(()=>{try{stoAuto()}catch(e){}},1500)}};
+const _t6=window.tools;window.tools=function(){return _t6()+stoCard()};
 })();
 
 /* بدء التشغيل */

@@ -689,7 +689,7 @@ button.pod,button.hrow{font:inherit;border:0;cursor:pointer;text-align:inherit;c
 <script>
 const $=s=>document.querySelector(s);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let db={groups:[],students:[],att:{},sessions:[],exam:{title:'',date:''}};
 try{const r=localStorage.getItem('cdb');if(r)db=JSON.parse(r)}catch(e){}
 const save=()=>{nC=null;try{db._t=Date.now();persist()}catch(e){}};

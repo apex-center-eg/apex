@@ -719,7 +719,6 @@ function alerts(s){const o=[],a=activeAbs(s),l=lastG(s);if(a>=3)o.push(a+' غي�
 const S=id=>db.students.find(x=>x.id===id);
 
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('ctheme',t)}catch(e){}const i=$('#th i');if(i)i.textContent=t==='dark'?'🌙':'☀️'}
-function tgFs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
 function go(p){if(p==='reg')rv='list';page=p;render();scrollTo(0,0)}
 function closeM(){$('#md').classList.remove('show')}
 function openM(h){$('#mc').innerHTML=h;$('#md').classList.add('show')}
@@ -730,14 +729,11 @@ const r1=n=>Math.round(n*10)/10;
 function avT(s){const g=(s&&s.grades)||[];if(!g.length)return '—';let a=0,b=0;g.forEach(x=>{a+=+x.sc||0;b+=+x.max||0});return r1(a)+'/'+r1(b)}
 const avP=pool=>avT({grades:pool.flatMap(s=>s.grades||[])});
 const attP=pool=>{let p=0,t=0;pool.forEach(s=>{const c=stt(s);p+=c.p+c.l;t+=c.p+c.l+c.a});return t?p+' من '+t:'—'};
-function trend(s){const g=s.grades||[];if(g.length<2)return '';const a=pct(g[g.length-1].sc,g[g.length-1].max),b=pct(g[g.length-2].sc,g[g.length-2].max);return a>b?'<span class=up>▲ تحسن</span>':a<b?'<span class=dn>▼ انخفاض</span>':'— ثابت'}
 function phoneWa(p){p=String(p).replace(/\D/g,'');if(p.startsWith('0'))p='20'+p.slice(1);return p}
 function stt(s){const c={p:0,a:0,l:0};for(const k in db.att){const v=db.att[k].rec[s.id];if(v)c[v]++}return {...c,av:avg(s)}}
-function srows(s){return Object.keys(db.att).filter(k=>k.startsWith(s.gid+'|')).sort().reverse().map(k=>{const a=db.att[k],se=db.sessions.find(x=>x.k===k)||{};return {k,d:a.d,c:a.rec[s.id],tm:(a.tm||{})[s.id],topic:se.topic,g:(s.grades||[]).find(x=>x.k===k)}})}
 function waSig(t){if(!t||typeof t!=='string')return t;return t.split('*').join('').replace(/\u0001([^\u0001]*)\u0001/g,'*$1*').replace(/Ms\.\s*Samar/g,'*Ms.Samar*')}
 function openWa(num,m){m=waSig(m);const u=(num?'https://wa.me/'+phoneWa(num):'https://wa.me/')+'?text='+encodeURIComponent(m);let w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w)openM(`<h3>📲 واتساب</h3><a class=btn style="display:block;background:#16a34a;text-decoration:none;margin-bottom:8px;text-align:center" href="${u}" target=_blank>فتح واتساب وإرسال الرسالة</a><button class=g style="width:100%" onclick=closeM()>إغلاق</button>`)}
 const lvl=p=>p>=85?'🟢':'🟡';
-const lvT=p=>p>=85?'ممتاز':p>50?'جيد':'مقبول';
 function repAll(id){const s=S(id),o=sx(s);if(!s.gphone)return alert('لا يوجد رقم ولي أمر');
  const t=stt(s),tot=t.p+t.l+t.a,rate=tot?Math.round((t.p+t.l)/tot*100):null,g=(s.grades||[]).slice().sort((a,b)=>(a.d||'').localeCompare(b.d||'')),av=t.av,ab=absences(s.id);
  const lv=av==null?'-':av>=85?'ممتاز':av>=70?'جيد جداً':av>50?'جيد':'مقبول';
@@ -820,8 +816,6 @@ function groups(){
 }
 function addG(){const n=$('#gn').value.trim();if(!n)return alert('اكتب اسم المجموعة');db.groups.push({id:uid(),name:n,time:$('#gt').value,t24:$('#gt24').value,e24:$('#ge24').value});save();render()}
 async function editG(id){const g=db.groups.find(x=>x.id===id);const v=await askForm('تعديل المجموعة',[['n','اسم المجموعة',g.name],['tm','الموعد',g.time||''],['t','ساعة بدء الحصة (24 ساعة، مثال 17:00)',g.t24||''],['e','ساعة نهاية الحصة (اختياري، مثال 18:30)',g.e24||'']]);if(!v)return;g.name=v.n.trim()||g.name;g.time=v.tm;const t=v.t;if(/^\d{1,2}:\d{2}$/.test(t.trim()))g.t24=t.trim().padStart(5,'0');const te=v.e;if(/^\d{1,2}:\d{2}$/.test(te.trim()))g.e24=te.trim().padStart(5,'0');else if(!te.trim())delete g.e24;save();render()}
-function archAsk(t,id){const o=t==='s'?S(id):db.groups.find(g=>g.id===id),n=db.students.filter(s=>s.gid===id).length;
- openM(`<h3>⚠️ نقل إلى الأرشيف</h3><p><b>${esc(o.name)}</b>${t==='g'?' ('+n+' طالب)':''}</p><p>مفيش حذف نهائي في المنصة. كل سجلات الحضور والدرجات والملاحظات هتفضل محفوظة بالكامل، بس ${t==='s'?'الطالب':'المجموعة'} هيختفي من القوائم والحضور. تقدر ترجّعه في أي وقت من تبويب <b>الأرشيف</b>.</p><div class=row><button class=d onclick="arch('${t}','${id}')">نعم، انقل للأرشيف</button><button class=g onclick=closeM()>إلغاء</button></div>`)}
 function arch(t,id){const o=t==='s'?S(id):db.groups.find(g=>g.id===id);o.arch=Date.now();if(t==='g')cg='';save();closeM();render()}
 function unarch(t,id){const o=t==='s'?S(id):db.groups.find(g=>g.id===id);delete o.arch;save();render()}
 
@@ -926,8 +920,6 @@ function aiDraw(){const b=$('#aib');if(!b)return;
 function openAI(){openM(`<div class=row><h3 style="flex:1;margin:0">🔎 البحث السريع</h3><button class=g onclick="aiMsgs=[];aiDraw()">مسح</button><button class=g onclick=closeM()>✕</button></div><div id=aib class=aib></div><div class=row style="margin-top:10px;flex-wrap:nowrap"><input id=aiq placeholder="اكتب سؤالك أو اسم طالب..." style="margin:0;flex:1" onkeydown="if(event.key==='Enter')aiSend()"><button onclick="aiSend()">بحث</button></div><small class=mut>الإجابات من بيانات المنصة نفسها، وبتشتغل بدون إنترنت.</small>`);aiDraw()}
 function aiSend(q){q=(q||($('#aiq')||{}).value||'').trim();if(!q)return;const bx=$('#aiq');if(bx)bx.value='';aiMsgs.push({role:'user',content:q});let r;try{r=aiAns(q)}catch(e){r='حصلت مشكلة، جرّب تاني.'}aiMsgs.push({role:'assistant',content:r});aiDraw()}
 let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
-function installApp(){if(dip){dip.prompt();dip=null;return}
- openM(`<div class=row><h3 style="flex:1;margin:0">📲 تثبيت التطبيق</h3><button class=g onclick=closeM()>✕</button></div><p class=mut>بعد التثبيت بيفتح بأيقونته زي أي تطبيق وبشاشة كاملة.</p><div class=gd><details open><summary>📱 آيفون (Safari)</summary><ol><li>دوس زر المشاركة ⬆️.</li><li>اختار <b>Add to Home Screen</b> ثم <b>Add</b>.</li></ol></details><details open><summary>🤖 أندرويد (Chrome)</summary><ol><li>دوس النقط ⋮ فوق.</li><li>اختار <b>Install app</b> أو <b>Add to Home screen</b>.</li></ol></details><details><summary>💻 كمبيوتر (Chrome / Edge)</summary><ol><li>دوس أيقونة التثبيت في شريط العنوان، أو القائمة ← Install.</li></ol></details></div>`)}
 function archCard(){const ag=db.groups.filter(g=>g.arch),as=db.students.filter(x=>x.arch);
  return `<div class=card><h3 class=hd>🗂️ الأرشيف</h3><p class=mut>الأرشيف = سلة المحذوفات. اللي بتنقله للأرشيف بيفضل محفوظ بكل سجلاته، وتقدر ترجّعه هنا.</p>${ag.concat(as).length?ag.map(g=>`<div class=row style="margin-bottom:8px"><span style=flex:1>👥 ${esc(g.name)}</span><button class=g onclick="unarch('g','${g.id}')">↩ استعادة</button><button class=d onclick="delAsk('g','${g.id}')">🗑️</button></div>`).join('')+as.map(x=>`<div class=row style="margin-bottom:8px"><span style=flex:1>🧑‍🎓 ${esc(x.name)}</span><button class=g onclick="unarch('s','${x.id}')">↩ استعادة</button><button class=d onclick="delAsk('s','${x.id}')">🗑️</button></div>`).join(''):'<p class=mut>الأرشيف فاضي</p>'}</div>`}
 function snapCard(){let a=[];try{a=JSON.parse(localStorage.getItem('csnaps')||'[]')}catch(e){}
@@ -1086,8 +1078,6 @@ const C=(t,c)=>({t,c}),cT=x=>x&&typeof x==='object'?x.t:x;
 const useS=t=>['student','att','late','exam','prog','month','term'].includes(t);
 const rP=()=>rp.t==='month'?[rp.m+'-01',rp.m+'-31']:[rp.f,rp.e];
 const inRg=(d,f,e)=>(!f||d>=f)&&(!e||d<=e);
-const P_=v=>v==null?'—':String(v);
-const avgOf=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
 const pcol=p=>p>=85?'#16a34a':'#d97706';
 function rPer(f,e){if(rp.t==='month'&&rp.m)return new Date(rp.m+'-01T12:00').toLocaleDateString('ar-EG',{month:'long',year:'numeric'});return f&&e?`من ${fds(f)} إلى ${fds(e)}`:f?`من ${fds(f)}`:e?`حتى ${fds(e)}`:'كل الفترات'}
 const sHead=['الطالب','الحضور','حاضر','متأخر','غائب','المتوسط','التطور','الحالة'];
@@ -1274,15 +1264,7 @@ function ix(){const key=db._t+'|'+db.students.length;if(_ix&&_ixT===key)return _
   return {s,p:p.map(([t,w])=>[N(t),w]),nm:N(s.name)}});
  const se=db.sessions.filter(x=>x.k&&db.att[x.k]).map(x=>({x,t:N([x.topic,x.note,x.hw].join(' ')),g:x.k.split('|')[0]}));
  _ix={st,se};_ixT=key;return _ix}
-function rank(q){const tk=N(q).split(/\s+/).filter(Boolean);if(!tk.length)return {};const I=ix();
- const sr=[];I.st.forEach(o=>{let sc=0;for(const t of tk){let b=0;for(const [tx,w] of o.p){const i=tx.indexOf(t);if(i>=0)b=Math.max(b,w+(i===0||tx[i-1]===' '?15:0))}if(!b){sc=0;return}sc+=b}
-  if(sc)sr.push({s:o.s,sc})});sr.sort((a,b)=>b.sc-a.sc);
- const gr=gs().filter(g=>tk.every(t=>N(g.name).includes(t)));
- const ss=I.se.filter(o=>tk.every(t=>o.t.includes(t))).sort((a,b)=>(db.att[b.x.k].d||'').localeCompare(db.att[a.x.k].d||'')).slice(0,5);
- return {sr:sr.slice(0,12),gr,ss}}
 const stC=s=>{const c=stt(s),tot=c.p+c.l+c.a;return `${gname(s.gid)} · حضور ${c.p+c.l}/${tot} · غياب ${c.a} · متأخر ${c.l} · متوسط ${avT(s)}`};
-const sCard=(s,x)=>`<div class=sr><div style=flex:1><b>${esc(s.name)}</b>${alerts(s).length?' <span class=tag style="background:#e5484d;color:#fff">يحتاج متابعة</span>':''}<div class=mut>${esc(x||stC(s))}</div></div><button onclick="closeM();prof('${s.id}')">فتح الملف</button></div>`;
-function lastSes(gid){const ks=Object.keys(db.att).filter(k=>!gid||k.startsWith(gid+'|')).sort((a,b)=>(db.att[b].d||'').localeCompare(db.att[a].d||''));return ks[0]}
 /* ===== الداشبورد ===== */
 /* ===== الإقلاع: استرجاع آمن + ترحيل بدون فقد ===== */
 (async function(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -1870,15 +1852,6 @@ const tidy=s=>s.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 const tget=k=>TPL_DEF[k];
 
 /* تقرير أولياء الأمور: المتأخرون مدموجون مع الحضور */
-function pGen(D){
- const sv=(o,s)=>({اسم_الطالب:o.n,حالة_الحضور:s,درجة_الامتحان:o.sc??'',الدرجة_النهائية:D.mx||'',وقت_التأخير:o.md||'',وقت_الحضور:o.t||''});
- const att=D.att.map(o=>o.late?(o.t&&o.m>0?fillT(tget('prL'),sv(o,'متأخر')):o.t?`• ${o.n} - حضر الساعة ${o.t}`:`• ${o.n} - متأخر (وقت الوصول غير مسجّل)`):fillT(tget('prP'),sv(o,'حاضر')));
- const ab=D.A.map(o=>fillT(tget('prP'),sv(o,'غائب')));
- const gr=D.got.map(o=>fillT(tget('prG'),sv(o,o.s)));
- return tidy(fillT(tget('pr'),{من_أسرة:D.cn?'، من أسرة '+D.cn:'',مجموعة_نص:D.gn?'مجموعة «'+D.gn+'» ':'',اسم_المجموعة:D.gn,اسم_المركز:D.cn||'',اسم_المعلم:D.tn||'',التاريخ:D.dt,بيانات_الحصة:D.times,
-  عدد_الحضور:D.att.length,قائمة_الحضور:att.join('\n')||'لا يوجد',عدد_الغياب:D.A.length,قائمة_الغياب:ab.join('\n')||'لا يوجد غياب 🌟',
-  الدرجة_النهائية:D.mx||'',الدرجة_النهائية_نص:D.mx>0?` (الدرجة النهائية ${D.mx})`:'',
-  درجات_الامتحان:gr.join('\n')||(D.mx>0?'لم تُرصد الدرجات بعد.':'لا يوجد امتحان في هذه الحصة.'),توقيع_المعلم:D.tn?'أ/ '+D.tn:''}))}
 
 
 /* رسالة ولي الأمر الفردية (التقرير الشامل) */

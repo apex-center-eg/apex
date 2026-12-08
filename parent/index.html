@@ -459,32 +459,38 @@ function askLogout(){return new Promise(function(res){
       return{ok:true};
     }catch(e){return{ok:false,msg:'معرفتش أفعّلها: '+(e&&e.message||e)}}
   }
-  function notifPrompt(){
+  async function notifPrompt(){
     try{
       if(!pushSupported())return;
-      if(Notification.permission==='granted')return;
-      if(localStorage.getItem('pnt'))return;
-      if(localStorage.getItem('pns'))return;
-      localStorage.setItem('pns','1');
+      if(window.__npShown)return;
+      if(Notification.permission==='granted'){const s0=await curSub();if(s0)return}
+      const last=parseInt(localStorage.getItem('pnt')||'0',10)||0;
+      if(last&&Date.now()-last<43200000)return;
+      window.__npShown=true;
     }catch(e){return}
     const iosHint=isIos&&!standalone();
+    const denied=Notification.permission==='denied';
+    let inner='<button class="x" id="npx2" type="button" aria-label="إغلاق">✕</button><h4>'+I.bell+'خلّينا نفكّرك</h4>';
+    if(denied){
+      inner+='<p>التنبيهات متقفلة من إعدادات المتصفح. افتحها من إعدادات الموقع في المتصفح، وهتشتغل معاك تاني.</p>';
+    }else{
+      inner+='<p>فعّل التنبيهات وهنبعتلك إشعار قبل حصة ابنك بساعة، وقبل ما المدرس يسجل حضور أو غياب أو درجة.</p>';
+      if(iosHint)inner+='<div class="ios">على الآيفون: ضيف الصفحة للشاشة الرئيسية الأول، وبعدين فعّل التنبيهات من هنا.</div>';
+      inner+='<button class="go2" id="npx3" type="button">فعّل التنبيهات</button><button class="no" id="npx4" type="button">مش دلوقتي</button><div class="st" id="npx5"></div>';
+    }
     const d=document.createElement('div');d.className='np2';d.id='npx';
-    d.innerHTML=`<div class="in"><button class="x" id="npx2" type="button" aria-label="إغلاق">✕</button>
-      <h4>${I.bell}خلّينا نفكّرك</h4>
-      <p>فعّل التنبيهات وهنبعتلك إشعار قبل حصة ابنك بساعة، وقبل ما المدرس يسجل حضور أو غياب أو درجة.</p>
-      ${iosHint?'<div class="ios">على الآيفون: ضيف الصفحة للشاشة الرئيسية الأول، وبعدين فعّل التنبيهات من هنا.</div>':''}
-      <button class="go2" id="npx3" type="button">فعّل التنبيهات</button>
-      <button class="no" id="npx4" type="button">مش دلوقتي</button>
-      <div class="st" id="npx5"></div></div>`;
+    d.innerHTML='<div class="in">'+inner+'</div>';
     document.body.appendChild(d);
     document.body.style.paddingBottom='190px';
-    const close=()=>{try{localStorage.setItem('pnt','1')}catch(e){}d.remove();document.body.style.paddingBottom=''};
+    const close=()=>{try{localStorage.setItem('pnt',String(Date.now()))}catch(e){}d.remove();document.body.style.paddingBottom=''};
     $('#npx2').onclick=close;
-    $('#npx4').onclick=close;
-    $('#npx3').onclick=async()=>{const m=$('#npx5'),b=$('#npx3');b.disabled=true;m.textContent='جاري التفعيل...';
-      const r=await enablePush();
-      if(r.ok){close();return}
-      b.disabled=false;m.textContent=r.msg||'معرفتش أفعّلها. جرّب تاني.'};
+    if(!denied){
+      $('#npx4').onclick=close;
+      $('#npx3').onclick=async()=>{const m=$('#npx5'),b=$('#npx3');b.disabled=true;m.textContent='جاري التفعيل...';
+        const r=await enablePush();
+        if(r.ok){close();return}
+        b.disabled=false;m.textContent=r.msg||'معرفتش أفعّلها. جرّب تاني.'};
+    }
   }
   function u8(b){const p='='.repeat((4-b.length%4)%4),s=(b+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(s),o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
   function pausedView(){app.innerHTML=`<div class="lg"><div class="glow"></div><div style="height:90px"></div><div class="emb"><i></i>${I.cap}</div><div class="brand"><h1 style="font-weight:400;font-size:24px;line-height:1.6">الصفحة متوقفة مؤقتاً</h1></div><div class="orn"><span></span>${I.dia}<span></span></div><p style="text-align:center;padding:0 24px;color:#d7d9f2;font-size:15px;line-height:1.8;position:relative">هترجع تشتغل قريب. لو محتاج حاجة كلّم المدرسة.</p><div style="width:100%;max-width:340px;margin:0 auto;padding:18px 24px;box-sizing:border-box;position:relative"><button class="btn" id="rt" type="button" style="width:100%">جرّب تاني</button></div></div>`;const b=$('#rt');if(b)b.onclick=()=>location.reload()}

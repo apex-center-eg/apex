@@ -3390,7 +3390,6 @@ var SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 var FNAME = 'apex-data.json';
 var K_ON='gsy_on', K_LAST='gsy_last', K_REV='gsy_rev';
 var DEV = Math.random().toString(36).slice(2,8);
-var MOCK = /(\?|&)mock=1/.test(location.search);
 var tok=null, tokExp=0, fileId=null, busy=false, tmr=null, client=null, lastErr='';
 
 function LS(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -3407,24 +3406,9 @@ function driveFetch(url,opt){
   });
 }
 function api(path,opt){return driveFetch('https://www.googleapis.com/drive/v3/'+path,opt)}
-/* وضع الاختبار: بديل محلي لـ Drive عشان نجرّب المنطق من غير حساب جوجل */
-function mockApi(path,opt){
-  if(/^files(\?|$)/.test(path)){
-    var d=LS('__mockdrive');
-    return Promise.resolve({json:function(){return Promise.resolve(d?{files:[{id:'mockfile'}]}:{files:[]})}});
-  }
-  if(/^files\/[^/?]+\?alt=media/.test(path)){
-    var d2=LS('__mockdrive');
-    if(!d2) return Promise.reject(new Error('mock 404'));
-    return Promise.resolve({text:function(){return Promise.resolve(d2)}});
-  }
-  return Promise.reject(new Error('mock: unsupported '+path));
-}
-
 /* ---------- التوكن ---------- */
 function getToken(interactive){
   return new Promise(function(res,rej){
-    if(MOCK){tok='mock';tokExp=Date.now()+3600e3;return res('mock')}
     if(tok && Date.now()<tokExp-60000) return res(tok);
     if(!window.google||!google.accounts||!google.accounts.oauth2) return rej(new Error('gis_missing'));
     if(!client){
@@ -3439,17 +3423,14 @@ function getToken(interactive){
 
 /* ---------- الملف ---------- */
 function findFile(){
-  if(MOCK) return mockApi('files').then(function(r){return r.json()}).then(function(j){var f=(j.files||[])[0];return f?f.id:null});
   return api('files?spaces=appDataFolder&q=name%3D%22'+encodeURIComponent(FNAME)+'%22&fields=files(id,modifiedTime)')
     .then(function(r){return r.json()}).then(function(j){var f=(j.files||[])[0];return f?f.id:null});
 }
 function pull(){
-  if(MOCK) return mockApi('files/'+fileId+'?alt=media').then(function(r){return r.text()}).then(JSON.parse);
   return api('files/'+fileId+'?alt=media').then(function(r){return r.text()}).then(JSON.parse);
 }
 function push(doc){
   var body=JSON.stringify(doc);
-  if(MOCK){LS('__mockdrive',body);return Promise.resolve({})}
   if(fileId) return rawUpload(fileId,body);
   return driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',
     headers:{'Content-Type':'multipart/related; boundary=apex'},

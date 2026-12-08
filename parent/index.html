@@ -153,6 +153,16 @@ svg{display:block}
 .inp:focus-within{border-color:var(--gold2);box-shadow:0 0 0 4px rgba(232,203,141,.16)}
 .btn{cursor:pointer}.btn[disabled]{opacity:.45;filter:grayscale(.4);cursor:not-allowed}
 .out{cursor:pointer;background:none;font-family:inherit;color:var(--gold2)}
+
+#lgo{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,9,26,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .18s ease}
+#lgo.on{opacity:1}
+#lgo .sh{width:100%;max-width:420px;margin:0 12px 14px;border-radius:22px;background:linear-gradient(180deg,#151b4d,#0b0f2e);border:1px solid rgba(232,203,141,.35);box-shadow:0 -10px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);padding:22px 20px 14px;transform:translateY(18px);transition:transform .22s ease;font-family:"IBM Plex Sans Arabic",sans-serif}
+#lgo.on .sh{transform:none}
+#lgo .ic{width:46px;height:46px;margin:0 auto 10px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:rgba(232,203,141,.1);border:1px solid rgba(232,203,141,.3)}
+#lgo h3{margin:0 0 8px;text-align:center;font-family:Amiri,serif;font-weight:400;font-size:20px;color:#f7e3b0}
+#lgo p{margin:0 0 18px;text-align:center;color:#c9cdea;font-size:13.5px;line-height:1.85;padding:0 6px}
+#lgo .ok{width:100%;height:52px;border:0;border-radius:16px;font:600 16px "IBM Plex Sans Arabic";color:#0b0f2e;background:linear-gradient(135deg,#f7e3b0,#d9b46a 50%,#b8924a);box-shadow:0 10px 24px -10px rgba(232,203,141,.6),inset 0 1px 0 rgba(255,255,255,.7);cursor:pointer}
+#lgo .no{width:100%;height:48px;margin-top:4px;border:0;background:none;color:#9aa0c4;font:500 14px "IBM Plex Sans Arabic";cursor:pointer}
 </style></head><body>
 <div class="demo" id="demo">نموذج تجريبي - بيانات وهمية</div>
 <div id="app"></div>
@@ -405,7 +415,21 @@ window.ParentReport={make,months,data};
     if($('#rpb'))$('#rpb').onclick=async()=>{const m=$('#rpmsg'),b=$('#rpb');b.disabled=true;m.textContent='⏳ جاري تجهيز التقرير...';try{const ym=$('#rpm').value,blob=await ParentReport.make(s,ym),fn='تقرير-'+ym+'.pdf',f=new File([blob],fn,{type:'application/pdf'});
       if(navigator.canShare&&navigator.canShare({files:[f]})&&isIos){try{await navigator.share({files:[f]});m.textContent='✅ تم';b.disabled=false;return}catch(e){}}
       const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);m.textContent='✅ تم تنزيل التقرير'}catch(e){m.textContent='❌ تعذّر تجهيز التقرير، جرّب تاني'}b.disabled=false};
-    $('#lo').onclick=async()=>{if(confirm('هتخرج من الجهاز ده وهتكتب الاسم والرقم تاني عشان تدخل. متأكد؟')){await ParentAPI.logout();loginView()}};
+  
+function askLogout(){return new Promise(function(res){
+  if(document.getElementById('lgo'))return res(false);
+  var w=document.createElement('div');w.id='lgo';
+  w.innerHTML='<div class="sh" role="dialog" aria-modal="true" aria-labelledby="lgoT"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e8cb8d" stroke-width="1.7" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.6"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/><circle cx="12" cy="15.4" r="1.5" fill="#e8cb8d" stroke="none"/></svg></div><h3 id="lgoT">تأكيد الخروج</h3><p>هتخرج من الجهاز ده، وهتكتب الاسم والرقم تاني عشان تدخل.</p><button class="ok" id="lgoOk" type="button">تأكيد الخروج</button><button class="no" id="lgoNo" type="button">إلغاء</button></div>';
+  document.body.appendChild(w);
+  requestAnimationFrame(function(){w.classList.add('on')});
+  function close(v){w.classList.remove('on');setTimeout(function(){w.remove()},220);document.removeEventListener('keydown',kd);res(v)}
+  function kd(e){if(e.key==='Escape')close(false)}
+  w.querySelector('#lgoNo').onclick=function(){close(false)};
+  w.querySelector('#lgoOk').onclick=function(){close(true)};
+  w.addEventListener('click',function(e){if(e.target===w)close(false)});
+  document.addEventListener('keydown',kd);
+})}
+  $('#lo').onclick=async()=>{if(await askLogout()){await ParentAPI.logout();loginView()}};
     notifPrompt();
   }
   const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

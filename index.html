@@ -1259,6 +1259,15 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
+ var BUILD='v70';
+ (function(){try{
+  if(sessionStorage.getItem('__bv'))return;
+  sessionStorage.setItem('__bv','1');
+  fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+    t=(t||'').trim();
+    if(t&&t!==BUILD){try{location.replace(location.pathname+'?b='+Date.now())}catch(e){}}
+  }).catch(function(){});
+ }catch(e){}})();
  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtl||__swr)return;__swr=1;try{location.reload()}catch(e){}});
  var __swUpd=function(){try{navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})}catch(e){}};
  addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})}catch(e){}});

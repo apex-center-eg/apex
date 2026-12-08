@@ -3489,5 +3489,198 @@ window.errBox=function(title,why,fix,retry){window.__errRetry=retry||null;show('
 window.__errGo=function(){const f=window.__errRetry;window.__errRetry=null;hide(null);if(f)setTimeout(f,50)};
 })();
 </script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+/* ===== مزامنة جوجل (نسخة تجريبية) =====
+   البيانات بتتحفظ في حساب جوجل بتاعك (مساحة خاصة بالتطبيق في Drive)
+   والجهاز بيفضل شغال عادي من غير نت ويزامن أول ما النت يرجع. */
+(function(){
+'use strict';
+var CLIENT_ID = '688423580019-9udjnlsdfjdks0c09d7nar0h4auof8ut.apps.googleusercontent.com';
+var SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+var FNAME = 'apex-data.json';
+var K_ON='gsy_on', K_LAST='gsy_last', K_REV='gsy_rev';
+var DEV = Math.random().toString(36).slice(2,8);
+var MOCK = /(\?|&)mock=1/.test(location.search);
+var tok=null, tokExp=0, fileId=null, busy=false, tmr=null, client=null, lastErr='';
+
+function LS(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+function signed(){return LS(K_ON)==='1'}
+function say(t){try{toast(t)}catch(e){}}
+
+/* ---------- طبقة Drive ---------- */
+function driveFetch(url,opt){
+  opt=opt||{};
+  opt.headers=Object.assign({},opt.headers||{},{Authorization:'Bearer '+tok});
+  return fetch(url,opt).then(function(r){
+    if(!r.ok) return r.text().then(function(t){throw new Error('drive '+r.status+' '+t.slice(0,120))});
+    return r;
+  });
+}
+function api(path,opt){return driveFetch('https://www.googleapis.com/drive/v3/'+path,opt)}
+/* وضع الاختبار: بديل محلي لـ Drive عشان نجرّب المنطق من غير حساب جوجل */
+function mockApi(path,opt){
+  if(/^files(\?|$)/.test(path)){
+    var d=LS('__mockdrive');
+    return Promise.resolve({json:function(){return Promise.resolve(d?{files:[{id:'mockfile'}]}:{files:[]})}});
+  }
+  if(/^files\/[^/?]+\?alt=media/.test(path)){
+    var d2=LS('__mockdrive');
+    if(!d2) return Promise.reject(new Error('mock 404'));
+    return Promise.resolve({text:function(){return Promise.resolve(d2)}});
+  }
+  return Promise.reject(new Error('mock: unsupported '+path));
+}
+
+/* ---------- التوكن ---------- */
+function getToken(interactive){
+  return new Promise(function(res,rej){
+    if(MOCK){tok='mock';tokExp=Date.now()+3600e3;return res('mock')}
+    if(tok && Date.now()<tokExp-60000) return res(tok);
+    if(!window.google||!google.accounts||!google.accounts.oauth2) return rej(new Error('gis_missing'));
+    if(!client){
+      client=google.accounts.oauth2.initTokenClient({
+        client_id:CLIENT_ID, scope:SCOPE, prompt:'',
+        callback:function(r){ if(r&&r.access_token){tok=r.access_token;tokExp=Date.now()+(+r.expires_in||3600)*1000;res(tok)} else rej(new Error(r&&r.error||'no_token')) }
+      });
+    }
+    client.requestAccessToken({prompt:interactive?'consent':''});
+  });
+}
+
+/* ---------- الملف ---------- */
+function findFile(){
+  if(MOCK) return mockApi('files').then(function(r){return r.json()}).then(function(j){var f=(j.files||[])[0];return f?f.id:null});
+  return api('files?spaces=appDataFolder&q=name%3D%22'+encodeURIComponent(FNAME)+'%22&fields=files(id,modifiedTime)')
+    .then(function(r){return r.json()}).then(function(j){var f=(j.files||[])[0];return f?f.id:null});
+}
+function pull(){
+  if(MOCK) return mockApi('files/'+fileId+'?alt=media').then(function(r){return r.text()}).then(JSON.parse);
+  return api('files/'+fileId+'?alt=media').then(function(r){return r.text()}).then(JSON.parse);
+}
+function push(doc){
+  var body=JSON.stringify(doc);
+  if(MOCK){LS('__mockdrive',body);return Promise.resolve({})}
+  if(fileId) return rawUpload(fileId,body);
+  return driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',
+    headers:{'Content-Type':'multipart/related; boundary=apex'},
+    body:'--apex\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+
+         JSON.stringify({name:FNAME,parents:['appDataFolder']})+
+         '\r\n--apex\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--apex--'})
+    .then(function(r){return r.json()}).then(function(j){fileId=j.id;return j});
+}
+function rawUpload(id,body){
+  return driveFetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media',
+    {method:'PATCH',headers:{'Content-Type':'application/json'},body:body});
+}
+
+/* ---------- التطبيق ---------- */
+function applyRemote(n){
+  if(!n||!Array.isArray(n.groups)||!Array.isArray(n.students)) throw new Error('bad_remote');
+  try{window.snap('قبل مزامنة من جهاز تاني')}catch(e){}
+  var keep=JSON.stringify(db);
+  db=n; 
+  try{ save(); if(JSON.stringify(JSON.parse(localStorage.getItem('cdb')))!==JSON.stringify(db)) throw new Error('write_fail') }
+  catch(e){ db=JSON.parse(keep); try{save()}catch(x){}; throw e }
+  try{render()}catch(e){}
+}
+
+function sync(interactive){
+  if(busy) return Promise.resolve();
+  if(!signed() && !interactive) return Promise.resolve();
+  busy=true; paint('جارٍ المزامنة…');
+  return getToken(!!interactive).then(function(){
+    return findFile();
+  }).then(function(id){
+    fileId=id;
+    if(!id){ return pushDoc() }
+    return pull().then(function(doc){
+      var remoteT=+(doc&&doc.updatedAt||0), localT=+(db._t||0);
+      var localEmpty=!(db.students||[]).length;
+      var remoteHas=!!(doc&&doc.data&&((doc.data.students||[]).length));
+      if(localEmpty&&remoteHas){          /* جهاز جديد: ياخد نسخة السحابة ومش يكتب فوقها فاضي */
+        applyRemote(doc.data);
+        LS(K_REV,String(doc.rev||0));LS(K_LAST,String(Date.now()));
+        paint('تم سحب بياناتك من حساب جوجل ✓');
+        return;
+      }
+      if(!localEmpty && !remoteHas && remoteT>0){ /* السحابة فاضية والجهاز فيه بيانات: ارفع */
+        return pushDoc();
+      }
+      if(remoteT>localT+1500){
+        if((function(){var m=document.getElementById('md');return !!(m&&m.classList.contains('show'))})()){ busy=false; paint('فيه شغل مفتوح — هزامن بعد ما تقفله'); setTimeout(function(){sync(false)},5000); return }
+        applyRemote(doc.data||doc);
+        LS(K_REV,String(doc.rev||0));
+        LS(K_LAST,String(Date.now()));
+        paint('تم سحب أحدث نسخة من جهاز تاني ✓');
+        return;
+      }
+      if(localT>remoteT+1500 || !doc) return pushDoc();
+      LS(K_LAST,String(Date.now()));
+      paint('متزامن ✓');
+    });
+  }).catch(function(e){
+    lastErr=String(e&&e.message||e);
+    try{LS('gsy_err',lastErr)}catch(x){}
+    paint(lastErr==='gis_missing'?'محتاج نت لتحميل جوجل':'تعذّرت المزامنة — جرّب تاني');
+  }).then(function(){busy=false});
+}
+function pushDoc(){
+  var doc={v:1,rev:(+(LS(K_REV)||0))+1,updatedAt:Date.now(),device:DEV,data:db};
+  return push(doc).then(function(){
+    LS(K_REV,String(doc.rev));LS(K_LAST,String(Date.now()));
+    paint('متزامن ✓');
+  });
+}
+
+/* ---------- الواجهة ---------- */
+function cardHTML(){
+  if(!signed()) return '<div class="card" id="gsycard"><h3 class="hd">☁️ مزامنة جوجل</h3>'+
+    '<p class="mut" style="margin:6px 0">اربط حساب جوجل مرة واحدة، وبعدها كل أجهزتك تشوف نفس البيانات، والبرنامج يفضل شغال من غير نت.</p>'+
+    '<button onclick="gsyOn()">🔗 ربط حساب جوجل</button><p class="mut" id="gsyms" style="margin:8px 0 0"></p></div>';
+  var t=+(LS(K_LAST)||0);
+  return '<div class="card" id="gsycard"><h3 class="hd">☁️ مزامنة جوجل</h3>'+
+    '<p class="mut" style="margin:6px 0">متصل بحساب جوجل. '+(t?'آخر مزامنة: '+new Date(t).toLocaleString('ar-EG',{hour:'numeric',minute:'numeric',day:'numeric',month:'short'}):'لسه مزامنش')+'</p>'+
+    '<div class="row"><button class="g" onclick="gsySync()">🔄 مزامنة الآن</button><button class="g" onclick="gsyOff()">فصل الحساب</button></div>'+
+    '<p class="mut" id="gsyms" style="margin:8px 0 0"></p></div>';
+}
+function paint(msg){
+  var el=document.getElementById('gsyms'); if(el&&msg) el.textContent=msg;
+}
+function mount(){
+  if(document.getElementById('gsycard')) return;
+  var nodes=[].slice.call(document.querySelectorAll('p.mut')).filter(function(p){return /التخزين محلي بالكامل/.test(p.textContent)});
+  if(!nodes.length) return;
+  var p=nodes[0], card=p.closest('.card');
+  if(!card) return;
+  var wrap=document.createElement('div'); wrap.innerHTML=cardHTML();
+  card.parentNode.insertBefore(wrap.firstElementChild, card);
+}
+window.gsyOn=function(){
+  sync(true).then(function(){ if(!lastErr){ LS(K_ON,'1'); mount(); refreshCard() } });
+};
+window.gsySync=function(){ sync(true).then(refreshCard) };
+window.gsyOff=function(){ LS(K_ON,null); tok=null; refreshCard(); say('تم فصل الحساب') };
+function refreshCard(){
+  var old=document.getElementById('gsycard'); if(!old) return mount();
+  var wrap=document.createElement('div'); wrap.innerHTML=cardHTML();
+  old.parentNode.replaceChild(wrap.firstElementChild, old);
+}
+
+/* ---------- التهيئة والربط مع الحفظ ---------- */
+var _persist=window.persist;
+window.persist=function(){ var r=_persist.apply(this,arguments); try{dirty()}catch(e){} return r };
+function dirty(){ if(!signed()) return; clearTimeout(tmr); tmr=setTimeout(function(){ if(navigator.onLine!==false) sync(false) },4000) }
+
+document.addEventListener('visibilitychange',function(){ if(!document.hidden && signed()) sync(false) });
+addEventListener('online',function(){ if(signed()) sync(false) });
+addEventListener('load',function(){
+  var mo=new MutationObserver(function(){ mount() }); mo.observe(document.body,{childList:true,subtree:true});
+  setTimeout(function(){ mount(); if(signed()) sync(false) },1500);
+  setInterval(function(){ if(signed() && navigator.onLine!==false && document.visibilityState==='visible') sync(false) },120000);
+});
+})();
+
+</script>
 </body>
 </html>

@@ -1224,7 +1224,11 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
- addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
+ var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
+ navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtl||__swr)return;__swr=1;try{location.reload()}catch(e){}});
+ var __swUpd=function(){try{navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})}catch(e){}};
+ addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})}catch(e){}});
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)__swUpd()});
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 }
 
@@ -3328,7 +3332,6 @@ window.errBox=function(title,why,fix,retry){window.__errRetry=retry||null;show('
 window.__errGo=function(){const f=window.__errRetry;window.__errRetry=null;hide(null);if(f)setTimeout(f,50)};
 })();
 </script>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 /* ===== مزامنة جوجل (نسخة تجريبية) =====
    البيانات بتتحفظ في حساب جوجل بتاعك (مساحة خاصة بالتطبيق في Drive)
@@ -3358,17 +3361,32 @@ function driveFetch(url,opt){
 }
 function api(path,opt){return driveFetch('https://www.googleapis.com/drive/v3/'+path,opt)}
 /* ---------- التوكن ---------- */
+function loadGis(){
+  return new Promise(function(res,rej){
+    if(window.google&&google.accounts&&google.accounts.oauth2) return res();
+    var s=document.getElementById('gisjs');
+    if(s){ if(s.dataset&&s.dataset.ok==='1') return res();
+      s.addEventListener('load',function(){try{s.dataset.ok='1'}catch(e){}res()});
+      s.addEventListener('error',function(){rej(new Error('gis_missing'))}); return }
+    s=document.createElement('script'); s.id='gisjs'; s.src='https://accounts.google.com/gsi/client'; s.async=true;
+    s.addEventListener('load',function(){try{s.dataset.ok='1'}catch(e){}res()});
+    s.addEventListener('error',function(){rej(new Error('gis_missing'))});
+    document.head.appendChild(s);
+  });
+}
 function getToken(interactive){
   return new Promise(function(res,rej){
     if(tok && Date.now()<tokExp-60000) return res(tok);
-    if(!window.google||!google.accounts||!google.accounts.oauth2) return rej(new Error('gis_missing'));
-    if(!client){
-      client=google.accounts.oauth2.initTokenClient({
-        client_id:CLIENT_ID, scope:SCOPE, prompt:'',
-        callback:function(r){ if(r&&r.access_token){tok=r.access_token;tokExp=Date.now()+(+r.expires_in||3600)*1000;res(tok)} else rej(new Error(r&&r.error||'no_token')) }
-      });
-    }
-    client.requestAccessToken({prompt:interactive?(signed()?'':'consent'):'none'});
+    loadGis().then(function(){
+      if(!window.google||!google.accounts||!google.accounts.oauth2) return rej(new Error('gis_missing'));
+      if(!client){
+        client=google.accounts.oauth2.initTokenClient({
+          client_id:CLIENT_ID, scope:SCOPE, prompt:'',
+          callback:function(r){ if(r&&r.access_token){tok=r.access_token;tokExp=Date.now()+(+r.expires_in||3600)*1000;res(tok)} else rej(new Error(r&&r.error||'no_token')) }
+        });
+      }
+      client.requestAccessToken({prompt:interactive?(signed()?'':'consent'):'none'});
+    }).catch(function(e){rej(e)});
   });
 }
 
@@ -3498,7 +3516,7 @@ document.addEventListener('visibilitychange',function(){ if(!document.hidden && 
 addEventListener('online',function(){ if(signed() && hasTok()) sync(false) });
 addEventListener('load',function(){
   var mo=new MutationObserver(function(){ mount() }); mo.observe(document.body,{childList:true,subtree:true});
-  setTimeout(function(){ mount(); if(signed()&&!hasTok()) sync(false,true) },1500);
+  setTimeout(function(){ mount(); if(signed()&&hasTok()) sync(false) },1500);
   setInterval(function(){ if(signed() && hasTok() && navigator.onLine!==false && document.visibilityState==='visible') sync(false) },120000);
 });
 })();

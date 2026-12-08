@@ -293,8 +293,8 @@ window.ParentReport={make,months,data};
     <div class="fld"><label for="cd">كود الدخول</label><div class="inp ${state.err?'e':''}">${I.shield}<input id="cd" name="c" type="text" dir="ltr" style="text-align:right;letter-spacing:2px;text-transform:uppercase" placeholder="الكود اللي وصلك على واتساب" autocomplete="off" autocapitalize="characters" spellcheck="false"></div></div>
     <div id="msg"></div>
     <button class="btn" id="go" type="submit">عرض صفحة الطالب ${I.arrow}</button></form>
-    <div class="priv" style="margin-bottom:10px"><a href="#request" id="rq" style="color:var(--gold2);text-decoration:underline">مفيش معايا كود؟ اطلب كود دخول</a></div><div class="priv">${I.shield}<span>صفحة للقراءة فقط. بياناتك محمية ومش بتظهر لأي حد تاني</span></div></div>`;
-    $('#rq').onclick=e=>{e.preventDefault();requestView()};
+    <div class="priv">${I.shield}<span>صفحة للقراءة فقط. بياناتك محمية ومش بتظهر لأي حد تاني</span></div></div>`;
+    
     const f=$('#f'), msg=$('#msg'), go=$('#go');
     function showErr(){msg.innerHTML=`<div class="msg er" role="alert">${I.alert}<div>الكود غير صحيح أو انتهى. اطلب من المدرس كود جديد.</div></div>`;f.querySelectorAll('.inp').forEach(e=>e.classList.add('e'))}
     function showLock(sec){

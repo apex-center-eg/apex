@@ -3344,6 +3344,7 @@ var tok=null, tokExp=0, fileId=null, busy=false, tmr=null, client=null, lastErr=
 
 function LS(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 function signed(){return LS(K_ON)==='1'}
+function hasTok(){return !!(tok && Date.now()<tokExp-60000)}
 function say(t){try{toast(t)}catch(e){}}
 
 /* ---------- طبقة Drive ---------- */
@@ -3367,7 +3368,7 @@ function getToken(interactive){
         callback:function(r){ if(r&&r.access_token){tok=r.access_token;tokExp=Date.now()+(+r.expires_in||3600)*1000;res(tok)} else rej(new Error(r&&r.error||'no_token')) }
       });
     }
-    client.requestAccessToken({prompt:interactive?'consent':''});
+    client.requestAccessToken({prompt:interactive?(signed()?'':'consent'):'none'});
   });
 }
 
@@ -3405,7 +3406,7 @@ function applyRemote(n){
   try{render()}catch(e){}
 }
 
-function sync(interactive){
+function sync(interactive,quiet){
   if(busy) return Promise.resolve();
   if(!signed() && !interactive) return Promise.resolve();
   busy=true; paint('جارٍ المزامنة…');
@@ -3440,6 +3441,7 @@ function sync(interactive){
       paint('متزامن ✓');
     });
   }).catch(function(e){
+    if(quiet){try{var _m=document.getElementById('gsyms');if(_m)_m.textContent=''}catch(x){}return}
     lastErr=String(e&&e.message||e);
     try{LS('gsy_err',lastErr)}catch(x){}
     paint(lastErr==='gis_missing'?'محتاج نت لتحميل جوجل':'تعذّرت المزامنة — جرّب تاني');
@@ -3490,14 +3492,14 @@ function refreshCard(){
 /* ---------- التهيئة والربط مع الحفظ ---------- */
 var _persist=window.persist;
 window.persist=function(){ var r=_persist.apply(this,arguments); try{dirty()}catch(e){} return r };
-function dirty(){ if(!signed()) return; clearTimeout(tmr); tmr=setTimeout(function(){ if(navigator.onLine!==false) sync(false) },4000) }
+function dirty(){ if(!signed()||!hasTok()) return; clearTimeout(tmr); tmr=setTimeout(function(){ if(navigator.onLine!==false&&hasTok()) sync(false) },4000) }
 
-document.addEventListener('visibilitychange',function(){ if(!document.hidden && signed()) sync(false) });
-addEventListener('online',function(){ if(signed()) sync(false) });
+document.addEventListener('visibilitychange',function(){ if(!document.hidden && signed() && hasTok()) sync(false) });
+addEventListener('online',function(){ if(signed() && hasTok()) sync(false) });
 addEventListener('load',function(){
   var mo=new MutationObserver(function(){ mount() }); mo.observe(document.body,{childList:true,subtree:true});
-  setTimeout(function(){ mount(); if(signed()) sync(false) },1500);
-  setInterval(function(){ if(signed() && navigator.onLine!==false && document.visibilityState==='visible') sync(false) },120000);
+  setTimeout(function(){ mount(); if(signed()&&!hasTok()) sync(false,true) },1500);
+  setInterval(function(){ if(signed() && hasTok() && navigator.onLine!==false && document.visibilityState==='visible') sync(false) },120000);
 });
 })();
 

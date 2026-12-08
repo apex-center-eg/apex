@@ -976,7 +976,7 @@ function pfExSave(id){const t=$('#pet').value.trim(),d=$('#ped').value,sc=parseF
 
 /* ---------- 3) الإشعارات ومركز المتابعة ---------- */
 const NP=[{n:'عاجل',i:'🔴',c:'#e5484d'},{n:'يحتاج متابعة',i:'🟠',c:'#d97706'},{n:'معلومة',i:'🔵',c:'#2563eb'}];
-const NCAT={all:'الكل',abs:'غياب',grade:'درجات',late:'تأخير',note:'ملاحظات',norec:'حضور'};
+const NCAT={all:'الكل',abs:'غياب',late:'تأخير',note:'ملاحظات',norec:'حضور'};
 let fut='open',fuf='all';
 /* توليد الإشعارات: مفتاح ثابت لكل حالة (طالب+نوع+توقيع) فلا تتكرر نفس الحالة */
 function nots(){
@@ -996,7 +996,7 @@ function nots(){
  return nC=out}
 function nSync(){
  const nf=db.nf=db.nf||{};let ch=false;const list=nots();
- if(!db.nfv){db.nfv=1;ch=true;const dis=db.dis||{},now=Date.now();sts().forEach(s=>{if(dis[akey(s)])list.filter(n=>n.sid===s.id&&(n.type==='abs'||n.type==='grade')).forEach(n=>{nf[n.key]={c:now,done:now,mig:1}})})}
+ if(!db.nfv){db.nfv=1;ch=true;const dis=db.dis||{},now=Date.now();sts().forEach(s=>{if(dis[akey(s)])list.filter(n=>n.sid===s.id&&n.type==='abs').forEach(n=>{nf[n.key]={c:now,done:now,mig:1}})})}
  const now=Date.now(),keys=new Set(list.map(n=>n.key));
  list.forEach(n=>{if(!nf[n.key]){nf[n.key]={c:now};ch=true}});
  for(const k in nf){if(!keys.has(k)&&!nf[k].done){delete nf[k];ch=true}}
@@ -1006,8 +1006,6 @@ function pend(){return nots().filter(n=>!n.done&&n.pr<2)}
 function bellUpd(){const n=pend().length,b=$('#bc');if(b){b.textContent=n;b.style.display=n?'flex':'none'}const bl=$('#bl');if(bl)bl.classList.toggle('ring',n>0);const on=$('#nav .on');if(on&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
 function nMsg(n){const s=S(n.sid),o=sx(s),f=s.sex==='f',h=`ولي أمر ${o.w} ${s.name}، السلام عليكم ورحمة الله وبركاته..\n`;
  if(n.type==='abs')return h+`نود إبلاغكم بأن ${o.w} تغيّب${f?'ت':''} عن ${n.val} حصص، ونرجو متابعة انتظام${f?'ها':'ه'} في الحضور.\nونحن دائماً في خدمتكم لأي استفسار 🌟`;
- if(n.type==='grade')return h+`نحيطكم علماً بأن ${o.w} حصل${f?'ت':''} في ${exFull(n.val.t)} على ${n.val.sc} من ${n.val.max}، وهي نصف الدرجة النهائية أو أقل، ونوصي بمتابعة ${o.w} وتقديم دعم إضافي ${f?'لها':'له'} خلال الفترة القادمة، ونحن دائماً في خدمتكم 🌟`;
- if(n.type==='drop')return h+`لاحظنا انخفاضاً في مستوى ${o.w} في ${exFull(n.val.L.t)} (من ${n.val.P.sc}/${n.val.P.max} إلى ${n.val.L.sc}/${n.val.L.max}) مقارنة بالامتحان السابق، ونرجو متابعة المذاكرة المنتظمة. نحن دائماً في خدمتكم 🌟`;
  if(n.type==='late')return h+`لاحظنا تكرار تأخر ${o.w} عن موعد الحصة (${n.val} مرات في آخر الحصص)، ونرجو الحرص على الحضور في الموعد. شاكرين لكم حسن المتابعة 🌟`;
  return h+`نود التواصل معكم بخصوص متابعة ${o.w}. شاكرين لكم حسن المتابعة 🌟`}
 function nWa(key){const n=nGet(key);if(n)pfMsg(n.sid,nMsg(n))}
@@ -1018,7 +1016,7 @@ function fuAsk(mode,sid,key,back){const s=S(sid),n=key?nGet(key):null,d=mode==='
 function fuBack(back,sid){if(back==='prof')prof(sid);else if(back==='bell')openBell();else closeM()}
 function fu(){
  const all=nots(),open=all.filter(n=>!n.done),log=db.fu||[],cnt=p=>open.filter(n=>n.pr===p).length,dn=log.filter(x=>x.closed).length;
- const flt=n=>fuf==='all'||(fuf==='grade'?(n.type==='grade'||n.type==='drop'):fuf==='abs'?(n.type==='abs'||n.type==='absn'||n.type==='abs2'):n.type===fuf);
+ const flt=n=>fuf==='all'||(fuf==='abs'?(n.type==='abs'||n.type==='absn'||n.type==='abs2'):n.type===fuf);
  const top=`<div class=s4><div><b>${open.length}</b>إجمالي الحالات</div><div><b style="color:#e5484d">${cnt(0)}</b>🔴 عاجل</div><div><b style="color:#d97706">${cnt(1)}</b>🟠 يحتاج متابعة</div><div><b style="color:#16a34a">${dn}</b>✅ تمت المتابعة</div></div>
  <div class=tabs><button class="${fut==='open'?'on':'g'}" onclick="fut='open';render()">الحالات المفتوحة</button><button class="${fut==='log'?'on':'g'}" onclick="fut='log';render()">سجل المتابعات (${log.length})</button></div>`;
  if(fut==='log')return top+(log.length?log.map(x=>{const s=S(x.sid)||{name:'—',gid:''};return `<div class=nt style="border-inline-start:5px solid ${x.closed?'#16a34a':'#5b5bd6'}"><div class=row><b style=flex:1 onclick="prof('${x.sid}')" style="cursor:pointer">${esc(s.name)}</b><span class=tag>${x.closed?'✅ تمت المتابعة':'📞 متابعة مسجلة'}</span></div><div class=mut>${esc(gname(s.gid))}</div>${x.why?`<div style="margin:6px 0">${esc(x.why)}</div>`:''}<div class=mut style="font-size:12px">🕒 ${fdt(x.ts)}</div>${x.note?`<div style="margin-top:6px;padding:8px;background:var(--card);border-radius:10px">📝 ${esc(x.note)}</div>`:''}</div>`}).join(''):'<div class=card>لا توجد متابعات مسجلة بعد</div>');
@@ -2070,8 +2068,6 @@ window.hubWa=async function(){const v=hubVal();if(!v.trim())return;
 window.nMsg=function(n){
  const s=S(n.sid),{o,f}=sx15(s),h=ph15(s),e=ft15();
  if(n.type==='abs'){const a=absences(s.id);return absMsg(s,{n:n.val,d:a[0]})}
- if(n.type==='grade')return h+`نفيدكم علمًا بأن ${o.w} حصل${f?'ت':''} في ${exFull(n.val.t)} على *${n.val.sc} من ${n.val.max}*، وهي نصف الدرجة النهائية أو أقل، وهو مستوى دون المأمول.\n\nنوصي بمتابعة ${o.w} في المذاكرة وتخصيص وقت منتظم لمراجعة الدروس، ونحن على أتم الاستعداد لتقديم الدعم اللازم.`+e;
- if(n.type==='drop')return h+`لاحظنا تراجعًا في مستوى ${o.w} في ${exFull(n.val.L.t)}؛ إذ انخفضت نتيجة ${o.w} من *${n.val.P.sc}/${n.val.P.max}* إلى *${n.val.L.sc}/${n.val.L.max}* مقارنةً بالامتحان السابق.\n\nنأمل منكم الاهتمام بمتابعة انتظام ${o.w} في المذاكرة وحل الواجبات، ونؤكد استعدادنا للتعاون معكم لتحسين المستوى.`+e;
  if(n.type==='late')return h+`نُحيطكم علمًا بتكرار تأخر ${o.w} عن موعد الحصة (${n.val} مرات في الحصص الأخيرة)، مما يُفوّت على ${o.w} جزءًا من الشرح.\n\nنرجو الحرص على الحضور في الموعد المحدد التزامًا بالنظام وحفاظًا على مستوى ${o.k}.`+e;
  if(n.type==='hw')return h+`نفيدكم بأن ${o.w} *${hwWhy(db.att[n.val.k]||{hws:{[n.sid]:n.val.st}},n.sid,f)||(n.val.st==='n'?(f?'لم تسلّم الواجب':'لم يسلّم الواجب'):(f?'واجبها ناقص':'واجبه ناقص'))}* في حصة ${fd(n.val.d)}.\n\nنؤكد على أهمية حل الواجب كاملًا وتسليمه في موعده لما له من أثر مباشر في ترسيخ المعلومات وتحسين المستوى الدراسي.`+e;
  return h+`نود التواصل مع حضراتكم بخصوص متابعة مستوى ${o.w}، ونأمل منكم التواصل معنا في أقرب وقت ممكن لمناقشة الأمر.`+e};
@@ -2705,11 +2701,11 @@ const st19=document.createElement('style');st19.textContent=`
 document.head.appendChild(st19);
 
 const SNZ=n=>{const e=(db.nf||{})[n.key];return !!(e&&e.snz&&e.snz>Date.now())};
-const W19={abs2:40,abs:28,absn:8,hw:10,late:12,drop:15,grade:15,note:18,norec:3};
-const IC19={abs2:'🚨',abs:'❌',absn:'❌',hw:'📚',late:'⏰',drop:'📉',grade:'📝',note:'🗒️',norec:'⚪'};
+const W19={abs2:40,abs:28,absn:8,hw:10,late:12,note:18,norec:3};
+const IC19={abs2:'🚨',abs:'❌',absn:'❌',hw:'📚',late:'⏰',note:'🗒️',norec:'⚪'};
 const lastC19=sid=>{let t=0;(db.fu||[]).forEach(x=>{if(x.sid===sid&&x.ts>t)t=x.ts});return t};
 const dAgo19=ts=>Math.floor((Date.now()-ts)/864e5);
-const SUG19={abs2:'كلّم ولي الأمر النهارده واعرف سبب الغياب',abs:'كلّم ولي الأمر النهارده واعرف سبب الغياب',absn:'ابعت لولي الأمر رسالة عن الغياب',hw:'ابعت لولي الأمر تذكير بالواجب',late:'نبّه الطالب على ميعاد الحصة',drop:'راجع معاه الباب واتكلم مع ولي الأمر عن المذاكرة',grade:'راجع معاه الباب واتكلم مع ولي الأمر عن المذاكرة',note:'نفّذ الملاحظة اللي سجلتها عنه',norec:'سجّل حضوره في الحصة اللي فاتت'};
+const SUG19={abs2:'كلّم ولي الأمر النهارده واعرف سبب الغياب',abs:'كلّم ولي الأمر النهارده واعرف سبب الغياب',absn:'ابعت لولي الأمر رسالة عن الغياب',hw:'ابعت لولي الأمر تذكير بالواجب',late:'نبّه الطالب على ميعاد الحصة',note:'نفّذ الملاحظة اللي سجلتها عنه',norec:'سجّل حضوره في الحصة اللي فاتت'};
 window.pend=function(){return nots().filter(n=>!n.done&&n.pr<2&&!SNZ(n))};
 nsUrgent=function(){return nots().filter(n=>!n.done&&n.pr===0&&!SNZ(n))};
 const _bu19=window.bellUpd;
@@ -2735,7 +2731,7 @@ function fuModel(){
 let fuQ='',fuG='',fuSort='risk';
 const lvC19=['#e5484d','#d97706','#2563eb'],lvN19=['عاجل','يحتاج متابعة','معلومة'],lvI19=['🔴','🟠','🔵'];
 const fuFlt19=m=>{if(fuG&&m.s.gid!==fuG)return false;if(fuQ){const q=NN19(fuQ);if(!(NN19(m.s.name).includes(q)||NN19(gname(m.s.gid)).includes(q)||(m.s.phone||'').includes(fuQ)||(m.s.gphone||'').includes(fuQ)))return false}
- if(fuf!=='all'){const ok=n=>fuf==='grade'?(n.type==='grade'||n.type==='drop'):fuf==='abs'?(n.type==='abs'||n.type==='absn'||n.type==='abs2'):fuf==='hw'?n.type==='hw':n.type===fuf;if(!m.items.some(ok))return false}return true};
+ if(fuf!=='all'){const ok=n=>fuf==='abs'?(n.type==='abs'||n.type==='absn'||n.type==='abs2'):fuf==='hw'?n.type==='hw':n.type===fuf;if(!m.items.some(ok))return false}return true};
 const NN19=x=>String(x||'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase().trim();
 function fuCard19(m,compact){
  const s=m.s,c=lvC19[m.lvl],rs=m.items.slice(0,compact?2:6).map(n=>`<div class=fu19-r>${IC19[n.type]||'•'} ${esc(n.why)}</div>`).join('')+(m.items.length>(compact?2:6)?`<div class=mut style="font-size:12px">+${m.items.length-(compact?2:6)} حالات أخرى</div>`:'');

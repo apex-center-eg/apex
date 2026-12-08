@@ -734,16 +734,6 @@ function stt(s){const c={p:0,a:0,l:0};for(const k in db.att){const v=db.att[k].r
 function waSig(t){if(!t||typeof t!=='string')return t;return t.split('*').join('').replace(/\u0001([^\u0001]*)\u0001/g,'*$1*').replace(/Ms\.\s*Samar/g,'*Ms.Samar*')}
 function openWa(num,m){m=waSig(m);const u=(num?'https://wa.me/'+phoneWa(num):'https://wa.me/')+'?text='+encodeURIComponent(m);let w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w)openM(`<h3>📲 واتساب</h3><a class=btn style="display:block;background:#16a34a;text-decoration:none;margin-bottom:8px;text-align:center" href="${u}" target=_blank>فتح واتساب وإرسال الرسالة</a><button class=g style="width:100%" onclick=closeM()>إغلاق</button>`)}
 const lvl=p=>p>=85?'🟢':'🟡';
-function repAll(id){const s=S(id),o=sx(s);if(!s.gphone)return alert('لا يوجد رقم ولي أمر');
- const t=stt(s),tot=t.p+t.l+t.a,rate=tot?Math.round((t.p+t.l)/tot*100):null,g=(s.grades||[]).slice().sort((a,b)=>(a.d||'').localeCompare(b.d||'')),av=t.av,ab=absences(s.id);
- const lv=av==null?'-':av>=85?'ممتاز':av>=70?'جيد جداً':av>50?'جيد':'مقبول';
- let tr='';if(g.length>1){const a=pct(g[g.length-1].sc,g[g.length-1].max),b=pct(g[g.length-2].sc,g[g.length-2].max);tr=a>b?'في تحسن':a<b?'في انخفاض':'ثابت'}
- let m=ctrHdr()+`السلام عليكم ولي أمر ${o.w} ${s.name}\n*التقرير الشامل للأداء*\nالمجموعة: ${gname(s.gid)}\n\n*الحضور*\nحضر ${t.p+t.l} من ${tot} حصة\nمرات التأخر: ${t.l}\nمرات الغياب: ${t.a}\n`+(ab.length?`أيام الغياب: ${ab.slice(0,6).map(d=>fd(d)).join('، ')}\n`:'')+`\n*الدرجات*\n`;
- m+=g.length?g.slice(-10).map(x=>`- ${x.t}: ${x.sc}/${x.max}`).join('\n')+`\nالمتوسط العام: *${avT(s)}* - التقييم: ${lv}\n`+(tr?`مستوى التقدم: ${tr}\n`:''):'لم تُرصد درجات بعد\n';
- if(s.notes&&s.notes.trim())m+=`\n*ملاحظات المدرس*\n${s.notes.trim()}\n`;
- const adv=[];if(rate!=null&&rate<75)adv.push('نحتاج لتحسين الالتزام بالحضور');if(!adv.length&&av!=null)adv.push('الأداء مميز، نتمنى دوام التفوق');
- if(adv.length)m+=`\n*توصية*\n`+adv.map(a=>'- '+a).join('\n')+'\n';
- openWa(s.gphone,m+`\nشاكرين لكم حسن المتابعة.`)}
 
 const dflt=()=>({rec:{},tm:{},sc:{},ex:{t:'',max:''},topic:'',note:'',hw:''});
 let DR={};try{DR=JSON.parse(localStorage.getItem('cdraft')||'{}')}catch(e){}
@@ -774,9 +764,6 @@ function report(k){
  m+=`\n📌 *5. ملخص الشرح والواجب*\nما تم شرحه: ${se.topic&&se.topic.trim()?se.topic.trim():'—'}\nالواجب المطلوب: ${se.hw&&se.hw.trim()?se.hw.trim():'—'}\n`;
  return m+LN}
 const rbtn=(k,np)=>`<button class=s style="width:100%;padding:15px;font-size:16px;margin-bottom:8px" onclick="prOpen('${k}')">📢 تقرير أولياء الأمور</button>${np?'':`<button class="g np" style="width:100%;margin-bottom:10px;font-size:12px" onclick="openWa(RN(),report('${k}'))">📲 ملخص خاص بالمعلم (يُرسل لرقمك فقط)</button>`}`;
-function endAsk(){const k=cg+'|'+cd,d=getD(k),u=sts().filter(x=>x.gid===cg&&!d.rec[x.id]).length;
- if(u)openM(`<h3>⚠️ ${u} طالب لم يُسجَّل حضورهم</h3><p class=mut>هيظهروا "لم يُسجَّل" في التقرير.</p><div class=row><button class=s onclick="endSes()">إنهاء على أي حال</button><button class=g onclick="closeM()">رجوع</button></div>`);
- else endSes()}
 function endSes(){closeM();const k=cg+'|'+cd,d=getD(k),m=+d.ex.max,oa=db.att[k]||{},os=db.sessions.find(x=>x.k===k)||{};
  db.att[k]={...oa,d:cd,ts:d.ts||'',te:d.te||'',rec:{...d.rec},tm:{...d.tm},sc:{...d.sc},ex:{...d.ex}};db.sessions=db.sessions.filter(x=>x.k!==k);db.sessions.push({...os,k,topic:d.topic,note:d.note,hw:d.hw||''});
  sts().filter(s=>s.gid===cg).forEach(s=>{s.grades=(s.grades||[]).filter(x=>x.k!==k);const v=d.sc[s.id],c=d.rec[s.id];
@@ -817,7 +804,6 @@ function groups(){
 function addG(){const n=$('#gn').value.trim();if(!n)return alert('اكتب اسم المجموعة');db.groups.push({id:uid(),name:n,time:$('#gt').value,t24:$('#gt24').value,e24:$('#ge24').value});save();render()}
 async function editG(id){const g=db.groups.find(x=>x.id===id);const v=await askForm('تعديل المجموعة',[['n','اسم المجموعة',g.name],['tm','الموعد',g.time||''],['t','ساعة بدء الحصة (24 ساعة، مثال 17:00)',g.t24||''],['e','ساعة نهاية الحصة (اختياري، مثال 18:30)',g.e24||'']]);if(!v)return;g.name=v.n.trim()||g.name;g.time=v.tm;const t=v.t;if(/^\d{1,2}:\d{2}$/.test(t.trim()))g.t24=t.trim().padStart(5,'0');const te=v.e;if(/^\d{1,2}:\d{2}$/.test(te.trim()))g.e24=te.trim().padStart(5,'0');else if(!te.trim())delete g.e24;save();render()}
 function arch(t,id){const o=t==='s'?S(id):db.groups.find(g=>g.id===id);o.arch=Date.now();if(t==='g')cg='';save();closeM();render()}
-function unarch(t,id){const o=t==='s'?S(id):db.groups.find(g=>g.id===id);delete o.arch;save();render()}
 
 let rv='list';
 function newS(){page='reg';rv='form';render();scrollTo(0,0)}
@@ -863,7 +849,6 @@ function log(){
  (it.map(x=>{const [g,d]=x.k.split('|'),v=Object.values((db.att[x.k]||{rec:{}}).rec);
   return `<button class="g gc" onclick="openSes('${x.k}')"><div class=row><b style=flex:1>${fd(d)}</b><span class=tag>${esc(gname(g))}</span></div><div class=mut style="margin:4px 0">✔ حضر ${v.filter(c=>c!=='a').length} · ✖ غاب ${v.filter(c=>c==='a').length}${tmLab(x.k)}</div><div>${esc((x.topic||hwSum(x.k)).slice(0,70))}</div></button>`}).join('')||'<div class=card>لا توجد حصص مسجلة بعد. أي حصة تنهيها هتظهر هنا تلقائياً.</div>');
 }
-function openSes(k){const [g,d]=k.split('|');cg=g;cd=d;at='log';go('att')}
 
 function honor(){
  const rows=(window.apexRank?window.apexRank():[]),by={};
@@ -899,7 +884,6 @@ function tools(){
 function bk(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='center-backup-'+today()+'.json';a.click()}
 let pf=null;
 function rs(f){if(!f)return;pf=f;openM(`<h3>⬆️ استعادة نسخة احتياطية</h3><p>هتتبدّل البيانات الحالية بمحتوى الملف. المنصة هتاخد نسخة تلقائية من بياناتك الحالية الأول، وتقدر ترجعلها من تبويب الأرشيف والنسخ.</p><div class=row><button onclick="rsGo()">متابعة الاستعادة</button><button class=g onclick=closeM()>إلغاء</button></div>`)}
-function rsGo(){const r=new FileReader();r.onload=()=>{try{const n=JSON.parse(r.result);if(!n.groups||!n.students)throw 0;snap('قبل استعادة ملف');db=n;save();closeM();render()}catch(e){alert('ملف غير صالح')}};r.readAsText(pf)}
 let aiMsgs=[];
 const AIQ=['مين أكتر الطلاب غياباً؟','لخّصلي آخر حصة اتسجلت','متوسط درجات كل مجموعة كام؟'];
 const nrm=x=>String(x||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ًٌٍَُِّْ]/g,'').toLowerCase();
@@ -918,32 +902,12 @@ function aiDraw(){const b=$('#aib');if(!b)return;
  b.innerHTML=aiMsgs.length?aiMsgs.map(m=>`<div class="${m.role==='user'?'bu':'ba'}">${esc(m.content)}</div>`).join(''):`<div class=mut style="text-align:center;padding:10px 0">اسألني عن الغياب أو الدرجات أو اكتب اسم طالب.</div>`+AIQ.map((q,i)=>`<button class=g style="text-align:right" onclick="aiSend(AIQ[${i}])">${q}</button>`).join('');
  b.scrollTop=b.scrollHeight}
 function openAI(){openM(`<div class=row><h3 style="flex:1;margin:0">🔎 البحث السريع</h3><button class=g onclick="aiMsgs=[];aiDraw()">مسح</button><button class=g onclick=closeM()>✕</button></div><div id=aib class=aib></div><div class=row style="margin-top:10px;flex-wrap:nowrap"><input id=aiq placeholder="اكتب سؤالك أو اسم طالب..." style="margin:0;flex:1" onkeydown="if(event.key==='Enter')aiSend()"><button onclick="aiSend()">بحث</button></div><small class=mut>الإجابات من بيانات المنصة نفسها، وبتشتغل بدون إنترنت.</small>`);aiDraw()}
-function aiSend(q){q=(q||($('#aiq')||{}).value||'').trim();if(!q)return;const bx=$('#aiq');if(bx)bx.value='';aiMsgs.push({role:'user',content:q});let r;try{r=aiAns(q)}catch(e){r='حصلت مشكلة، جرّب تاني.'}aiMsgs.push({role:'assistant',content:r});aiDraw()}
 let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
 function archCard(){const ag=db.groups.filter(g=>g.arch),as=db.students.filter(x=>x.arch);
  return `<div class=card><h3 class=hd>🗂️ الأرشيف</h3><p class=mut>الأرشيف = سلة المحذوفات. اللي بتنقله للأرشيف بيفضل محفوظ بكل سجلاته، وتقدر ترجّعه هنا.</p>${ag.concat(as).length?ag.map(g=>`<div class=row style="margin-bottom:8px"><span style=flex:1>👥 ${esc(g.name)}</span><button class=g onclick="unarch('g','${g.id}')">↩ استعادة</button><button class=d onclick="delAsk('g','${g.id}')">🗑️</button></div>`).join('')+as.map(x=>`<div class=row style="margin-bottom:8px"><span style=flex:1>🧑‍🎓 ${esc(x.name)}</span><button class=g onclick="unarch('s','${x.id}')">↩ استعادة</button><button class=d onclick="delAsk('s','${x.id}')">🗑️</button></div>`).join(''):'<p class=mut>الأرشيف فاضي</p>'}</div>`}
-function snapCard(){let a=[];try{a=JSON.parse(localStorage.getItem('csnaps')||'[]')}catch(e){}
- return `<div class=card><h3 class=hd>🕘 النسخ التلقائية</h3><p class=mut>بتتاخد تلقائياً على الجهاز (آخر 5). مفيدة لو حصلت استعادة أو مزامنة غلط.</p>${a.map((x,i)=>`<div class=row style="margin-bottom:8px"><span style=flex:1>${new Date(x.t).toLocaleString('ar-EG')}<br><small class=mut>${esc(x.why)}</small></span><button class=g onclick="snapAsk(${i})">↩ استرجاع</button></div>`).join('')||'<p class=mut>لا توجد نسخ بعد</p>'}</div>`}
-function snapAsk(i){openM(`<h3>↩ استرجاع نسخة تلقائية</h3><p>هتتبدّل البيانات الحالية بالنسخة دي، بعد ما تتاخد نسخة من الحالية الأول.</p><div class=row><button onclick="snapGo(${i})">متابعة</button><button class=g onclick=closeM()>إلغاء</button></div>`)}
-function snapGo(i){try{const a=JSON.parse(localStorage.getItem('csnaps')||'[]'),n=JSON.parse(a[i].json);snap('قبل استرجاع نسخة');db=n;save();closeM();render()}catch(e){alert('تعذّر الاسترجاع')}}
 
 
 async function editS(id){const s=S(id);const v=await askForm('تعديل بيانات الطالب',[['n','الاسم',s.name],['gp','هاتف ولي الأمر',s.gphone||''],['p','هاتف الطالب',s.phone||''],['sc','المدرسة',s.school||''],['sx','النوع',s.sex==='f'?'f':'m',[['m','ذكر'],['f','أنثى']]]]);if(!v)return;s.name=v.n.trim()||s.name;s.gphone=v.gp;s.phone=v.p;{const w=window.gpWarn?gpWarn(s.gphone,s.phone,s.id):[];if(w.length)alert('تنبيه على رقم ولي الأمر:\n'+w.join('\n'))}s.school=v.sc;s.sex=v.sx==='f'?'f':'m';save();prof(id);render()}
-function openHelp(){openM(`<div class=row><h3 style="flex:1;margin:0">❓ دليل الاستخدام</h3><button class=g onclick=closeM()>✕</button></div><p class=mut>كل ميزة في المنصة وإيه فايدتها ليك. اضغط على أي عنوان.</p><div class=gd>
-<details open><summary>🚀 ابدأ في دقيقة</summary><ol><li>من <b>👥 المجموعات</b> أضف مجموعتك (الاسم + ميعاد الحصة).</li><li>من <b>🧑‍🎓 الطلاب</b> سجّل الطلاب واختار مجموعة كل واحد ورقم ولي الأمر.</li><li>من <b>🏠 الرئيسية</b> دوس <b>ابدأ الحصة</b>.</li><li>علّم حاضر/غائب، وفي الآخر <b>إنهاء الحصة</b>. خلاص!</li></ol></details>
-<details><summary>🏠 الرئيسية</summary><ul><li><b>إيه هي:</b> شاشة النهاردة، فيها كل مجموعاتك وحالة حصة كل واحدة (لم تبدأ / جارية / تمت).</li><li><b>الفايدة:</b> تعرف في ثانية إنت فين النهاردة، وتدخل على الحصة بضغطة واحدة من غير ما تدوّر.</li></ul></details>
-<details><summary>✅ الحضور (أهم صفحة)</summary><ul><li><b>حاضر / غائب:</b> دوسة واحدة لكل طالب، ودوسة تانية على نفس الزرار بتلغي الاختيار لو غلطت.</li><li><b>وقت الحضور والتأخير:</b> بيتسجل لوحده، ولو الطالب وصل متأخر عن المدة المحددة بيتحسب <b>متأخر</b> تلقائي. تقدر تعدّل الوقت بإيدك.</li><li><b>الشريط الثابت فوق:</b> بيوريك كام طالب اتسجل والحاضر والمتأخر والغايب، وإنت بتنزل في القائمة.</li><li><b>مسودة تلقائية:</b> لو قفلت الصفحة بالغلط، شغلك متحفوظ ومتضيعش.</li><li><b>إنذار الغياب:</b> بيظهر بعد 3 غيابات، وبيختفي أول ما الطالب يلتزم بحصتين ورا بعض (والعدّ بيبدأ من جديد).</li><li><b>إنذار انخفاض المستوى:</b> بيظهر لو درجة آخر امتحان نزلت بوضوح عن اللي قبله. الطالب اللي درجته نصف الدرجة أو أقل بيتعامل كأي طالب عادي ومش بيتحسب مقصّر بسبب الدرجة.</li></ul></details>
-<details><summary>📝 الامتحان الموحد والدرجات</summary><ul><li>افتح <b>امتحان موحد</b> واكتب اسمه ودرجته النهائية، وهتظهر خانة درجة لكل طالب حاضر.</li><li><b>الفايدة:</b> الدرجات بتتحفظ في ملف كل طالب، وبتحسب النسب والمتوسط واتجاه التقدم من غير ما تحسب إنت.</li></ul></details>
-<details><summary>📖 سجل الحصة والسجل العام</summary><ul><li>اكتب <b>ما تم شرحه</b> وأي ملاحظة، وتتحفظ مع الحصة.</li><li><b>📖 السجل:</b> كل حصصك القديمة، تفتح أي واحدة وتعدّلها.</li><li><b>الفايدة:</b> تعرف اتشرح إيه ومتى، وتراجع بسهولة لو ولي أمر سأل.</li></ul></details>
-<details><summary>📲 تقرير أولياء الأمور</summary><ul><li>داخل كل حصة زر واحد <b>📢 تقرير أولياء الأمور</b> بيجهّز تقرير منظم (بيانات الحصة، الحضور، الغياب، الدرجات) من بيانات الحصة نفسها.</li><li>بتشوفه الأول، وتقدر تعدّله، وتنسخه أو تبعته لجروب أولياء الأمور (واتساب بيفتح وإنت بتختار الجروب).</li><li>لتظهر ساعة النهاية والمدة، أضف <b>ساعة نهاية الحصة</b> في المجموعة.</li><li>ولي الأمر الواحد: من ملف الطالب زر <b>تقرير لولي الأمر</b> (تقرير شامل) أو <b>رسالة مخصصة</b>.</li></ul></details>
-<details><summary>🧑‍🎓 ملف الطالب</summary><ul><li>إحصائيات سريعة فوق، وبعدها البيانات والحضور والامتحانات وتطور المستوى والملاحظات والسجل الزمني.</li><li>أزرار مباشرة: تقرير لولي الأمر، رسالة مخصصة، سجل الحضور، سجل الدرجات، إضافة ملاحظة، إضافة درجة، تسجيل متابعة.</li></ul></details>
-<details><summary>🔔 الإشعارات ومركز المتابعة</summary><ul><li>الإشعارات تتولد تلقائياً: غياب متكرر، تأخر متكرر، درجة منخفضة، انخفاض عن الامتحان السابق، ملاحظة تحتاج متابعة، وطالب لم يُسجَّل حضوره. مصنفة 🔴 عاجل / 🟠 يحتاج متابعة / 🔵 معلومة.</li><li>نفس الحالة لا تتكرر؛ يظهر إشعار جديد فقط لو الوضع اتغير (غياب جديد مثلاً).</li><li><b>تمت المتابعة</b> بتنقل الحالة لسجل المتابعات بتاريخ ووقت وملاحظتك، من غير حذف.</li><li>تبويب <b>🎯 المتابعة</b> فيه كل الحالات مع فلترة وسجل المتابعات.</li></ul></details><details><summary>📑 التقارير والتصدير</summary><ul><li>تبويب <b>📑 التقارير</b>: 10 أنواع تقارير حسب المجموعة والطالب والفترة، مع معاينة قبل التصدير.</li><li>طباعة، حفظ PDF (من شاشة الطباعة)، تصدير Excel، ومشاركة. شغالة بدون إنترنت.</li></ul></details>
-<details><summary>🏆 لوحة الشرف</summary><ul><li>أفضل الطلاب في الترتيب العام حسب الحضور والدرجات والواجبات (نفس الرقم اللي بيشوفه الطالب).</li><li><b>الفايدة:</b> تحفيز للطلاب، وتشوف مين مجتهد من غير حسابات.</li></ul></details>
-<details><summary>🔎 البحث السريع</summary><ul><li>الزرار العايم بيجاوبك عن الأكثر غياباً، الدرجات الضعيفة، آخر حصة، متوسط المجموعات، أو اكتب اسم طالب تشوف ملخصه.</li><li>شغال بدون إنترنت ومن أي طريقة فتحت بيها المنصة.</li><li><b>الفايدة:</b> إجابة سريعة من غير ما تدوّر في الصفحات.</li></ul></details>
-<details><summary>🛡️ النسخ والأرشيف</summary><ul><li><b>مفيش حذف نهائي:</b> أي طالب أو مجموعة بتروح <b>الأرشيف</b> وبترجّعها وقت ما تحب بكل سجلاتها.</li><li><b>نسخة احتياطية:</b> نزّلها دورياً واستعدها لو غيّرت جهاز.</li><li><b>نسخ تلقائية:</b> المنصة بتاخد نسخ على جهازك لوحدها.</li><li><b>الفايدة:</b> بياناتك مش بتضيع حتى لو حصل غلط.</li></ul></details>
-<details><summary>☁️ المزامنة بين الأجهزة</summary><ul><li>لو فتحت المنصة من رابط Claude وإنت مسجّل دخولك، بياناتك بتتزامن على أي جهاز بنفس الحساب.</li><li>لو فتحتها بطريقة تانية بتشتغل عادي وبتحفظ على الجهاز نفسه. العلامة فوق بتوضّح الحالة.</li></ul></details>
-<details><summary>⏰ احتساب التأخير</summary><ul><li>من الأرشيف والنسخ حدد بعد كام دقيقة من ميعاد الحصة الطالب يتحسب متأخر.</li><li><b>الفايدة:</b> نظام عادل وتلقائي من غير ما تراقب الساعة.</li></ul></details>
-<details><summary>📲 التثبيت والمظهر</summary><ul><li><b>تثبيت:</b> من الأرشيف والنسخ ضيف المنصة على موبايلك كأنها تطبيق، وتفتح أسرع.</li><li><b>الوضع الداكن:</b> زرار فوق، مريح للعين بالليل، واختيارك بيتحفظ.</li></ul></details></div>`)}
 
 /* ================================================================
    Apex v12 — وحدات جديدة (Modular)
@@ -959,7 +923,6 @@ const ORD=['الأول','الثاني','الثالث','الرابع','الخام
 const dsLocal=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fdt=ts=>{const d=new Date(ts);return d.toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})};
 const _fdsC=new Map();const fds=d=>{if(!d)return '—';const k=String(d);let v=_fdsC.get(k);if(v===undefined){v=new Date(d+'T12:00').toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'});_fdsC.set(k,v)}return v};
-function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.className='toast show';clearTimeout(toast._t);toast._t=setTimeout(()=>{t.className='toast'},2200)}
 const dur=m=>{const h=Math.floor(m/60),r=m%60;if(!h)return m+' دقيقة';const H=h===1?'ساعة':h===2?'ساعتان':h+' ساعات';if(!r)return H;if(r===30)return h===1?'ساعة ونصف':h===2?'ساعتان ونصف':h+' ساعات ونصف';return H+' و'+r+' دقيقة'};
 const trendOf=ps=>{if(ps.length<2)return null;const d=ps[ps.length-1]-ps[ps.length-2];return d>=3?{t:'في تحسن',c:'#16a34a',i:'▲',d}:d<=-3?{t:'في تراجع',c:'#e5484d',i:'▼',d}:{t:'مستقر',c:'#d97706',i:'●',d}};
 const lv4=p=>p==null?null:p>=85?{t:'ممتاز',c:'#16a34a'}:p>=70?{t:'جيد جدًا',c:'#0ea5e9'}:p>50?{t:'جيد',c:'#d97706'}:{t:'مقبول',c:'#d97706'};
@@ -1053,13 +1016,6 @@ function nCard(n,back){const p=NP[n.pr],s=S(n.sid);
 function fuAsk(mode,sid,key,back){const s=S(sid),n=key?nGet(key):null,d=mode==='done';
  openM(`<div class=row><h3 style="flex:1;margin:0">${d?'✓ تمت المتابعة':'📞 تسجيل متابعة'}</h3><button class=g onclick="fuBack('${back}','${sid}')">✕</button></div><p style="margin:8px 0"><b>${esc(s.name)}</b>${n?`<br><span class=mut>${esc(n.why)}</span>`:''}</p><label>${d?'ملاحظتك عن نتيجة المتابعة':'ملاحظة المتابعة (اتصلت بولي الأمر، كلّمت الطالب...)'}</label><textarea id=fun style="height:110px"></textarea><p class=mut style="font-size:12px">يُسجَّل التاريخ والوقت تلقائياً${d?'، ويُنقل الإشعار إلى سجل المتابعات ولا يُحذف':''}.</p><div class=row><button class=s onclick="fuSave('${mode}','${sid}','${key}','${back}')">${d?'✓ تأكيد':'💾 حفظ المتابعة'}</button><button class=g onclick="fuBack('${back}','${sid}')">إلغاء</button></div>`)}
 function fuBack(back,sid){if(back==='prof')prof(sid);else if(back==='bell')openBell();else closeM()}
-function fuSave(mode,sid,key,back){const t=($('#fun')||{}).value||'',n=key?nGet(key):null;
- (db.fu=db.fu||[]).unshift({id:uid(),sid,ts:Date.now(),note:t.trim(),nkey:key||'',why:n?n.why:'',closed:mode==='done'});
- if(mode==='done'&&key){const nf=db.nf=db.nf||{},e=nf[key]||{c:Date.now()};e.done=Date.now();nf[key]=e}
- save();fuBack(back,sid);render()}
-function openBell(){
- const all=nots().filter(n=>!n.done),sec=p=>{const l=all.filter(n=>n.pr===p);return l.length?`<h4 style="margin:14px 0 8px;color:${NP[p].c}">${NP[p].i} ${NP[p].n} (${l.length})</h4>`+l.slice(0,15).map(n=>nCard(n,'bell')).join('')+(l.length>15?`<p class=mut>+${l.length-15} حالات أخرى في مركز المتابعة</p>`:''):''};
- openM(`<div class=row><h3 style="flex:1;margin:0">🔔 الإشعارات</h3><button class=g onclick=closeM()>✕</button></div>`+(all.length?sec(0)+sec(1)+sec(2):`<div style="text-align:center;padding:30px 0"><div style="font-size:44px">✨</div><b>كل شيء تمام</b><p class=mut>لا توجد حالات تحتاج متابعة</p></div>`)+`<button style="width:100%;margin-top:12px" onclick="closeM();go('fu')">🎯 فتح مركز المتابعة</button>`)}
 function fu(){
  const all=nots(),open=all.filter(n=>!n.done),log=db.fu||[],cnt=p=>open.filter(n=>n.pr===p).length,dn=log.filter(x=>x.closed).length;
  const flt=n=>fuf==='all'||(fuf==='grade'?(n.type==='grade'||n.type==='drop'):fuf==='abs'?(n.type==='abs'||n.type==='absn'||n.type==='abs2'):n.type===fuf);
@@ -1085,7 +1041,6 @@ const sRow=(s,st)=>{const sd=stuStatus(s,st);return [s.name,(st.tot?(st.p+st.l)+
 function exAgg(list,f,e){const m={};list.forEach(s=>(s.grades||[]).forEach(x=>{if(!inRg(x.d||'',f,e))return;const key=x.k||x.id||(x.t+x.d),o=m[key]=m[key]||{key,t:x.t,d:x.d,max:x.max,gid:x.k?x.k.split('|')[0]:s.gid,p:[]};o.p.push(pct(x.sc,x.max));(o.r=o.r||[]).push(+x.sc)}));return Object.values(m).sort((a,b)=>(a.d||'').localeCompare(b.d||''))}
 const exRows=ex=>ex.map(o=>[fds(o.d),gname(o.gid),exFull(o.t),o.max,o.p.length,r1(o.r.reduce((a,b)=>a+b,0)/o.r.length),Math.max(...o.r),Math.min(...o.r)]);
 const exHead=['التاريخ','المجموعة','الامتحان','النهائية','عدد الممتحنين','المتوسط','الأعلى','الأقل'];
-function sesBlock(ses,withG){return {h:'الحصص',head:(withG?['التاريخ','المجموعة']:['التاريخ']).concat(['ما تم شرحه','حاضر','متأخر','غائب','الامتحان']),rows:ses.map(k=>{const r=db.att[k],v=Object.values(r.rec),se=db.sessions.find(x=>x.k===k)||{},mx=+(r.ex||{}).max;return (withG?[fds(r.d),gname(k.split('|')[0])]:[fds(r.d)]).concat([se.topic||'—',v.filter(c=>c==='p').length,v.filter(c=>c==='l').length,v.filter(c=>c==='a').length,mx?((r.ex.t||'امتحان')+' ('+mx+')'):'—'])})}}
 function rBuild(){
  const [f,e]=rP(),t=rp.t,gr=rp.g?db.groups.find(x=>x.id===rp.g):null,s0=rp.s&&useS(t)?S(rp.s):null,per=rPer(f,e);
  const SS=()=>s0?[s0]:rp.g?sts().filter(x=>x.gid===rp.g):sts();
@@ -1157,7 +1112,6 @@ function rpType(v){rp.t=v;if(!useS(v))rp.s='';render()}
 function rpScroll(){setTimeout(()=>{const x=$('.rp-wrap');if(x)x.scrollIntoView({behavior:'smooth'})},60)}
 function rpPrint(){document.body.classList.add('pr-rep');setTimeout(()=>{try{window.print()}catch(e){}},80)}
 addEventListener('afterprint',()=>document.body.classList.remove('pr-rep'));
-function rpPdf(){openM(`<h3>💾 حفظ كملف PDF</h3><p>هتفتح شاشة الطباعة — اختار منها <b>حفظ بتنسيق PDF / Save as PDF</b> (على الآيفون: زر المشاركة ثم Save to Files).</p><div class=row><button onclick="closeM();rpPrint()">متابعة</button><button class=g onclick=closeM()>إلغاء</button></div>`)}
 function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function rpXlsx(){if(!rpR)return;try{dl(xlsxBlob(rpR),'report-'+rp.t+'-'+today()+'.xlsx')}catch(e){errBox('تعذّر إنشاء ملف Excel','حصلت مشكلة أثناء تجهيز الملف.','جرّب تاني. لو استمرت، استخدم زر PDF أو الطباعة.',rpXlsx)}}
 async function rpShare(){if(!rpR)return;const tx=waSig(rText(rpR));try{if(navigator.share){await navigator.share({title:rpR.title,text:tx});return}}catch(e){if(e&&e.name==='AbortError')return}openWa('',tx)}

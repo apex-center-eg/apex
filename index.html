@@ -1255,17 +1255,7 @@ window.tools=function(){const le=db._lastExp,old=!le||Date.now()-le>7*864e5;
  return head+'<h3 class=sec>⚙️ الإعدادات والأرشيف</h3>'+rest};
 /* ===== البحث الذكي ===== */
 const AD=x=>String(x||'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
-const N=x=>nrm(AD(x));let _ix=null,_ixT=null;
-function ix(){const key=db._t+'|'+db.students.length;if(_ix&&_ixT===key)return _ix;
- const st=sts().map(s=>{const p=[[s.name,100],[s.phone,80],[s.gphone,80],[gname(s.gid),40],[s.school,20]];
-  Object.keys(s).forEach(k=>{if(typeof s[k]==='string'&&!['id','gid','sex'].includes(k)&&!['name','phone','gphone','school'].includes(k))p.push([s[k],25])});
-  (s.grades||[]).forEach(g=>p.push([g.t+' '+(g.note||''),25]));
-  (s.log||s.fu||[]).forEach&&(s.log||s.fu||[]).forEach(x=>p.push([typeof x==='string'?x:(x.t||x.text||x.note||''),20]));
-  return {s,p:p.map(([t,w])=>[N(t),w]),nm:N(s.name)}});
- const se=db.sessions.filter(x=>x.k&&db.att[x.k]).map(x=>({x,t:N([x.topic,x.note,x.hw].join(' ')),g:x.k.split('|')[0]}));
- _ix={st,se};_ixT=key;return _ix}
-const stC=s=>{const c=stt(s),tot=c.p+c.l+c.a;return `${gname(s.gid)} · حضور ${c.p+c.l}/${tot} · غياب ${c.a} · متأخر ${c.l} · متوسط ${avT(s)}`};
-/* ===== الداشبورد ===== */
+const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== الإقلاع: استرجاع آمن + ترحيل بدون فقد ===== */
 (async function(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  const raw=lsGet('cdb');let bad=false;
@@ -1297,7 +1287,6 @@ const cn=()=>'',tn=()=>'',sj=()=>'';
 const subLine=()=>[tn()&&'أ/ '+tn(),sj()&&'مادة '+sj()].filter(Boolean).join(' — ');
 window.ctrHdr=function(){const l=[];if(cn())l.push('🏫 *'+cn()+'*');if(subLine())l.push('👨‍🏫 '+subLine());return l.length?l.join('\n')+'\n\n':''};
 window.ctrSub=function(){const s=[tn()&&'المعلم: '+esc(tn()),sj()&&'المادة: '+esc(sj())].filter(Boolean).join(' · ');return s?'<div class=rp-sub>'+s+'</div>':''};
-window.ctrXl=function(){const r=[];if(cn())r.push([{t:'المركز',s:2},cn()]);if(tn())r.push([{t:'المعلم',s:2},tn()]);if(sj())r.push([{t:'المادة',s:2},sj()]);if(r.length)r.push([]);return r};
 const _tools=window.tools;window.tools=function(){return _tools()};
 const _rText=window.rText;window.rText=function(R){return ctrHdr()+_rText(R)};
 
@@ -1678,11 +1667,6 @@ window.report=function(k){
  return waSig(m)};
 
 /* ---------- حفظ الحصة + معاينة تقرير المعلم ---------- */
-window.trShow=function(k){
- openM(`<div class=row><h3 style="flex:1;margin:0">✅ تم حفظ الحصة</h3><button class=g onclick="trDone()">✕</button></div><p class=mut style="margin:6px 0">ده تقرير المعلم — راجعه أو عدّل فيه قبل الإرسال.</p><textarea id=trt class=prt>${esc(report(k))}</textarea><div class=ng style="margin-top:10px"><button class=g onclick="trCopy()">📋 نسخ التقرير</button><button class=s onclick="trSend()">📲 إرسال لرقمي على واتساب</button><button class=g style="grid-column:1/-1" onclick="prOpen('${k}')">📢 تقرير أولياء الأمور</button></div><button class=g style="width:100%;margin-top:8px" onclick="trDone()">تم</button>`)};
-window.trDone=function(){closeM();cg='';render()};
-window.trCopy=async function(){const el=$('#trt');try{await navigator.clipboard.writeText(waSig(el.value))}catch(e){el.select();try{document.execCommand('copy')}catch(_){}}toast('✓ تم نسخ التقرير')};
-window.trSend=async function(){const v=$('#trt').value;if(encodeURIComponent(v).length>7000){await trCopy();return alert('التقرير طويل، فتم نسخه. افتح واتساب والصقه.')}openWa(RN(),v)};
 
 /* =====================================================================
    3) شاشة الحضور الجديدة
@@ -1986,8 +1970,6 @@ applyFs();
    ===================================================================== */
 const _gD=window.getD;
 window.getD=function(k){const fresh=!DR[k],d=_gD(k);if(!d.hws)d.hws=fresh?{...((db.att[k]||{}).hws||{})}:{};return d};
-const HWS=[['d','✔ تم التسليم','hwd'],['m','◐ ناقص','hwm'],['n','✖ لم يُسلّم','hwn']];
-window.setHw=function(id,c){const d=getD(cg+'|'+cd);d.hws=d.hws||{};if(d.hws[id]===c)delete d.hws[id];else d.hws[id]=c;saveDR();keep()};
 window.hwAll=function(){const d=getD(cg+'|'+cd);d.hws=d.hws||{};sts().filter(s=>s.gid===cg&&(d.rec[s.id]==='p'||d.rec[s.id]==='l')&&!d.hws[s.id]).forEach(s=>d.hws[s.id]='d');saveDR();keep();toast('✔ تم تسجيل تسليم الواجب لباقي الحاضرين')};
 const hwNorm=r=>{const rec=r.rec||{},o=x=>JSON.stringify(Object.keys(x||{}).sort().map(k=>[k,x[k]])),h={};Object.keys(r.hws||{}).forEach(i=>{if(rec[i]==='p'||rec[i]==='l')h[i]=r.hws[i]});return [o(rec),o(r.tm),o(r.sc),String((r.ex||{}).max||''),o(h),o(r.hwi),r.ts||'',r.te||''].join('#')};
 window.hwSum=k=>{const r=db.att[k]||{},v=Object.values(r.hws||{});return v.length?'📚 واجب: ✔'+v.filter(x=>x==='d').length+' ◐'+v.filter(x=>x==='m').length+' ✖'+v.filter(x=>x==='n').length:'—'};
@@ -2229,7 +2211,6 @@ TPL_DEF.prG='• {اسم_الطالب}: {درجة_الامتحان} من {الد
    v17) سجل آمن + تفاصيل الحصة · بحث الطلاب · الإعدادات · الرئيسية · تقرير المعلم بعد الحصة
    ===================================================================== */
 const lgNm=x=>nrm(String(x||'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632)).replace(/\s+/g,' ').trim();
-const hwLab={d:'✔ تم التسليم',m:'◐ ناقص',n:'✖ لم يُسلّم'};
 const hwCnt=r=>{const h=r.hws||{},c={d:0,m:0,n:0};Object.keys(h).forEach(i=>{if(c[h[i]]!==undefined&&(r.rec[i]==='p'||r.rec[i]==='l'))c[h[i]]++});return c};
 const sesCnt=r=>{const v=Object.values(r.rec||{});return {p:v.filter(c=>c==='p').length,l:v.filter(c=>c==='l').length,a:v.filter(c=>c==='a').length}};
 const sesKeys=()=>{const m={};Object.keys(db.att).forEach(k=>{if(db.att[k]&&db.att[k].rec)m[k]=1});db.sessions.forEach(x=>{if(x.k&&(x.topic||x.note))m[x.k]=1});return Object.keys(m)};
@@ -2895,7 +2876,6 @@ nsCard=function(){const s=ns2(),on=s.on&&nsPerm()==='granted';
  <p class=mut style="font-size:12px">التنبيه بيوصل لما التطبيق مفتوح أو شغال في الخلفية، والتنبيهات اللي قبل الحصة بتتجدول كمان. من غير سيرفر مستحيل التنبيه يوصل لو الموبايل قفل التطبيق خالص. لو عاوز تنبيه مضمون افتح التطبيق مرة الصبح. ساعات الهدوء مابتمنعش تنبيه الحصة نفسها.</p>`;
  return base.replace(/(<h4 class=sec style="margin-top:14px">📤)/,extra+'$1')};
 if(location.search.indexOf('go=')>=0){try{const g=new URLSearchParams(location.search).get('go');setTimeout(()=>{try{go(g)}catch(e){}},900)}catch(e){}}
-window.__ns19={ns2,fuModel,setShow:f=>{nsShow=f}};
 nC=null;/* إصلاح: كاش الإشعارات كان بيتحسب قبل تحميل كل القواعد فيطلع العدد ناقص لحد أول حفظ */
 setTimeout(()=>{try{bellUpd();nsCheck()}catch(e){}},3500);
 })();
@@ -2913,7 +2893,6 @@ const st=document.createElement('style');st.textContent=`
 .atb{padding:10px 12px!important;border-radius:18px!important;margin-bottom:10px}
 `;document.head.appendChild(st);
 
-let lgQ='';
 const _mlC=new Map();const mLab=d=>{const k=String(d);let v=_mlC.get(k);if(v===undefined){v=new Date(d+'T12:00').toLocaleDateString('ar-EG',{month:'long',year:'numeric'});_mlC.set(k,v)}return v};
 const iso=n=>{const x=new Date();x.setDate(x.getDate()-n);const z=new Date(x.getTime()-x.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
 window.lgRange=function(k){const t=today();
@@ -3029,7 +3008,6 @@ const _t22=window.tools;
 window.tools=function(){const h=_t22();setTimeout(()=>{try{sync()}catch(e){}},50);return h+pushCard()};
 })();
 
-window.__ns={nsUrgent,nsCheck,nsSummaryObj,nsGet,nsSet,nsSyncSW};
 
 })();
 
@@ -3144,22 +3122,12 @@ window.parentAnnounce=async function(){const t=(document.getElementById('annt')|
  const who=a==='p'?'أولياء الأمور':a==='s'?'الطلاب':'كل أولياء الأمور والطلاب';if(!await ask('هتبعت الإعلان ده لـ'+who+' كإشعار واحد:\n\n'+tx+'\n\nتأكيد؟'))return;
  m.textContent='⏳ جاري الإرسال...';let off=0,sent=0,n=0;try{for(let i=0;i<40;i++){const r=await api('/admin/announce','POST',{text:tx,aud:a,offset:off});if(!r.j.ok){m.textContent='❌ فشل الإرسال'+(r.status===401?' (الجهاز مش متفعّل)':'');return}sent+=r.j.sent;n+=r.j.n;if(r.j.next<0)break;off=r.j.next}
   m.textContent='✅ اتبعت لـ'+sent+' جهاز'+(n>sent?' ('+(n-sent)+' ما وصلش)':'');document.getElementById('annt').value=''}catch(e){m.textContent='❌ مفيش اتصال بالسيرفر'}};
-window.parentSendNext=function(){const ps=pending();if(!ps.length)return msg('مفيش طلبات');window.__sentNow=window.__sentNow||{};window.__sentNow[ps[0].id]=1;parentSendCode(ps[0].id)};
 function gpAudit(){const out=[];(db.students||[]).forEach(s=>{const w=gpWarn(s.gphone,s.phone,s.id).filter(x=>!/طبيعي لو إخوات/.test(x));if(w.length)out.push({s,w})});return out}
 async function pRefresh(silent){if(!key()||!srv())return;try{const r=await api('/admin/status','GET');if(!r.j.ok)return silent||msg('❌ تعذّر تحديث الحالة');const st={},cf=pconf(),cd=pcodes();r.j.students.forEach(x=>{st[x.id]=x;const s=(db.students||[]).find(y=>y.id===x.id);if(s&&x.devices>0&&cd[x.id]&&cd[x.id].ph===s.gphone)cf[x.id]=s.gphone;if(x.devices===0&&!x.code&&cf[x.id]&&!cd[x.id])delete cf[x.id]});LS('ppaused',r.j.paused?'1':'0');window.__sentNow={};LS('pstat',JSON.stringify(st));LS('pconf',JSON.stringify(cf));LS('pstat_t',String(Date.now()));if(page==='tools')render();silent||msg('✅ اتحدثت الحالة')}catch(e){silent||msg('❌ مفيش اتصال بالسيرفر')}}
-window.parentRefresh=()=>pRefresh(false);
 window.parentPause=async function(off){if(off&&!await ask('تقفل صفحة أولياء الأمور والطلاب دلوقتي لكل الناس؟ (مفيش بيانات بتتمسح، وتقدر ترجّعها بنفس الزرار)'))return;
  try{const r=await api('/admin/pause','POST',{off:off?1:0});if(!r.j.ok)return msg('❌ معملتش (الجهاز مش متفعّل أو مفيش اتصال)');LS('ppaused',r.j.paused?'1':'0');msg(r.j.paused?'⛔ الدخول اتوقف':'✅ الدخول رجع');if(page==='tools')render()}catch(e){msg('❌ مفيش اتصال بالسيرفر')}};
 
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(10));return [...b].map(x=>A[x%32]).join('')}
-window.parentSendCode=async function(id){const s=(db.students||[]).find(x=>x.id===id);if(!s)return;if(!validPh(s.gphone))return alert('رقم ولي الأمر مش صحيح. صلّحه الأول من ملف الطالب.');
- const w=gpWarn(s.gphone,s.phone,id).filter(x=>!/طبيعي لو إخوات/.test(x));if(w.length&&!await ask('تنبيه:\n'+w.join('\n')+'\n\nتبعت الكود لنفس الرقم؟'))return;
- const code=genCode();try{const r=await api('/admin/code','POST',{id,code});if(!r.j.ok||!r.j.changed)return msg('❌ الطالب مش مرفوع على السيرفر (اعمل رفع الأول)');
-  const cd=pcodes();cd[id]={ph:s.gphone,t:Date.now()};LS('pcodes',JSON.stringify(cd));
-  const base=(location.origin+location.pathname).replace(/index\.html$/,'').replace(/\/$/,'')+'/parent/';
-  openWa(s.gphone,'السلام عليكم، ده لينك صفحة متابعة '+s.name+' على Ms.Samar:\n'+base+'#c='+code+'\nافتحه من موبايلك مرة واحدة بس، وبعدها الصفحة هتفتح لوحدها على موبايلك. من فضلك متبعتهوش لأي حد، وهو صالح 14 يوم.');
-  setTimeout(()=>pRefresh(true),1500)}catch(e){msg('❌ مفيش اتصال بالسيرفر')}};
-window.parentReset=async function(id){if(!await ask('هتتمسح كل الأجهزة المربوطة بالطالب ده، وهتحتاج تبعت كود جديد. متأكد؟'))return;try{const r=await api('/admin/reset','POST',{id});if(r.j.ok){const cf=pconf();delete cf[id];LS('pconf',JSON.stringify(cf));pRefresh(true);msg('✅ اتمسحت الأجهزة. ابعت كود جديد.')}}catch(e){msg('❌ مفيش اتصال بالسيرفر')}};
 function msg(t){const m=document.getElementById('parmsg');if(m)m.textContent=t}
 window.parentCard=function(){if(key()&&srv()&&Date.now()-(+LS('pstat_t')||0)>60000){LS('pstat_t',String(Date.now()));setTimeout(()=>pRefresh(true),50)}const c=cnt(),k=!!key(),sv=srv(),rm=rangeM(),rv=rev();
  return `<div class=card id=parc><h3 class=hd>👨‍👩‍👦 صفحة ولي الأمر</h3>
@@ -3202,7 +3170,6 @@ window.parentSync=async function(){closeM();try{snap('قبل رفع بيانات
   const c=r.j,bad=['students','sessions','grades','homework','notes'].filter(k=>c[k]!==p.t[k]);
   msg(bad.length?'⚠️ الأعداد مش متطابقة في: '+bad.join('، ')+' (أرسلنا '+p.t.students+' طالب، السيرفر '+c.students+')':'✅ اترفع وتأكدنا: '+c.students+' طالب، '+c.sessions+' حصة، '+c.grades+' درجة، '+c.homework+' واجب، '+c.notes+' ملاحظة'+(c.students>c.eligible?' | ⏸️ '+(c.students-c.eligible)+' طالب مخفيين عن أولياء الأمور لحد ما تأكد أرقامهم':''));if(!bad.length){LS('plast',String(Date.now()));LS('psig',psig());LS('pviews',JSON.stringify(pvAll()))}if(page==='tools'){const m=($('#parmsg')||{}).innerHTML;render();const e=$('#parmsg');if(e&&m)e.innerHTML=m}}catch(e){msg('❌ مفيش اتصال بالسيرفر')}};
 window.parentRevoke=async function(id){const rv=rev(),to=!!rv[id];try{const r=await api('/admin/revoke','POST',{id,active:to});if(r.j.ok&&r.j.changed){if(to)delete rv[id];else rv[id]=1;LS('prev',JSON.stringify(rv));render()}else msg('❌ الطالب مش مرفوع على السيرفر (اعمل رفع الأول)')}catch(e){msg('❌ مفيش اتصال بالسيرفر')}};
-window.__parentPayload=payload;
 /* v23: أسئلة أولياء الأمور والطلاب (زرار 💬 فوق) + إشعار على التابلت */
 const asksL=()=>{try{return JSON.parse(LS('asks')||'[]')}catch(e){return[]}};
 function asksBadge(){const n=asksL().length,b=document.getElementById('qc'),q=document.getElementById('qb');if(b){b.textContent=n;b.style.display=n?'flex':'none'}if(q)q.classList.toggle('ring',n>0)}

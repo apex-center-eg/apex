@@ -1250,7 +1250,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v73';
+ var BUILD='v74';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -3077,6 +3077,27 @@ window.aiDraftFor=function(id){
  const box=document.getElementById('aidt');if(box){box.scrollIntoView({block:'center'});}
 };
 window.aiCopy=function(){const t=(document.getElementById('aidt')||{}).value||'';if(!t)return;copyPar(t,'✓ اتنسخ النص — افتح واتساب والصقه')};
+/* v74) سؤال حر عبر بروكسي Gemini بتاع صاحب التطبيق — المفتاح مش في الصفحة */
+const AI_PROXY='https://script.google.com/macros/s/AKfycbytPyxiGAtmXgPpdqq0-2je0SMxhY4Z5q5HOhzlPgHP-tQj1qkFBPO3FitQk2zwI7iWzA/exec';
+function aiSummary(allow){
+ const st=sts(),out=[];
+ gs().forEach(g=>{const n=st.filter(s=>s.gid===g.id),a=n.map(aiAtt),p=a.reduce((x,y)=>x+y.p+y.l,0),t=a.reduce((x,y)=>x+y.t,0),gr=n.map(aiAvg).filter(x=>x!=null);
+  out.push('مجموعة '+g.name+': '+n.length+' طالب، نسبة الحضور '+(t?Math.round(p/t*100):0)+'%، متوسط الدرجات '+(gr.length?Math.round(gr.reduce((x,y)=>x+y,0)/gr.length):'—')+'%');
+  if(allow)n.forEach(s=>{const at=aiAtt(s),av=aiAvg(s),hw=aiHw(s);out.push(' - '+s.name+': حضور '+at.p+' من '+at.t+(at.a?'، غياب '+at.a:'')+(av!=null?'، متوسط '+av+'%':'')+(hw.tot?'، واجب ناقص '+hw.miss+' من '+hw.tot:'')+', ولي الأمر '+(s.gphone?'مسجل':'غير مسجل'))})});
+ return out.join('\n')||'مفيش بيانات طلاب مسجلة لسه.'}
+window.aiRemoteAsk=async function(){
+ const el=document.getElementById('aiq'),box=document.getElementById('air');
+ const q=((el&&el.value)||'').trim();if(!q)return toast('اكتب سؤالك الأول','warn');
+ const allow=!!(document.getElementById('ainm')&&document.getElementById('ainm').checked);
+ box.style.display='block';box.innerHTML='<div class=mut>⏳ بفكر… (من 6 لـ 12 ثانية)</div>';
+ try{
+  const r=await fetch(AI_PROXY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({prompt:'بيانات التطبيق الحالية:\n'+aiSummary(allow)+'\n\nسؤال المعلم: '+q,system:AI_SYS,temperature:0.7,maxOutputTokens:1024})});
+  const j=await r.json();
+  if(j&&j.ok&&j.text){box.innerHTML='<div style="white-space:pre-wrap;line-height:1.9">'+esc(j.text)+'</div><div class=row style="margin-top:8px"><button type=button class=g onclick="aiCopyBox(\'air\')">📋 نسخ</button></div>'}
+  else{const c=j&&j.code;box.innerHTML='<div class="note warn">'+(c===429?'وصلنا حد الأسئلة النهارده. المساعد بيرجع تاني الساعة 10 الصبح.':'معلش، المساعد مش قادر يرد دلوقتي. جرّب تاني بعد شوية.')+'</div>'}
+ }catch(e){box.innerHTML='<div class="note warn">مفيش اتصال بالمساعد دلوقتي. جرّب تاني، أو استخدم الأسئلة الجاهزة فوق.</div>'}
+};
+window.aiCopyBox=function(id){const e=document.getElementById(id);if(e)copyPar(e.innerText,'✓ اتنسخ')};
 function aiPage(){
  const st=sts();
  const chips=AI_Q.map(q=>`<button type=button class=g onclick="aiAsk(this.textContent)">${esc(q)}</button>`).join('');
@@ -3097,6 +3118,7 @@ function aiPage(){
   <textarea id=aidt style="height:34vh;display:none"></textarea>
   <div id=aidb class=row style="display:none;margin-top:8px"><button type=button class=s onclick="aiCopy()">📋 نسخ النص</button><button type=button class=g onclick="document.getElementById('aidt').value='';">مسح</button></div>
   <p class=mut id=aidm style="font-size:12px;margin:6px 0 0"></p></div>
+ <div class=card><h3 class=hd>💬 اسأل بحرية</h3><input id=aiq placeholder="اكتب سؤالك… مثال: اكتبلي رسالة اعتذار لأم طالب غاب مرتين"><div class=row style="margin-top:8px"><button type=button class=s onclick="aiRemoteAsk()">✨ اسأل</button></div><label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px"><input type=checkbox id=ainm style="width:auto;margin:0"> اسمح بإرسال أسماء ودرجات الطلاب للمساعد</label><div id=air style="display:none;margin-top:10px"></div></div>
  <div class=card><h3 class=hd>🔒 الخصوصية</h3><p class=mut style="margin:0">المساعد ده بيشتغل بالكامل جوّه التطبيق على بياناتك، بدون إنترنت وبدون ما اسم أو درجة تطلع من جهازك. ولو حبيت نسخة ترد ردود حرة أكتر، ساعتها بس هيحتاج يتبعت سؤالك وبيانات الطالب لخدمة ذكاء اصطناعي خارجية — ومش هعملها غير لما توافق.</p></div>`;
 }
 

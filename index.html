@@ -842,7 +842,7 @@ function reg(){
  return `<button style="width:100%;padding:14px;margin-bottom:14px" onclick="newS()">➕ تسجيل طالب جديد</button><input placeholder="🔍 بحث بالاسم أو الهاتف أو المدرسة" value="${esc(q)}" oninput="q=this.value;window.list()"><div id=ls></div>`;
 }
 async function addS(){const n=$('#n').value.trim(),gp=$('#gp').value.trim();if(!n||!gp)return alert('الاسم ورقم ولي الأمر مطلوبان');{const w=window.gpWarn?gpWarn(gp,$('#p').value,''):[];if(w.length&&!await ask('تنبيه على رقم ولي الأمر:\n'+w.join('\n')+'\n\nتحفظ الطالب برضه؟'))return}
- const nid=uid();db.students.push({id:nid,name:n,sex:$('#sxs').value,gid:$('#g').value,phone:$('#p').value,gphone:gp,school:$('#sc').value,notes:'',grades:[]});if(($('#gpv')||{}).checked&&validPh(gp)){const v=pver();v[nid]=gp;LS('pver',JSON.stringify(v))}save();rv='list';render();scrollTo(0,0)}
+ const nid=uid();db.students.push({id:nid,name:n,sex:$('#sxs').value,gid:$('#g').value,phone:$('#p').value,gphone:gp,school:$('#sc').value,notes:'',grades:[]});if(($('#gpv')||{}).checked&&validPh(gp)){const v=pver();v[nid]=gp;try{localStorage.setItem('pver',JSON.stringify(v))}catch(_e){}}save();rv='list';render();scrollTo(0,0)}
 function list(){const el=$('#ls');if(!el)return;const f=sts().filter(s=>(s.name+s.phone+s.gphone+s.school).includes(q));
  el.innerHTML=gs().map(g=>{const m=f.filter(s=>s.gid===g.id);return m.length?`<h3 class=hd style="margin-top:16px">${esc(g.name)} <span class=tag>${m.length}</span></h3>`+m.map(s=>`<button class="g gc" onclick="prof('${s.id}')"><b class="${alerts(s).length?'warn':''}">${esc(s.name)} ${alerts(s).length?'⚠️':''}</b><br><small>${esc(s.school)}${s.school&&s.phone?' · ':''}${esc(s.phone)}</small><br>${pBadge(s)}</button>`).join(''):''}).join('')||'<div class=card>لا يوجد طلاب</div>'}
 
@@ -1015,29 +1015,18 @@ function nots(){
  const from=dsLocal(Date.now()-14*DM);
  sts().forEach(s=>{
   const rs=sRecs(s),ab=rs.filter(x=>x.c==='a'),n=activeAbs(s);
-  if(n>=2&&ab.length){
-   const last=ab[ab.length-1].d;let stk=0;for(let i=rs.length-1;i>=0&&rs[i].c==='a';i--)stk++;
-   add(s,'abs',0,s.id+'|abs|'+n+'|'+last,`${s.sex==='f'?'غابت':'غاب'} ${n===2?'حصتين':(n<=10?n+' حصص':n+' حصة')}`+(stk>=2?` (${stk} ورا بعض)`:'')+` — آخر غياب ${fd(last)}`,n);
-  }
+  if(n>=2&&ab.length)add(s,'abs',0,s.id+'|abs|'+n+'|'+ab[ab.length-1].d,`${s.sex==='f'?'غابت':'غاب'} ${n===2?'حصتين':(n<=10?n+' حصص':n+' حصة')} (آخر غياب ${fd(ab[ab.length-1].d)})`,n);
   const l5=rs.slice(-5),lc=l5.filter(x=>x.c==='l');
   if(lc.length>=3)add(s,'late',1,s.id+'|late|'+lc.length+'|'+lc[lc.length-1].d,`${s.sex==='f'?'تأخرت':'تأخر'} ${lc.length} مرات في آخر ${l5.length} حصص`,lc.length);
   (s.nlog||[]).filter(x=>x.fl).forEach(x=>add(s,'note',1,s.id+'|note|'+x.id,'ملاحظة تحتاج متابعة: '+(x.t.length>70?x.t.slice(0,70)+'…':x.t),x.t));
-  const cr=parseInt(String(s.id).slice(0,8),36)||0,nr=[];
-  for(const k in db.att){const r=db.att[k];if(!r||!r.rec||k.split('|')[0]!==s.gid||!r.d||r.d<from||r.rec[s.id]||!Object.keys(r.rec).length)continue;if(cr&&new Date(r.d+'T23:59').getTime()<cr)continue;nr.push(r.d)}
-  if(nr.length){nr.sort();const last=nr[nr.length-1];
-   add(s,'norec',2,s.id+'|norec|'+nr.length+'|'+last,`لم يُسجَّل حضوره في ${nr.length===1?'حصة واحدة':nr.length+' حصص'} — آخرها ${fd(last)}`,nr.length)}
+  const cr=parseInt(String(s.id).slice(0,8),36)||0;
+  for(const k in db.att){const r=db.att[k];if(!r||!r.rec||k.split('|')[0]!==s.gid||!r.d||r.d<from||r.rec[s.id]||!Object.keys(r.rec).length)continue;if(cr&&new Date(r.d+'T23:59').getTime()<cr)continue;add(s,'norec',2,s.id+'|norec|'+k,`لم يُسجَّل حضوره في حصة ${fd(r.d)}`,r.d)}
  });
- /* v79: حالة واحدة لكل (طالب + نوع) — الغياب والتأخير والحضور غير المسجّل، الأحدث والأخطر بس */
- const seen={},ded=[];
  out.sort((a,b)=>a.pr-b.pr||b.c-a.c);
- out.forEach(n=>{if(n.type!=='abs'&&n.type!=='late'&&n.type!=='norec'){ded.push(n);return}const gk=n.sid+'|'+n.type;if(seen[gk])return;seen[gk]=1;ded.push(n)});
- ded.sort((a,b)=>a.pr-b.pr||b.c-a.c);
- return nC=ded}
+ return nC=out}
 function nSync(){
  const nf=db.nf=db.nf||{};let ch=false;const list=nots();
  if(!db.nfv){db.nfv=1;ch=true;const dis=db.dis||{},now=Date.now();sts().forEach(s=>{if(dis[akey(s)])list.filter(n=>n.sid===s.id&&n.type==='abs').forEach(n=>{nf[n.key]={c:now,done:now,mig:1}})})}
- /* v79: تنظيف مفاتيح الإشعارات القديمة اللي كانت بتتكرر لكل حصة */
- if(!db.nfx){db.nfx=1;ch=true;for(const k in nf){if(/\|(absn|abs2|norec)\|/.test(k))delete nf[k]}}
  const now=Date.now(),keys=new Set(list.map(n=>n.key));
  list.forEach(n=>{if(!nf[n.key]){nf[n.key]={c:now};ch=true}});
  for(const k in nf){if(!keys.has(k)&&!nf[k].done){delete nf[k];ch=true}}
@@ -1194,7 +1183,7 @@ window.getSnaps=async function(){let a=[];try{a=JSON.parse(lsGet('csnaps')||'[]'
 function applyDb(n,why){if(!valid(n))throw 0;snap(why);const keep=db;db=n;try{save();if(JSON.stringify(JSON.parse(lsGet('cdb')))!==JSON.stringify(db))throw 0}catch(e){db=keep;save();throw 0}}
 window.snapAsk=i=>openM(`<h3>↩ استرجاع نسخة</h3><p>هتتاخد نسخة من بياناتك الحالية أولاً، وبعدها تتبدّل بالنسخة المختارة.</p><div class=row><button onclick="snapGo(${i})">متابعة الاسترجاع</button><button class=g onclick=closeM()>إلغاء</button></div>`);
 window.snapGo=async function(i){try{const a=await getSnaps();applyDb(JSON.parse(a[i].json),'قبل استرجاع نسخة');closeM();render();toast('✓ تم الاسترجاع')}catch(e){errBox('تعذّر استرجاع النسخة','النسخة دي تالفة أو مش متاحة. بياناتك الحالية سليمة ومتغيّرتش.','اختار نسخة تانية من القائمة وجرّب تاني.',()=>snapGo(i))}};
-window.rsGo=function(){const r=new FileReader();r.onload=()=>{try{let n=JSON.parse(r.result);const m=n._meta;if(m&&(m.n!=null&&m.n!==n.students.length))throw 0;applyDb(n,'قبل استيراد ملف');closeM();render();toast('✓ تم الاستيراد')}catch(e){closeM();errBox('الملف غير صالح أو ناقص','الملف ده مش نسخة احتياطية كاملة من التطبيق. بياناتك الحالية سليمة ومتغيّرتش.','اختار ملف النسخة الاحتياطية (.json) اللي اتصدّر من التطبيق نفسه، من "النسخ والاسترجاع".')}};r.readAsText(pf)};
+window.rsGo=function(){const r=new FileReader();r.onload=()=>{try{let n=JSON.parse(r.result);const m=n._meta;if(m&&(m.n!=null&&m.n!==n.students.length))throw 0;if(m&&m.app&&m.app!=='apex')throw 0;applyDb(n,'قبل استيراد ملف');closeM();render();toast('✓ تم الاستيراد')}catch(e){closeM();errBox('الملف غير صالح أو ناقص','الملف ده مش نسخة احتياطية كاملة من التطبيق. بياناتك الحالية سليمة ومتغيّرتش.','اختار ملف النسخة الاحتياطية (.json) اللي اتصدّر من التطبيق نفسه، من "النسخ والاسترجاع".')}};r.readAsText(pf)};
 window.bk=function(){const o=Object.assign({},db,{_meta:{app:'apex',at:Date.now(),n:db.students.length,g:db.groups.length}}),s=JSON.stringify(o);
  try{if(!valid(JSON.parse(s)))throw 0}catch(e){return errBox('فشل التحقق من النسخة','النسخة اللي اتحفظت مش مطابقة للأصل، فاتوقف الإجراء.','بياناتك الحالية سليمة. جرّب تاني، ولو استمرت صدّر نسخة احتياطية كملف.')}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download='apex-backup-'+today()+'.json';a.click();db._lastExp=Date.now();save();toast('✓ تم تصدير نسخة موثّقة');if(page==='tools')render()};
@@ -1202,7 +1191,7 @@ window.bkNow=function(){snap('نسخة يدوية');toast('✓ تم إنشاء �
 const _arch=window.arch;window.arch=function(t,id){snap(t==='g'?'قبل أرشفة مجموعة':'قبل أرشفة طالب');_arch(t,id)};
 /* صفحة النسخ الاحتياطية والاسترجاع */
 const dt=t=>new Date(t).toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
-window.snapCard=()=>{getSnaps().then(a=>{const e=$('#snl');if(e)e.innerHTML=a.map((x,i)=>`<div class="ar row" style="flex-wrap:nowrap"><div style=flex:1><b>${dt(x.t)}</b><br><small class=mut>${esc(x.why)} · ${x.n??'؟'} طالب · ${x.g??'؟'} مجموعة ✓ موثّقة</small></div><button class=g onclick="snapAsk(${i})">↩ استعادة</button></div>`).join('')||'<div class=empty>لا توجد نسخ بعد</div>'});return '<div id=snl class=mut>جاري التحميل…</div>'};
+window.snapCard=()=>{getSnaps().then(a=>{const e=$('#snl');const vi=a.map((x,i)=>[x,i]).filter(p=>p[0]&&p[0].n!==0);if(e)e.innerHTML=vi.map(([x,i])=>`<div class="ar row" style="flex-wrap:nowrap"><div style=flex:1><b>${dt(x.t)}</b><br><small class=mut>${esc(x.why)} · ${x.n??'؟'} طالب · ${x.g??'؟'} مجموعة ✓ موثّقة</small></div><button class=g onclick="snapAsk(${i})">↩ استعادة</button></div>`).join('')||'<div class=empty>لا توجد نسخ بعد</div>'});return '<div id=snl class=mut>جاري التحميل…</div>'};
 const _tools=window.tools;
 window.tools=function(){const le=db._lastExp,old=!le||Date.now()-le>7*864e5;
  const head=`<div class=card><h3 class=hd>💾 النسخ الاحتياطية والاسترجاع</h3>
@@ -1210,7 +1199,7 @@ window.tools=function(){const le=db._lastExp,old=!le||Date.now()-le>7*864e5;
  <p class=mut>✓ الحفظ تلقائي مع كل تعديل · ✓ نسخة تلقائية كل 6 ساعات · ✓ نسخة قبل أي عملية خطيرة · ✓ مفيش حذف نهائي (الأرشيف = سلة المحذوفات).</p>
  <div class="note ${old?'warn':'okk'}">${old?'⚠️ '+(le?'آخر نسخة خارجية: '+dt(le):'لم تُصدّر نسخة خارجية بعد')+'. أفضل حماية ضد ضياع الموبايل أو الفورمات هي تصدير نسخة خارج الجهاز (واتساب لنفسك / Drive / فلاشة).':'✓ آخر نسخة خارجية: '+dt(le)}</div>
  <div class="row np" style="margin-top:12px"><button onclick="bk()">⬇️ تصدير نسخة</button><button class=g onclick="bkNow()">➕ نسخة الآن</button><label class=btn style="background:var(--ac)">⬆️ استيراد<input type=file accept=.json hidden onchange="rs(this.files[0]);this.value=''"></label></div>
- <p class=mut style="font-size:12px">التخزين الأساسي محلي على هذا الجهاز؛ والمزامنة مع حساب جوجل اختيارية من «مزامنة جوجل» وبتدمج بيانات الأجهزة من غير ما تمسح حاجة.</p></div>
+ <p class=mut style="font-size:12px">التخزين محلي على هذا الجهاز. لو فعّلت «مزامنة جوجل» من الكارت اللي فوق، بتتخزن نسخة كمان في حسابك.</p></div>
  <div class=card><h3 class=hd>🕘 النسخ المحفوظة على الجهاز</h3>${snapCard()}</div>`;
  getSnaps().then(a=>{const e=$('#snc');if(e)e.textContent=a.length});
  let rest=_tools().replace('<div id=snl class=mut>جاري التحميل…</div>','');rest=rest.replace(/<div class=card><h3>🛡️ النسخ الاحتياطي<\/h3>.*?<\/div><\/div>/s,'').replace(/<div class=card><h3 class=hd>🕘 النسخ التلقائية.*?<\/div>(?=<div class=card><h3>كشف)/s,'');
@@ -1891,7 +1880,7 @@ const HG=[
  {i:'👥',t:'المجموعات',w:'كل مجموعة ليها اسم وميعاد وأيام ثابتة. من هنا بيتحسب التأخير ويتبني الجدول.',h:['دوس تبويب <b>👥 المجموعات</b> واكتب <b>اسم المجموعة</b>.','اكتب <b>الموعد</b> كوصف (زي: السبت 5 م).','حدد <b>ساعة بدء الحصة</b> (مهمة جدًا لحساب التأخير) و<b>ساعة النهاية</b> (اختياري، بتظهر في التقرير مع مدة الحصة).','اختار <b>أيام الحصة</b> وبعدين <b>+ إضافة المجموعة</b>.','بعد كده تقدر تعدّل المجموعة، أو تغيّر أيامها من زرار <b>📅 الأيام</b>، أو تنقلها للأرشيف.'],p:'لو نسيت تحدد ساعة البدء هتلاقي تنبيه أحمر "حدد ساعة البدء" جنب المجموعة.'},
  {i:'🧑‍🎓',t:'الطلاب وملف الطالب',w:'هنا بتسجّل الطلاب. وكل طالب ليه ملف فيه حضوره ودرجاته وملاحظاتك عنه.',h:['افتح <b>🧑‍🎓 الطلاب</b> ودوس إضافة طالب.','اكتب الاسم، النوع، المجموعة، المدرسة، ورقم <b>ولي الأمر</b> (ده الأهم عشان الواتساب).','من القائمة دوس على اسم أي طالب يفتحلك <b>ملفه</b>: إحصائيات سريعة، حضوره، امتحاناته، وتطور مستواه.','في الملف أزرار جاهزة: <b>تقرير لولي الأمر</b>، <b>رسالة مخصصة</b>، <b>سجل الحضور</b>، <b>سجل الدرجات</b>، <b>إضافة ملاحظة</b>، <b>إضافة درجة</b>، <b>تسجيل متابعة</b>.','من نفس الملف: ✏️ تعديل، 🗂️ أرشفة، 🗑️ حذف نهائي.'],p:'اكتب ملاحظة ثابتة عن الطالب في ملفه، هتظهر لوحدها في تقرير ولي الأمر الشامل.'}]},
 {c:'✅ أثناء الحصة',k:'#16a34a',s:[
- {i:'✅',t:'تسجيل الحضور (أهم صفحة)',w:'الصفحة اللي بتشتغل عليها وقت الحصة. لكل طالب كارت وتلات أزرار.',h:['دوس <b>✔ حاضر</b> أو <b>⏰ متأخر</b> أو <b>✖ غايب</b> على كارت الطالب. دوسة تانية على نفس الزرار تلغي الاختيار.','للحاضر والمتأخر بيظهر <b>وقت الحضور</b> وخانة الدرجة لو في امتحان، و<b>أزرار الواجب</b>.','الشريط اللي فوق بيعدّلك الحاضر والمتأخر والغايب واللي لسه.','فوق في الصفحة شريط بيقولك الحصة <b>محفوظة</b> ولا فيها تعديلات لسه ما اتحفظتش.','لو قفلت الصفحة بالغلط، <b>المسودة بتتحفظ</b>.'],p:'إنذار الغياب بيظهر بعد 3 غيابات ويختفي لما الطالب يلتزم حصتين ورا بعض.'},
+ {i:'✅',t:'تسجيل الحضور (أهم صفحة)',w:'الصفحة اللي بتشتغل عليها وقت الحصة. لكل طالب كارت وتلات أزرار.',h:['دوس <b>✔ حاضر</b> أو <b>⏰ متأخر</b> أو <b>✖ غايب</b> على كارت الطالب. دوسة تانية على نفس الزرار تلغي الاختيار.','للحاضر والمتأخر بيظهر <b>وقت الحضور</b> وخانة الدرجة لو في امتحان، و<b>أزرار الواجب</b>.','الشريط اللي فوق بيعدّلك الحاضر والمتأخر والغايب واللي لسه.','فوق في الصفحة شريط بيقولك الحصة <b>محفوظة</b> ولا فيها تعديلات لسه ما اتحفظتش.','لو قفلت الصفحة بالغلط، <b>المسودة بتتحفظ</b>.'],p:'علامة ⚠️ جنب اسم الطالب بتبان بعد 3 غيابات وبتختفي لما يلتزم حصتين ورا بعض، أما تنبيه الموبايل فبيوصل بعد غياب حصتين متتاليتين.'},
  {i:'⏰',t:'التأخير التلقائي',w:'مش لازم تراقب الساعة. التطبيق بيحسب مين اتأخر.',h:['حدد <b>ساعة بدء الحصة</b> في المجموعة.','لما الطالب يوصل بعد الميعاد بأكتر من المدة المسموحة بيتحسب <b>متأخر</b> لوحده.','المدة المسموحة بتتغيّر من <b>🛡️ النسخ والاسترجاع ← احتساب التأخير</b>.','في التقرير بيتكتب جنب الطالب: <b>تأخير 20 دقيقة - حضر الساعة 3:20 م</b>.'],p:'لو الطالب اتأخر بس وقته مش متسجّل، هيظهر "متأخر (وقت الوصول غير مسجّل)".'},
  {i:'📝',t:'الامتحان والدرجات',w:'سجّل درجة امتحان النهاردة لكل طالب، وبتتحفظ في ملفه وبتتحسب منها النسب والمتوسط.',h:['في صفحة الحضور افتح كارت <b>📝 امتحان النهاردة</b> واكتب <b>الدرجة النهائية</b> بس.','هتظهر خانة <b>الدرجة</b> تحت كل طالب حاضر أو متأخر.','اكتب الدرجة وخلاص. الغايب مالوش درجة.','تقدر كمان تضيف درجة من ملف الطالب.'],p:'التطبيق بيحسب لوحده المتوسط ومستوى الطالب واتجاه التقدم.'},
  {i:'📚',t:'تسليم الواجب',w:'تسجّل لكل طالب في كل حصة سلّم الواجب ولا لأ.',h:['تحت كل طالب حاضر أو متأخر هتلاقي: <b>✔ تم التسليم</b> / <b>◐ ناقص</b> / <b>✖ لم يُسلّم</b>.','دوسة واحدة تختار، ودوسة تانية على نفس الزرار تلغي.','لو الأغلبية سلّموا، دوس <b>✔ تسليم الكل</b> في كارت الواجب وبعدين عدّل الاستثناءات بس.','الواجب الناقص أو اللي ما اتسلمش بيجيلك عنه <b>إشعار</b> وبيظهر في مركز المتابعة، وتقدر تبعت لولي الأمر من الإشعار.'],p:'تبويب 📖 السجل بيوريك كل حصة وملخص الواجب بتاعها.'},
@@ -1909,13 +1898,13 @@ const HG=[
  {i:'🗂️',t:'الأرشيف',w:'أزرار الأرشفة اتشالت من الواجهة.',h:['لو عندك عناصر مؤرشفة من قبل، هيظهر كارت <b>الأرشيف</b> في النسخ والاسترجاع عشان <b>↩ استعادة</b> أو 🗑️ حذف.','لو مفيش حاجة مؤرشفة الكارت مبيظهرش.'],p:'للمسح استخدم 🗑️ حذف نهائي.'},
  {i:'🗑️',t:'الحذف النهائي',w:'لو عايز تمسح طالب أو مجموعة خالص بكل بياناتهم.',h:['دوس <b>🗑️ حذف نهائي</b> من ملف الطالب أو قائمة المجموعات أو الأرشيف.','هتظهر نافذة تأكيد بتقولك هيتمسح إيه بالظبط.','علّم على <b>أنا متأكد</b> عشان زرار الحذف يتفتح، وبعدين دوس <b>احذف نهائيًا</b>.','مسح مجموعة بيمسح طلابها وحصصها كمان.'],p:'التطبيق بياخد نسخة احتياطية قبل الحذف، فلو حصلت غلطة تقدر ترجع من النسخ التلقائية على طول.'},
  {i:'💾',t:'النسخ الاحتياطي',w:'عشان بياناتك متضيعش لو الموبايل اتغيّر أو اتمسح.',h:['من <b>النسخ والاسترجاع</b> دوس <b>⬇️ تنزيل نسخة</b> وخزّنها (واتساب لنفسك أو درايف).','للاسترجاع دوس <b>⬆️ استعادة</b> واختار الملف.','التطبيق كمان بياخد <b>نسخ تلقائية</b> على جهازك، وتقدر ترجع لأي واحدة منهم من نفس الصفحة.'],p:'نزّل نسخة مرة في الأسبوع على الأقل.'},
- {i:'☁️',t:'المزامنة بين الأجهزة',w:'بياناتك ممكن تفضل واحدة على أكتر من جهاز.',h:['اربط حساب جوجل من المزيد ← النسخ الاحتياطية ← مزامنة جوجل، والبيانات بتتحفظ في مساحة خاصة بالتطبيق جوه Google Drive بتاعك.','المزامنة التلقائية بتشتغل والتطبيق مفتوح بس. لما تقفل التطبيق وتفتحه تاني دوس «مزامنة الآن» عشان ترجع.','لو في أكتر من جهاز، البيانات بتتدمج: كل حصة ودرجة وغياب من أي جهاز بتتضاف، ومفيش بيانات بتتمسح، وقبل الدمج التطبيق بيحفظ نسخة محلية.'],p:'لو هتغيّر جهاز، نزّل نسخة احتياطية الأول واستعدها على الجهاز الجديد.'}]},
+ {i:'☁️',t:'المزامنة بين الأجهزة',w:'بياناتك ممكن تفضل واحدة على أكتر من جهاز.',h:['اربط حساب جوجل من المزيد ← النسخ الاحتياطية ← مزامنة جوجل، والبيانات بتتحفظ في مساحة خاصة بالتطبيق جوه Google Drive بتاعك.','المزامنة التلقائية بتشتغل والتطبيق مفتوح بس. لما تقفل التطبيق وتفتحه تاني دوس «مزامنة الآن» عشان ترجع.','لو في أكتر من جهاز، الأحدث هو اللي بيتحفظ، والتطبيق بيحفظ نسخة محلية قبل ما يستبدل بيانات الجهاز.'],p:'لو هتغيّر جهاز، نزّل نسخة احتياطية الأول واستعدها على الجهاز الجديد.'}]},
 {c:'⚙️ إعدادات وأدوات',k:'#475569',s:[
  {i:'📲',t:'رقم واتساب تقرير المعلم',w:'الرقم اللي بيوصله تقرير المعلم بعد كل حصة.',h:['افتح <b>🛡️ النسخ والاسترجاع</b>.','في كارت <b>📲 تقارير الحصص</b> اكتب رقم الواتساب.'],p:'الرقم بيتحفظ لوحده.'},
  {i:'🔎',t:'البحث السريع',w:'جاوب على أي سؤال عن الطلاب من غير ما تدوّر في الصفحات.',h:['دوس زرار <b>🔎 بحث سريع</b>.','اكتب اسم طالب يطلعلك ملخصه، أو اسأل: الأكثر غيابًا، الدرجات الضعيفة، آخر حصة، متوسط المجموعات.'],p:'شغال من غير إنترنت.'},
  {i:'🌙',t:'الوضع الليلي وحجم الخط',w:'راحة لعينك وقراءة أسهل.',h:['من صفحة <b>⚙️ الإعدادات</b> كارت <b>🎨 مظهر التطبيق</b> بيبدّل بين الفاتح والداكن، واختيارك بيتحفظ.','ومن نفس الصفحة كارت <b>🔠 حجم الخط</b> اختار صغير أو وسط أو كبير.'],p:'المظهر وحجم الخط في صفحة ⚙️ الإعدادات.'}]},
 {c:'🆘 مشاكل وحلول',k:'#be185d',s:[
- {i:'🛠️',t:'لو حصلت مشكلة',w:'أشهر الأسئلة وحلولها.',h:['<b>سجلت حاجة غلط؟</b> دوس على نفس الزرار يلغيها، أو افتح الحصة من السجل وعدّل.','<b>الواتساب مفتحش؟</b> انسخ الرسالة والصقها في واتساب بإيدك.','<b>الشهادة طالعة من غير خلفية؟</b> في نافذة الطباعة فعّل "رسومات الخلفية".','<b>مسحت طالب بالغلط؟</b> من النسخ والاسترجاع ارجع لآخر نسخة تلقائية.','<b>إنذار الغياب مش بيظهر؟</b> بيظهر بعد 3 غيابات متتالية بس.'],p:'لو لسه فيه مشكلة، جرّب تقفل التطبيق وتفتحه تاني، بياناتك محفوظة.'}]}];
+ {i:'🛠️',t:'لو حصلت مشكلة',w:'أشهر الأسئلة وحلولها.',h:['<b>سجلت حاجة غلط؟</b> دوس على نفس الزرار يلغيها، أو افتح الحصة من السجل وعدّل.','<b>الواتساب مفتحش؟</b> انسخ الرسالة والصقها في واتساب بإيدك.','<b>الشهادة طالعة من غير خلفية؟</b> في نافذة الطباعة فعّل "رسومات الخلفية".','<b>مسحت طالب بالغلط؟</b> من النسخ والاسترجاع ارجع لآخر نسخة تلقائية.','<b>علامة ⚠️ مش ظاهرة؟</b> بتبان بعد 3 غيابات. تنبيه الموبايل بيوصل بعد غياب حصتين متتاليتين لو التنبيهات مفعّلة.'],p:'لو لسه فيه مشكلة، جرّب تقفل التطبيق وتفتحه تاني، بياناتك محفوظة.'}]}];
 window.hgFind=function(q){q=(q||'').trim().toLowerCase();const box=$('#hgb');if(!box)return;
  box.querySelectorAll('.hgc').forEach(c=>{let n=0;c.querySelectorAll('details').forEach(d=>{const m=!q||d.textContent.toLowerCase().includes(q);d.style.display=m?'':'none';if(q&&m)d.open=true;else if(!q)d.open=false;if(m)n++});c.style.display=n?'':'none'});
  const e=$('#hgn');if(e)e.style.display=[...box.querySelectorAll('.hgc')].some(c=>c.style.display!=='none')?'none':'block'};
@@ -2050,7 +2039,7 @@ window.grpCard=function(k){return `<div class=card style="padding:12px 16px!impo
 /* ---------- v40: زر نهاية الحصة — رسالة جروب أولياء الأمور ---------- */
 function sesTimes(k){const gr=db.groups.find(g=>g.id===String(k).split('|')[0])||{},sd=db.att[k]||{},ok=t=>/^\d{1,2}:\d{2}$/.test(String(t||''));
  const s=ok(sd.ts)?sd.ts:(ok(gr.t24)?gr.t24:null),e=ok(sd.te)?sd.te:(ok(gr.e24)?gr.e24:null);return {s,e,gr}}
-const endMsgTxt=(s,e)=>`الحصه بدأت | ${s?f12(s):'—'}\nوخلصت | ${e?f12(e):'—'}\nشاكرين لكم على حُسن المتابعه\nMs.Samar`;
+const endMsgTxt=(s,e)=>`الحصة بدأت | ${s?f12(s):'—'}\nخلصت | ${e?f12(e):'—'}\nشاكرين لكم على حسن المتابعة\nMs.Samar`;
 window.endSesWa=function(k){const {s,e}=sesTimes(k);
  if(s&&e)return openWa('',endMsgTxt(s,e));
  openM(`<h3>🏁 نهاية الحصة</h3><p class=mut style="margin:6px 0">حدّد وقت بداية الحصة ونهايتها عشان الرسالة تطلع صح.</p><div class=fg><div><label>وقت البداية</label><input id=est1 type=time value="${s||''}"></div><div><label>وقت النهاية</label><input id=est2 type=time value="${e||''}"></div></div><div class=ng style="margin-top:10px"><button type=button class=s onclick="endSesGo('${k}')">📲 فتح واتساب</button><button type=button class=g onclick=closeM()>إلغاء</button></div>`)};
@@ -2101,7 +2090,16 @@ const absStk=(s,k)=>{const g=k.split('|')[0],rs=sRecs(s).filter(x=>x.gid===g),i=
 const stkTxt=n=>n===2?'حصتين':n+(n<=10?' حصص':' حصة');
 const absWhy=(s,k)=>{const n=absStk(s,k);return n>=2?'ماحضرش بقاله '+stkTxt(n):(s.sex==='f'?'غائبة عن الحصة':'غائب عن الحصة')};
 const stkLst=k=>{const r=db.att[k]||{},rec=r.rec||{};return Object.keys(rec).filter(id=>rec[id]==='a').map(id=>S(id)).filter(s=>s&&absStk(s,k)>=2)};
-/* ---------- v79: الغياب بقى إشعار واحد لكل طالب (شيلنا إشعار لكل حصة) ---------- */
+/* ---------- إشعارات الغياب في مركز المتابعة (إشعار لكل طالب × حصة، مفتاح ثابت = لا تكرار) ---------- */
+const _notsAbs=window.nots;
+window.nots=function(){if(nC)return nC;const out=_notsAbs.call(this),nf=db.nf||{},from=dsLocal(Date.now()-14*DM),ss=sts();
+ for(const k in db.att){const r=db.att[k];if(!r||!r.rec||!r.d)continue;
+  for(const id in r.rec){if(r.rec[id]!=='a')continue;const s=ss.find(x=>x.id===id);if(!s||s.gid!==k.split('|')[0])continue;
+   const n2=absStk(s,k),key2=s.id+'|abs2|'+k,e2=nf[key2];
+   if(n2>=2&&!(r.d<from&&!e2)){out.push({key:key2,sid:s.id,type:'abs2',pr:0,why:'🚨 ماحضرش بقاله '+stkTxt(n2)+' — آخر غياب '+fd(r.d),val:{d:r.d,k,n:n2},c:(e2&&e2.c)||Date.now(),done:(e2&&e2.done)||0});continue}
+   const key=s.id+'|absn|'+k,e=nf[key];if(r.d<from&&!e)continue;
+   out.push({key,sid:s.id,type:'absn',pr:1,why:'غياب عن الحصة — '+fd(r.d),val:{d:r.d,k},c:(e&&e.c)||Date.now(),done:(e&&e.done)||0})}}
+ out.sort((a,b)=>a.pr-b.pr||b.c-a.c);return nC=out};
 const _nMsgAbs=window.nMsg;
 window.nMsg=function(n){if(n.type!=='absn'&&n.type!=='abs2')return _nMsgAbs(n);const s=S(n.sid);let c=0;
  for(const kk in db.att){const x=db.att[kk];if(x&&x.rec&&x.rec[n.sid]==='a'&&(x.d||'')<=n.val.d)c++}
@@ -2229,7 +2227,7 @@ const lgBanner=k=>`<div class="note warn" style="margin-bottom:10px"><b>✏️ �
 const _att17=window.att;
 window.att=function(){if(cg){const k=cg+'|'+cd;if(db.att[k]){if(lgEditK===k)return lgBanner(k)+_att17();if(!DR[k])return lgProt(k)}}return _att17()};
 const _fb17=fbarUpd;
-fbarUpd=function(){_fb17();const b=document.getElementById('fbar');if(b&&page==='att'&&cg&&db.att[cg+'|'+cd]&&lgEditK!==cg+'|'+cd){b.classList.remove('show');document.body.classList.remove('has-fbar')}};
+fbarUpd=function(){_fb17();const b=document.getElementById('fbar');if(b&&page==='att'&&cg&&db.att[cg+'|'+cd]&&!DR[cg+'|'+cd]&&lgEditK!==cg+'|'+cd){b.classList.remove('show');document.body.classList.remove('has-fbar')}};
 const _tt17=window.ttOpen;
 window.ttOpen=function(g,d){if(d<=today()&&db.att[g+'|'+d])return lgOpen(g+'|'+d);return _tt17.apply(this,arguments)};
 const _es17=window.endSes;
@@ -2303,7 +2301,7 @@ window.wipeStep2=function(){openM(`<h3 style="color:var(--red)">🛑 التأك�
 window.wipeDo=async function(){const t=$('#wt');if(!t||t.value.trim()!=='مسح')return;const m=(document.querySelector('input[name=wm]:checked')||{}).value;
  if(m==='snap'){try{snap('قبل محو جميع البيانات')}catch(e){}}
  const keep={};['cn','tn','sj','rn','lt','tpl'].forEach(k=>{if(db[k]!==undefined)keep[k]=db[k]});
- db=Object.assign({groups:[],students:[],att:{},sessions:[],exam:{title:'',date:''}},keep);db._wipe=Date.now();
+ db=Object.assign({groups:[],students:[],att:{},sessions:[],exam:{title:'',date:''}},keep);
  DR={};saveDR();cg='';lg='';lgEditK='';nC=null;save();
  if(m==='all'){try{localStorage.removeItem('csnaps');localStorage.removeItem('cdb_prev')}catch(e){}try{const q=indexedDB.open('apexdb',1);q.onsuccess=()=>{try{const d=q.result,x=d.transaction('snaps','readwrite');x.objectStore('snaps').clear()}catch(e){}}}catch(e){}}
  closeM();go('dash');toast('🗑️ تم محو جميع البيانات')};
@@ -2651,8 +2649,8 @@ async function nsSyncSW(){
   const items=[],now=new Date();
   for(let d=0;d<4;d++){const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d);const ds=dsLocal(day.getTime());
    gs().forEach(g=>{if(!gDays(g).includes(day.getDay()))return;const st=gStart(g);if(st==null)return;
-    const at=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,st).getTime();if(at<=Date.now())return;
-    items.push({id:'c|'+g.id+'|'+ds,from:at-s.lead*60000,at,title:'⏰ حصة '+g.name+' بعد قليل',body:'الحصة الساعة '+nsH2(st)})})}
+    const stMs=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,st).getTime(),at=stMs+10*60000;if(at<=Date.now())return;
+    items.push({id:'c|'+g.id+'|'+ds,from:stMs-s.lead*60000,at,title:'⏰ حصة '+g.name+' بعد قليل',body:'الحصة الساعة '+nsH2(st)})})}
   r.active.postMessage({type:'sched',items});
   if(r.periodicSync)try{await r.periodicSync.register('apex-check',{minInterval:30*60*1000})}catch(e){}}catch(e){}}
 window.nsEnable=async function(){
@@ -2690,7 +2688,7 @@ function nsCard(){const s=nsGet(),p=nsPerm(),https=/^https?:$/.test(location.pro
  <div class="note ${s.on&&p==='granted'?'okk':'warn'}">${st}<br><small>${inst?'📲 متثبّت كتطبيق':'لسه مش متثبّت: من قايمة كروم ⋮ اختار «تثبيت التطبيق»'}</small></div>
  <div class=row style="margin:10px 0">${s.on&&p==='granted'?'<button class=g onclick=nsOff()>⏸️ إيقاف التنبيهات</button><button onclick=nsTest()>🧪 تجربة تنبيه</button>':'<button onclick=nsEnable()>🔔 تفعيل التنبيهات</button>'}</div>
  <label>التنبيه قبل الحصة بـ</label><select onchange="nsLead(this.value)">${[10,15,30,45,60,90].map(v=>`<option value=${v}${s.lead===v?' selected':''}>${v} دقيقة</option>`).join('')}</select>
- <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type=checkbox ${s.urgent?'checked':''} onchange="nsUrg(this.checked)" style="width:auto"> تنبيه للحالات العاجلة 🔴 (غياب حصتين ورا بعض أو أكتر / 5 غيابات)</label>
+ <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type=checkbox ${s.urgent?'checked':''} onchange="nsUrg(this.checked)" style="width:auto"> تنبيه للحالات العاجلة 🔴 (غياب حصتين متتاليتين أو أكتر)</label>
  <p class=mut style="font-size:12px">التنبيه بيوصل لما التطبيق مفتوح أو في الخلفية. لو أندرويد قفله خالص ممكن يتأخر أو ما يوصلش.</p>
  <div class=row style="margin-top:8px"><button class=g onclick=nsFixGroups()>🛠️ فحص مواعيد المجموعات</button></div>
  <h4 class=sec style="margin-top:14px">📤 ملخص بدون أرقام تليفونات</h4>
@@ -2768,7 +2766,7 @@ const _fuOld=window.fu;
 window.fu=function(){
  if(fut==='log')return _fuOld();
  const {L,Z}=fuModel(),log=db.fu||[],dn=log.filter(x=>x.closed).length,u=L.filter(m=>m.lvl===0).length;
- const top=`<div class=s4><div><b>${pend().length}</b>حالات تحتاج متابعة</div><div><b style="color:#e5484d">${u}</b>🔴 عاجل</div><div><b style="color:#7c3aed">${Z.length}</b>⏰ مؤجلة</div><div><b style="color:#16a34a">${dn}</b>✅ تمت المتابعة</div></div>
+ const top=`<div class=s4><div><b>${L.length}</b>حالات تحتاج متابعة</div><div><b style="color:#e5484d">${u}</b>🔴 عاجل</div><div><b style="color:#7c3aed">${Z.length}</b>⏰ مؤجلة</div><div><b style="color:#16a34a">${dn}</b>✅ تمت المتابعة</div></div>
  <div class=tabs><button class="${fut==='open'?'on':'g'}" onclick="fut='open';render()">المفتوحة</button><button class="${fut==='snz'?'on':'g'}" onclick="fut='snz';render()">المؤجلة (${Z.length})</button><button class="${fut==='log'?'on':'g'}" onclick="fut='log';render()">السجل (${log.length})</button></div>`;
  if(fut==='snz')return top+(Z.length?Z.map(m=>{const t=Math.max(...m.snz.map(n=>(db.nf[n.key]||{}).snz||0));return `<div class=nt style="border-inline-start:5px solid #7c3aed"><div class=row><b style=flex:1>${esc(m.s.name)}</b><span class=tag>⏰ حتى ${fdt(t)}</span></div><div class=mut>${esc(gname(m.s.gid))} · ${m.snz.length} حالة مؤجلة</div>${m.snz.slice(0,3).map(n=>`<div class=fu19-r>${IC19[n.type]||'•'} ${esc(n.why)}</div>`).join('')}<div class=fu19-b><button class=g onclick="fuUnsnz('${m.sid}')">↩ رجّعها دلوقتي</button><button class=g onclick="prof('${m.sid}')">👤 ملف الطالب</button></div></div>`}).join(''):'<div class=card>مفيش حالات مؤجلة</div>');
  const chips=`<div class=row style="margin-bottom:8px;overflow-x:auto;flex-wrap:nowrap">${Object.entries(Object.assign({},NCAT,{hw:'واجب'})).map(([k,v])=>`<button class="${fuf===k?'on':'g'}" style="white-space:nowrap" onclick="fuFs('${k}')">${v}</button>`).join('')}</div>`;
@@ -2823,8 +2821,8 @@ nsSyncSW=async function(){
   const items=[],now=new Date();
   for(let d=0;d<4;d++){const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d),ds=dsLocal(day.getTime());
    gs().forEach(g=>{if(!gDays(g).includes(day.getDay()))return;const st=gStart(g);if(st==null)return;
-    const at=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,st).getTime();if(at<=Date.now())return;
-    items.push({id:'c|'+g.id+'|'+ds,from:at-s.lead*60000,at,title:'⏰ حصة '+g.name+' بعد قليل',body:'الحصة الساعة '+nsH2(st),page:'att'})});
+    const stMs=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,st).getTime(),at=stMs+10*60000;if(at<=Date.now())return;
+    items.push({id:'c|'+g.id+'|'+ds,from:stMs-s.lead*60000,at,title:'⏰ حصة '+g.name+' بعد قليل',body:'الحصة الساعة '+nsH2(st),page:'att'})});
    if(s.dg){const at0=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,P19(s.dgT)).getTime();if(at0+180*60000>Date.now()&&!(s.qh))items.push({id:'d|'+ds,from:at0,at:at0+180*60000,title:'☀️ ملخص النهارده',body:'افتح التطبيق لمشاهدة حصص النهارده والحالات اللي محتاجة متابعة.',page:'fu'})}}
   r.active.postMessage({type:'sched',items});
   if(r.periodicSync)try{await r.periodicSync.register('apex-check',{minInterval:30*60*1000})}catch(e){}}catch(e){}};
@@ -2833,7 +2831,8 @@ window.nsTestDigest=async function(){if(nsPerm()!=='granted')return nsEnable();c
 const _nsCard0=nsCard;
 nsCard=function(){const s=ns2(),on=s.on&&nsPerm()==='granted';
  const base=_nsCard0().replace(/<p class=mut style="font-size:12px">التنبيه بيوصل[^<]*<\/p>/,'');
- const extra=`<h4 class=sec style="margin-top:14px">🔔 أنواع التنبيهات</h4><div class=ns19-g>
+ const missG=gs().filter(g=>!gDays(g).length||gStart(g)==null);
+ const extra=`${missG.length?`<div class="note warn" style="margin:8px 0">⚠️ المجموعات دي مش هينبّهك قبل حصصها: ${missG.map(g=>esc(g.name)+' ('+[!gDays(g).length?'مفيش أيام محددة':'',gStart(g)==null?'مفيش ساعة بدء':''].filter(Boolean).join(' و')+')').join('، ')} — ظبّطها من 👥 المجموعات.</div>`:''}<h4 class=sec style="margin-top:14px">🔔 أنواع التنبيهات</h4><div class=ns19-g>
  <label><input type=checkbox ${s.dg?'checked':''} onchange="nsOpt('dg',this.checked)"> ☀️ ملخص الصبح الساعة <input type=time value="${s.dgT}" onchange="nsOpt('dgT',this.value)"></label>
  <label><input type=checkbox ${s.miss?'checked':''} onchange="nsOpt('miss',this.checked)"> 📝 تذكير لو الحصة خلصت وماتسجلتش</label>
  <label><input type=checkbox ${s.fup?'checked':''} onchange="nsOpt('fup',this.checked)"> ⏳ تذكير بالحالات العاجلة المتأخرة (أكتر من يومين)</label>
@@ -2891,7 +2890,7 @@ window.log=function(){
   const col=o.rate===null?'var(--mut)':o.rate>=85?'#16a34a':o.rate>=70?'#d97706':'#e5484d';
   html+=`<div class=lgc data-s="${esc(hay)}" onclick="lgOpen('${x.k}')"><div class=row><b style=flex:1>${fd(x.d)}</b><span class=tag>${esc(gname(x.g))}</span></div>`+
   (o.rate!==null?`<div class=lgr><div class=bar><i style="width:${o.rate}%;background:${col}"></i></div><b style="color:${col}">${o.rate}%</b></div>`:'')+
-  `<div class=lgs><span class=lp>✔ حاضر ${c.p+c.l}</span>${c.l?`<span style="color:#d97706">⏰ متأخر ${c.l}</span>`:''}<span class=la>✖ غائب ${c.a}</span><span class=lx>${mx>0?'📝 امتحان من '+mx+(o.avg!==null?' · متوسط '+o.avg+'%':''):'بدون امتحان'}</span></div><div class=mut>📚 الواجب: ${hh?`✔ ${h.d} · ◐ ${h.m} · ✖ ${h.n}`:'لم يُسجَّل'}</div>${se.topic?`<div style="margin-top:6px">${esc(String(se.topic).slice(0,70))}</div>`:''}</div>`});
+  `<div class=lgs><span class=lp>✔ حاضر ${c.p}</span>${c.l?`<span style="color:#d97706">⏰ متأخر ${c.l}</span>`:''}<span class=la>✖ غائب ${c.a}</span><span class=lx>${mx>0?'📝 امتحان من '+mx+(o.avg!==null?' · متوسط '+o.avg+'%':''):'بدون امتحان'}</span></div><div class=mut>📚 الواجب: ${hh?`✔ ${h.d} · ◐ ${h.m} · ✖ ${h.n}`:'لم يُسجَّل'}</div>${se.topic?`<div style="margin-top:6px">${esc(String(se.topic).slice(0,70))}</div>`:''}</div>`});
  const srch=`<input id=lgqq type=search autocomplete=off placeholder="🔎 ابحث بالموضوع أو اسم طالب أو اسم المجموعة..." oninput="lgSearch(this.value)" style="margin-bottom:6px"><div id=lgnn class=mut style="margin:0 2px 8px;min-height:18px"></div>`;
  return `<p class=mut style="margin:-8px 2px 12px">كل الحصص المسجلة 🔒 للعرض فقط — اضغط على أي حصة لفتح تفاصيلها.</p>`+bar+chips+sum+(it.length?srch:'')+`<div id=lgcards>${html||'<div class=card>لا توجد حصص مطابقة. أي حصة تنهيها هتظهر هنا تلقائياً.</div>'}</div>`};
 
@@ -2899,7 +2898,7 @@ window.log=function(){
 const _att21=window.att;
 window.attAllAsk=function(){const d=getD(cg+'|'+cd),u=sts().filter(s=>s.gid===cg&&!d.rec[s.id]).length;
  if(!u){toast('كل الطلاب متسجّلين بالفعل');return}
- openM(`<h3>✔ تحضير الباقي</h3><p>هيتسجّل <b>${u}</b> طالب لسه ماتسجّلوش «حاضر».</p><p class=mut>اللي سجّلتهم قبل كده (حاضر / متأخر / غايب) مش هيتغيروا، وتقدر تغيّر أي طالب بضغطة. مفيش حاجة بتتحفظ نهائي غير لما تدوس «إنهاء الحصة».</p><div class=row><button class=s onclick="attAllGo()">تأكيد</button><button class=g onclick="closeM()">رجوع</button></div>`)};
+ openM(`<h3>✔ تحضير الباقي</h3><p>هيتسجّل <b>${u}</b> طالب لسه ماتسجّلوش «حاضر».</p><p class=mut>اللي سجّلتهم قبل كده (حاضر / متأخر / غايب) مش هيتغيروا، وتقدر تغيّر أي طالب بضغطة. كل دوسة بتتحفظ فورًا على الجهاز، و«إنهاء الحصة» بيقفل الحصة ويولّد تقرير المعلم.</p><div class=row><button class=s onclick="attAllGo()">تأكيد</button><button class=g onclick="closeM()">رجوع</button></div>`)};
 window.attAllGo=function(){closeM();const d=getD(cg+'|'+cd);let n=0;sts().filter(s=>s.gid===cg&&!d.rec[s.id]).forEach(s=>{d.rec[s.id]='p';n++});saveDR();keep();toast('✔ اتسجّل '+n+' طالب حاضر')};
 window.attFind=function(v){const q=lgNm(v),ts=q.split(' ').filter(Boolean);let n=0;
  document.querySelectorAll('.ac').forEach(el=>{const nm=el.querySelector('.ac-nm');const t=lgNm(nm?nm.firstChild&&nm.firstChild.textContent||nm.textContent:'');const ok=!ts.length||ts.every(w=>t.includes(w));el.style.display=ok?'':'none';if(ok)n++});
@@ -3373,160 +3372,16 @@ function backupLocal(why){
   try{localStorage.setItem('gsy_bak',JSON.stringify({t:Date.now(),why:why,data:JSON.stringify(db)}));ok=true}catch(e){}
   return ok;
 }
-/* ---------- الدمج: اتحاد بيانات الجهازين بدل ما الأحدث يمسح التاني ---------- */
-function cp(o){try{return JSON.parse(JSON.stringify(o))}catch(e){return o}}
-function mergeBy(a,b,keyOf,one){
-  var out=(a||[]).slice(),idx={};
-  out.forEach(function(x,i){try{idx[keyOf(x)]=i}catch(e){}});
-  (b||[]).forEach(function(x){
-    var k;try{k=keyOf(x)}catch(e){k=null}
-    if(k==null||k===undefined||idx[k]===undefined){ if(!out.some(function(y){return JSON.stringify(y)===JSON.stringify(x)})) out.push(cp(x)); return }
-    out[idx[k]]=one(cp(out[idx[k]]),cp(x));
-  });
-  return out;
-}
-function gradeKey(g){return g?(g.k?('k:'+g.k):(g.id?('i:'+g.id):('t:'+(g.t||'')+'|'+(g.d||'')))):null}
-function mergeGrades(a,b,rWins){
-  return mergeBy(a,b,gradeKey,function(l,r){
-    if(String(l.sc)===String(r.sc)&&String(l.max)===String(r.max)){ if(r.id&&!l.id)l.id=r.id; return l }
-    var w=rWins?r:l; if(!w.id)w.id=r.id||l.id; return w;
-  }).sort(function(x,y){return String(x.d||'').localeCompare(String(y.d||''))});
-}
-function mergeStudent(l,r,rWins){
-  var m=cp(l);
-  ['name','gid','sex','phone','gphone','school'].forEach(function(f){
-    if((m[f]===undefined||m[f]===''||m[f]===null)&&r[f]!==undefined&&r[f]!==''){m[f]=r[f];return}
-    if(rWins&&r[f]!==undefined&&r[f]!==''&&r[f]!==m[f])m[f]=r[f];
-  });
-  if(!(m.notes||'')&&(r.notes||''))m.notes=r.notes;
-  if(r.arch&&(!m.arch||r.arch>m.arch))m.arch=r.arch;
-  m.grades=mergeGrades(m.grades,r.grades,rWins);
-  m.nlog=mergeBy(m.nlog,r.nlog,function(x){return x&&x.id},function(a,b){return a});
-  return m;
-}
-function mergeGroup(l,r,rWins){
-  var m=cp(l);
-  ['name','time','t24','e24'].forEach(function(f){
-    if((m[f]===undefined||m[f]==='')&&r[f]!==undefined&&r[f]!==''){m[f]=r[f];return}
-    if(rWins&&r[f]!==undefined&&r[f]!==''&&r[f]!==m[f])m[f]=r[f];
-  });
-  if(Array.isArray(r.days)&&(!Array.isArray(m.days)||!m.days.length))m.days=r.days.slice();
-  else if(rWins&&Array.isArray(r.days))m.days=r.days.slice();
-  if(r.arch&&(!m.arch||r.arch>m.arch))m.arch=r.arch;
-  return m;
-}
-function mergeAtt(la,ra,rWins){
-  var out={};
-  Object.keys(la||{}).forEach(function(k){out[k]=cp(la[k])});
-  Object.keys(ra||{}).forEach(function(k){
-    var R=ra[k];if(!R||typeof R!=='object'){if(!out[k])out[k]=cp(R);return}
-    var L=out[k];
-    if(!L){out[k]=cp(R);return}
-    var M=cp(L);
-    ['d','ts','te'].forEach(function(f){ if(!M[f]&&R[f])M[f]=R[f]; else if(rWins&&R[f]&&R[f]!==M[f])M[f]=R[f] });
-    if(R.sv&&(!M.sv||R.sv>M.sv))M.sv=R.sv;
-    var exl=L.ex||{},exr=R.ex||{};
-    M.ex={t:(exl.t||exr.t||''),max:(exl.max||exr.max||'')};
-    if(exl.t&&exr.t&&exl.t!==exr.t)M.ex.t=rWins?exr.t:exl.t;
-    if(exl.max&&exr.max&&String(exl.max)!==String(exr.max))M.ex.max=rWins?exr.max:exl.max;
-    ['rec','tm','sc','hws','hwi'].forEach(function(f){
-      var a=L[f]||{},b=R[f]||{},mm=Object.assign({},a);
-      Object.keys(b).forEach(function(id){
-        if(!(id in mm)||mm[id]===undefined||mm[id]===''){mm[id]=b[id];return}
-        if(String(mm[id])===String(b[id]))return;
-        if(rWins)mm[id]=b[id];
-      });
-      M[f]=mm;
-    });
-    out[k]=M;
-  });
-  return out;
-}
-function mergeNf(la,ra){
-  var out=Object.assign({},la||{});
-  Object.keys(ra||{}).forEach(function(k){
-    var a=out[k],b=ra[k];
-    if(!a){out[k]=cp(b);return}
-    var m=Object.assign({},a);
-    if(b.c&&(!m.c||b.c<m.c))m.c=b.c;
-    if(b.done&&(!m.done||b.done<m.done))m.done=b.done;
-    if(b.snz&&(!m.snz||b.snz>m.snz))m.snz=b.snz;
-    if(b.mig&&!m.mig)m.mig=b.mig;
-    out[k]=m;
-  });
-  return out;
-}
-function mergeDb(local,remote,rWins){
-  var L=local||{},R=remote||{};
-  var M=cp(L);
-  M.groups=mergeBy(L.groups,R.groups,function(g){return g&&g.id},function(a,b){return mergeGroup(a,b,rWins)});
-  M.students=mergeBy(L.students,R.students,function(s){return s&&s.id},function(a,b){return mergeStudent(a,b,rWins)});
-  M.att=mergeAtt(L.att,R.att,rWins);
-  M.sessions=mergeBy(L.sessions,R.sessions,function(s){return s&&s.k},function(a,b){
-    ['topic','note','hw'].forEach(function(f){
-      if(!a[f]&&b[f])a[f]=b[f]; else if(rWins&&b[f]!==undefined&&b[f]!==''&&b[f]!==a[f])a[f]=b[f];
-    });
-    return a;
-  });
-  M.fu=mergeBy(L.fu,R.fu,function(x){return x&&x.id},function(a,b){return a});
-  M.nf=mergeNf(L.nf,R.nf);
-  ['lt','rn','honor','exam','dis','_lastExp','nfv','nfx'].forEach(function(f){
-    if(M[f]===undefined&&R[f]!==undefined){M[f]=cp(R[f]);return}
-    if(rWins&&R[f]!==undefined)M[f]=cp(R[f]);
-  });
-  M._t=Math.max(+(L._t||0),+(R._t||0));
-  if(L._wipe)M._wipe=L._wipe;
-  return normOrder(M);
-}
-function cjson(x){
-  if(x===null||typeof x!=='object')return JSON.stringify(x===undefined?null:x);
-  if(Array.isArray(x))return '['+x.map(cjson).join(',')+']';
-  return '{'+Object.keys(x).sort().map(function(k){return JSON.stringify(k)+':'+cjson(x[k])}).join(',')+'}';
-}
-function normOrder(M){
-  var byk=function(a,b){var x=String(a==null?'':a),y=String(b==null?'':b);return x<y?-1:x>y?1:0};
-  M.students=(M.students||[]).sort(function(a,b){return byk(a.id,b.id)});
-  M.groups=(M.groups||[]).sort(function(a,b){return byk(a.id,b.id)});
-  M.sessions=(M.sessions||[]).sort(function(a,b){return byk(a.k,b.k)});
-  M.fu=(M.fu||[]).sort(function(a,b){return (b.ts||0)-(a.ts||0)||byk(a.id,b.id)});
-  M.students.forEach(function(s){
-    s.grades=(s.grades||[]).sort(function(a,b){return byk(a.d,b.d)||byk(gradeKey(a),gradeKey(b))});
-    s.nlog=(s.nlog||[]).sort(function(a,b){return (b.ts||0)-(a.ts||0)||byk(a.id,b.id)});
-  });
-  Object.keys(M.att||{}).forEach(function(k){var r=M.att[k];if(!r||typeof r!=='object')return;
-    ['rec','tm','sc','hws','hwi'].forEach(function(f){var m=r[f];if(!m||typeof m!=='object')return;var oo={};Object.keys(m).sort().forEach(function(id){oo[id]=m[id]});r[f]=oo});
-  });
-  var o={};Object.keys(M.att||{}).sort().forEach(function(k){o[k]=M.att[k]});M.att=o;
-  return M;
-}
-window.__apexMerge=function(a,b,rw){return normOrder(mergeDb(a,b,rw))};
-function sameData(a,b){
-  var x=cp(a||{}),y=cp(b||{});
-  delete x._t;delete y._t;delete x._wipe;delete y._wipe;delete x._lastExp;delete y._lastExp;
-  return cjson(x)===cjson(y);
-}
-function mergeSum(after,before){
-  var ns=(after.students||[]).length-(before.students||[]).length;
-  var ng=(after.groups||[]).length-(before.groups||[]).length;
-  var na=Object.keys(after.att||{}).length-Object.keys(before.att||{}).length;
-  var parts=[];
-  if(ns>0)parts.push('+'+ns+' طالب');
-  if(ng>0)parts.push('+'+ng+' مجموعة');
-  if(na>0)parts.push('+'+na+' حصة');
-  return parts.length?('اتدمجت بيانات جهازين: '+parts.join(' · ')):'متزامن ✓';
-}
-function writeDb(n,why){
-  if(!n||!Array.isArray(n.groups)||!Array.isArray(n.students)) throw new Error('bad_data');
-  var bak=backupLocal(why);
+function applyRemote(n){
+  if(!n||!Array.isArray(n.groups)||!Array.isArray(n.students)) throw new Error('bad_remote');
+  var bak=backupLocal('قبل مزامنة من جهاز تاني');
   if(!bak && (db.students||[]).length) throw new Error('no_backup');
   var keep=JSON.stringify(db);
-  db=n;
+  db=n; 
   try{ save(); if(JSON.stringify(JSON.parse(localStorage.getItem('cdb')))!==JSON.stringify(db)) throw new Error('write_fail') }
   catch(e){ db=JSON.parse(keep); try{save()}catch(x){}; throw e }
   try{render()}catch(e){}
 }
-function applyMerged(n){ writeDb(n,'قبل دمج بيانات المزامنة') }
-function applyRemote(n){ writeDb(n,'قبل مزامنة من جهاز تاني') }
 
 function sync(interactive,quiet){
   if(busy) return Promise.resolve();
@@ -3536,38 +3391,44 @@ function sync(interactive,quiet){
     return findFile();
   }).then(function(id){
     fileId=id;
-    if(!id){ return pushDoc(db,'') }
+    if(!id){ return pushDoc() }
     return pull().then(function(doc){
-      var remote=(doc&&doc.data&&Array.isArray(doc.data.students))?doc.data:null;
-      if(!remote) return pushDoc(db,'');
-      var localT=+(db._t||0), remoteT=+(doc.updatedAt||0);
-      var lw=+(db._wipe||0), rw=+(remote._wipe||0);
-      /* محو متعمّد (زر «محو جميع البيانات») هو الحاجة الوحيدة اللي بتستبدل بدل ما تدمج */
-      if(lw&&lw>=remoteT&&lw>=rw){ return pushDoc(db,'تم رفع المسح') }
-      if(rw&&rw>localT&&rw>lw){ applyRemote(remote); LS(K_REV,String(doc.rev||0));LS(K_LAST,String(Date.now())); paint('تم تطبيق المسح من جهاز تاني'); return }
-      var merged=mergeDb(db,remote,remoteT>localT+1500);
-      var chLocal=!sameData(merged,db), chRemote=!sameData(merged,remote);
-      if(chLocal){
-        if((function(){var m=document.getElementById('md');return !!(m&&m.classList.contains('show'))})()){ busy=false; paint('فيه شغل مفتوح — هزامن بعد ما تقفله'); setTimeout(function(){sync(false)},5000); return }
-        applyMerged(merged);
+      var remoteT=+(doc&&doc.updatedAt||0), localT=+(db._t||0);
+      var localEmpty=!(db.students||[]).length;
+      var remoteHas=!!(doc&&doc.data&&((doc.data.students||[]).length));
+      if(localEmpty&&remoteHas){          /* جهاز جديد: ياخد نسخة السحابة ومش يكتب فوقها فاضي */
+        applyRemote(doc.data);
+        LS(K_REV,String(doc.rev||0));LS(K_LAST,String(Date.now()));
+        paint('تم سحب بياناتك من حساب جوجل ✓');
+        return;
       }
-      LS(K_REV,String(doc.rev||0));LS(K_LAST,String(Date.now()));
-      var msg=mergeSum(db,remote);
-      if(chRemote) return pushDoc(db,msg);
-      paint(msg);
+      if(!localEmpty && !remoteHas && remoteT>0){ /* السحابة فاضية والجهاز فيه بيانات: ارفع */
+        return pushDoc();
+      }
+      if(remoteT>localT+1500){
+        if((function(){var m=document.getElementById('md');return !!(m&&m.classList.contains('show'))})()){ busy=false; paint('فيه شغل مفتوح — هزامن بعد ما تقفله'); setTimeout(function(){sync(false)},5000); return }
+        applyRemote(doc.data||doc);
+        LS(K_REV,String(doc.rev||0));
+        LS(K_LAST,String(Date.now()));
+        paint('تم سحب أحدث نسخة من جهاز تاني ✓');
+        return;
+      }
+      if(localT>remoteT+1500 || !doc) return pushDoc();
+      LS(K_LAST,String(Date.now()));
+      paint('متزامن ✓');
     });
   }).catch(function(e){
     if(quiet){try{var _m=document.getElementById('gsyms');if(_m)_m.textContent=''}catch(x){}return}
     lastErr=String(e&&e.message||e);
     try{LS('gsy_err',lastErr)}catch(x){}
-    paint(lastErr==='gis_missing'?'محتاج نت لتحميل جوجل':lastErr==='no_backup'?'وقفت المزامنة: مش قادر أحفظ نسخة من بيانات الجهاز قبل الدمج':'تعذّرت المزامنة — جرّب تاني');
+    paint(lastErr==='gis_missing'?'محتاج نت لتحميل جوجل':lastErr==='no_backup'?'وقفت المزامنة: مش قادر أحفظ نسخة من بيانات الجهاز قبل ما أستبدلها':'تعذّرت المزامنة — جرّب تاني');
   }).then(function(){busy=false});
 }
-function pushDoc(data,msg){
-  var doc={v:2,rev:(+(LS(K_REV)||0))+1,updatedAt:Date.now(),device:DEV,data:data||db};
+function pushDoc(){
+  var doc={v:1,rev:(+(LS(K_REV)||0))+1,updatedAt:Date.now(),device:DEV,data:db};
   return push(doc).then(function(){
     LS(K_REV,String(doc.rev));LS(K_LAST,String(Date.now()));
-    paint(msg||'متزامن ✓');
+    paint('متزامن ✓');
   });
 }
 
@@ -3581,7 +3442,7 @@ function cardHTML(){
     '<p class="mut" style="margin:6px 0">متصل بحساب جوجل. '+(t?'آخر مزامنة: '+new Date(t).toLocaleString('ar-EG-u-nu-latn',{hour:'numeric',minute:'numeric',day:'numeric',month:'short'}):'لسه مزامنش')+'</p>'+
     '<div class="row"><button class="g" onclick="gsySync()">🔄 مزامنة الآن</button><button class="g" onclick="gsyOff()">فصل الحساب</button></div>'+
     '<p class="mut" style="margin:8px 0 0;font-size:12px">المزامنة التلقائية بتشتغل والتطبيق مفتوح بس. لما تقفل التطبيق وتفتحه تاني، اضغط «مزامنة الآن» عشان ترجع تشتغل.</p>'+
-    '<p class="mut" style="margin:4px 0 0;font-size:12px">لو في أكتر من جهاز، التطبيق بيدمج البيانات: أي حصة أو درجة أو غياب متسجل على جهاز بيتضاف للتاني، ومفيش بيانات بتتمسح. وقبل أي دمج بيتحفظ نسخة من بيانات الجهاز، وتلاقيها في «النسخ المحفوظة على الجهاز».</p>'+
+    '<p class="mut" style="margin:4px 0 0;font-size:12px">لو في أكتر من جهاز، بيتحفظ الأحدث. وقبل أي استبدال لبيانات الجهاز بنسخة السحابة، التطبيق بيحفظ نسخة محلية الأول، وتلاقيها في «النسخ المحفوظة على الجهاز».</p>'+
     '<p class="mut" id="gsyms" style="margin:8px 0 0"></p></div>';
 }
 function paint(msg){
@@ -3589,7 +3450,7 @@ function paint(msg){
 }
 function mount(){
   if(document.getElementById('gsycard')) return;
-  var nodes=[].slice.call(document.querySelectorAll('p.mut')).filter(function(p){return /التخزين محلي بالكامل|التخزين الأساسي محلي/.test(p.textContent)});
+  var nodes=[].slice.call(document.querySelectorAll('p.mut')).filter(function(p){return /التخزين محلي بالكامل/.test(p.textContent)});
   if(!nodes.length) return;
   var p=nodes[0], card=p.closest('.card');
   if(!card) return;

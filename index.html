@@ -1236,7 +1236,7 @@ window.persist=function(){
   if(old&&old!==s){if(idbOK){try{await run('kv','readwrite',o=>o.put(old,'prev'))}catch(e){}}else{try{localStorage.setItem('cdb_prev',old)}catch(e){}}}
   autoSnap()},1200)};
 addEventListener('pagehide',()=>{try{persist()}catch(e){}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){try{persist()}catch(e){}}else if(!__writer){try{takeLock()}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{persist()}catch(e){}}});
 /* v83: كاتب واحد — قفل Web Locks. التاب اللي مش واخد القفل يبقى قراءة فقط لغاية ما المستخدم ياخد التعديل بنفسه */
 let __writer=false,__saved=null,__warnedLock=false;
 const __lockOK=!!(navigator.locks&&navigator.locks.request),__lockName='apex-writer-v1';

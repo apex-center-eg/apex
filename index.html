@@ -1052,7 +1052,7 @@ function pfEx(id){const s=S(id);openM(`<div class=row><h3 style="flex:1;margin:0
 function pfExSave(id){const t=$('#pet').value.trim(),d=$('#ped').value,sc=parseFloat($('#pes').value),mx=parseFloat($('#pem').value);if(!t||!d||isNaN(sc)||!(mx>0)||sc<0||sc>mx)return alert('راجع البيانات: الدرجة لازم تكون من 0 إلى الدرجة النهائية');const s=S(id);s.grades=s.grades||[];s.grades.push({id:uid(),t,sc,max:mx,d,man:1});s.grades.sort((a,b)=>(a.d||'').localeCompare(b.d||''));save();prof(id);render()}
 
 /* ---------- 3) الإشعارات ومركز المتابعة ---------- */
-const NP=[{n:'عاجل',i:'🔴',c:'#e5484d'},{n:'يحتاج متابعة',i:'🟠',c:'#d97706'},{n:'معلومة',i:'🔵',c:'#2563eb'}];
+const NP=[{n:'عاجل',i:'🔴',c:'#e5484d'},{n:'يحتاج متابعة',i:'🟠',c:'#d97706'},{n:'معلومة',i:'🔹',c:'#b8924a'}];
 const NCAT={all:'الكل',abs:'غياب',late:'تأخير',note:'ملاحظات',norec:'حضور'};
 let fut='open',fuf='all';
 /* توليد الإشعارات: مفتاح ثابت لكل حالة (طالب+نوع+توقيع) فلا تتكرر نفس الحالة */
@@ -1072,7 +1072,7 @@ function nots(){
   const cr=parseInt(String(s.id).slice(0,8),36)||0,nr=[];
   for(const k in db.att){const r=db.att[k];if(!r||!r.rec||k.split('|')[0]!==s.gid||!r.d||r.d<from||r.rec[s.id]||!Object.keys(r.rec).length)continue;if(r.d===today()&&!r.te)continue;if(cr&&new Date(r.d+'T23:59').getTime()<cr)continue;nr.push(r.d)}
   if(nr.length){nr.sort();const last=nr[nr.length-1];
-   add(s,'norec',2,s.id+'|norec|'+nr.length+'|'+last,`لم يُسجَّل حضوره في ${nr.length===1?'حصة واحدة':nr.length+' حصص'} — آخرها ${fd(last)}`,nr.length)}
+   add(s,'norec',2,s.id+'|norec|'+nr.length+'|'+last,`حضور${s.sex==='f'?'ها':''} مش مسجّل في ${nr.length===1?'حصة واحدة':nr.length+' حصص'} — آخرها ${fd(last)}`,{n:nr.length,d:last})}
  });
  /* v79: حالة واحدة لكل (طالب + نوع) — الغياب والتأخير والحضور غير المسجّل، الأحدث والأخطر بس */
  const seen={},ded=[];
@@ -2200,11 +2200,14 @@ window.endSes=function(){closeM();const k=cg+'|'+cd,d=getD(k),m=+d.ex.max,oa=db.
 
 /* تنبيهات الواجب الناقص / غير المُسلَّم */
 const _nots=window.nots;
-window.nots=function(){if(nC)return nC;const out=_nots.call(this),nf=db.nf||{},from=new Date(Date.now()-14*864e5).toISOString().slice(0,10),ss=sts();
+window.nots=function(){if(nC)return nC;const out=_nots.call(this),nf=db.nf||{},from=dsLocal(Date.now()-14*864e5),ss=sts();
  for(const k in db.att){const r=db.att[k];if(!r||!r.hws||!r.d||r.d<from)continue;
   for(const id in r.hws){const v=r.hws[id];if(v!=='m'&&v!=='n')continue;const s=ss.find(x=>x.id===id);if(!s||s.gid!==k.split('|')[0]||(r.rec[id]!=='p'&&r.rec[id]!=='l'))continue;
-   const key=s.id+'|hw|'+k,e=nf[key]||{};out.push({key,sid:s.id,type:'hw',pr:1,why:(hwWhy(r,id,s.sex==='f')||(v==='n'?(s.sex==='f'?'لم تُسلّم الواجب':'لم يُسلّم الواجب'):'واجب ناقص'))+' في حصة '+fd(r.d),val:{st:v,d:r.d,k},c:e.c||Date.now(),done:e.done||0})}}
- out.sort((a,b)=>a.pr-b.pr||b.c-a.c);return nC=out};
+   const key=s.id+'|hw|'+k,e=nf[key]||{};out.push({key,sid:s.id,type:'hw',pr:1,why:(hwWhy(r,id,s.sex==='f')||(v==='n'?(s.sex==='f'?'لم تُسلّم الواجب':'لم يُسلّم الواجب'):'واجب ناقص'))+' — حصة '+fd(r.d),val:{st:v,d:r.d,k},c:e.c||Date.now(),done:e.done||0})}}
+ out.sort((a,b)=>a.pr-b.pr||b.c-a.c);
+ /* v84: حالة واجب واحدة للطالب (آخر حصة) بدل تكرار لكل حصة */
+ const hwSeen={},ded=out.filter(function(n){if(n.type!=='hw')return true;const p=hwSeen[n.sid];if(p){if(String((n.val||{}).d||'')>String((p.val||{}).d||'')){p.why=n.why;p.val=n.val;p.key=n.key}return false}hwSeen[n.sid]=n;return true});
+ return nC=ded};
 
 /* الأرشيف: يظهر فقط لو فيه عناصر مؤرشفة قديمة (للاستعادة أو الحذف) */
 const _ac=window.archCard;window.archCard=function(){return db.groups.some(g=>g.arch)||db.students.some(x=>x.arch)?_ac():''};
@@ -2301,7 +2304,10 @@ window.nMsg=function(n){
  const s=S(n.sid),{o,f}=sx15(s),h=ph15(s),e=ft15();
  if(n.type==='abs'){const a=absences(s.id);return absMsg(s,{n:n.val,d:a[0]})}
  if(n.type==='late')return h+`نُحيطكم علمًا بتكرار تأخر ${o.w} عن موعد الحصة (${n.val} مرات في الحصص الأخيرة)، مما يُفوّت على ${o.w} جزءًا من الشرح.\n\nنرجو الحرص على الحضور في الموعد المحدد التزامًا بالنظام وحفاظًا على مستوى ${o.k}.`+e;
- if(n.type==='hw')return h+`نفيدكم بأن ${o.w} *${hwWhy(db.att[n.val.k]||{hws:{[n.sid]:n.val.st}},n.sid,f)||(n.val.st==='n'?(f?'لم تسلّم الواجب':'لم يسلّم الواجب'):(f?'واجبها ناقص':'واجبه ناقص'))}* في حصة ${fd(n.val.d)}.\n\nنؤكد على أهمية حل الواجب كاملًا وتسليمه في موعده لما له من أثر مباشر في ترسيخ المعلومات وتحسين المستوى الدراسي.`+e;
+ if(n.type==='hw'){const v=n.val||{},dd=v.d||'';
+  return h+`نفيدكم بأن ${o.w} ${v.st==='n'?'لم يُسلّم':'لم يُكمل'} واجب حصة ${dd?fd(dd,1):'الأخيرة'}.\n\nنؤكد على أهمية حل الواجب كاملًا وتسليمه في موعده لما له من أثر مباشر في مستوى ${o.w}.`+e}
+ if(n.type==='note'){const t=String(n.val||n.why||'').replace(/^ملاحظة تحتاج متابعة:\s*/,'');
+  return h+`نود التواصل معكم بخصوص ${o.w}: ${t}.\n\nنأمل منكم التواصل معنا لمناقشة الأمر.`+e}
  return h+`نود التواصل مع حضراتكم بخصوص متابعة مستوى ${o.w}، ونأمل منكم التواصل معنا في أقرب وقت ممكن لمناقشة الأمر.`+e};
 /* ---------- غياب حصتين ورا بعض: عدد الغيابات المتتالية المنتهية عند حصة معيّنة (داخل نفس المجموعة) ---------- */
 const absStk=(s,k)=>{const g=k.split('|')[0],rs=sRecs(s).filter(x=>x.gid===g),i=rs.findIndex(x=>x.k===k);if(i<0||rs[i].c!=='a')return 0;let n=0;for(let j=i;j>=0&&rs[j].c==='a';j--)n++;return n};
@@ -2415,7 +2421,7 @@ window.lgOpen=function(k){
  <div class="note okk" style="margin:8px 0">🔒 عرض فقط — لا يمكن تعديل هذه الحصة إلا من زر «تعديل الحصة».</div>
  <div class=card style="margin:0 0 10px"><b class=big>${esc(gname(g))}</b><div class=mut style="margin-top:4px">📅 ${fd(dd,1)}${gr.time||gSpan(gr)?' · 🕐 موعد الحصة: '+esc(gSpan(gr)||gr.time||''):''}</div><div class=mut>⏰ بداية: ${tr} · 🏁 نهاية: ${te}</div>${mx>0?`<div class=mut>📝 ${esc((r.ex||{}).t||'امتحان')} — الدرجة النهائية ${mx}</div>`:'<div class=mut>بدون امتحان</div>'}${se.topic?`<div style="margin-top:6px">📖 ${esc(se.topic)}</div>`:''}${se.hw?`<div class=mut>📚 الواجب: ${esc(se.hw)}</div>`:''}${se.note?`<div class=mut>🗒️ ${esc(se.note)}</div>`:''}</div>
  <div class=mini><div><b style="color:#16a34a">${c.p}</b>حاضر</div><div><b style="color:#d97706">${c.l}</b>متأخر</div><div><b style="color:#e5484d">${c.a}</b>غائب</div></div>
- <div class=ng style="margin-bottom:10px"><button type=button class=g onclick="postRep('${k}')">📋 تقريري</button><button type=button class=g onclick="prOpen('${k}')">📢 تقارير الجروب</button><button type=button class=s style="grid-column:1/-1" onclick="lgEditAsk('${k}')">✏️ تعديل الحصة</button></div>
+ <div class=ng style="margin-bottom:10px"><button type=button class=g onclick="postRep('${k}')">📋 تقريري</button><button type=button class=g onclick="prOpen('${k}')">📢 تقارير الجروب</button><button type=button class=s onclick="lgEditAsk('${k}')">✏️ تعديل الحصة</button><button type=button class=d onclick="lgDelAsk('${k}')">🗑️ حذف الحصة</button></div>
  <input id=lgq type=search autocomplete=off placeholder="🔎 ابحث باسم الطالب داخل هذه الحصة..." oninput="lgFind(this.value)" style="margin-bottom:6px"><div id=lgn class=mut style="margin:0 2px 8px;min-height:18px"></div>
  <div id=lgl>${cards||'<div class=card>لا توجد بيانات طلاب مسجلة في هذه الحصة</div>'}</div>`)};
 window.lgFind=function(v){const q=lgNm(v),ts=q.split(' ').filter(Boolean);let n=0;document.querySelectorAll('#lgl .lgsc').forEach(el=>{const ok=!ts.length||ts.every(t=>el.dataset.n.includes(t));el.style.display=ok?'':'none';if(ok)n++});const e=$('#lgn');if(e)e.textContent=ts.length?(n?n+' نتيجة':'لا توجد نتائج'):''};
@@ -2427,11 +2433,28 @@ window.lgWa=function(id,k){const s=S(id);if(!s)return;const dd=sesDate(k),r=sesR
 window.lgEditAsk=function(k){const [g,dd]=k.split('|');
  openM(`<h3>✏️ تعديل الحصة</h3><p>هل أنت متأكد من رغبتك في تعديل بيانات هذه الحصة؟</p><p class=mut>${esc(gname(g))} — ${fd(dd,1)}<br>ستُفتح الحصة في وضع التعديل، ولن يُحفظ أي تغيير إلا بعد الضغط على «حفظ التعديلات».</p><div class=row><button type=button class=s onclick="lgEditGo('${k}')">نعم، أريد التعديل</button><button type=button class=g onclick="lgOpen('${k}')">إلغاء</button></div>`)};
 window.lgEditGo=function(k){closeM();const [g,d]=k.split('|');lgEditK=k;cg=g;cd=d;at='att';delete DR[k];saveDR();go('att')};
-window.lgEditCancel=async function(k){if(!await ask('إلغاء التعديل؟ ستُتجاهل أي تغييرات لم تُحفظ.'))return;lgEditK='';delete DR[k];saveDR();cg='';page='log';render();lgOpen(k)};
+window.lgEditCancel=async function(k){if(!await ask('إلغاء التعديل؟ ستُتجاهل أي تغييرات لم تُحفظ.'))return;lgEditK='';delete DR[k];saveDR();cg='';page='log';render();lgOpen(k)}
+
+/* ---------- v84) حذف حصة من السجل (بتأكيد + نسخة أمان) ---------- */
+window.lgDelAsk=function(k){const g=k.split('|')[0],dd=sesDate(k)||k.split('|')[1]||'',r=sesRec(k),c=sesCnt(r),mx=+(r.ex||{}).max,hh=hwCnt(r),hasHw=(hh.d+hh.m+hh.n)>0;
+ if(!db.att[k]&&!db.sessions.find(x=>x.k===k)){toast('الحصة دي مش موجودة في السجل');return}
+ openM(`<h3 style="color:var(--red)">🗑️ حذف الحصة</h3><p style="margin:8px 0"><b>${esc(gname(g))}</b> — <b>${fd(dd,1)}</b></p><div class="note warn" style="margin:8px 0">هيتشال معاها: الحضور والغياب (${c.p+c.l} حاضر · ${c.a} غايب)${mx>0?' · درجة الامتحان من '+mx:''}${hasHw?' · الواجب':''}</div><p style="margin:6px 0;font-size:13.5px;line-height:1.8;color:var(--tx);opacity:.9">هتتشال كمان من ملفات الطلاب، فالمتوسطات ونِسَب الحضور والتقارير مش هتحسبها. الحصص التانية مش هتتأثر.</p><p style="margin:6px 0;font-size:13px;line-height:1.8;color:var(--mut)">هيتاخد نسخة أمان الأول — تقدر ترجّعها من «النسخ والاسترجاع».</p><div class=row><button type=button class=d onclick="lgDelGo('${k}')">🗑️ نعم، احذف الحصة</button><button type=button class=g onclick="lgOpen('${k}')">إلغاء</button></div>`)};
+window.lgDelGo=function(k){const g=k.split('|')[0],dd=sesDate(k)||k.split('|')[1]||'';
+ if(!db.att[k]&&!db.sessions.find(x=>x.k===k)){closeM();toast('الحصة دي مش موجودة في السجل');render();return}
+ try{snap('قبل حذف حصة')}catch(e){}
+ (db.students||[]).forEach(function(s){if(!Array.isArray(s.grades))return;s.grades=s.grades.filter(function(x){return !x||x.k!==k})});
+ delete db.att[k];
+ db.sessions=(db.sessions||[]).filter(function(x){return x.k!==k});
+ if(DR[k])delete DR[k];
+ tmSet('a',k);tmSet('k',k);
+ if(lgEditK===k)lgEditK='';
+ if(cg+'|'+cd===k)cg='';
+ saveDR();save();closeM();toast('🗑️ اتحذفت الحصة — '+gname(g)+' · '+fd(dd,1));render()};
+window.lgDel=k=>lgDelGo(k);
 const lgProt=k=>{const [g,dd]=k.split('|'),r=sesRec(k),c=sesCnt(r);
  return `<div class=ahd><div class=row><button type=button class=bk onclick="cg='';render()">→</button><b style=flex:1>${esc(gname(g))}</b><span class=tag>${fd(dd)}</span></div></div>
  <div class=card><div class="note okk">🔒 هذه الحصة محفوظة ومحمية من التعديل غير المقصود.</div><div class=mini style="margin-top:10px"><div><b style="color:#16a34a">${c.p}</b>حاضر</div><div><b style="color:#d97706">${c.l}</b>متأخر</div><div><b style="color:#e5484d">${c.a}</b>غائب</div></div>
- <div class=ng><button type=button onclick="lgOpen('${k}')">👁️ عرض التفاصيل</button><button type=button class=g onclick="postRep('${k}')">📋 تقريري</button><button type=button class=g onclick="prOpen('${k}')">📢 تقارير الجروب</button><button type=button class=g onclick="lgEditAsk('${k}')">✏️ تعديل الحصة</button></div></div>`};
+ <div class=ng><button type=button onclick="lgOpen('${k}')">👁️ عرض التفاصيل</button><button type=button class=g onclick="postRep('${k}')">📋 تقريري</button><button type=button class=g onclick="prOpen('${k}')">📢 تقارير الجروب</button><button type=button class=g onclick="lgEditAsk('${k}')">✏️ تعديل الحصة</button><button type=button class=d style="grid-column:1/-1" onclick="lgDelAsk('${k}')">🗑️ حذف الحصة</button></div></div>`};
 const lgBanner=k=>`<div class="note warn" style="margin-bottom:10px"><b>✏️ وضع التعديل</b> — التغييرات لا تُحفظ إلا بعد الضغط على «حفظ التعديلات».<div class=row style="margin-top:8px"><button type=button class=s onclick="endAsk()">💾 حفظ التعديلات</button><button type=button class=g onclick="lgEditCancel('${k}')">✖ إلغاء والعودة</button></div></div>`;
 const _att17=window.att;
 window.att=function(){if(cg){const k=cg+'|'+cd;if(db.att[k]){if(lgEditK===k)return lgBanner(k)+_att17();if(!DR[k])return lgProt(k)}}return _att17()};
@@ -2666,7 +2689,7 @@ window.sprPdfShare=async function(){const s=S(sprS.id);if(!s)return;sprIntro=spr
 /* =====================================================================
    v20) رسائل جديدة (غياب / تقرير شامل) · المقصرون · PDF الحصة · تحسين شكل البروفايل
    ===================================================================== */
-absMsg=function(s){const f=s.sex==='f';return `ولي الأمر الفاضل\n\nنود إحاطتكم علماً بغياب ${f?'الطالبة':'الطالب'}/*\u0001${s.name}\u0001 عن حصة اليوم، برجاء التواصل مع الميس للأهمية القصوى، ونرجو منكم الاهتمام بانتظام${f?'ها':'ه'} في الحضور\n\nشكراً لحضراتكم على حسن تعاونكم\nMs.Samar`};
+absMsg=function(s){const f=s.sex==='f';return `ولي الأمر الفاضل\n\nنود إحاطتكم علماً بغياب ${f?'الطالبة':'الطالب'} \u0001${s.name}\u0001 عن حصة اليوم، برجاء التواصل مع الميس للأهمية القصوى، ونرجو منكم الاهتمام بانتظام${f?'ها':'ه'} في الحضور\n\nشكراً لحضراتكم على حسن تعاونكم\nMs.Samar`};
 
 /* ---------- رسالة التقرير الشامل ---------- */
 const hs20=n=>n===1?'حصة واحدة':n===2?'حصتين':n>=3&&n<=10?n+' حصص':n+' حصة';
@@ -2923,7 +2946,23 @@ const st19=document.createElement('style');st19.textContent=`
 [data-theme=dark] .fu19-f,.dark .fu19-f{background:#1c1f35;border-color:#e8c27a55}
 .fu19-r{margin:6px 0;font-size:14px;line-height:1.6}.fu19-sg{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--card,#f4f6fb);font-size:13px}
 .fu19-sc{font-size:11px;color:var(--mut);margin-inline-start:6px}.fu19-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fu19-b button,.fu19-b a{padding:10px 6px;font-size:13px;text-align:center;border-radius:12px;text-decoration:none}
-.ns19-g{display:grid;gap:8px;margin:10px 0}.ns19-g label{display:flex;gap:8px;align-items:center;margin:0}.ns19-g input[type=checkbox]{width:auto}.ns19-g input[type=time]{width:auto;margin:0 6px}`;
+.ns19-g{display:grid;gap:8px;margin:10px 0}.ns19-g label{display:flex;gap:8px;align-items:center;margin:0}.ns19-g input[type=checkbox]{width:auto}.ns19-g input[type=time]{width:auto;margin:0 6px}
+.ns19-g .nsrow{justify-content:flex-start;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;gap:10px}
+.ns19-g .nsrow span{flex:1;font-size:14px;font-weight:600}
+.ns19-g .nsrow input[type=time]{margin:0;padding:6px 8px;font-size:13px;min-width:92px}
+.ns19-g .nsrow-q{flex-wrap:wrap}
+.ns19-g .nsq{display:flex;gap:6px;align-items:center;flex:none;margin-inline-start:auto}
+.ns19-g .nsq i{font-style:normal;color:var(--mut)}
+/* v84: شكل موحّد لكروت التنبيه والرسائل — كحلي + ذهبي */
+.nt{background:var(--card);border:1px solid var(--bd);box-shadow:0 1px 2px rgba(10,14,40,.06)}
+.nt .row>b{font-size:15.5px}
+.fu19-r{font-size:14px;line-height:1.75;color:var(--tx)}
+.fu19-sg{background:rgba(184,146,74,.10);border:1px solid rgba(184,146,74,.30);border-inline-start:3px solid var(--gold);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:600;margin:8px 0 0;color:var(--tx)}
+.fu19-sg b{color:var(--gold)}
+[data-theme=dark] .fu19-sg{background:rgba(227,190,123,.12);border-color:rgba(227,190,123,.38)}
+.nsum{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.nsum span{padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:700;border:1px solid var(--bd);background:var(--bg)}
+.note{line-height:1.7}`;
 document.head.appendChild(st19);
 
 const SNZ=n=>{const e=(db.nf||{})[n.key];return !!(e&&e.snz&&e.snz>Date.now())};
@@ -2955,7 +2994,7 @@ function fuModel(){
  L.sort((a,b)=>a.lvl-b.lvl||b.score-a.score);
  return{L,Z}}
 let fuQ='',fuG='',fuSort='risk';
-const lvC19=['#e5484d','#d97706','#2563eb'],lvN19=['عاجل','يحتاج متابعة','معلومة'],lvI19=['🔴','🟠','🔵'];
+const lvC19=['#e5484d','#d97706','#b8924a'],lvN19=['عاجل','يحتاج متابعة','معلومة'],lvI19=['🔴','🟠','🔹'];
 const fuFlt19=m=>{if(fuG&&m.s.gid!==fuG)return false;if(fuQ){const q=NN19(fuQ);if(!(NN19(m.s.name).includes(q)||NN19(gname(m.s.gid)).includes(q)||(m.s.phone||'').includes(fuQ)||(m.s.gphone||'').includes(fuQ)))return false}
  if(fuf!=='all'){const ok=n=>fuf==='abs'?(n.type==='abs'||n.type==='absn'||n.type==='abs2'):fuf==='hw'?n.type==='hw':n.type===fuf;if(!m.items.some(ok))return false}return true};
 const NN19=x=>String(x||'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase().trim();
@@ -2963,9 +3002,9 @@ function fuCard19(m,compact){
  const s=m.s,c=lvC19[m.lvl],rs=m.items.slice(0,compact?2:6).map(n=>`<div class=fu19-r>${IC19[n.type]||'•'} ${esc(n.why)}</div>`).join('')+(m.items.length>(compact?2:6)?`<div class=mut style="font-size:12px">+${m.items.length-(compact?2:6)} حالات أخرى</div>`:'');
  const meta=[esc(gname(s.gid)),m.items.length+(m.items.length>2?' حالات':' حالة'),m.age>=2?'مفتوحة من '+m.age+' يوم':''].filter(Boolean).join(' · ');
  const lc=m.lc?`<div class=mut style="font-size:12px">📞 آخر تواصل: ${dAgo19(m.lc)===0?'النهارده':'منذ '+dAgo19(m.lc)+' يوم'}${m.recent?' (الأولوية اتخفّضت)':''}</div>`:'';
- return `<div class=nt style="border-inline-start:5px solid ${c}"><div class=row><b style=flex:1 onclick="closeM();prof('${s.id}')" style="cursor:pointer">${esc(s.name)}</b><span class=tag style="background:${c}22;color:${c}">${lvI19[m.lvl]} ${lvN19[m.lvl]}<span class=fu19-sc>${m.score}</span></span></div>
- <div class=mut style="margin:2px 0 6px">${meta}</div>${rs}${lc}<div class=fu19-sg>💡 ${SUG19[m.top.type]||'سجّل متابعة'}</div>
- <div class=fu19-b><button class=g onclick="nWa('${m.top.key}')">📲 واتساب لولي الأمر</button>${s.gphone?`<a class="g" style="border:1px solid var(--bd);color:var(--tx)" href="tel:${esc(s.gphone)}">📞 اتصال</a>`:`<button class=g onclick="closeM();prof('${s.id}')">👤 ملف الطالب</button>`}
+ return `<div class=nt style="border-inline-start:5px solid ${c}"><div class=row><b style=flex:1 onclick="closeM();prof('${s.id}')" style="cursor:pointer">${esc(s.name)}</b><span class=tag style="background:${c}22;color:${c}">${lvI19[m.lvl]} ${lvN19[m.lvl]}</span></div>
+ <div class=mut style="margin:2px 0 6px">${meta}</div>${rs}${lc}<div class=fu19-sg><b>🎯 الخطوة التالية:</b> ${SUG19[m.top.type]||'سجّل متابعة'}</div>
+ <div class=fu19-b>${m.top.type==='norec'?`<button class=g onclick="closeM();cg='${s.gid}';cd='${(m.top.val||{}).d||today()}';at='att';go('att')">📝 سجّل الحضور</button>`:`<button class=g onclick="nWa('${m.top.key}')">📲 واتساب لولي الأمر</button>`}${s.gphone&&m.top.type!=='norec'?`<a class="g" style="border:1px solid var(--bd);color:var(--tx)" href="tel:${esc(s.gphone)}">📞 اتصال</a>`:`<button class=g onclick="closeM();prof('${s.id}')">👤 ملف الطالب</button>`}
  <button class=g onclick="fuDoneAll('${s.id}')" style="border-color:#16a34a;color:#16a34a">✓ تمت المتابعة</button><button class=g onclick="fuSnz('${s.id}')">⏰ تأجيل</button></div></div>`}
 function fuList19(){
  const {L}=fuModel();let l=L.filter(fuFlt19);if(fuSort==='new')l=l.slice().sort((a,b)=>Math.max(...b.items.map(n=>n.c))-Math.max(...a.items.map(n=>n.c)));if(fuSort==='name')l=l.slice().sort((a,b)=>a.s.name.localeCompare(b.s.name,'ar'));
@@ -2995,8 +3034,10 @@ window.fuDoneGo=function(sid){const m=fuModel().L.find(x=>x.sid===sid);if(!m)ret
 window.fuSnz=function(sid){const s=S(sid);openM(`<div class=row><h3 style="flex:1;margin:0">⏰ تأجيل المتابعة</h3><button class=g onclick=closeM()>✕</button></div><p style="margin:8px 0"><b>${esc(s.name)}</b><br><span class=mut>هترجع تلقائي بعد المدة، وماتتحسبش في الإشعارات.</span></p><div class=hwp><button type=button onclick="fuSnzGo('${sid}',1)">⏰ بكرة</button><button type=button onclick="fuSnzGo('${sid}',3)">⏰ بعد 3 أيام</button><button type=button onclick="fuSnzGo('${sid}',7)">⏰ بعد أسبوع</button></div>`)};
 window.fuSnzGo=function(sid,d){const nf=db.nf=db.nf||{},now=Date.now();nots().filter(n=>n.sid===sid&&!n.done).forEach(n=>{const e=nf[n.key]||{c:now};e.snz=now+d*864e5;nf[n.key]=e});save();closeM();render();toast('⏰ اتأجلت '+(d===1?'ليوم':d+' أيام'))};
 window.fuUnsnz=function(sid){const nf=db.nf||{};nots().filter(n=>n.sid===sid).forEach(n=>{if(nf[n.key])delete nf[n.key].snz});save();render()};
-window.openBell=function(){const {L}=fuModel(),sh=L.slice(0,5);
- openM(`<div class=row><h3 style="flex:1;margin:0">🔔 الإشعارات</h3><button class=g onclick=closeM()>✕</button></div>`+(sh.length?`<p class=mut style="margin:6px 0">أهم ${sh.length} من ${L.length} طلاب حسب الخطورة</p>`+sh.map(m=>fuCard19(m,true)).join(''):`<div style="text-align:center;padding:30px 0"><div style="font-size:44px">✨</div><b>كل شيء تمام</b><p class=mut>لا توجد حالات تحتاج متابعة</p></div>`)+`<button style="width:100%;margin-top:12px" onclick="closeM();go('fu')">🎯 فتح مركز المتابعة${L.length>5?' ('+(L.length-5)+' إضافية)':''}</button>`)};
+window.openBell=function(){const {L,Z}=fuModel(),sh=L.slice(0,5);
+ const u=L.filter(m=>m.lvl===0).length,w=L.filter(m=>m.lvl===1).length,inf=L.filter(m=>m.lvl===2).length;
+ const sum=L.length||Z.length?`<div class=nsum><span style="color:#e5484d;border-color:#e5484d55">🔴 عاجل ${u}</span><span style="color:#d97706;border-color:#d9770655">🟠 متابعة ${w}</span><span style="color:var(--gold);border-color:var(--gold)">🔹 معلومة ${inf}</span>${Z.length?`<span style="color:#7c3aed;border-color:#7c3aed55">⏸️ مؤجل ${Z.length}</span>`:''}</div>`:'';
+ openM(`<div class=row><h3 style="flex:1;margin:0">🔔 الإشعارات</h3><button class=g onclick=closeM()>✕</button></div>`+sum+(sh.length?`<p class=mut style="margin:6px 0">أهم ${sh.length}${L.length>sh.length?' من '+L.length:''} ${L.length>2?'طلاب':'طالب'} حسب الخطورة — كل بطاقة فيها الخطوة التالية</p>`+sh.map(m=>fuCard19(m,true)).join(''):`<div style="text-align:center;padding:30px 0"><div style="font-size:44px">✨</div><b>مفيش حاجة محتاجة متابعة</b><p class=mut>هنبّهك أول ما يظهر أي شيء</p></div>`)+`<button style="width:100%;margin-top:12px" onclick="closeM();go('fu')">🎯 فتح مركز المتابعة${L.length>5?' ('+(L.length-5)+' إضافية)':''}</button>`)};
 
 /* ---------- تنبيهات الموبايل المتطورة ---------- */
 const NS2D={dg:true,dgT:'08:00',miss:true,fup:true,qh:false,qf:'23:00',qt:'07:00'};
@@ -3014,18 +3055,18 @@ nsCheck=function(){
  const now=new Date(),dow=now.getDay(),nm=now.getHours()*60+now.getMinutes(),t0=dsLocal(now.getTime()),q=nsQuiet(),f=s.fired;let ch=false;
  const fire=(k,t,b,pg)=>{if(f[k])return;f[k]=Date.now();ch=true;nsShow(t,b,k,pg)};
  gs().forEach(g=>{if(!gDays(g).includes(dow))return;const st=gStart(g);if(st==null)return;const left=st-nm;
-  if(left>0&&left<=s.lead&&!db.att[g.id+'|'+t0])fire('c|'+g.id+'|'+t0,'⏰ حصة '+g.name+' بعد '+left+' دقيقة','الحصة الساعة '+nsH2(st)+'. افتح البرنامج وسجّل الحضور.','att');
+  if(left>0&&left<=s.lead&&!db.att[g.id+'|'+t0])fire('c|'+g.id+'|'+t0,'⏰ '+g.name+' — بعد '+left+' دقيقة','الحصة الساعة '+nsH2(st)+'. افتح التطبيق وسجّل الحضور.','att');
   const en=gEnd19(g);
-  if(s.miss&&!q&&en!=null&&nm>=en+15&&nm<en+300&&!(db.att[g.id+'|'+t0]&&Object.keys(db.att[g.id+'|'+t0].rec||{}).length))fire('m|'+g.id+'|'+t0,'📝 حصة '+g.name+' خلصت ولسه ماتسجلتش','لو الحصة اتعملت، سجّل الحضور والواجب قبل ما تنسى.','att')});
+  if(s.miss&&!q&&en!=null&&nm>=en+15&&nm<en+300&&!(db.att[g.id+'|'+t0]&&Object.keys(db.att[g.id+'|'+t0].rec||{}).length))fire('m|'+g.id+'|'+t0,'📝 '+g.name+' — الحصة لسه ماتسجلتش','لو الحصة اتعملت، سجّل الحضور والواجب في دقيقة.','att')});
  if(s.urgent&&!q){const nw=nsUrgent().filter(n=>!f['u|'+n.key]);
   if(nw.length){nw.forEach(n=>{f['u|'+n.key]=Date.now()});ch=true;const a=nw[0],sd=S(a.sid)||{name:''},ids=[...new Set(nw.map(n=>n.sid))],nmz=ids.map(i=>(S(i)||{}).name).filter(Boolean);
-   nsShow(nmz.length>1?'🔴 '+nmz.length+' طلاب في حالة عاجلة':'🔴 حالة عاجلة: '+sd.name,nmz.length>1?nmz.slice(0,3).join('، ')+(nmz.length>3?' وغيرهم':''):a.why,'urgent|'+a.key,'fu')}}
+   nsShow(nmz.length>1?'🔴 '+nmz.length+' طلاب محتاجين متابعة عاجلة':'🔴 '+sd.name+' — متابعة عاجلة',nmz.length>1?nmz.slice(0,3).join('، ')+(nmz.length>3?' وغيرهم':'')+' — افتح مركز المتابعة':a.why+' — ابدأ بولي الأمر','urgent|'+a.key,'fu')}}
  if(s.dg&&!q&&nm>=P19(s.dgT)&&nm<P19(s.dgT)+180){
   const cl=gs().filter(g=>gDays(g).includes(dow)&&gStart(g)!=null).sort((a,b)=>gStart(a)-gStart(b)),{L}=fuModel(),u=L.filter(m=>m.lvl===0).length;
-  fire('d|'+t0,'☀️ ملخص النهارده',(cl.length?'حصص النهارده: '+cl.map(g=>g.name+' ('+nsH2(gStart(g))+')').join('، '):'مفيش حصص النهارده')+(L.length?'. '+L.length+' طالب محتاجين متابعة'+(u?' منهم '+u+' عاجل':'')+(L[0]?' (ابدأ بـ '+L[0].s.name.split(' ')[0]+')':''):'. مفيش حالات متابعة ✨'),L.length?'fu':'dash')}
+  fire('d|'+t0,'☀️ يومك في Apex',(cl.length?'حصص النهارده: '+cl.map(g=>g.name+' ('+nsH2(gStart(g))+')').join('، '):'مفيش حصص النهارده')+(L.length?' · '+L.length+' طالب محتاجين متابعة'+(u?' منهم '+u+' عاجل':''):' · كله تمام ✨'),L.length?'fu':'dash')}
  if(s.fup&&!q&&nm>=P19(s.dgT)+240&&nm<P19(s.dgT)+600){
   const od=fuModel().L.filter(m=>m.lvl===0&&m.age>=2&&!m.recent);
-  if(od.length)fire('f|'+t0,'⏳ متابعات عاجلة متأخرة','فيه '+(od.length===1?'طالب':od.length===2?'طالبين':od.length+' طلاب')+' عاجل مفتوح من أكتر من يومين: '+od.slice(0,3).map(m=>m.s.name.split(' ')[0]).join('، '),'fu')}
+  if(od.length)fire('f|'+t0,'⏳ متابعات متأخرة',od.length+' طالب عاجل مفتوح من أكتر من يومين: '+od.slice(0,3).map(m=>m.s.name.split(' ')[0]).join('، '),'fu')}
  const old=Date.now()-30*864e5;for(const k in f)if(f[k]<old){delete f[k];ch=true}
  if(ch)nsSet(s)};
 nsSyncSW=async function(){
@@ -3045,12 +3086,12 @@ nsCard=function(){const s=ns2(),on=s.on&&nsPerm()==='granted';
  const base=_nsCard0().replace(/<p class=mut style="font-size:12px">التنبيه بيوصل[^<]*<\/p>/,'');
  const missG=gs().filter(g=>!gDays(g).length||gStart(g)==null);
  const extra=`${missG.length?`<div class="note warn" style="margin:8px 0">⚠️ المجموعات دي مش هينبّهك قبل حصصها: ${missG.map(g=>esc(g.name)+' ('+[!gDays(g).length?'مفيش أيام محددة':'',gStart(g)==null?'مفيش ساعة بدء':''].filter(Boolean).join(' و')+')').join('، ')} — ظبّطها من 👥 المجموعات.</div>`:''}<h4 class=sec style="margin-top:14px">🔔 أنواع التنبيهات</h4><div class=ns19-g>
- <label><input type=checkbox ${s.dg?'checked':''} onchange="nsOpt('dg',this.checked)"> ☀️ ملخص الصبح الساعة <input type=time value="${s.dgT}" onchange="nsOpt('dgT',this.value)"></label>
- <label><input type=checkbox ${s.miss?'checked':''} onchange="nsOpt('miss',this.checked)"> 📝 تذكير لو الحصة خلصت وماتسجلتش</label>
- <label><input type=checkbox ${s.fup?'checked':''} onchange="nsOpt('fup',this.checked)"> ⏳ تذكير بالحالات العاجلة المتأخرة (أكتر من يومين)</label>
- <label style="flex-wrap:wrap"><input type=checkbox ${s.qh?'checked':''} onchange="nsOpt('qh',this.checked)"> 🌙 ساعات الهدوء من <input type=time value="${s.qf}" onchange="nsOpt('qf',this.value)"> إلى <input type=time value="${s.qt}" onchange="nsOpt('qt',this.value)"></label></div>
+ <label class=nsrow><input type=checkbox ${s.dg?'checked':''} onchange="nsOpt('dg',this.checked)"><span>☀️ ملخص الصبح</span><input type=time value="${s.dgT}" onchange="nsOpt('dgT',this.value)"></label>
+ <label class=nsrow><input type=checkbox ${s.miss?'checked':''} onchange="nsOpt('miss',this.checked)"><span>📝 تذكير لو حصة خلصت وماتسجلتش</span></label>
+ <label class=nsrow><input type=checkbox ${s.fup?'checked':''} onchange="nsOpt('fup',this.checked)"><span>⏳ متابعات عاجلة من أكتر من يومين</span></label>
+ <label class="nsrow nsrow-q"><input type=checkbox ${s.qh?'checked':''} onchange="nsOpt('qh',this.checked)"><span>🌙 ساعات الهدوء</span><span class=nsq><input type=time value="${s.qf}" onchange="nsOpt('qf',this.value)"><i>→</i><input type=time value="${s.qt}" onchange="nsOpt('qt',this.value)"></span></label></div>
  <div class=row>${on?'<button class=g onclick=nsTestDigest()>🧪 جرّب ملخص الصبح</button>':''}</div>
- <p class=mut style="font-size:12px">التنبيه بيوصل لما التطبيق مفتوح أو شغال في الخلفية، والتنبيهات اللي قبل الحصة بتتجدول كمان. من غير سيرفر مستحيل التنبيه يوصل لو الموبايل قفل التطبيق خالص. لو عاوز تنبيه مضمون افتح التطبيق مرة الصبح. ساعات الهدوء مابتمنعش تنبيه الحصة نفسها.</p>`;
+ <p class=mut style="font-size:12px;line-height:1.7">التنبيه بيوصل والتطبيق مفتوح أو في الخلفية. لو الموبايل قفل التطبيق خالص ممكن يتأخر — افتح التطبيق مرة الصبح لو عاوز تنبيه مضمون. ساعات الهدوء مابتوقفش تنبيه الحصة نفسها.</p>`;
  return base.replace(/(<h4 class=sec style="margin-top:14px">📤)/,extra+'$1')};
 if(location.search.indexOf('go=')>=0){try{const g=new URLSearchParams(location.search).get('go');setTimeout(()=>{try{go(g)}catch(e){}},900)}catch(e){}}
 nC=null;/* إصلاح: كاش الإشعارات كان بيتحسب قبل تحميل كل القواعد فيطلع العدد ناقص لحد أول حفظ */

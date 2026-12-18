@@ -2060,7 +2060,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v86';
+ var BUILD='v87';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -4738,7 +4738,10 @@ var FNAME = 'apex-sync-v2.json';   /* اسم جديد: ملف v81 القديم (
 var FOLDER = 'Apex Center';
 var DEBOUNCE = 4000, TICK = 150000;
 var K_ON = 'gsy2_on', K_LAST = 'gsy2_last', K_REV = 'gsy2_rev', K_FID = 'gsy2_fid',
-    K_FOLDER = 'gsy2_folder', K_MAIL = 'gsy2_mail';
+    K_FOLDER = 'gsy2_folder', K_MAIL = 'gsy2_mail', K_RT = 'gsy2_rt';
+/* وسيط صغير على حساب جوجل بتاعه: بيحوّل الكود لتوكن وبيجدّد التوكن.
+   مابيعملش أي حاجة تانية، ومابيشوفش أي بيانات طلبة. */
+var BROKER = 'https://script.google.com/macros/s/AKfycbzQWPAPHqHkWJkhXwTULCGQtV8SaigXQTpzE8J-XLFXgaez9VIPmoxhtK-H7X-iXgipYQ/exec';
 var DEV = (function(){ try{ var d = localStorage.getItem('gsy2_dev'); if(!d){ d = Math.random().toString(36).slice(2,8); localStorage.setItem('gsy2_dev', d) } return d }catch(e){ return 'x' } })();
 var tok = null, tokExp = 0, fileId = null, folderId = null;
 var busy = false, again = false, tmr = null, state = 'idle', note = '';
@@ -4891,18 +4894,38 @@ function tokLoad(){
   return null;
 }
 function redirectUri(){ return location.origin + location.pathname }
-function authUrl(prompt){
-  var p = new URLSearchParams();
-  p.set('client_id', CLIENT_ID);
-  p.set('redirect_uri', redirectUri());
-  p.set('response_type', 'token');
-  p.set('scope', SCOPE);
-  p.set('include_granted_scopes', 'true');
-  p.set('prompt', prompt || 'select_account');
-  p.set('state', 'gsy2');
-  return 'https://accounts.google.com/o/oauth2/v2/auth?' + p.toString();
+function b64u(buf){
+  var b = ''; var a = new Uint8Array(buf);
+  for(var i=0;i<a.length;i++) b += String.fromCharCode(a[i]);
+  return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
-/* الصفحة اللي هو واقف عليها، عشان نرجّعه لنفس المكان بعد التحويل */
+function randVerifier(){
+  var a = new Uint8Array(32); crypto.getRandomValues(a);
+  return b64u(a.buffer);
+}
+function sha256(str){
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(b64u);
+}
+function authUrl(){
+  /* كود + PKCE: الكود بيتبدّل عند الوسيط اللي عنده السر، وبيرجع توكن طويل
+     الأجل، فمفيش أي نافذة ولا تحويل بعد كده. */
+  var v = randVerifier();
+  try{ sessionStorage.setItem('gsy2_cv', v) }catch(e){}
+  return sha256(v).then(function(ch){
+    var p = new URLSearchParams();
+    p.set('client_id', CLIENT_ID);
+    p.set('redirect_uri', redirectUri());
+    p.set('response_type', 'code');
+    p.set('scope', SCOPE);
+    p.set('access_type', 'offline');
+    p.set('prompt', 'consent');
+    p.set('include_granted_scopes', 'true');
+    p.set('code_challenge', ch);
+    p.set('code_challenge_method', 'S256');
+    p.set('state', 'gsy2');
+    return 'https://accounts.google.com/o/oauth2/v2/auth?' + p.toString();
+  });
+}
 function curPage(){
   try{
     var b = document.querySelector('#nav button.on');
@@ -4912,8 +4935,6 @@ function curPage(){
   return null;
 }
 function canRedirect(){
-  /* التحويل مسموح بس من الرئيسية ومن غير أي نافذة مفتوحة — مش في وسط
-     تسجيل حضور أو درجة أو تقرير. */
   if(modalOpen()) return false;
   return isDash();
 }
@@ -4923,7 +4944,7 @@ function startRedirect(){
     if(p) sessionStorage.setItem('gsy2_ret', JSON.stringify({ p:p, t:Date.now() }));
     sessionStorage.setItem(K_RED, String(Date.now()));
   }catch(e){}
-  location.assign(authUrl());
+  authUrl().then(function(u){ location.assign(u) }).catch(function(){ setState('error') });
 }
 function restorePage(){
   try{
@@ -4932,23 +4953,42 @@ function restorePage(){
     if(o && o.p && Date.now() - o.t < 300000 && typeof window.go === 'function') window.go(o.p);
   }catch(e){}
 }
-/* رجوع من جوجل: التوكن في آخر العنوان */
+/* الوسيط: عمليتين بس */
+function broker(params){
+  var q = new URLSearchParams(params);
+  return fetch(BROKER + '?' + q.toString(), { method:'GET', mode:'cors', cache:'no-store' })
+    .then(function(r){ return r.json() })
+    .then(function(j){
+      if(j && j.ok && j.access_token){
+        tok = j.access_token;
+        tokExp = Date.now() + (+j.expires_in || 3600) * 1000;
+        tokSave(tok, tokExp);
+        if(j.refresh_token){ try{ LS(K_RT, j.refresh_token) }catch(e){} }
+        return tok;
+      }
+      throw new Error((j && (j.error || j.description)) || 'broker_failed');
+    });
+}
+function refreshToken(){ return LS(K_RT) }
+function brokerRefresh(){
+  var rt = refreshToken();
+  if(!rt) return Promise.reject(new Error('no_refresh_token'));
+  return broker({ op:'refresh', refresh_token:rt });
+}
+/* رجوع من تحويل جوجل: الكود في العنوان، بنبدّله عند الوسيط */
 function takeRedirectToken(){
-  var h = String(location.hash||'');
-  if(h.indexOf('access_token=') < 0 && h.indexOf('error=') < 0) return false;
-  var q = new URLSearchParams(h.replace(/^#/, ''));
-  var t = q.get('access_token'), st = q.get('state');
-  try{ history.replaceState(null, '', location.pathname + location.search) }catch(e){}
+  var qs = new URLSearchParams(String(location.search||''));
+  var code = qs.get('code'), err = qs.get('error'), st = qs.get('state');
+  if(!code && !err) return false;
+  try{ history.replaceState(null, '', location.pathname) }catch(e){}
   if(st !== 'gsy2') return false;
-  if(t){
-    var exp = Date.now() + (+q.get('expires_in')||3600)*1000;
-    tok = t; tokExp = exp; tokSave(t, exp);
-    try{ sessionStorage.removeItem(K_RED); sessionStorage.removeItem('gsy2_rn') }catch(e){}
-    return true;
-  }
-  /* جوجل رجّعت خطأ (مثلاً محتاج تدخّل) — مانحاولش تاني على طول */
-  try{ LS('gsy2_rnf', String(Date.now())) }catch(e){}
-  return false;
+  if(err){ try{ LS('gsy2_rnf', String(Date.now())) }catch(e){} ; return false }
+  var v = null; try{ v = sessionStorage.getItem('gsy2_cv') }catch(e){}
+  var body = { op:'code', code:code, redirect_uri:redirectUri() };
+  if(v) body.code_verifier = v;
+  window.__gsy2pending = broker(body).then(function(){ try{ sessionStorage.removeItem('gsy2_cv'); sessionStorage.removeItem(K_RED) }catch(e){}; return true })
+    .catch(function(e){ try{ LS('gsy2_rnf', String(Date.now())) }catch(x){}; return false });
+  return true;
 }
 
 /* interactive=true بس من زرار المستخدم. أي محاولة تلقائية بتبقى prompt:'none'
@@ -4959,10 +4999,11 @@ function getToken(interactive){
     var cached = tokLoad();
     if(cached){ tok = cached.t; tokExp = cached.e; return res(tok) }
     if(interactive && isStandalone()){ startRedirect(); return }  /* الصفحة هتتنقل، مفيش رد هنا */
-    /* جوه التطبيق المثبّت مانلمسش جوجل في الخلفية خالص: أي محاولة بيفتح فيها
-       جوجل نافذة، والنافذة دي بتطلع صفحة خطأ جوه التطبيق. التجديد بيحصل
-       بالتحويل الهادي من الرئيسية بدل كده. */
-    if(!interactive && isStandalone()) return rej(new Error('standalone_silent'));
+    /* جوه التطبيق المثبّت مانلمسش جوجل خالص: بنجدّد من الوسيط بتوكن طويل الأجل،
+       من غير أي نافذة ومن غير أي تحويل. */
+    if(!interactive && isStandalone()){
+      return brokerRefresh().then(res).catch(function(e){ rej(e) });
+    }
     loadGis().then(function(){
       if(!window.google || !google.accounts || !google.accounts.oauth2) return rej(new Error('gis_missing'));
       var done = false;
@@ -5339,7 +5380,7 @@ window.gsy2Reauth = function(){
   }
   tok = null; tokExp = 0; return sync(true).then(paint);
 };
-window.gsy2Switch = function(){ LS(K_ON, null); LS(K_MAIL, null); mail = null; tok = null; tokExp = 0; fileId = null; folderId = null; setState('idle'); paint(); return sync(true).then(paint) };
+window.gsy2Switch = function(){ LS(K_ON, null); LS(K_MAIL, null); LS(K_RT, null); mail = null; tok = null; tokExp = 0; fileId = null; folderId = null; try{ sessionStorage.removeItem('gsy2_tok') }catch(e){}; setState('idle'); paint(); return sync(true).then(paint) };
 
 /* ---------- التوقيت ---------- */
 var _persist = window.persist;
@@ -5387,20 +5428,21 @@ function renewAllowed(){
 }
 function tryRenew(){
   if(!renewAllowed()) return;
-  try{
-    var p = curPage();
-    if(p) sessionStorage.setItem('gsy2_ret', JSON.stringify({ p:p, t:Date.now() }));
-    sessionStorage.setItem(K_RED, String(Date.now()));
-    sessionStorage.setItem('gsy2_rn', '1');
-  }catch(e){}
-  location.assign(authUrl('none'));
+  brokerRefresh().then(function(){ setState('ok'); paint(); try{ sync(false) }catch(e){} })
+    .catch(function(e){ setState('needs_auth') });
 }
 /* رجوع من تحويل جوجل (التطبيق المثبّت على أندرويد) */
 var cameBack = false;
 try{ cameBack = takeRedirectToken() }catch(e){}
 if(cameBack){
-  LS(K_ON, '1'); LS(K_LAST, String(Date.now())); setState('ok');
-  setTimeout(function(){ try{ restorePage() }catch(e){} }, 1200);
+  setState('syncing');
+  (window.__gsy2pending || Promise.resolve(false)).then(function(ok){
+    if(ok){
+      LS(K_ON, '1'); LS(K_LAST, String(Date.now())); setState('ok');
+      setTimeout(function(){ try{ restorePage() }catch(e){} }, 800);
+      try{ sync(false) }catch(e){}
+    } else { setState('needs_auth') }
+  });
 }
 addEventListener('load', function(){
   resetSnap();

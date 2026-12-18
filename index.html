@@ -2060,7 +2060,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v83';
+ var BUILD='v85';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -4715,6 +4715,587 @@ if(typeof _prof==='function'){
     return r;
   };
 }
+})();
+
+</script>
+
+<script>
+/* ===== Apex v92: مزامنة جوجل بين الأجهزة =====
+   البيانات بتتحفظ في فولدر «Apex Center» جوه Google Drive بتاعك، وكل الأجهزة
+   المربوطة بنفس الحساب بتشوف نفس البيانات.
+   - الدمج بالـID: مفيش جهاز بيغطي على التاني، والحذف بيتسجل فمش بيرجع.
+   - موافقة جوجل مرة واحدة على كل جهاز. بعد كده المزامنة صامتة تمامًا:
+     مفيش أي نافذة بتفتح لوحدها، ومفيش أي طلب موافقة تاني.
+   - التطبيق شغال عادي من غير نت. لو المزامنة فشلت، الشغل اليومي مابيتأثرش
+     خالص — بيظهر سطر حالة صغير بس.
+   - الواجهة: سطر واحد على الرئيسية (الحالة + الحساب)، أو زرار ربط واحد
+     قبل الربط. مفيش شاشة إعدادات ومفيش نوافذ. */
+(function(){
+'use strict';
+var CLIENT_ID = '688423580019-9udjnlsdfjdks0c09d7nar0h4auof8ut.apps.googleusercontent.com';
+var SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.file';
+var FNAME = 'apex-sync-v2.json';   /* اسم جديد: ملف v81 القديم (apex-data.json) مابنلمسوش ومابنقراهوش */
+var FOLDER = 'Apex Center';
+var DEBOUNCE = 4000, TICK = 150000;
+var K_ON = 'gsy2_on', K_LAST = 'gsy2_last', K_REV = 'gsy2_rev', K_FID = 'gsy2_fid',
+    K_FOLDER = 'gsy2_folder', K_MAIL = 'gsy2_mail';
+var DEV = (function(){ try{ var d = localStorage.getItem('gsy2_dev'); if(!d){ d = Math.random().toString(36).slice(2,8); localStorage.setItem('gsy2_dev', d) } return d }catch(e){ return 'x' } })();
+var tok = null, tokExp = 0, fileId = null, folderId = null;
+var busy = false, again = false, tmr = null, state = 'idle', note = '';
+var applying = false, lastOk = 0, mail = null;
+
+function LS(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) }catch(e){ return null } }
+function signed(){ return LS(K_ON) === '1' }
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] }) }
+function cp(o){ try{ return JSON.parse(JSON.stringify(o)) }catch(e){ return o } }
+function dtm(t){ try{ return new Date(t).toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } }
+function validData(d){ return !!(d && Array.isArray(d.groups) && Array.isArray(d.students) && d.students.every(function(s){ return s && s.id && typeof s.name === 'string' })) }
+function writer(){
+  /* التطبيق بيستخدم قفل Web Locks: التاب اللي مش واخد القفل بيبقى قراءة فقط
+     وبيظهر فيه شريط #lockbar. المزامنة بتحصل من التاب الكاتب بس. */
+  try{ var b = document.getElementById('lockbar'); if(b && b.style.display !== 'none' && b.textContent) return false; return true }catch(e){ return true }
+}
+function modalOpen(){ try{ var m = document.getElementById('md'); return !!(m && m.classList.contains('show')) }catch(e){ return false } }
+
+/* ---------- وقت تعديل لكل سجل (بيتسجل وقت التعديل نفسه) ---------- */
+var prevSnap = null, suppressStamp = false;
+function recSnap(){
+  var o = { s:{}, g:{}, k:{}, a:{}, f:{} };
+  (db.students||[]).forEach(function(x){ if(x && x.id) o.s[x.id] = JSON.stringify(x) });
+  (db.groups||[]).forEach(function(x){ if(x && x.id) o.g[x.id] = JSON.stringify(x) });
+  (db.sessions||[]).forEach(function(x){ if(x && x.k) o.k[x.k] = JSON.stringify(x) });
+  Object.keys(db.att||{}).forEach(function(k){ o.a[k] = JSON.stringify(db.att[k]) });
+  (db.fu||[]).forEach(function(x){ if(x && x.id) o.f[x.id] = JSON.stringify(x) });
+  return o;
+}
+function stampEdits(){
+  if(suppressStamp) return;
+  var now = Date.now(), cur = recSnap(), changed = false;
+  if(!prevSnap){ prevSnap = cur; return }
+  function scan(list, key, sig, old){
+    (list||[]).forEach(function(x){
+      var id = x && x[key]; if(!id) return;
+      if(old[id] === undefined || sig[id] !== old[id]){ x._u = now; x._d = DEV; changed = true }
+    });
+  }
+  try{
+    scan(db.students,'id',cur.s,prevSnap.s);
+    scan(db.groups,'id',cur.g,prevSnap.g);
+    scan(db.sessions,'k',cur.k,prevSnap.k);
+    scan(db.fu,'id',cur.f,prevSnap.f);
+    Object.keys(db.att||{}).forEach(function(k){
+      if(prevSnap.a[k] === undefined || cur.a[k] !== prevSnap.a[k]){ var r = db.att[k]; if(r && typeof r === 'object'){ r._u = now; r._d = DEV; changed = true } }
+    });
+  }catch(e){}
+  prevSnap = changed ? recSnap() : cur;
+}
+function resetSnap(){ try{ prevSnap = recSnap() }catch(e){} }
+
+/* ---------- Drive ---------- */
+function driveFetch(url, opt){
+  opt = opt || {};
+  opt.headers = Object.assign({}, opt.headers||{}, { Authorization: 'Bearer ' + tok });
+  return fetch(url, opt).then(function(r){
+    if(!r.ok) return r.text().then(function(t){ throw new Error('drive ' + r.status + ' ' + t.slice(0,120)) });
+    return r;
+  });
+}
+function api(path, opt){ return driveFetch('https://www.googleapis.com/drive/v3/' + path, opt) }
+function jget(path){ return api(path).then(function(r){ return r.json() }) }
+function download(id){ return api('files/' + id + '?alt=media').then(function(r){ return r.text() }).then(function(t){ return JSON.parse(t) }) }
+function createFile(name, body){
+  return driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method:'POST',
+    headers:{ 'Content-Type':'multipart/related; boundary=apex' },
+    body:'--apex\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
+         JSON.stringify({ name:name, parents:[folderId], appProperties:{ apex:'sync2' } }) +
+         '\r\n--apex\r\nContent-Type: application/json\r\n\r\n' + body + '\r\n--apex--'
+  }).then(function(r){ return r.json() }).then(function(j){ return j.id });
+}
+function updateFile(id, body){ return driveFetch('https://www.googleapis.com/upload/drive/v3/files/' + id + '?uploadType=media', { method:'PATCH', headers:{ 'Content-Type':'application/json' }, body:body }) }
+function removeFile(id){ return api('files/' + id, { method:'DELETE' }) }
+function fileMeta(){ return fileId ? api('files/' + fileId + '?fields=id,version').then(function(r){ return r.json() }) : Promise.resolve(null) }
+function listFolders(){
+  var q = "mimeType='application/vnd.google-apps.folder' and name='" + FOLDER + "' and trashed=false";
+  return jget('files?spaces=drive&q=' + encodeURIComponent(q) + '&fields=files(id,name)&pageSize=10')
+    .then(function(j){ var ids = ((j&&j.files)||[]).map(function(f){ return f.id }).sort(); return ids[0]||null });
+}
+function ensureFolder(){
+  if(folderId) return Promise.resolve(folderId);
+  return listFolders().then(function(id){
+    if(id){ folderId = id; LS(K_FOLDER, id); return id }
+    return driveFetch('https://www.googleapis.com/drive/v3/files?fields=id', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ name:FOLDER, mimeType:'application/vnd.google-apps.folder', appProperties:{ apex:'folder' } }) })
+      .then(function(r){ return r.json() }).then(function(j){
+        return listFolders().then(function(after){ folderId = after || j.id; LS(K_FOLDER, folderId); return folderId });
+      });
+  });
+}
+function listFolder(){
+  if(!folderId) return Promise.resolve([]);
+  var q = "'" + folderId + "' in parents and trashed=false";
+  return jget('files?spaces=drive&q=' + encodeURIComponent(q) + '&fields=files(id,name)&pageSize=100')
+    .then(function(j){ return (j&&j.files)||[] });
+}
+function pickFile(files){
+  var ids = (files||[]).filter(function(f){ return f.name === FNAME }).map(function(f){ return f.id }).sort();
+  return { id: ids[0]||null, extra: ids.slice(1) };
+}
+function absorbExtras(ids){
+  return (ids||[]).reduce(function(p, id){
+    return p.then(function(){
+      return download(id).then(function(doc){
+        var d = doc && doc.data;
+        if(!validData(d)) return;
+        var m = mergeDb(db, d);
+        if(!sameData(m, db)) return applyLocal(m, 'قبل دمج نسخة مكررة من جوجل');
+      }).then(function(){ return removeFile(id).catch(function(){}) }).catch(function(){});
+    });
+  }, Promise.resolve());
+}
+function prepare(){
+  return ensureFolder().then(listFolder).then(function(files){
+    var c = pickFile(files);
+    if(c.id){ fileId = c.id; LS(K_FID, fileId); if(!c.extra.length) return null; return absorbExtras(c.extra) }
+    fileId = null; LS(K_FID, null); return null;
+  });
+}
+
+/* ---------- التوكن: موافقة مرة واحدة، وبعدها صامت ---------- */
+function loadGis(){
+  return new Promise(function(res, rej){
+    if(window.google && google.accounts && google.accounts.oauth2) return res();
+    var s = document.getElementById('gisjs');
+    if(s){ if(s.dataset && s.dataset.ok === '1') return res();
+      s.addEventListener('load', function(){ try{ s.dataset.ok='1' }catch(e){} res() });
+      s.addEventListener('error', function(){ rej(new Error('gis_missing')) }); return }
+    s = document.createElement('script'); s.id = 'gisjs'; s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.addEventListener('load', function(){ try{ s.dataset.ok='1' }catch(e){} res() });
+    s.addEventListener('error', function(){ rej(new Error('gis_missing')) });
+    document.head.appendChild(s);
+  });
+}
+/* interactive=true بس من زرار المستخدم. أي محاولة تلقائية بتبقى prompt:'none'
+   يعني جوجل يا بتدي توكن من غير أي نافذة، يا بترجع خطأ — ومفيش أي نافذة بتفتح لوحدها. */
+function getToken(interactive){
+  return new Promise(function(res, rej){
+    if(tok && Date.now() < tokExp - 90000) return res(tok);
+    loadGis().then(function(){
+      if(!window.google || !google.accounts || !google.accounts.oauth2) return rej(new Error('gis_missing'));
+      var done = false;
+      var c = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID, scope: SCOPE,
+        callback: function(r){
+          if(done) return; done = true;
+          if(r && r.access_token){ tok = r.access_token; tokExp = Date.now() + (+r.expires_in||3600)*1000; res(tok) }
+          else rej(new Error((r && r.error) || 'no_token'));
+        },
+        error_callback: function(e){ if(done) return; done = true; rej(new Error((e && e.type) || 'no_token')) }
+      });
+      /* أول ربط: بنخليه يختار الحساب بنفسه (مش الحساب اللي في المتصفح بالضرورة).
+         بعد كده: '' يعني صامت لو الموافقة موجودة، و'none' في الخلفية يعني مفيش أي نافذة. */
+      var pr = interactive ? (LS(K_ON) === '1' ? '' : 'select_account') : 'none';
+      try{ c.requestAccessToken({ prompt: pr }) }catch(e){ if(!done){ done = true; rej(e) } }
+    }).catch(function(e){ rej(e) });
+  });
+}
+/* اسم/إيميل الحساب المربوط — بيتقرأ مرة وبيتخزن محليًا للعرض بس */
+function fetchMail(){
+  if(mail) return Promise.resolve(mail);
+  var cached = LS(K_MAIL);
+  return driveFetch('https://www.googleapis.com/oauth2/v3/userinfo').then(function(r){ return r.json() }).then(function(j){
+    var m = (j && (j.email || j.name)) || '';
+    if(m){ mail = m; try{ LS(K_MAIL, m) }catch(e){} }
+    return mail || cached || '';
+  }).catch(function(){ return cached || '' });
+}
+
+/* ---------- الدمج ---------- */
+function mergeBy(a, b, keyOf, one){
+  var out = (a||[]).map(cp), idx = {};
+  out.forEach(function(x,i){ try{ idx[keyOf(x)] = i }catch(e){} });
+  (b||[]).forEach(function(x){
+    var k; try{ k = keyOf(x) }catch(e){ k = null }
+    if(k == null || k === undefined || idx[k] === undefined){
+      if(!out.some(function(y){ return JSON.stringify(y) === JSON.stringify(x) })) out.push(cp(x));
+      return;
+    }
+    out[idx[k]] = one(out[idx[k]], cp(x));
+  });
+  return out;
+}
+/* مين أحدث: وقت تعديل السجل، ولو متساوي بنفس اللحظة، الاسم الأكبر للجهاز —
+   كده الاتنين بيختاروا نفس الفايز مش كل واحد يختار نفسه. */
+function newer(l, r){
+  var a = +((l||{})._u||0), b = +((r||{})._u||0);
+  if(b !== a) return b > a;
+  if(!b) return false;
+  return String((r||{})._d||'') > String((l||{})._d||'');
+}
+function keepStamp(m, l, r){
+  var w = newer(l, r) ? r : l;
+  if(w && w._u){ m._u = w._u; if(w._d) m._d = w._d }
+  return m;
+}
+function gradeKey(g){ return g ? (g.k ? ('k:'+g.k) : (g.id ? ('i:'+g.id) : ('t:'+(g.t||'')+'|'+(g.d||'')))) : null }
+function mergeGrades(a, b){
+  return mergeBy(a, b, gradeKey, function(l, r){
+    if(String(l.sc) === String(r.sc) && String(l.max) === String(r.max)){ if(r.id && !l.id) l.id = r.id; return l }
+    return newer(l, r) ? r : l;
+  }).sort(function(x,y){ return String(x.d||'').localeCompare(String(y.d||'')) });
+}
+function mergeStudent(l, r){
+  var m = cp(l), rW = newer(l, r);
+  ['name','gid','sex','phone','gphone','school'].forEach(function(f){
+    if((m[f] === undefined || m[f] === '' || m[f] === null) && r[f] !== undefined && r[f] !== ''){ m[f] = r[f]; return }
+    if(rW && r[f] !== undefined && r[f] !== '' && r[f] !== m[f]) m[f] = r[f];
+  });
+  if(!(m.notes||'') && (r.notes||'')) m.notes = r.notes;
+  if(r.arch && (!m.arch || r.arch > m.arch)) m.arch = r.arch;
+  m.grades = mergeGrades(m.grades, r.grades);
+  m.nlog = mergeBy(m.nlog, r.nlog, function(x){ return x && x.id }, function(a){ return a });
+  return keepStamp(m, l, r);
+}
+function mergeGroup(l, r){
+  var m = cp(l), rW = newer(l, r);
+  ['name','time','t24','e24'].forEach(function(f){
+    if((m[f] === undefined || m[f] === '') && r[f] !== undefined && r[f] !== ''){ m[f] = r[f]; return }
+    if(rW && r[f] !== undefined && r[f] !== '' && r[f] !== m[f]) m[f] = r[f];
+  });
+  if(Array.isArray(r.days) && (!Array.isArray(m.days) || !m.days.length)) m.days = r.days.slice();
+  else if(rW && Array.isArray(r.days)) m.days = r.days.slice();
+  if(r.arch && (!m.arch || r.arch > m.arch)) m.arch = r.arch;
+  return keepStamp(m, l, r);
+}
+function mergeAtt(la, ra){
+  var out = {};
+  Object.keys(la||{}).forEach(function(k){ out[k] = cp(la[k]) });
+  Object.keys(ra||{}).forEach(function(k){
+    var R = ra[k]; if(!R || typeof R !== 'object'){ if(!out[k]) out[k] = cp(R); return }
+    var L = out[k];
+    if(!L){ out[k] = cp(R); return }
+    var M = cp(L), rW = newer(L, R);
+    ['d','ts','te'].forEach(function(f){ if(!M[f] && R[f]) M[f] = R[f]; else if(rW && R[f] && R[f] !== M[f]) M[f] = R[f] });
+    if(R.sv && (!M.sv || R.sv > M.sv)) M.sv = R.sv;
+    var exl = L.ex||{}, exr = R.ex||{};
+    M.ex = { t:(exl.t||exr.t||''), max:(exl.max||exr.max||'') };
+    if(exl.t && exr.t && exl.t !== exr.t) M.ex.t = rW ? exr.t : exl.t;
+    if(exl.max && exr.max && String(exl.max) !== String(exr.max)) M.ex.max = rW ? exr.max : exl.max;
+    ['rec','tm','sc','hws','hwi'].forEach(function(f){
+      var a = L[f]||{}, b = R[f]||{}, mm = Object.assign({}, a);
+      Object.keys(b).forEach(function(id){
+        if(!(id in mm) || mm[id] === undefined || mm[id] === ''){ mm[id] = b[id]; return }
+        if(String(mm[id]) === String(b[id])) return;
+        if(rW) mm[id] = b[id];
+      });
+      M[f] = mm;
+    });
+    out[k] = keepStamp(M, L, R);
+  });
+  return out;
+}
+function mergeNf(la, ra){
+  var out = Object.assign({}, la||{});
+  Object.keys(ra||{}).forEach(function(k){
+    var a = out[k], b = ra[k];
+    if(!a){ out[k] = cp(b); return }
+    var m = Object.assign({}, a);
+    if(b.c && (!m.c || b.c < m.c)) m.c = b.c;
+    if(b.done && (!m.done || b.done < m.done)) m.done = b.done;
+    if(b.snz && (!m.snz || b.snz > m.snz)) m.snz = b.snz;
+    if(b.mig && !m.mig) m.mig = b.mig;
+    out[k] = m;
+  });
+  return out;
+}
+function mergeDb(local, remote){
+  var L = local||{}, R = remote||{}, M = cp(L);
+  M.groups = mergeBy(L.groups, R.groups, function(g){ return g && g.id }, mergeGroup);
+  M.students = mergeBy(L.students, R.students, function(s){ return s && s.id }, mergeStudent);
+  M.att = mergeAtt(L.att, R.att);
+  M.sessions = mergeBy(L.sessions, R.sessions, function(s){ return s && s.k }, function(a, b){
+    var rW = newer(a, b);
+    ['topic','note','hw'].forEach(function(f){
+      if(!a[f] && b[f]) a[f] = b[f]; else if(rW && b[f] !== undefined && b[f] !== '' && b[f] !== a[f]) a[f] = b[f];
+    });
+    return keepStamp(a, a, b);
+  });
+  M.fu = mergeBy(L.fu, R.fu, function(x){ return x && x.id }, function(a){ return a });
+  M.nf = mergeNf(L.nf, R.nf);
+  ['lt','rn','honor','exam','dis','_lastExp','nfv','nfx'].forEach(function(f){
+    if(M[f] === undefined && R[f] !== undefined){ M[f] = cp(R[f]); return }
+    if(newer(L, R) && R[f] !== undefined) M[f] = cp(R[f]);
+  });
+  function mergeTomb(a, b){ var out = Object.assign({}, a||{}); Object.keys(b||{}).forEach(function(k){ var x = out[k], y = b[k]; if(!x || y > x) out[k] = y }); return out }
+  function dayT(d){ var t = Date.parse(String(d||'') + 'T23:59:59'); return isNaN(t) ? 0 : t }
+  function idT(id){ return parseInt(String(id||'').slice(0,8), 36) || 0 }
+  var lw = +(L.wipeAt||0), rw = +(R.wipeAt||0), lr = +(L.restoreAt||0), rr = +(R.restoreAt||0);
+  var restore = Math.max(lr, rr), cancelled = {}, W = 0;
+  [lw, rw].forEach(function(w){ if(w > 0 && restore > w) cancelled[w] = 1 });
+  [lw, rw].forEach(function(w){ if(w > 0 && !cancelled[w] && w > W) W = w });
+  var RS = (rr >= lr) ? R : L, aliveR = {};
+  if(restore){ ((RS.students)||[]).forEach(function(s){ aliveR['s:'+s.id] = 1; (s.nlog||[]).forEach(function(x){ aliveR['n:'+x.id] = 1 }) });
+   (RS.groups||[]).forEach(function(g){ aliveR['g:'+g.id] = 1 }); (RS.sessions||[]).forEach(function(x){ aliveR['k:'+x.k] = 1 });
+   (RS.fu||[]).forEach(function(x){ aliveR['f:'+x.id] = 1 }); Object.keys(RS.att||{}).forEach(function(k){ aliveR['a:'+k] = 1 }) }
+  var TB = mergeTomb(L.tomb, R.tomb), T = {};
+  Object.keys(TB).forEach(function(k){ var v = TB[k]; if(cancelled[v]) return; if(restore && v <= restore && aliveR[k]) return; T[k] = v });
+  M.tomb = T; M.wipeAt = W || undefined; M.restoreAt = restore || undefined;
+  M.students = (M.students||[]).filter(function(s){ return !T['s:'+s.id] && !(W && idT(s.id) < W) });
+  M.groups = (M.groups||[]).filter(function(g){ return !T['g:'+g.id] && !(W && idT(g.id) < W) });
+  var aliveG = {}, aliveS = {};
+  M.groups.forEach(function(g){ aliveG[g.id] = 1 });
+  M.students.forEach(function(s){ aliveS[s.id] = 1 });
+  M.sessions = (M.sessions||[]).filter(function(x){ var g = String(x.k||'').split('|')[0]; return !!aliveG[g] && !T['k:'+x.k] && !(W && dayT(String(x.k||'').split('|')[1]) < W) });
+  M.fu = (M.fu||[]).filter(function(x){ return !T['f:'+x.id] && (!x.sid || !!aliveS[x.sid]) });
+  Object.keys(M.att||{}).forEach(function(k){
+    var r = M.att[k]||{}, sv = +(r.sv||0), g = String(k).split('|')[0], d = String(k).split('|')[1];
+    if(!aliveG[g] || T['a:'+k]){ delete M.att[k]; return }
+    if(W && (sv ? sv < W : dayT(d) < W)){ delete M.att[k]; return }
+    ['rec','tm','sc','hws','hwi'].forEach(function(f){ var o = r[f]; if(o && typeof o === 'object') Object.keys(o).forEach(function(sid){ if(!aliveS[sid]) delete o[sid] }) });
+  });
+  M.students.forEach(function(s){ s.nlog = (s.nlog||[]).filter(function(x){ return !T['n:'+x.id] }) });
+  M._t = Math.max(+(L._t||0), +(R._t||0));
+  if(L._wipe) M._wipe = L._wipe;
+  return normOrder(M);
+}
+function cjson(x){
+  if(x === null || typeof x !== 'object') return JSON.stringify(x === undefined ? null : x);
+  if(Array.isArray(x)) return '[' + x.map(cjson).join(',') + ']';
+  return '{' + Object.keys(x).sort().map(function(k){ return JSON.stringify(k) + ':' + cjson(x[k]) }).join(',') + '}';
+}
+function normOrder(M){
+  var byk = function(a,b){ var x = String(a==null?'':a), y = String(b==null?'':b); return x<y?-1:x>y?1:0 };
+  M.students = (M.students||[]).sort(function(a,b){ return byk(a.id,b.id) });
+  M.groups = (M.groups||[]).sort(function(a,b){ return byk(a.id,b.id) });
+  M.sessions = (M.sessions||[]).sort(function(a,b){ return byk(a.k,b.k) });
+  M.fu = (M.fu||[]).sort(function(a,b){ return (b.ts||0)-(a.ts||0) || byk(a.id,b.id) });
+  M.students.forEach(function(s){
+    s.grades = (s.grades||[]).sort(function(a,b){ return byk(a.d,b.d) || byk(gradeKey(a),gradeKey(b)) });
+    s.nlog = (s.nlog||[]).sort(function(a,b){ return (b.ts||0)-(a.ts||0) || byk(a.id,b.id) });
+  });
+  Object.keys(M.att||{}).forEach(function(k){
+    var r = M.att[k]; if(!r || typeof r !== 'object') return;
+    ['rec','tm','sc','hws','hwi'].forEach(function(f){
+      var m = r[f]; if(!m || typeof m !== 'object') return;
+      var oo = {}; Object.keys(m).sort().forEach(function(id){ oo[id] = m[id] }); r[f] = oo;
+    });
+  });
+  var o = {}; Object.keys(M.att||{}).sort().forEach(function(k){ o[k] = M.att[k] }); M.att = o;
+  return M;
+}
+function sameData(a, b){
+  var x = cp(a||{}), y = cp(b||{});
+  ['_t','_wipe','_lastExp'].forEach(function(f){ delete x[f]; delete y[f] });
+  return cjson(x) === cjson(y);
+}
+function counts(d){ d = d||{}; return { s:(d.students||[]).length, g:(d.groups||[]).length, k:Object.keys(d.att||{}).length } }
+function neverLess(out, remote){
+  if(!remote) return out;
+  var a = counts(out), b = counts(remote);
+  if(a.s >= b.s && a.g >= b.g && a.k >= b.k) return out;
+  return mergeDb(out, remote);
+}
+
+/* ---------- الكتابة على الجهاز ---------- */
+function applyLocal(n, why){
+  return new Promise(function(res, rej){
+    if(!validData(n)) return rej(new Error('bad_data'));
+    if(!writer()) return rej(new Error('readonly_tab'));
+    try{ window.snap(why) }catch(e){}
+    var keep = db;
+    db = n;
+    try{
+      suppressStamp = true;
+      save();
+      var after = null; try{ after = localStorage.getItem('cdb') }catch(e){}
+      if(!after || after !== JSON.stringify(db)) throw new Error('write_fail');
+      suppressStamp = false; resetSnap();
+      try{ render() }catch(e){}
+      res(true);
+    }catch(e){
+      suppressStamp = false;
+      db = keep; try{ save() }catch(x){}
+      rej(e);
+    }
+  });
+}
+
+/* ---------- المزامنة ---------- */
+function setState(s, msg){ state = s; if(msg !== undefined) note = msg; paint() }
+function sync(interactive){
+  if(!signed() && !interactive) return Promise.resolve(false);
+  if(!writer()){ setState('idle'); return Promise.resolve(false) }
+  if(navigator.onLine === false){ setState('offline'); return Promise.resolve(false) }
+  if(busy){ again = true; return Promise.resolve(false) }
+  busy = true; setState('syncing');
+  return getToken(!!interactive)
+    .then(function(t){ if(!mail) return fetchMail(); return null })
+    .then(prepare)
+    .then(function(){
+      if(!fileId) return pushDoc(db);
+      return download(fileId).then(function(doc){
+        var remote = (doc && doc.data && Array.isArray(doc.data.students)) ? doc.data : null;
+        if(!remote) return pushDoc(db);
+        var localT = +(db._t||0), remoteT = +(doc.updatedAt||0);
+        var lw = +(db._wipe||0), rw = +(remote._wipe||0), lr = +(db.restoreAt||0);
+        /* المحو المتعمد («محو جميع البيانات») هو الحاجة الوحيدة اللي بتستبدل بدل ما تدمج */
+        if(lw && lw >= remoteT && lw >= rw) return pushDoc(db);
+        if(rw && rw > localT && rw > lw && !(lr > rw)){
+          applying = true;
+          return applyLocal(remote, 'قبل تطبيق مسح من جهاز تاني').then(function(){ setState('ok') }).finally(function(){ applying = false });
+        }
+        var merged = neverLess(mergeDb(db, remote), remote);
+        var chLocal = !sameData(merged, db), chRemote = !sameData(merged, remote);
+        if(chLocal){
+          if(modalOpen()){ setState('idle'); return false }
+          applying = true;
+          return applyLocal(merged, 'قبل دمج بيانات المزامنة').finally(function(){ applying = false }).then(function(){
+            if(chRemote) return pushDoc(db);
+            setState('ok');
+          });
+        }
+        if(chRemote) return pushDoc(db);
+        setState('ok');
+      });
+    })
+    .then(function(){ lastOk = Date.now(); LS(K_LAST, String(Date.now())) })
+    .catch(function(e){ fail(e) })
+    .then(function(){
+      busy = false;
+      if(again){ again = false; if(signed()) setTimeout(function(){ sync(false) }, 1200) }
+    });
+}
+function pushDoc(data){
+  var doc = { v:3, rev:(+(LS(K_REV)||0))+1, updatedAt:Date.now(), device:DEV, data:data||db };
+  var body = JSON.stringify(doc);
+  function done(){ LS(K_REV, String(doc.rev)); LS(K_LAST, String(Date.now())); setState('ok') }
+  if(fileId) return fileMeta().then(function(){ return updateFile(fileId, body) }).then(done);
+  return createFile(FNAME, body).then(function(id){
+    return listFolder().then(function(files){
+      var c = pickFile(files);
+      fileId = c.id || id; LS(K_FID, fileId);
+      if(!c.extra.length) return;
+      return absorbExtras(c.extra);
+    });
+  }).then(done);
+}
+function fail(e){
+  var m = String((e && e.message) || e);
+  if(/access_denied|interaction_required|no_token|login_required|prompt_required|invalid_grant|popup/i.test(m)){ setState('needs_auth'); return }
+  if(m === 'gis_missing'){ setState('offline'); return }
+  if(m === 'readonly_tab'){ setState('idle'); return }
+  if(m === 'write_fail' || m === 'bad_data'){ setState('error'); return }
+  setState('error');
+}
+
+/* ---------- سطر الحالة: سطر واحد هادي على الرئيسية ---------- */
+function statusText(){
+  if(state === 'syncing') return 'جارٍ المزامنة…';
+  if(state === 'needs_auth') return 'محتاج تأكيد منك';
+  if(state === 'offline') return 'مفيش نت — هيكمل لوحده';
+  if(state === 'error') return 'مش قادر يزامن دلوقتي — بياناتك على الجهاز زي ما هي';
+  if(state === 'idle') return 'مستني';
+  return 'متزامن';
+}
+function isDash(){
+  try{ var v = document.getElementById('v'); var h = v && v.querySelector('h2.pt'); return !!(h && h.textContent.indexOf('الرئيسية') >= 0) }catch(e){ return false }
+}
+function barHTML(){
+  if(!signed()){
+    return '<span>☁️ بياناتك مش بتتزامن بين الأجهزة</span>' +
+      '<span role="button" tabindex="0" onclick="gsy2On()" style="font-size:12px;font-weight:600;color:inherit;text-decoration:underline;cursor:pointer">ربط حساب جوجل</span>';
+  }
+  var m = mail || LS(K_MAIL) || '';
+  var st = statusText();
+  var extra = '';
+  if(state === 'needs_auth') extra = '<span role="button" tabindex="0" onclick="gsy2Reauth()" style="font-size:11.5px;color:inherit;text-decoration:underline;cursor:pointer;font-weight:600">تأكيد</span>';
+  else extra = '<span role="button" tabindex="0" onclick="gsy2Switch()" style="font-size:11.5px;color:inherit;opacity:.65;text-decoration:underline;cursor:pointer">تغيير</span>';
+  return '<span>☁️ ' + E(st) + (m ? ' · ' + E(m) : '') + '</span>' + extra;
+}
+function paint(){
+  try{
+    var el = document.getElementById('gsy2bar');
+    if(el && isDash()){
+      var h = barHTML();
+      if(el.innerHTML !== h) el.innerHTML = h;
+    }
+    try{ homeLine() }catch(e){}
+  }catch(e){}
+}
+function homeLine(){
+  var v = document.getElementById('v'); if(!v) return;
+  var el = document.getElementById('gsy2bar');
+  if(!isDash()){ if(el && el.parentNode) el.parentNode.removeChild(el); return }
+  if(!el){
+    el = document.createElement('p');
+    el.id = 'gsy2bar'; el.className = 'mut';
+    el.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 2px 14px;font-size:12.5px;opacity:.92';
+    var h2 = v.querySelector('h2.pt');
+    var anchor = (h2 && h2.nextElementSibling && h2.nextElementSibling.tagName === 'P') ? h2.nextElementSibling : h2;
+    if(anchor && anchor.nextSibling) v.insertBefore(el, anchor.nextSibling); else if(anchor) anchor.parentNode.insertBefore(el, anchor.nextSibling); else v.insertBefore(el, v.firstChild);
+    el.innerHTML = barHTML();
+  }
+}
+window.gsy2On = function(){
+  return sync(true).then(function(){
+    if(state === 'ok'){ LS(K_ON, '1'); LS(K_LAST, String(Date.now())) }
+    paint();
+  });
+};
+window.gsy2Reauth = function(){ tok = null; tokExp = 0; return sync(true).then(paint) };
+window.gsy2Switch = function(){ LS(K_ON, null); LS(K_MAIL, null); mail = null; tok = null; tokExp = 0; fileId = null; folderId = null; setState('idle'); paint(); return sync(true).then(paint) };
+
+/* ---------- التوقيت ---------- */
+var _persist = window.persist;
+window.persist = function(){
+  try{ stampEdits() }catch(e){}
+  var r = _persist.apply(this, arguments);
+  try{ dirty() }catch(e){}
+  return r;
+};
+function dirty(){
+  if(applying || !signed() || !writer()) return;
+  clearTimeout(tmr);
+  tmr = setTimeout(function(){ if(navigator.onLine !== false) sync(false) }, DEBOUNCE);
+}
+var _render = window.render;
+if(typeof _render === 'function') window.render = function(){ var r = _render.apply(this, arguments); try{ homeLine(); paint() }catch(e){} return r };
+
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden){ clearTimeout(tmr); if(signed() && writer() && navigator.onLine !== false) sync(false) }
+  else if(signed() && writer()) sync(false);
+});
+addEventListener('online', function(){ if(signed() && writer()) sync(false) });
+addEventListener('offline', function(){ if(signed()) setState('offline') });
+addEventListener('load', function(){
+  resetSnap();
+  try{
+    var mo = new MutationObserver(function(){ try{ paint() }catch(e){} });
+    mo.observe(document.getElementById('v') || document.body, { childList:true });
+  }catch(e){}
+  setTimeout(function(){ try{ homeLine(); if(signed()) sync(false) }catch(e){} }, 2000);
+  setInterval(function(){ if(signed() && writer() && navigator.onLine !== false && document.visibilityState === 'visible') sync(false) }, TICK);
+});
+/* تصحيح السطر اللي بيقول إن مفيش مزامنة سحابية في صفحة النسخ */
+(function(){
+  var _tools = window.tools;
+  if(typeof _tools !== 'function') return;
+  window.tools = function(){
+    var h = _tools.apply(this, arguments);
+    try{
+      h = String(h).replace(
+        'التخزين الأساسي محلي على هذا الجهاز، ومفيش أي حساب أو مزامنة سحابية. لنقل البيانات لجهاز تاني: صدّر نسخة من هنا واستوردها على الجهاز الجديد.',
+        'التخزين الأساسي محلي على هذا الجهاز، وبيتزامن بين أجهزتك لما تربط حساب جوجل من الرئيسية. التصدير والاستيراد شغالين كنسخة احتياطية إضافية.');
+    }catch(e){}
+    return h;
+  };
+})();
+/* أول رسم: السطر يظهر فورًا من غير ما نستنى أي مؤقت */
+try{ homeLine(); paint() }catch(e){}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ try{ homeLine(); paint() }catch(e){} });
+setTimeout(function(){ try{ homeLine(); paint() }catch(e){} }, 400);
+
+/* للاختبار الآلي فقط */
+window.__gsy2 = { err:function(){ return state }, sync:sync, merge:mergeDb, state:function(){ return state }, mail:function(){ return mail || LS(K_MAIL) } };
 })();
 
 </script>

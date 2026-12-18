@@ -2317,6 +2317,117 @@ h3 svg,h4 svg,summary svg,.hd svg{width:17px;height:17px;vertical-align:-3px;mar
   .rl-ring b{font-size:17px}
 }
 
+/* ================= smart alerts centre ================= */
+.sa-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.sa-stat{background:var(--card);border:1px solid var(--rl-line);border-radius:16px;padding:13px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--sh0)}
+.sa-stat b{font-size:24px;line-height:1.1;color:var(--rl-navy)}
+.sa-stat span{font-size:11.5px;color:var(--rl-slate)}
+.sa-stat.s-urgent b{color:var(--rl-bad)}
+.sa-stat.s-done b{color:var(--rl-ok)}
+.sa-filters{display:flex;gap:8px;margin-bottom:10px}
+.sa-q{flex:1;min-width:0;border:1px solid var(--rl-line);border-radius:13px;padding:11px 13px;font:inherit;font-size:13.5px;background:var(--card);color:var(--tx)}
+.sa-sel{border:1px solid var(--rl-line);border-radius:13px;padding:11px 10px;font:inherit;font-size:13px;background:var(--card);color:var(--tx);max-width:42%}
+.sa-chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
+.sa-chips::-webkit-scrollbar{display:none}
+.sa-chips button{flex:none;border:1px solid var(--rl-line);background:var(--card);color:var(--rl-slate);border-radius:99px;padding:8px 14px;font:inherit;font-size:12.5px;font-weight:600}
+.sa-chips button.on{background:var(--rl-navy);color:var(--rl-ivory);border-color:var(--rl-navy)}
+.sa-chips.sub button.on{background:var(--rl-gold-3);color:var(--rl-navy);border-color:rgba(198,164,91,.45)}
+.sa-list{display:grid;gap:10px}
+.sa-card{background:var(--card);border:1px solid var(--rl-line);border-radius:16px;padding:13px 15px;box-shadow:var(--sh0);cursor:pointer}
+.sa-hd{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.sa-tt{font-weight:700;font-size:14.5px;color:var(--rl-navy);flex:1;min-width:0}
+.sa-tag{flex:none;font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px}
+.sa-nm{font-weight:600;font-size:13.5px;color:var(--tx)}
+.sa-meta{font-size:11.5px;color:var(--rl-slate);margin-top:1px}
+.sa-why{font-size:12.5px;color:var(--tx);margin-top:7px;line-height:1.55}
+.sa-ft{display:flex;align-items:center;gap:10px;margin-top:9px;padding-top:9px;border-top:1px solid var(--rl-line)}
+.sa-st{font-size:11.5px;font-weight:700}
+.sa-act{font-size:11.5px;color:var(--rl-slate);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sa-sec{font-size:12.5px;font-weight:700;color:var(--rl-slate);margin:18px 2px 8px}
+.sa-list.done .sa-card{opacity:.72}
+.sa-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 16px!important;color:var(--rl-slate);font-size:13px}
+.sa-empty svg{width:26px;height:26px;color:var(--rl-ok)}
+.sa-empty b{color:var(--rl-navy);font-size:14.5px}
+.sa-log{padding:6px 14px!important}
+.sa-log .lrow{display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rl-line);font-size:12px}
+.sa-log .lrow:last-child{border:0}
+.sa-log .ld{color:var(--rl-slate);flex:none}
+.sa-log .ln{font-weight:600;color:var(--tx);flex:none}
+.sa-log .lw{color:var(--rl-slate);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sa-log .ls{color:var(--rl-gold);font-weight:600;flex:none}
+/* sheet */
+.sa-sheet-top{display:flex;gap:10px;align-items:center;margin:10px 0 6px}
+.sa-sheet-who{display:flex;flex-direction:column;gap:1px;margin-bottom:8px}
+.sa-sheet-who b{font-size:15px;color:var(--rl-navy)}
+.sa-sheet-who span{font-size:12px;color:var(--rl-slate)}
+.sa-sheet-why{font-size:13.5px;line-height:1.6;margin:0 0 10px;color:var(--tx)}
+.sa-facts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.sa-facts span{font-size:11.5px;background:var(--rl-ivory-2);border:1px solid var(--rl-line);border-radius:9px;padding:5px 9px;color:var(--rl-slate)}
+.sa-sheet-act{background:var(--rl-gold-3);border-radius:13px;padding:11px 13px;display:flex;flex-direction:column;gap:3px;margin-bottom:12px}
+.sa-sheet-act b{font-size:12px;color:var(--rl-navy)}
+.sa-sheet-act span{font-size:12.5px;color:var(--tx)}
+.sa-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sa-btns button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px!important;padding:11px 8px!important}
+.sa-note{display:flex;gap:8px;margin-bottom:12px}
+.sa-note textarea{flex:1;min-height:44px;border:1px solid var(--rl-line);border-radius:12px;padding:10px;font:inherit;font-size:13px;resize:vertical;background:var(--card);color:var(--tx)}
+.sa-hist b{font-size:12.5px;color:var(--rl-slate);display:block;margin-bottom:6px}
+.sa-hist ul{list-style:none;padding:0;margin:0}
+.sa-hist li{display:flex;flex-direction:column;gap:1px;padding:8px 0;border-bottom:1px solid var(--rl-line);font-size:12px}
+.sa-hist li b{font-size:12.5px;color:var(--tx)}
+.sa-hist li span{color:var(--rl-slate)}
+.sa-hist li i{font-style:normal;font-size:11px;color:var(--rl-slate);opacity:.8}
+@media(min-width:1024px){
+  .sa-stats{grid-template-columns:repeat(5,1fr)}
+  .sa-list{grid-template-columns:1fr 1fr}
+  .sa-filters{max-width:640px}
+  .sa-chips{flex-wrap:wrap;overflow:visible}
+  .sa-btns{grid-template-columns:repeat(4,1fr)}
+}
+.sa-chips button{background:var(--card)!important;color:var(--rl-slate)!important;border:1px solid var(--rl-line)!important;box-shadow:none!important}
+.sa-chips button.on{background:var(--rl-navy)!important;color:var(--rl-ivory)!important;border-color:var(--rl-navy)!important}
+.sa-chips.sub button.on{background:var(--rl-gold-3)!important;color:var(--rl-navy)!important;border-color:rgba(198,164,91,.45)!important}
+@media(max-width:1023px){.sa-stats .sa-stat:nth-child(5){grid-column:1/-1}}
+.sa-chips{flex-wrap:wrap;overflow:visible}
+.sa-list{padding-bottom:8px}
+@media(max-width:1023px){
+  .sa-stats{grid-template-columns:repeat(6,1fr)}
+  .sa-stats .sa-stat{grid-column:span 2}
+  .sa-stats .sa-stat:nth-child(4),.sa-stats .sa-stat:nth-child(5){grid-column:span 3}
+  .sa-stat{padding:11px 9px}
+  .sa-stat b{font-size:19px}
+  .sa-stat span{font-size:11px}
+}
+.sa-gap{height:104px}
+@media(min-width:1024px){.sa-gap{height:8px}}
+.sa-btns .wide{grid-column:1/-1}
+.sa-note{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.sa-note textarea{width:100%;min-height:78px;border:1px solid var(--rl-line);border-radius:14px;padding:10px 12px;font:inherit;font-size:13px;background:var(--card);color:var(--rl-navy);resize:vertical}
+.sa-note button{width:100%}
+.sa-hist li{padding:8px 0;border-bottom:1px solid var(--rl-line)}
+.sa-hist li:last-child{border-bottom:0}
+.sa-hl{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.sa-hl b{font-size:13px;color:var(--rl-navy)}
+.sa-hl i{font-style:normal;font-size:11.5px;color:var(--rl-slate);opacity:.8;white-space:nowrap}
+.sa-hist li span{display:block;font-size:12.5px;color:var(--rl-slate);margin-top:3px}
+.sa-stat.s-urgent b{color:var(--rl-slate)}
+.sa-stat.s-urgent.hot b{color:var(--red)}
+.sa-stat.s-new.hot b{color:var(--rl-navy)}
+.sa-stat.s-done.hot b{color:var(--rl-ok,#1f8a5b)}
+.sa-tt{display:flex;align-items:center;gap:7px}
+.sa-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;background:rgba(15,31,61,.06);color:var(--rl-navy);flex:none}
+.sa-ic svg{width:15px;height:15px}
+.sa-filters{flex-wrap:wrap}
+.sa-filters .sa-sel{min-width:150px}
+@media(max-width:1023px){
+  .sa-filters{gap:8px}
+  .sa-filters .sa-q{flex:1 1 100%;order:-1}
+  .sa-filters .sa-sel{flex:1 1 calc(50% - 4px);min-width:0}
+}
+@media(min-width:1024px){
+  .sa-filters .sa-q{flex:1 1 240px}
+  .sa-filters .sa-sel{flex:0 0 170px}
+}
+
 </style>
 </head>
 <body>
@@ -3073,7 +3184,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v88';
+ var BUILD='v89';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -6517,7 +6628,7 @@ function navBuild(){
   var html='';
   for(i=0;i<NAV.length;i++){
     var k=NAV[i][0], on=(page===k), nb=0;
-    if(k==='fu'){try{nb=pend().length}catch(e){}}
+    if(k==='fu'){try{nb=W.SmartAlerts.counts().open}catch(e){try{nb=pend().length}catch(e2){}}}
     html+='<button class="'+(on?'on':'')+'" data-ic="'+k+'" onclick="go(\''+k+'\')">'
         + '<span data-ic="'+k+'">'+ic(NAV[i][2])+'</span>'+NAV[i][1]
         + (nb?'<i class="nb">'+nb+'</i>':'')+'</button>';
@@ -6579,8 +6690,8 @@ function pageHead(p){
     } else if(p==='log'){
       sub=db.sessions.length+' حصة مسجّلة';
     } else if(p==='fu'){
-      var c=0; try{c=pend().length}catch(e){}
-      sub=c?c+' حالة محتاجة متابعة':'كل الحالات متابعة';
+      var c=0; try{c=W.SmartAlerts.counts().open}catch(e){try{c=pend().length}catch(e2){}}
+      sub=c?c+' تنبيه مفتوح محتاج متابعة':'مفيش تنبيهات مفتوحة';
     } else if(p==='honor'){
       sub='ترتيب الطلاب داخل كل مجموعة';
     } else if(p==='rep'){
@@ -6597,6 +6708,23 @@ function pageHead(p){
     + (sub?'<div class="rl-sub">'+E(sub)+'</div>':'')
     + '</div>'+(acts?'<div class="rl-ph-a">'+acts+'</div>':'')+'</div>'
     + (p==='dash'?'<h2 class="pt" aria-hidden="true" style="display:none!important">الرئيسية</h2><div id="rl-sync-slot"></div>':'');
+}
+
+/* keep the bell badge on the smart-alerts open count */
+function syncBadge(){
+  var n=0; try{n=W.SmartAlerts.counts().open}catch(e){return}
+  var b=document.getElementById('bc');
+  if(b){
+    if(b.textContent!==String(n)) b.textContent=n;
+    b.style.display=n?'flex':'none';
+    /* the base app also writes this badge from its old list; keep ours authoritative */
+    if(!b.__saWatched){
+      b.__saWatched=1;
+      try{new MutationObserver(function(){syncBadge()}).observe(b,{childList:true,characterData:true,subtree:true})}catch(e){}
+    }
+  }
+  var bl=document.getElementById('bl');
+  if(bl)bl.classList.toggle('ring',n>0);
 }
 
 /* ------------------------------------------------------------ render */
@@ -6622,6 +6750,7 @@ W.render=function(){
   var slot=el('rl-sync-slot');
   if(barHtml&&slot) slot.innerHTML=barHtml;
   try{bellUpd()}catch(e){}
+  try{syncBadge()}catch(e){}
   try{W.__apexEnhance&&W.__apexEnhance()}catch(e){}
   if(!barHtml&&slot&&page==='dash'){/* nothing to show */}
 };
@@ -7521,6 +7650,480 @@ var mo=new MutationObserver(function(muts){
 function schedule(){ if(tmr) return; tmr=setTimeout(function(){ tmr=null; busy=true; scan(); busy=false; },40); }
 try{ mo.observe(D.body,{childList:true,subtree:true}); }catch(e){}
 })();
+
+/* ============================================================================
+   Ms.Samar — SMART ALERTS engine (internal, teacher-facing only)
+   Computes alerts from saved data, keeps one alert per (student + kind),
+   escalates instead of duplicating, and keeps a full history in db.al.
+   No WhatsApp, no parent reports, no db structure change: db.al is a new
+   optional key, old backups load without it.
+   ============================================================================ */
+(function(){
+'use strict';
+var W=window,D=document;
+function DB(){try{return db||{}}catch(e){return {}}}
+function ATT(){return DB().att||{}}
+function ST(){try{return sts()||[]}catch(e){return []}}
+function GNAME(id){try{return gname(id)||''}catch(e){return ''}}
+function SNAME(s){return (s&&s.name)||''}
+function FD(d){try{return fd(d)||d}catch(e){return d}}
+function SX(s){try{return sx(s)}catch(e){return {w:'الطالب'}}}
+function pct2(a,b){b=+b;return b>0?Math.round(+a/b*100):null}
+
+/* ---- saved sessions only: a session counts when it was ended (te) and is in db.sessions */
+function isSaved(k){
+  var r=ATT()[k]; if(!r||!r.te) return false;
+  var ses=DB().sessions||[];
+  for(var i=0;i<ses.length;i++) if(ses[i]&&ses[i].k===k) return true;
+  return false;
+}
+function savedKeys(){
+  var out=[],att=ATT();
+  for(var k in att){ if(isSaved(k)) out.push(k) }
+  out.sort(function(a,b){return String(att[a].d||'').localeCompare(String(att[b].d||''))||String(a).localeCompare(String(b))});
+  return out;
+}
+function recsOf(sid,keys){
+  var att=ATT(),out=[];
+  keys.forEach(function(k){var c=(att[k].rec||{})[sid]; if(c) out.push({k:k,d:att[k].d||'',c:c})});
+  return out;
+}
+/* one window switch for every alert type: null = no cutoff (current rule) */
+var RECENT_DAYS=14;   /* one switch: alerts only for events inside this window */
+var OUTW={};          /* alert keys whose event is older than the window */
+function inWindow(d){ return RECENT_DAYS==null?true:daysAgo(d)<=RECENT_DAYS }
+function winNote(){ return 'خرج من نافذة '+RECENT_DAYS+' يوم — محفوظ في السجل' }
+function daysAgo(d){ try{ var t=new Date(d+'T12:00').getTime(); return (Date.now()-t)/864e5 }catch(e){ return 9999 } }
+
+/* ---- alert store (compatible addition) */
+function store(){
+  var db=DB();
+  if(!db.al||typeof db.al!=='object') db.al={};
+  return db.al;
+}
+function nowTs(){return Date.now()}
+function logIt(rec,act,by,note){
+  rec.log=rec.log||[];
+  rec.log.push({ts:nowTs(),act:act,by:by||'system',note:note||''});
+}
+var ST_LABEL={new:'جديد',read:'تمت قراءته',prog:'قيد المتابعة',contacted:'تم التواصل',done:'تم الحل',snoozed:'مؤجل',archived:'مؤرشف'};
+var LVL=[{n:'عاجل',k:'urgent'},{n:'متوسط',k:'mid'},{n:'معلوماتي',k:'info'}];
+
+/* ---------------- attendance rules (the part he cares about most) ---------- */
+function attendanceAlerts(keys,out){
+  var att=ATT(),S=ST();
+  S.forEach(function(s){
+    var recs=recsOf(s.id,keys);
+    var allAbs=recs.filter(function(x){return x.c==='a'});
+    var abs=allAbs.filter(function(x){return inWindow(x.d)});
+    if(!abs.length){ if(allAbs.length) OUTW[s.id+'|abs']=1; return }
+    var streak=0;
+    for(var i=recs.length-1;i>=0&&recs[i].c==='a';i--) streak++;
+    var win=abs.filter(function(x){return daysAgo(x.d)<=14}).length;
+    var last=abs[abs.length-1];
+    var urgent=(streak>=2||win>=3);
+    var why=streak>=2
+      ? SX(s).w+' '+(s.sex==='f'?'غابت':'غاب')+' '+streak+' حصص ورا بعض'
+      : (win>=3 ? SX(s).w+' '+(s.sex==='f'?'غابت':'غاب')+' '+win+' حصص في آخر أسبوعين' : SX(s).w+' '+(s.sex==='f'?'غابت':'غاب')+' عن الحصة');
+    out.push({
+      key:s.id+'|abs', type:'abs', lvl:urgent?0:1, sid:s.id, gid:s.gid,
+      title: urgent? 'غياب متكرر' : 'غياب عن حصة',
+      why: why, d:last.d, k:last.k,
+      facts:['غياب '+abs.length+' من '+recs.length+' '+(recs.length===2?'حصتين':recs.length>2&&recs.length<11?'حصص':'حصة'), 'آخر غياب '+FD(last.d), streak>=2?('ورا بعض: '+streak+' حصص'):'مش ورا بعض'],
+      act:'اتصل بولي الأمر أو ابعت رسالة متابعة، وسجّل النتيجة',
+      action:'contact'
+    });
+  });
+  return out;
+}
+
+/* ---------------- build the full list ---------------- */
+/* ---------------- homework + evaluations (types 4,5,6) --------------- */
+function hwAlerts(keys,out){
+  var att=ATT(),S=ST();
+  S.forEach(function(s){
+    var missBook=0,missEval=0,both=0,lastB='',lastE='';
+    keys.forEach(function(k){
+      var r=att[k]||{},rec=(r.rec||{})[s.id];
+      if(rec==='a') return;                       /* absent students are not "did not submit" */
+      var hw=(r.hwi||{})[s.id], bk=(r.hws||{})[s.id];
+      var noBook=(hw&&typeof hw==='object')?(hw.book===0):(bk==='no');
+      var noEval=(hw&&typeof hw==='object')?(hw.eval===0):false;
+      if(!inWindow(r.d)){                         /* outside the window: kept in the record only */
+        if(noBook&&noEval) oldBoth++; else if(noBook) oldB++; else if(noEval) oldE++;
+        return;
+      }
+      if(noBook&&noEval){both++;lastB=r.d||'';lastE=r.d||''}
+      else if(noBook){missBook++;lastB=r.d||''}
+      else if(noEval){missEval++;lastE=r.d||''}
+    });
+    if(!both&&!missBook&&!missEval){
+      if(oldBoth) OUTW[s.id+'|hwx']=1;
+      if(oldB) OUTW[s.id+'|hwb']=1;
+      if(oldE) OUTW[s.id+'|hwe']=1;
+      return;
+    }
+    if(both){
+      out.push({key:s.id+'|hwx',type:'hwx',lvl:both>=2?0:1,sid:s.id,gid:s.gid,
+        title:'تقصير كامل في الواجب',
+        why:SX(s).w+' '+(s.sex==='f'?'ماسلّمتش':'ماسلّمش')+' واجب الكتاب والتقييمات'+(both>1?' في '+both+' حصص':''),
+        d:lastB,k:'',facts:['حصص ناقصة: '+both,'آخر حصة '+FD(lastB)],
+        act:'كلّم ولي الأمر واتفق على خطة تسليم، وسجّل النتيجة',action:'contact'});
+      return;
+    }
+    if(missBook){
+      out.push({key:s.id+'|hwb',type:'hwb',lvl:missBook>=2?0:1,sid:s.id,gid:s.gid,
+        title:'واجب الكتاب مش مسلّم',
+        why:SX(s).w+' '+(s.sex==='f'?'ماسلّمتش':'ماسلّمش')+' واجب الكتاب'+(missBook>1?' في '+missBook+' حصص':''),
+        d:lastB,k:'',facts:['مرات عدم التسليم: '+missBook,'آخر حصة '+FD(lastB)],
+        act:'نبّه الطالب وولي الأمر، وسجّل التسليم بعد كده',action:'contact'});
+    }
+    if(missEval){
+      out.push({key:s.id+'|hwe',type:'hwe',lvl:missEval>=2?0:1,sid:s.id,gid:s.gid,
+        title:'التقييمات مش مسلّمة',
+        why:SX(s).w+' '+(s.sex==='f'?'ماسلّمتش':'ماسلّمش')+' التقييمات'+(missEval>1?' في '+missEval+' حصص':''),
+        d:lastE,k:'',facts:['مرات عدم التسليم: '+missEval,'آخر حصة '+FD(lastE)],
+        act:'اتابع التقييم الناقص مع الطالب قبل الحصة القادمة',action:'contact'});
+    }
+  });
+}
+
+/* ---------------- parent follow-up needed (type 10) -------------------- */
+/* an urgent case that has sat untouched (not contacted / not in progress)
+   for PFU_DAYS or more becomes its own "talk to the parent" alert. */
+var PFU_DAYS=3;
+function pfuAlerts(keys,out,list,store){
+  var bySid={};
+  list.forEach(function(a){
+    if(a.lvl!==0||!a.sid||a.type==='pfu') return;
+    var r=store[a.key]||{};
+    if(!/^(new|read)$/.test(r.st||'new')) return;
+    var age=(Date.now()-(+r.first||Date.now()))/864e5;
+    if(age<PFU_DAYS) return;
+    var cur=bySid[a.sid];
+    if(!cur||age>cur.age) bySid[a.sid]={age:age,a:a};
+  });
+  Object.keys(bySid).forEach(function(sid){
+    var x=bySid[sid],a=x.a,s=ST().filter(function(z){return z.id===sid})[0]||{};
+    out.push({key:sid+'|pfu',type:'pfu',lvl:1,sid:sid,gid:a.gid,
+      title:'محتاج متابعة ولي الأمر',
+      why:'حالة عاجلة ('+a.title+') مفتوحة من '+Math.floor(x.age)+' يوم من غير تواصل مع ولي الأمر',
+      d:a.d,k:a.k,facts:['الحالة الأصلية: '+a.title,'من '+Math.floor(x.age)+' يوم'],
+      act:'اتصل بولي الأمر، وسجّل نتيجة التواصل على الحالة الأصلية',action:'contact'});
+  });
+}
+
+/* ---------------- session-level data problems (types 9,11) ------------ */
+function sessionAlerts(keys,out){
+  var att=ATT(),S=ST();
+  keys.forEach(function(k){
+    var r=att[k]||{},gid=String(k).split('|')[0];
+    if(!inWindow(r.d)){ OUTW['inc|'+k]=1; OUTW['exg|'+k]=1; return }
+    var mem=S.filter(function(s){return s.gid===gid});
+    if(!mem.length) return;
+    var rec=r.rec||{};
+    var marked=mem.filter(function(s){return rec[s.id]}).length;
+    if(marked===0){
+      out.push({key:'inc|'+k,type:'inc',lvl:2,sid:'',gid:gid,
+        title:'بيانات ناقصة في سجل الحصة',
+        why:'الحصة محفوظة من غير تسجيل حضور لأي طالب',
+        d:r.d||'',k:k,facts:['المجموعة: '+(GNAME(gid)||'—'),'عدد الطلاب: '+mem.length],
+        act:'افتح الحصة وسجّل الحضور، عشان المتابعة تبقى صح',action:'open'});
+    }
+    var ex=r.ex||{},mx=+(ex.max||0);
+    if(ex.t&&mx>0){
+      var graded=mem.filter(function(s){var v=(r.sc||{})[s.id];return v!==''&&v!=null&&!isNaN(+v)}).length;
+      if(!graded){
+        out.push({key:'exg|'+k,type:'exg',lvl:2,sid:'',gid:gid,
+          title:'درجات امتحان مش مسجّلة',
+          why:'الحصة فيها امتحان «'+ex.t+'» من '+mx+' درجة، ومن غير أي درجة مسجّلة',
+          d:r.d||'',k:k,facts:['المجموعة: '+(GNAME(gid)||'—'),'الامتحان: '+ex.t+' / '+mx],
+          act:'افتح الحصة وسجّل درجات الامتحان',action:'open'});
+      }
+    }
+  });
+}
+  /* future types (homework, exams, missing data) plug in here */
+
+function compute(){
+  OUTW={};
+  var keys=savedKeys(), out=[];
+  attendanceAlerts(keys,out);
+
+  try{ hwAlerts(keys,out) }catch(e){}
+  try{ sessionAlerts(keys,out) }catch(e){}
+  out.sort(function(a,b){return a.lvl-b.lvl||String(b.d).localeCompare(String(a.d))});
+  try{ pfuAlerts(keys,out,out.slice(),store()) }catch(e){}
+  out.sort(function(a,b){return a.lvl-b.lvl||String(b.d).localeCompare(String(a.d))});
+  return out;
+}
+
+/* ---------------- state machine + history ---------------- */
+function snapOf(a){return {title:a.title,type:a.type,sid:a.sid,gid:a.gid,d:a.d,why:a.why,act:a.act,facts:a.facts,lvl:a.lvl}}
+function sync(list){
+  var st=store(),changed=false,ts=nowTs();
+  var live={};
+  list.forEach(function(a){
+    live[a.key]=1;
+    var r=st[a.key];
+    if(!r){ st[a.key]={st:'new',first:ts,last:ts,lvl:a.lvl,snap:snapOf(a),log:[{ts:ts,act:'created',by:'system'}]}; changed=true; return }
+    r.snap=snapOf(a);
+    if(r.lvl!==a.lvl){
+      var up=a.lvl<r.lvl;
+      r.lvl=a.lvl; r.last=ts;
+      logIt(r, up?'escalated':'deescalated','system', up?('اترفع لـ '+LVL[a.lvl].n):('اتخفف لـ '+LVL[a.lvl].n));
+      changed=true;
+    }
+    /* the condition is gone: resolve automatically, never leave it stale */
+    if(r.st!=='done'&&r.st!=='archived'&&r.auto){ }
+  });
+  /* alerts whose condition disappeared while still open → resolved by the system */
+  for(var k in st){
+    var r=st[k];
+    if(live[k]) continue;
+    if(OUTW[k]&&!/^(archived|done)$/.test(r.st)){
+      r.st='archived'; r.last=ts; r.auto=1;
+      logIt(r,'window','system',winNote());
+      changed=true; continue;
+    }
+    if(/^(new|read|prog|contacted|snoozed)$/.test(r.st)&&!r.arch){
+      r.st='done'; r.last=ts; r.auto=1;
+      logIt(r,'auto_resolved','system','الحالة اتحلّت لوحدها: السبب اختفى من البيانات');
+      changed=true;
+    }
+  }
+  if(changed){ try{ save() }catch(e){} }
+  var out=list.map(function(a){
+    var r=st[a.key]||{};
+    return Object.assign({},a,{state:r.st||'new',stateLabel:ST_LABEL[r.st||'new'],log:r.log||[],first:r.first||ts});
+  });
+  /* archived alerts are kept and shown in the record, never silently dropped */
+  for(var k2 in st){
+    var r2=st[k2];
+    if(live[k2]||r2.st!=='archived'||!r2.snap) continue;
+    out.push(Object.assign({key:k2},r2.snap,{state:'archived',stateLabel:ST_LABEL.archived,log:r2.log||[],first:r2.first||ts,lvl:r2.lvl}));
+  }
+  return out;
+}
+
+function list(){
+  try{ return sync(compute()) }catch(e){ try{console.error(e)}catch(_){} return [] }
+}
+function open(){ return list().filter(function(a){return !/^(done|archived)$/.test(a.state)}) }
+function counts(){
+  var L=list();
+  return {
+    total:L.length,
+    open:open().length,
+    urgent:L.filter(function(a){return a.lvl===0&&!/^(done|archived)$/.test(a.state)}).length,
+    fresh:L.filter(function(a){return a.state==='new'}).length,
+    solved:L.filter(function(a){return a.state==='done'}).length,
+    waiting:L.filter(function(a){return /^(prog|contacted|snoozed)$/.test(a.state)}).length,
+    students:new Set(open().map(function(a){return a.sid})).size
+  };
+}
+function setState(key,st,note){
+  var s=store()[key]; if(!s) return false;
+  if(!ST_LABEL[st]) return false;
+  s.st=st; s.last=nowTs(); s.auto=0;
+  logIt(s,'state:'+st,'teacher',note||ST_LABEL[st]);
+  try{ save() }catch(e){}
+  return true;
+}
+function note(key,text){
+  var s=store()[key]; if(!s||!String(text||'').trim()) return false;
+  s.last=nowTs(); logIt(s,'note','teacher',String(text).trim());
+  try{ save() }catch(e){}
+  return true;
+}
+
+W.SmartAlerts={list:list,open:open,counts:counts,compute:compute,setState:setState,note:note,
+  ST_LABEL:ST_LABEL,LVL:LVL,isSaved:isSaved,savedKeys:savedKeys};
+})();
+
+/* ============================================================================
+   Ms.Samar — SMART ALERTS centre (teacher-facing UI)
+   Replaces the follow-up page render with the alert centre: stats, filters,
+   alert cards and an alert sheet with actions + full history.
+   Reads only: SmartAlerts engine (rl6). Nothing here writes db structure.
+   ============================================================================ */
+(function(){
+'use strict';
+var W=window,D=document;
+function ic(n,c){try{return W.apexIcon(n,c||'')}catch(e){return ''}}
+function E(s){try{return esc(s)}catch(e){return String(s==null?'':s)}}
+function el(id){return D.getElementById(id)}
+var fLvl='',fState='',fQ='',fG='',fType='',fDays='';
+var LV=[{n:'عاجل',c:'var(--rl-bad)',bg:'rgba(196,92,98,.10)'},{n:'متوسط',c:'var(--rl-warn)',bg:'rgba(210,154,67,.12)'},{n:'معلوماتي',c:'var(--rl-slate)',bg:'rgba(100,116,139,.10)'}];
+var STCOL={'new':'var(--rl-gold)','read':'var(--rl-slate)','prog':'var(--rl-warn)','contacted':'#2F6FB0','done':'var(--rl-ok)','snoozed':'var(--rl-slate)','archived':'var(--rl-slate)'};
+
+var TYPES=[['','كل الأنواع'],['abs','غياب'],['hwb','واجب الكتاب'],['hwe','التقييمات'],['hwx','تقصير كامل'],['exg','درجات امتحان'],['inc','بيانات ناقصة'],['pfu','متابعة ولي الأمر']];
+var TIC={abs:'cal',hwb:'book',hwe:'checkc',hwx:'alert',exg:'chart',inc:'file',pfu:'phone'};
+function all(){try{return W.SmartAlerts.list()}catch(e){return []}}
+function match(a){
+  if(fLvl!==''&&+a.lvl!==+fLvl) return false;
+  if(fState&&a.state!==fState) return false;
+  if(fG&&a.gid!==fG) return false;
+  if(fType&&a.type!==fType) return false;
+  if(fDays){var lim=+fDays,age=9999;try{age=(Date.now()-new Date(String(a.d)+'T12:00').getTime())/864e5}catch(e){}
+    if(age>lim) return false}
+  if(fQ){var q=fQ.toLowerCase(),s='';
+    try{s=(S(a.sid)||{}).name||''}catch(e){}
+    if((s+' '+a.why+' '+a.title).toLowerCase().indexOf(q)<0) return false}
+  return true;
+}
+function dateTxt(d){try{return fd(d)||d}catch(e){return d||''}}
+function sname(sid){try{return (S(sid)||{}).name||'—'}catch(e){return '—'}}
+function gnameOf(gid){try{return gname(gid)||''}catch(e){return ''}}
+
+/* ---------------------------------------------------------------- cards */
+function card(a){
+  var lv=LV[a.lvl]||LV[1];
+  var st=W.SmartAlerts.ST_LABEL[a.state]||a.state;
+  return '<div class="sa-card" onclick="saOpen(\''+a.key+'\')" style="border-inline-start:4px solid '+lv.c+'">'
+    +'<div class="sa-hd">'
+      +'<div class="sa-tt"><span class="sa-ic">'+ic(TIC[a.type]||'alert')+'</span>'+E(a.title)+'</div>'
+      +'<span class="sa-tag" style="color:'+lv.c+';background:'+lv.bg+'">'+lv.n+'</span>'
+    +'</div>'
+    +(a.sid?'<div class="sa-nm">'+E(sname(a.sid))+'</div>':'')
+    +'<div class="sa-meta">'+E(gnameOf(a.gid))+' · '+E(dateTxt(a.d))+'</div>'
+    +'<div class="sa-why">'+E(a.why)+'</div>'
+    +'<div class="sa-ft">'
+      +'<span class="sa-st" style="color:'+(STCOL[a.state]||'var(--rl-slate)')+'">'+E(st)+'</span>'
+      +'<span class="sa-act">'+E(a.act||'')+'</span>'
+    +'</div></div>';
+}
+function stats(c){
+  var box=[['جديدة',c.fresh,'new'],['عاجلة',c.urgent,'urgent'],['طلاب يحتاجون متابعة',c.students,'stu'],['تم حلها',c.solved,'done'],['تنتظر إجراء',c.waiting,'wait']];
+  return '<div class="sa-stats">'+box.map(function(x){
+    return '<div class="sa-stat s-'+x[2]+(x[1]>0?' hot':'')+'"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join('')+'</div>';
+}
+function chips(){
+  var lv=[['','الكل'],['0','عاجل'],['1','متوسط'],['2','معلوماتي']];
+  var st=[['','كل الحالات'],['new','جديد'],['read','تمت قراءته'],['prog','قيد المتابعة'],['contacted','تم التواصل'],['snoozed','مؤجل'],['done','تم الحل']];
+  var g='';try{g='<select class="sa-sel" onchange="saSetG(this.value)"><option value="">كل المجموعات</option>'
+    +(gs()||[]).map(function(x){return '<option value="'+x.id+'"'+(fG===x.id?' selected':'')+'>'+E(x.name)+'</option>'}).join('')+'</select>'}catch(e){}
+  return '<div class="sa-filters">'
+    +'<input class="sa-q" placeholder="ابحث باسم الطالب أو السبب" value="'+E(fQ)+'" oninput="saSetQ(this.value)">'
+    +g
+    +'<select class="sa-sel" onchange="saSetType(this.value)"><option value="">كل الأنواع</option>'
+      +TYPES.slice(1).map(function(x){return '<option value="'+x[0]+'"'+(fType===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>'
+    +'</div>'
+    +'<div class="sa-chips">'+[['','كل الفترات'],['7','آخر 7 أيام'],['30','آخر 30 يوم']].map(function(x){
+      return '<button class="'+(fDays===x[0]?'on':'')+'" onclick="saSetDays(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>'
+    +'<div class="sa-chips">'+lv.map(function(x){
+      return '<button class="'+(fLvl===x[0]?'on':'')+'" onclick="saSetLvl(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>'
+    +'<div class="sa-chips sub">'+st.map(function(x){
+      return '<button class="'+(fState===x[0]?'on':'')+'" onclick="saSetState(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>';
+}
+
+/* ---------------------------------------------------------------- page */
+W.fu=function(){
+  var L=all(), c=W.SmartAlerts.counts(), shown=L.filter(match);
+  var open=shown.filter(function(a){return !/^(done|archived)$/.test(a.state)});
+  var done=shown.filter(function(a){return a.state==='done'});
+  var arch=shown.filter(function(a){return a.state==='archived'});
+  var html='';
+  html+=stats(c);
+  html+=chips();
+  html+='<div class="sa-list">'+(open.length?open.map(card).join('')
+    :'<div class="card sa-empty">'+ic('check')+'<b>مفيش تنبيهات مفتوحة</b><span>كل الحالات اللي محتاجة متابعة اتعالجت.</span></div>')+'</div>';
+  if(done.length)html+='<div class="sa-sec">تم حلها</div><div class="sa-list done">'+done.slice(0,20).map(card).join('')+'</div>';
+  if(arch.length)html+='<div class="sa-sec">مؤرشف — خارج نافذة المتابعة ('+arch.length+')</div><div class="sa-list done">'+arch.slice(0,12).map(card).join('')+'</div>';
+  html+='<div class="sa-gap"></div>';
+  /* manual follow-up log kept exactly as it was */
+  var log=(db.fu||[]).slice().sort(function(a,b){return (+b.ts||0)-(+a.ts||0)}).slice(0,8);
+  if(log.length){
+    html+='<div class="sa-sec">سجل المتابعة</div><div class="card sa-log">'+log.map(function(f){
+      return '<div class="lrow"><span class="ld">'+E(dateTxt(new Date(+f.ts||0).toISOString().slice(0,10)))+'</span>'
+        +'<span class="ln">'+E(sname(f.sid))+'</span>'
+        +'<span class="lw">'+E((f.why||f.note||'').slice(0,60))+'</span>'
+        +'<span class="ls">'+(f.closed?'تم الحل':'قيد المتابعة')+'</span></div>'}).join('')+'</div>';
+  }
+  return html;
+};
+
+/* ---------------------------------------------------------------- sheet */
+W.saOpen=function(key){
+  var a=all().filter(function(x){return x.key===key})[0];
+  if(!a){return}
+  if(a.state==='new'){ try{ W.SmartAlerts.setState(key,'read') }catch(e){} a.state='read' }
+  var lv=LV[a.lvl]||LV[1], st=W.SmartAlerts.ST_LABEL[a.state]||a.state;
+  var hist=(a.log||[]).slice().reverse().map(function(x){
+    var d=new Date(+x.ts||0),hh=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+    var lab={'created':'اتعمل التنبيه','escalated':'اترفع مستوى التنبيه','deescalated':'اتخفف مستوى التنبيه','note':'ملاحظة','auto_resolved':'اتحل تلقائيًا — السبب اختفى'}[x.act]||(x.act||'');
+    if(/^state:/.test(x.act||''))lab='الحالة: '+(W.SmartAlerts.ST_LABEL[(x.act||'').split(':')[1]]||'');
+    return '<li><div class="sa-hl"><b>'+E(lab)+'</b><i>'+hh+' · '+E(dateTxt(d.toISOString().slice(0,10)))+'</i></div>'+(x.note?'<span>'+E(x.note)+'</span>':'')+'</li>';
+  }).join('');
+  var btn=function(st,label,cls){return '<button class="'+(cls||'g')+'" onclick="saSet(\''+key+'\',\''+st+'\')">'+label+'</button>'};
+  openM(
+    '<div class="row"><h3 style="flex:1;margin:0">'+E(a.title)+'</h3><button class=g onclick="closeM()">✕</button></div>'
+    +'<div class="sa-sheet-top"><span class="sa-tag" style="color:'+lv.c+';background:'+lv.bg+'">'+lv.n+'</span>'
+      +'<span class="sa-st" style="color:'+(STCOL[a.state]||'')+'">'+E(st)+'</span></div>'
+    +'<div class="sa-sheet-who">'+(a.sid?'<b>'+E(sname(a.sid))+'</b>':'<b>'+E(gnameOf(a.gid)||'الحصة')+'</b>')+'<span>'+E(gnameOf(a.gid))+' · '+E(dateTxt(a.d))+'</span></div>'
+    +'<p class="sa-sheet-why">'+E(a.why)+'</p>'
+    +'<div class="sa-facts">'+(a.facts||[]).map(function(f){return '<span>'+E(f)+'</span>'}).join('')+'</div>'
+    +'<div class="sa-sheet-act"><b>الإجراء المطلوب</b><span>'+E(a.act||'')+'</span></div>'
+    +'<div class="sa-btns">'
+      +(a.sid?'<button class="g" onclick="closeM();prof(\''+a.sid+'\')">'+ic('user')+'ملف الطالب</button>':'')
+      +(a.k?'<button class="g" onclick="closeM();openSes(\''+a.k+'\')">'+ic('file')+'تفاصيل الحصة</button>':'')
+      +btn('prog','قيد المتابعة')+btn('contacted','تم التواصل','s')+btn('snoozed','تأجيل')
+      +btn('done','تم الحل')+btn('archived','أرشفة','g wide')
+    +'</div>'
+    +'<div class="sa-note"><textarea id="saNote" rows="3" placeholder="ملاحظة داخلية (متظهرش لولي الأمر)"></textarea>'
+      +'<button class="g wide" onclick="saNote(\''+key+'\')">إضافة الملاحظة</button></div>'
+    +'<div class="sa-hist"><b>سجل الحالة</b><ul>'+hist+'</ul></div>'
+  );
+};
+W.saSetType=function(v){fType=v||'';render()};
+W.saSetDays=function(v){fDays=v||'';render()};
+W.saSet=function(key,st){ if(W.SmartAlerts.setState(key,st)){ closeM(); render(); toast('✓ اتحدّثت الحالة','ok') } };
+W.saNote=function(key){
+  var t=el('saNote'); if(!t||!t.value.trim()){toast('اكتب الملاحظة الأول','warn');return}
+  if(W.SmartAlerts.note(key,t.value)){ closeM(); render(); toast('✓ اتسجلت الملاحظة','ok') }
+};
+W.saSetLvl=function(v){fLvl=v;render()};
+W.saSetState=function(v){fState=v;render()};
+W.saSetG=function(v){fG=v;render()};
+var qt=null;
+W.saSetQ=function(v){fQ=v;if(qt)clearTimeout(qt);qt=setTimeout(function(){render()},250)};
+})();
+
+/* bell badge follows the smart-alerts open count (kept in sync with the centre) */
+try{
+  var _buSmart=window.bellUpd;
+  window.bellUpd=function(){
+    if(_buSmart)try{_buSmart.apply(this,arguments)}catch(e){}
+    try{
+      var n=W.SmartAlerts.counts().open;
+      var b=document.querySelector('#bc');
+      if(b){b.textContent=n;b.style.display=n?'flex':'none'}
+      var bl=document.querySelector('#bl');
+      if(bl)bl.classList.toggle('ring',n>0);
+    }catch(e){}
+  };
+}catch(e){}
+
+/* no wording about grades going up or down (owner's decision, 18 Dec) */
+try{
+  var _ins=window.insight;
+  if(typeof _ins==='function'){
+    window.insight=function(s){
+      var r=_ins.apply(this,arguments);
+      if(r&&(r.act==='grade'||/نزل|ارتفع|تحسّن|تحسن|انخفاض|تراجع/.test(String(r.t||'')))) return null;
+      return r;
+    };
+  }
+  var _sug=window.apexSuggest;
+  if(typeof _sug==='function'){
+    window.apexSuggest=function(s){
+      var L=_sug.apply(this,arguments)||[];
+      return L.filter(function(x){
+        return !(x&&(x.ic==='chart'||/المستوى|الدرجات/.test(String(x.t||''))||/^pfMsg/.test(String(x.fn||''))));
+      });
+    };
+  }
+}catch(e){}
 
 </script>
 </body>

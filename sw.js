@@ -1,4 +1,4 @@
-const V='apex-v87',FILES=['./','index.html','manifest.webmanifest','splash.jpg','icons/icon-192.png','icons/icon-512.png'];
+const V='apex-v88-rl1',FILES=['./','index.html','manifest.webmanifest','splash.jpg','icons/icon-192.png','icons/icon-512.png','fonts/plex-arabic-400.woff2','fonts/plex-arabic-600.woff2','fonts/plex-arabic-700.woff2','fonts/plex-latin-400.woff2','fonts/plex-latin-600.woff2','fonts/plex-latin-700.woff2','fonts/corm-latin-600.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='apex-sched').map(x=>caches.delete(x)))).then(()=>self.clients.claim()).then(()=>due().catch(()=>{})))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;

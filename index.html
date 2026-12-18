@@ -2060,7 +2060,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v85';
+ var BUILD='v86';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -4874,11 +4874,95 @@ function loadGis(){
     document.head.appendChild(s);
   });
 }
+/* ---------- وضع التطبيق المثبّت (PWA) ---------- */
+/* جوه تطبيق مثبّت على أندرويد، نافذة جوجل المنبثقة بتفتح كـCustom Tab وبترجع
+   Error 400 لأن الطلب بيفقد سياق الصفحة. في الحالة دي بنستخدم التحويل الكامل:
+   نفس الصفحة بتروح لجوجل وترجع بالتوكن في آخر العنوان، من غير أي نافذة. */
+function isStandalone(){
+  try{ if(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true }catch(e){}
+  try{ if(window.matchMedia && window.matchMedia('(display-mode: minimal-ui)').matches) return true }catch(e){}
+  try{ if(navigator.standalone === true) return true }catch(e){}
+  return false;
+}
+var K_TOK = 'gsy2_tok', K_RED = 'gsy2_red';
+function tokSave(t, exp){ try{ sessionStorage.setItem(K_TOK, JSON.stringify({t:t, e:exp})) }catch(e){} }
+function tokLoad(){
+  try{ var o = JSON.parse(sessionStorage.getItem(K_TOK)||'null'); if(o && o.t && o.e > Date.now()) return o }catch(e){}
+  return null;
+}
+function redirectUri(){ return location.origin + location.pathname }
+function authUrl(prompt){
+  var p = new URLSearchParams();
+  p.set('client_id', CLIENT_ID);
+  p.set('redirect_uri', redirectUri());
+  p.set('response_type', 'token');
+  p.set('scope', SCOPE);
+  p.set('include_granted_scopes', 'true');
+  p.set('prompt', prompt || 'select_account');
+  p.set('state', 'gsy2');
+  return 'https://accounts.google.com/o/oauth2/v2/auth?' + p.toString();
+}
+/* الصفحة اللي هو واقف عليها، عشان نرجّعه لنفس المكان بعد التحويل */
+function curPage(){
+  try{
+    var b = document.querySelector('#nav button.on');
+    var m = b && String(b.getAttribute('onclick')||'').match(/go\('([^']+)'\)/);
+    if(m) return m[1];
+  }catch(e){}
+  return null;
+}
+function canRedirect(){
+  /* التحويل مسموح بس من الرئيسية ومن غير أي نافذة مفتوحة — مش في وسط
+     تسجيل حضور أو درجة أو تقرير. */
+  if(modalOpen()) return false;
+  return isDash();
+}
+function startRedirect(){
+  try{
+    var p = curPage();
+    if(p) sessionStorage.setItem('gsy2_ret', JSON.stringify({ p:p, t:Date.now() }));
+    sessionStorage.setItem(K_RED, String(Date.now()));
+  }catch(e){}
+  location.assign(authUrl());
+}
+function restorePage(){
+  try{
+    var o = JSON.parse(sessionStorage.getItem('gsy2_ret')||'null');
+    sessionStorage.removeItem('gsy2_ret');
+    if(o && o.p && Date.now() - o.t < 300000 && typeof window.go === 'function') window.go(o.p);
+  }catch(e){}
+}
+/* رجوع من جوجل: التوكن في آخر العنوان */
+function takeRedirectToken(){
+  var h = String(location.hash||'');
+  if(h.indexOf('access_token=') < 0 && h.indexOf('error=') < 0) return false;
+  var q = new URLSearchParams(h.replace(/^#/, ''));
+  var t = q.get('access_token'), st = q.get('state');
+  try{ history.replaceState(null, '', location.pathname + location.search) }catch(e){}
+  if(st !== 'gsy2') return false;
+  if(t){
+    var exp = Date.now() + (+q.get('expires_in')||3600)*1000;
+    tok = t; tokExp = exp; tokSave(t, exp);
+    try{ sessionStorage.removeItem(K_RED); sessionStorage.removeItem('gsy2_rn') }catch(e){}
+    return true;
+  }
+  /* جوجل رجّعت خطأ (مثلاً محتاج تدخّل) — مانحاولش تاني على طول */
+  try{ LS('gsy2_rnf', String(Date.now())) }catch(e){}
+  return false;
+}
+
 /* interactive=true بس من زرار المستخدم. أي محاولة تلقائية بتبقى prompt:'none'
    يعني جوجل يا بتدي توكن من غير أي نافذة، يا بترجع خطأ — ومفيش أي نافذة بتفتح لوحدها. */
 function getToken(interactive){
   return new Promise(function(res, rej){
     if(tok && Date.now() < tokExp - 90000) return res(tok);
+    var cached = tokLoad();
+    if(cached){ tok = cached.t; tokExp = cached.e; return res(tok) }
+    if(interactive && isStandalone()){ startRedirect(); return }  /* الصفحة هتتنقل، مفيش رد هنا */
+    /* جوه التطبيق المثبّت مانلمسش جوجل في الخلفية خالص: أي محاولة بيفتح فيها
+       جوجل نافذة، والنافذة دي بتطلع صفحة خطأ جوه التطبيق. التجديد بيحصل
+       بالتحويل الهادي من الرئيسية بدل كده. */
+    if(!interactive && isStandalone()) return rej(new Error('standalone_silent'));
     loadGis().then(function(){
       if(!window.google || !google.accounts || !google.accounts.oauth2) return rej(new Error('gis_missing'));
       var done = false;
@@ -4894,6 +4978,9 @@ function getToken(interactive){
       /* أول ربط: بنخليه يختار الحساب بنفسه (مش الحساب اللي في المتصفح بالضرورة).
          بعد كده: '' يعني صامت لو الموافقة موجودة، و'none' في الخلفية يعني مفيش أي نافذة. */
       var pr = interactive ? (LS(K_ON) === '1' ? '' : 'select_account') : 'none';
+      /* لو النافذة فتحت في سياق تاني (تطبيق مثبّت) الرد ممكن مايوصلش أبدًا،
+         فبنقفل المحاولة بعد ٤٥ ثانية بدل ما الزرار يفضل معلّق. */
+      if(interactive) setTimeout(function(){ if(!done){ done = true; rej(new Error('popup_timeout')) } }, 45000);
       try{ c.requestAccessToken({ prompt: pr }) }catch(e){ if(!done){ done = true; rej(e) } }
     }).catch(function(e){ rej(e) });
   });
@@ -5180,7 +5267,7 @@ function pushDoc(data){
 }
 function fail(e){
   var m = String((e && e.message) || e);
-  if(/access_denied|interaction_required|no_token|login_required|prompt_required|invalid_grant|popup/i.test(m)){ setState('needs_auth'); return }
+  if(/access_denied|interaction_required|no_token|login_required|prompt_required|invalid_grant|popup|standalone_silent/i.test(m)){ setState('needs_auth'); return }
   if(m === 'gis_missing'){ setState('offline'); return }
   if(m === 'readonly_tab'){ setState('idle'); return }
   if(m === 'write_fail' || m === 'bad_data'){ setState('error'); return }
@@ -5236,12 +5323,22 @@ function homeLine(){
   }
 }
 window.gsy2On = function(){
+  if(isStandalone()){
+    if(!canRedirect()){ setState('needs_auth'); return Promise.resolve() }
+    startRedirect(); return Promise.resolve();
+  }
   return sync(true).then(function(){
     if(state === 'ok'){ LS(K_ON, '1'); LS(K_LAST, String(Date.now())) }
     paint();
   });
 };
-window.gsy2Reauth = function(){ tok = null; tokExp = 0; return sync(true).then(paint) };
+window.gsy2Reauth = function(){
+  if(isStandalone()){
+    if(!canRedirect()){ setState('needs_auth'); return Promise.resolve() }
+    startRedirect(); return Promise.resolve();
+  }
+  tok = null; tokExp = 0; return sync(true).then(paint);
+};
 window.gsy2Switch = function(){ LS(K_ON, null); LS(K_MAIL, null); mail = null; tok = null; tokExp = 0; fileId = null; folderId = null; setState('idle'); paint(); return sync(true).then(paint) };
 
 /* ---------- التوقيت ---------- */
@@ -5266,6 +5363,45 @@ document.addEventListener('visibilitychange', function(){
 });
 addEventListener('online', function(){ if(signed() && writer()) sync(false) });
 addEventListener('offline', function(){ if(signed()) setState('offline') });
+/* ---------- تجديد صامت في التطبيق المثبّت ---------- */
+/* جوجل مابتقدمش تجديد من غير نافذة (حتى prompt=none بيفتح نافذة)، والنافذة
+   دي بتفشل جوه التطبيق المثبّت. فالتجديد هنا تحويل كامل بنفس الصفحة، وبيحصل
+   بس وهو واقف على الرئيسية ومن غير أي نافذة مفتوحة ومن غير أي تعديل جاري —
+   يعني مش بيقاطعه في نص شغل. */
+var lastAct = Date.now();
+['pointerdown','keydown','touchstart','wheel'].forEach(function(ev){
+  try{ document.addEventListener(ev, function(){ lastAct = Date.now() }, { passive:true }) }catch(e){}
+});
+function idleFor(){ return Date.now() - lastAct }
+function renewAllowed(){
+  if(!signed() || tok) return false;
+  if(navigator.onLine === false) return false;
+  if(document.visibilityState !== 'visible') return false;
+  if(!canRedirect()) return false;
+  if(idleFor() < 2500) return false;
+  var f = 0; try{ f = +(LS('gsy2_rnf')||0) }catch(e){}
+  if(f && Date.now() - f < 30*60000) return false;
+  var r = 0; try{ r = +(sessionStorage.getItem(K_RED)||0) }catch(e){}
+  if(r && Date.now() - r < 120000) return false;
+  return true;
+}
+function tryRenew(){
+  if(!renewAllowed()) return;
+  try{
+    var p = curPage();
+    if(p) sessionStorage.setItem('gsy2_ret', JSON.stringify({ p:p, t:Date.now() }));
+    sessionStorage.setItem(K_RED, String(Date.now()));
+    sessionStorage.setItem('gsy2_rn', '1');
+  }catch(e){}
+  location.assign(authUrl('none'));
+}
+/* رجوع من تحويل جوجل (التطبيق المثبّت على أندرويد) */
+var cameBack = false;
+try{ cameBack = takeRedirectToken() }catch(e){}
+if(cameBack){
+  LS(K_ON, '1'); LS(K_LAST, String(Date.now())); setState('ok');
+  setTimeout(function(){ try{ restorePage() }catch(e){} }, 1200);
+}
 addEventListener('load', function(){
   resetSnap();
   try{
@@ -5274,6 +5410,8 @@ addEventListener('load', function(){
   }catch(e){}
   setTimeout(function(){ try{ homeLine(); if(signed()) sync(false) }catch(e){} }, 2000);
   setInterval(function(){ if(signed() && writer() && navigator.onLine !== false && document.visibilityState === 'visible') sync(false) }, TICK);
+  /* تجديد هادي: كل ٢٠ ثانية بيفكر، وبيحصل بس لو الشروط كلها متحققة */
+  setInterval(function(){ try{ if(isStandalone() && signed()) tryRenew() }catch(e){} }, 20000);
 });
 /* تصحيح السطر اللي بيقول إن مفيش مزامنة سحابية في صفحة النسخ */
 (function(){

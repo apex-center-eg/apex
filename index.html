@@ -4133,7 +4133,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v113';
+ var BUILD='v114';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -8041,7 +8041,7 @@ function acRow(s,i,rr,mx,H){
   if(c==='l'){
     var s0=null;try{s0=gStart(db.groups.find(function(g){return g.id===cg}))}catch(e){}
     var d=(tm&&s0!=null)?tmin(tm)-s0:0;
-    sub=tm?('وصل '+f12(tm)+(d>0?' · اتأخر '+dur(d):''):'';
+    sub='';
   }else if(c==='p'&&tm) sub='وصل '+f12(tm);
   var cls=c==='p'?'is-p':c==='l'?'is-l':c==='a'?'is-a':'';
   var hw='';

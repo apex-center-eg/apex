@@ -2432,6 +2432,7 @@ h3 svg,h4 svg,summary svg,.hd svg{width:17px;height:17px;vertical-align:-3px;mar
 </style>
 
 
+
 <style id="apex-v2">
 /* ============================================================================
    Apex Center — v2 design system  (presentation only: no data, no logic)
@@ -3173,7 +3174,7 @@ html body,button,input,select,textarea,
 .fu-hero .t b{display:block;font-size:14px;color:var(--tx);font-weight:700}
 .fu-hero .t span{display:block;font-size:11.5px;color:var(--rl-slate);margin-top:3px;line-height:1.5}
 .fu-hero .fu-side{display:none}
-.fu-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;
+.fu-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;white-space:nowrap;
   padding:4px 9px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
 
 /* ---- search + filter toggle: one row, content stays on top ---- */
@@ -3226,9 +3227,9 @@ html body,button,input,select,textarea,
 .fu-c1{display:flex;align-items:center;gap:8px}
 .fu-nm{flex:1;min-width:0;font-size:14.5px;font-weight:700;color:var(--tx);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fu-ti{font-size:12.5px;font-weight:600;color:var(--tx);margin-top:7px}
-.fu-why{font-size:12px;color:var(--rl-slate);line-height:1.55;margin-top:3px;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fu-ti{font-size:15px;font-weight:800;color:var(--tx);margin-top:6px;line-height:1.35}
+.fu-why{font-size:12.5px;color:var(--rl-slate);line-height:1.5;margin-top:4px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fu-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11px;color:var(--rl-slate)}
 .fu-meta i{font-style:normal;opacity:.55}
 .fu-ft{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:9px;
@@ -3238,6 +3239,10 @@ html body,button,input,select,textarea,
 .fu-did{flex:1;min-width:0;font-size:11.5px;color:var(--rl-slate);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fu-go{flex:none;color:var(--rl-slate);font-size:15px;line-height:1}
+.fu-act{flex:none;border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:800;
+  font-family:inherit;cursor:pointer;background:#fff!important;color:#1c2530!important;
+  border:1px solid #e3e5ea!important;box-shadow:none!important}
+.fu-act:active{transform:scale(.97)}
 
 /* ---- folded groups (info / resolved / archived) ---- */
 .fu-fold{background:var(--card);border:1px solid var(--rl-line);border-radius:16px;
@@ -3413,7 +3418,7 @@ function copyPar(t,ok){t=waSig(t||'');const d=()=>toast(ok||'✓ اتنسخ — 
 function openWa(num,m){m=waSig(m);const u=(num?'https://wa.me/'+phoneWa(num):'https://wa.me/')+'?text='+encodeURIComponent(m);let w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w)openM(`<h3>📲 واتساب</h3><a class=btn style="display:block;background:#16a34a;text-decoration:none;margin-bottom:8px;text-align:center" href="${u}" target=_blank>فتح واتساب وإرسال الرسالة</a><button class=g style="width:100%" onclick=closeM()>إغلاق</button>`)}
 const lvl=p=>p>=85?'🟢':'🟡';
 
-const dflt=()=>({rec:{},tm:{},sc:{},ex:{t:'',max:''},topic:'',note:'',hw:''});
+const dflt=()=>({rec:{},tm:{},sc:{},ex:{t:'',max:''},topic:'',hw:''});
 let DR={};try{DR=JSON.parse(localStorage.getItem('cdraft')||'{}')}catch(e){}
 let _attSyncT=null,_attSyncN=0;
 /* v83: مزامنة درجات الحصة مع ملفات الطلاب — ممنوع تمسح أو تخرب درجة محفوظة */
@@ -3622,7 +3627,7 @@ function honor(){
  const chips=gs.map(x=>`<button class="hchip${x.id===cur?' on':''}" onclick="window.__hg='${x.id}';window.__hall=0;render()">${esc(x.name)}<small>${by[x.id].length}</small></button>`).join('');
  const more=n>10?`<button class=hmore onclick="window.__hall=${window.__hall?0:1};render()">${window.__hall?'إخفاء':'عرض كل الطلاب ('+n+')'}</button>`:'';
  const ids=L.slice(0,3).map(r=>r.s.id);
- return `<div class=hbx><div class=hhd><div class=ht><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="vertical-align:-4px"><path d="M6 2h12v2h3v3c0 2.4-1.8 4.4-4.1 4.9A6 6 0 0 1 13 15.9V18h4v2H7v-2h4v-2.1a6 6 0 0 1-3.9-4C4.8 11.4 3 9.4 3 7V4h3V2zm-1 5c0 1.2.8 2.2 2 2.6A10 10 0 0 1 6 7H5zm14 0h-1a10 10 0 0 1-1 2.6c1.2-.4 2-1.4 2-2.6z"/></svg> لوحة الشرف</div><div class=hs>${esc(g.name)}</div></div><div class=hchips>${chips}</div><div class=hstats><div><b>${n}</b><span>طالب</span></div><div><b>${avg}</b><span>متوسط المجموعة</span></div><div><b>${L[0].sc}</b><span>أعلى نتيجة</span></div></div><p class=hnote style="margin-top:8px">الدرجة من 100 = 40% حضور + 40% درجات + 20% واجبات (لو مفيش واجبات، بتتحسب على الحضور والدرجات بس).</p><div class=podium>${pod}</div>${aw?`<div class=hawd>${aw}</div>`:''}${rest?`<div class=hlist>${rest}</div>`:''}${more}<div class=hact><button onclick="honShare()"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-2px"><path d="M9 2h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V3a1 1 0 0 1 1-1zm0 4H6v14h12V6h-3v1H9V6z"/></svg> نسخ أول ٣ للمشاركة</button><button onclick="certPrint(${JSON.stringify(ids).replace(/"/g,"'")})"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-2px"><path d="M12 3 1 8l11 5 9-4.1V15h2V8L12 3zm-6 9.7V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.3l-6 2.7-6-2.7z"/></svg> شهادات أول ٣</button></div><p class=hnote>الترتيب جوه المجموعة لوحدها، حسب الحضور والدرجات والواجبات، وهو نفس الترتيب اللي بيشوفه الطالب وولي الأمر. الترتيب محسوب ${(window.rankPerLab?window.rankPerLab():'من بداية العام')}.</p></div>`;
+ return `<div class=hbx><div class=hhd><div class=ht><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="vertical-align:-4px"><path d="M6 2h12v2h3v3c0 2.4-1.8 4.4-4.1 4.9A6 6 0 0 1 13 15.9V18h4v2H7v-2h4v-2.1a6 6 0 0 1-3.9-4C4.8 11.4 3 9.4 3 7V4h3V2zm-1 5c0 1.2.8 2.2 2 2.6A10 10 0 0 1 6 7H5zm14 0h-1a10 10 0 0 1-1 2.6c1.2-.4 2-1.4 2-2.6z"/></svg> لوحة الشرف</div><div class=hs>${esc(g.name)}</div></div><div class=hchips>${chips}</div><div class=hstats><div><b>${n}</b><span>طالب</span></div><div><b>${avg}</b><span>متوسط المجموعة</span></div><div><b>${L[0].sc}</b><span>أعلى نتيجة</span></div></div><p class=hnote style="margin-top:8px">الدرجة من 100 = 40% حضور + 40% درجات + 20% واجبات (لو مفيش واجبات، بتتحسب على الحضور والدرجات بس).</p><div class=podium>${pod}</div>${aw?`<div class=hawd>${aw}</div>`:''}${rest?`<div class=hlist>${rest}</div>`:''}${more}<div class=hact><button onclick="honShare()"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-2px"><path d="M9 2h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V3a1 1 0 0 1 1-1zm0 4H6v14h12V6h-3v1H9V6z"/></svg> نسخ أول 3 للمشاركة</button><button onclick="certPrint(${JSON.stringify(ids).replace(/"/g,"'")})"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-2px"><path d="M12 3 1 8l11 5 9-4.1V15h2V8L12 3zm-6 9.7V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.3l-6 2.7-6-2.7z"/></svg> شهادات أول 3</button></div><p class=hnote>الترتيب جوه المجموعة لوحدها، حسب الحضور والدرجات والواجبات، وهو نفس الترتيب اللي بيشوفه الطالب وولي الأمر. الترتيب محسوب ${(window.rankPerLab?window.rankPerLab():'من بداية العام')}.</p></div>`;
 }
 window.honShare=function(){const rows=(window.apexRank?window.apexRank():[]).filter(r=>r.s.gid===window.__hg).sort((a,b)=>b.sc-a.sc).slice(0,3);const g=(db.groups||[]).find(x=>x.id===window.__hg)||{};
  const t='🏆 لوحة الشرف - '+(g.name||'')+'\n\n'+rows.map((r,i)=>['🥇','🥈','🥉'][i]+' '+r.s.name).join('\n')+'\n\n(الترتيب محسوب '+(window.rankPerLab?window.rankPerLab():'من بداية العام')+')\nمبروك للمتميزين ❤\nMs.Samar';
@@ -3675,7 +3680,7 @@ const DM=864e5;
 const CC={p:'#16a34a',l:'#d97706',a:'#e5484d'};
 const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
 const dsLocal=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const fdt=ts=>{const d=new Date(ts);return d.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'})};
+const fdt=ts=>{const d=new Date(ts);return d.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'})};
 const _fdsC=new Map();const fds=d=>{if(!d)return '—';const k=String(d);let v=_fdsC.get(k);if(v===undefined){v=new Date(d+'T12:00').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short',year:'numeric'});_fdsC.set(k,v)}return v};
 const dur=m=>{const h=Math.floor(m/60),r=m%60;if(!h)return m+' دقيقة';const H=h===1?'ساعة':h===2?'ساعتان':h+' ساعات';if(!r)return H;if(r===30)return h===1?'ساعة ونصف':h===2?'ساعتان ونصف':h+' ساعات ونصف';return H+' و'+r+' دقيقة'};
 const trendOf=ps=>{if(ps.length<2)return null;const d=ps[ps.length-1]-ps[ps.length-2];return d>=3?{t:'في تحسن',c:'#16a34a',i:'▲',d}:d<=-3?{t:'في تراجع',c:'#e5484d',i:'▼',d}:{t:'مستقر',c:'#d97706',i:'●',d}};
@@ -3690,9 +3695,9 @@ function stuStatus(s,st){st=st||sStat(s);return lv4(st.av)||(alerts(s).length?{t
 
 /* ---------- 2) ملف الطالب 2.0 ---------- */
 let pfLim=30;
-const _shC=new Map();function tl(s){const ev=[],T=(d,t)=>new Date(d+'T'+(t||'12:00')).getTime()||0,sh=d=>{const k=String(d);let v=_shC.get(k);if(v===undefined){v=new Date(d+'T12:00').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'});_shC.set(k,v)}return v};
- sRecs(s).forEach(x=>ev.push({ts:T(x.d,x.tm),ic:x.c==='a'?'🔴':x.c==='l'?'🟠':'🟢',t:x.c==='a'?'غياب':x.c==='l'?'حضور متأخر'+(x.tm?' ('+f12(x.tm)+')':''):'حضور',sub:x.topic,lab:sh(x.d)}));
- (s.grades||[]).forEach(g=>{const p=pct(g.sc,g.max);ev.push({ts:T(g.d||'1970-01-01')+1,ic:'📝',t:`${g.t}: ${g.sc}/${g.max}`,sub:'',lab:g.d?sh(g.d):''})});
+const _shC=new Map();function tl(s){const ev=[],T=(d,t)=>new Date(d+'T'+(t||'12:00')).getTime()||0,sh=d=>{const k=String(d);let v=_shC.get(k);if(v===undefined){v=new Date(d+'T12:00').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short',year:'numeric'});_shC.set(k,v)}return v};
+ sRecs(s).forEach(x=>ev.push({ts:T(x.d,x.tm),ic:x.c==='a'?'🔴':x.c==='l'?'🟠':'🟢',t:x.c==='a'?'غياب':x.c==='l'?'حضور متأخر':'حضور',sub:x.topic,lab:sh(x.d)+(x.tm?' · '+f12(x.tm):'')}));
+
  (s.nlog||[]).forEach(n=>ev.push({ts:n.ts,ic:n.fl?'🚩':'🗒️',t:'ملاحظة'+(n.fl?' (تحتاج متابعة)':''),sub:n.t,lab:fdt(n.ts)}));
  (db.fu||[]).filter(f=>f.sid===s.id).forEach(f=>ev.push({ts:f.ts,ic:f.closed?'✅':'📞',t:f.closed?'تمت المتابعة':'تسجيل متابعة',sub:(f.why?f.why+(f.note?' — ':''):'')+(f.note||''),lab:fdt(f.ts)}));
  return ev.sort((a,b)=>b.ts-a.ts)}
@@ -3711,7 +3716,7 @@ function prof(id,lim){
  <div class=ch>${st.g.map((x,i)=>{const p=st.ps[i],c=p>=85?'#16a34a':'#d97706';return `<div class=chc><small>${x.sc}</small><div class=chb style="height:${Math.max(4,Math.min(p,100)*.7)}px;background:${c}"></div><small>${i+1}</small></div>`}).join('')}</div>
  <div class=sc>${st.g.map((x,i)=>{const p=st.ps[i],d=i?p-st.ps[i-1]:null,c=p>=85?'#16a34a':'#d97706';return `<div style="padding:6px 0;border-bottom:1px solid var(--bd)"><div class=row><b style=flex:1>${esc(x.t)}</b><span class=mut>${fds(x.d)}</span></div><div class=row><span style="color:${c};font-weight:700">${x.sc}/${x.max}</span><span style="flex:1"></span>${d==null?'':`<span style="color:${d>0?'#16a34a':d<0?'#e5484d':'#d97706'}">${d>0?'▲ +':d<0?'▼ ':'● '}${r1(x.sc-st.g[i-1].sc)}</span>`}</div></div>`}).reverse().join('')}</div>`:'<p class=mut>لم تُسجل درجات بعد</p>'}</div>
  <div class=ps><h4>🗒️ الملاحظات</h4><label>ملاحظة ثابتة (تظهر في تقارير ولي الأمر)</label><textarea placeholder="ملاحظات سريعة..." oninput="S('${id}').notes=this.value;save()">${esc(s.notes)}</textarea>${nl.length?nl.map(n=>`<div class=nt style="border-inline-start:4px solid ${n.fl?'#d97706':'var(--bd)'}"><div class=mut style="font-size:12px">${fdt(n.ts)}${n.fl?' · 🚩 تحتاج متابعة':''}</div><div>${esc(n.t)}</div></div>`).join(''):'<small class=mut>لا توجد ملاحظات مؤرخة بعد</small>'}</div>
- <div class=ps><h4>🕒 السجل الزمني</h4>${ev.length?`<div class=tlw>${ev.slice(0,pfLim).map(x=>`<div class=tle><b>${x.ic} ${esc(x.t)}</b> <span class=mut style="font-size:12px">· ${x.lab}</span>${x.sub?`<div class=mut style="font-size:13px">${esc(x.sub)}</div>`:''}</div>`).join('')}</div>${ev.length>pfLim?`<button class=g style="width:100%" onclick="prof('${id}',${pfLim+30})">عرض المزيد (${ev.length-pfLim})</button>`:''}`:'<small class=mut>لا توجد أحداث بعد</small>'}</div>
+ <div class=ps><h4>🕒 السجل الزمني</h4>${ev.length?`<div class=tlw>${ev.slice(0,pfLim).map(x=>`<div class=tle><b>${x.ic} ${esc(x.t)}</b><span class=mut style="font-size:12px">${esc(x.lab||'')}</span>${x.sub?`<div class=mut style="font-size:13px">${esc(x.sub)}</div>`:''}</div>`).join('')}</div>${ev.length>pfLim?`<button class=g style="width:100%" onclick="prof('${id}',${pfLim+30})">عرض المزيد (${ev.length-pfLim})</button>`:''}`:'<small class=mut>لا توجد أحداث بعد</small>'}</div>
  <div class=row style="margin-top:10px"><button class=g onclick="editS('${id}')">✏️ تعديل</button><button class=d onclick="delAsk('s','${id}')">🗑️ حذف نهائي</button></div>`);
  $('#md').scrollTop=lim?y:0}
 function pfLog(id,ty){const s=S(id),st=sStat(s);
@@ -3730,31 +3735,53 @@ function pfExSave(id){const t=$('#pet').value.trim(),d=$('#ped').value,sc=parseF
 
 /* ---------- 3) الإشعارات ومركز المتابعة ---------- */
 const NP=[{n:'عاجل',i:'🔴',c:'#e5484d'},{n:'يحتاج متابعة',i:'🟠',c:'#d97706'},{n:'معلومة',i:'🔹',c:'#b8924a'}];
-const NCAT={all:'الكل',abs:'غياب',late:'تأخير',note:'ملاحظات',norec:'حضور'};
+const NCAT={all:'الكل',abs:'غياب'};
 let fut='open',fuf='all';
 /* توليد الإشعارات: مفتاح ثابت لكل حالة (طالب+نوع+توقيع) فلا تتكرر نفس الحالة */
 function nots(){
  if(nC)return nC;
- const out=[],nf=db.nf||{},add=(s,type,pr,key,why,val)=>{const e=nf[key]||{};out.push({key,sid:s.id,type,pr,why,val,c:e.c||Date.now(),done:e.done||0})};
+ const out=[],nf=db.nf||{},add=(s,type,pr,key,why,val,title,act)=>{const e=nf[key]||{};out.push({key,sid:s.id,type,pr,why,val,c:e.c||Date.now(),done:e.done||0,title:title||'',act:act||''})};
  const from=dsLocal(Date.now()-14*DM);
  sts().forEach(s=>{
-  const rs=sRecs(s),ab=rs.filter(x=>x.c==='a'),n=activeAbs(s);
-  if(n>=2&&ab.length){
-   const last=ab[ab.length-1].d;let stk=0;for(let i=rs.length-1;i>=0&&rs[i].c==='a';i--)stk++;
-   var __wy=`${s.sex==='f'?'غابت':'غاب'} ${n===2?'حصتين':(n<=10?n+' حصص':n+' حصة')}`+(stk>=2?` (${stk} ورا بعض)`:'')+` — آخر غياب ${fd(last)}`;add(s,'abs',0,s.id+'|abs|'+n+'|'+last,ARD(__wy),n);
+  const __rst=((db.axAbsReset||{})[s.id])||'';
+  const rs=sRecs(s),ab=rs.filter(x=>x.c==='a'&&(!__rst||String(x.d||'')>__rst)),n=ab.length,f=s.sex==='f';
+  const PL=(k)=>k===2?'حصتين':(ARD(k)+' '+(k>=3&&k<=10?'حصص':'حصة'));
+  let __stk=0;for(let i=rs.length-1;i>=0&&rs[i].c==='a';i--)__stk++;
+  if(n>=1&&(__stk>=2||n===1)){
+   const last=ab[ab.length-1].d;
+   let __t,__wy,__pr=1;
+   if(__stk>=2){
+    __t='غياب متكرر';
+    __wy=(f?'غابت':'غاب')+' '+PL(__stk)+' ورا بعض'+(n>__stk?'، وإجمالي الغياب '+PL(n):'');
+    __pr=0;
+   } else {
+    __t='غياب عن حصة';
+    __wy=(f?'غابت':'غاب')+' حصة';
+   }
+   add(s,'abs',__pr,s.id+'|abs|'+n+'|'+last,__wy,n,__t,'اتصل بولي الأمر واعرف سبب الغياب، وسجّل النتيجة');
   }
-  const l5=rs.slice(-5),lc=l5.filter(x=>x.c==='l');
-  if(lc.length>=3)add(s,'late',1,s.id+'|late|'+lc.length+'|'+lc[lc.length-1].d,`${s.sex==='f'?'تأخرت':'تأخر'} ${lc.length} مرات في آخر ${l5.length} حصص`,lc.length);
-  (s.nlog||[]).filter(x=>x.fl).forEach(x=>add(s,'note',1,s.id+'|note|'+x.id,'ملاحظة تحتاج متابعة: '+(x.t.length>70?x.t.slice(0,70)+'…':x.t),x.t));
-  const cr=parseInt(String(s.id).slice(0,8),36)||0,nr=[];
-  for(const k in db.att){const r=db.att[k];if(!r||!r.rec||k.split('|')[0]!==s.gid||!r.d||r.d<from||r.rec[s.id]||!Object.keys(r.rec).length)continue;if(r.d===today()&&!r.te)continue;if(cr&&new Date(r.d+'T23:59').getTime()<cr)continue;nr.push(r.d)}
-  if(nr.length){nr.sort();const last=nr[nr.length-1];
-   add(s,'norec',2,s.id+'|norec|'+nr.length+'|'+last,`حضور${s.sex==='f'?'ها':''} مش مسجّل في ${nr.length===1?'حصة واحدة':nr.length+' حصص'} — آخرها ${fd(last)}`,{n:nr.length,d:last})}
+  let __hb=0,__he=0,__lb='';
+  for(const hk in db.att){const hr=db.att[hk];if(!hr||!hr.rec||hk.split('|')[0]!==s.gid)continue;
+   if(hr.rec[s.id]==='a')continue;if(!hr.d||hr.d<from)continue;
+   const hwv=(hr.hwi||{})[s.id],bkv=(hr.hws||{})[s.id];
+   const noBook=(hwv&&typeof hwv==='object')?(hwv.book===0):(bkv==='no');
+   const noEval=(hwv&&typeof hwv==='object')?(hwv.eval===0):false;
+   if(!noBook&&!noEval)continue;
+   if(noBook)__hb++; if(noEval)__he++; if(hr.d>__lb)__lb=hr.d;
+  }
+  if(__hb||__he){
+   const __hwN=Math.max(__hb,__he),__miss=(f?'ماسلّمتش':'ماسلّمش'),__in=(__hwN===1?'حصة واحدة':PL(__hwN));
+   let __ht,__hwy;
+   if(__hb&&__he){__ht='واجب الكتاب والتقييم مش مسلّم';__hwy=__miss+' الاتنين في '+__in;}
+   else if(__hb){__ht='واجب الكتاب مش مسلّم';__hwy=__miss+' واجب الكتاب في '+__in;}
+   else {__ht='واجب التقييم مش مسلّم';__hwy=__miss+' واجب التقييم في '+__in;}
+   add(s,'hw',__hwN>=2?0:1,s.id+'|hw|'+__hb+'|'+__he+'|'+__lb,__hwy,{n:__hwN,d:__lb},__ht,'كلّم ولي الأمر واتفق على خطة تسليم، وسجّل النتيجة');
+  }
  });
  /* v79: حالة واحدة لكل (طالب + نوع) — الغياب والتأخير والحضور غير المسجّل، الأحدث والأخطر بس */
  const seen={},ded=[];
  out.sort((a,b)=>a.pr-b.pr||b.c-a.c);
- out.forEach(n=>{if(n.type!=='abs'&&n.type!=='late'&&n.type!=='norec'){ded.push(n);return}const gk=n.sid+'|'+n.type;if(seen[gk])return;seen[gk]=1;ded.push(n)});
+ out.forEach(n=>{if(n.type!=='abs'&&n.type!=='hw'){ded.push(n);return}const gk=n.sid+'|'+n.type;if(seen[gk])return;seen[gk]=1;ded.push(n)});
  ded.sort((a,b)=>a.pr-b.pr||b.c-a.c);
  return nC=ded}
 function nSync(){
@@ -3775,7 +3802,10 @@ function nMsg(n){const s=S(n.sid),o=sx(s),f=s.sex==='f',h=`ولي أمر ${o.w} 
  return h+`نود التواصل معكم بخصوص متابعة ${o.w}. شاكرين لكم حسن المتابعة 🌟`}
 function nWa(key){const n=nGet(key);if(n)pfMsg(n.sid,nMsg(n))}
 function nCard(n,back){const p=NP[n.pr],s=S(n.sid);
- return `<div class=nt style="border-inline-start:5px solid ${p.c}"><div class=row><b style=flex:1>${esc(s.name)}</b><span class=tag style="background:${p.c}22;color:${p.c}">${p.i} ${p.n}</span></div><div class=mut style="margin:2px 0 6px">${esc(gname(s.gid))}</div><div style="margin:6px 0">${esc(ARD(n.why))}</div><div class=mut style="font-size:12px;margin-bottom:8px">🕒 ${ARD(fdt(n.c))}</div><div class=ng><button class=g onclick="prof('${n.sid}')">👤 فتح ملف الطالب</button><button class=g onclick="nWa('${n.key}')">📲 إرسال WhatsApp</button><button class=g onclick="fuAsk('log','${n.sid}','${n.key}','${back}')">📞 تسجيل متابعة</button><button class=s onclick="fuAsk('done','${n.sid}','${n.key}','${back}')">✓ تمت المتابعة</button></div></div>`}
+ const __dd=Math.round((Date.now()-(+n.c||Date.now()))/864e5);
+ const __ag=__dd<=0?'النهاردة':(__dd===1?'امبارح':(__dd===2?'منذ يومين':'منذ '+ARD(__dd)+' يوم'));
+ return `<div class=nt style="border-inline-start:5px solid ${p.c}"><div class=row><b style=flex:1>${esc(s.name)}</b><span class=tag style="background:${p.c}22;color:${p.c}">${p.i} ${p.n}</span></div><div style="font-size:15px;font-weight:800;margin:6px 0 3px;line-height:1.35">${esc(n.title||'')}</div><div class=mut style="margin:0 0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ARD(n.why||''))}</div><div class=mut style="font-size:11.5px;margin-bottom:8px">${esc(gname(s.gid))} · ${/^(النهاردة|امبارح)/.test(__ag)?'مفتوحة من '+__ag:'مفتوحة '+__ag}</div><div class=ng><button class=g onclick="prof('${n.sid}')">👤 فتح ملف الطالب</button><button class=g onclick="nWa('${n.key}')">📲 إرسال WhatsApp</button><button class=g onclick="fuAsk('log','${n.sid}','${n.key}','${back}')">📞 تسجيل متابعة</button><button class=s onclick="fuAsk('done','${n.sid}','${n.key}','${back}')">✓ تمت المتابعة</button></div></div>`}
+
 function fuAsk(mode,sid,key,back){const s=S(sid),n=key?nGet(key):null,d=mode==='done';
  openM(`<div class=row><h3 style="flex:1;margin:0">${d?'✓ تمت المتابعة':'📞 تسجيل متابعة'}</h3><button class=g onclick="fuBack('${back}','${sid}')">✕</button></div><p style="margin:8px 0"><b>${esc(s.name)}</b>${n?`<br><span class=mut>${esc(n.why)}</span>`:''}</p><label>${d?'ملاحظتك عن نتيجة المتابعة':'ملاحظة المتابعة (اتصلت بولي الأمر، كلّمت الطالب...)'}</label><textarea id=fun style="height:110px"></textarea><p class=mut style="font-size:12px">يُسجَّل التاريخ والوقت تلقائياً${d?'، ويُنقل الإشعار إلى سجل المتابعات ولا يُحذف':''}.</p><div class=row><button class=s onclick="fuSave('${mode}','${sid}','${key}','${back}')">${d?'✓ تأكيد':'💾 حفظ المتابعة'}</button><button class=g onclick="fuBack('${back}','${sid}')">إلغاء</button></div>`)}
 function fuBack(back,sid){if(back==='prof')prof(sid);else if(back==='bell')openBell();else closeM()}
@@ -3791,7 +3821,7 @@ function fu(){
  return top+chips+(body||`<div class=card style="text-align:center"><div style="font-size:40px">✨</div><b>لا توجد حالات${fuf==='all'?' تحتاج متابعة':' في هذا التصنيف'}</b></div>`)}
 
 /* ---------- 4) مركز التقارير والتصدير ---------- */
-const RT=[['student','1 · تقرير طالب كامل'],['group','2 · تقرير مجموعة كاملة'],['att','3 · الحضور والغياب'],['late','4 · التأخير'],['exam','5 · الامتحانات والدرجات'],['prog','6 · تطور مستوى الطلاب'],['hw','7 · الواجبات'],['need','8 · الطلاب الذين يحتاجون متابعة'],['month','9 · تقرير شهري'],['term','10 · ترم / فترة محددة']];
+const RT=[['student','1 · تقرير طالب كامل'],['group','2 · تقرير مجموعة كاملة'],['att','3 · الحضور والغياب'],['exam','5 · الامتحانات والدرجات'],['prog','6 · تطور مستوى الطلاب'],['hw','7 · الواجبات'],['need','8 · الطلاب الذين يحتاجون متابعة'],['month','9 · تقرير شهري'],['term','10 · ترم / فترة محددة']];
 let rp={t:'student',g:'',s:'',f:'',e:'',m:today().slice(0,7),on:false},rpR=null;
 const C=(t,c)=>({t,c}),cT=x=>x&&typeof x==='object'?x.t:x;
 const useS=t=>['student','att','late','exam','prog','month','term'].includes(t);
@@ -3816,10 +3846,10 @@ function rBuild(){
   const seq=st.ps.map((p,i)=>`الامتحان ${ORD[i]||(i+1)}: ${st.g[i].sc}/${st.g[i].max}`).join('  ←  ');
   const nrows=[];if(s.notes&&s.notes.trim())nrows.push(['—','ملاحظة ثابتة: '+s.notes.trim(),'']);(s.nlog||[]).filter(n=>inRg(dsLocal(n.ts),f,e)).sort((a,b)=>b.ts-a.ts).forEach(n=>nrows.push([fdt(n.ts),n.t,n.fl?'🚩 نعم':'']));
   const frows=(db.fu||[]).filter(x=>x.sid===s.id&&inRg(dsLocal(x.ts),f,e)).map(x=>[fdt(x.ts),x.closed?'تمت المتابعة':'متابعة مسجلة',((x.why?x.why+' — ':'')+(x.note||'')).trim()||'—']);
-  return mk('تقرير الطالب الشامل',[['الحضور',st.tot?(st.p+st.l)+' من '+st.tot:'—',null],['حاضر',st.p],['متأخر',st.l],['غائب',st.a],['متوسط الدرجات',avTxt(st.g),st.av==null?null:pcol(st.av)],['الحالة',sd.t,sd.c]],[...(st.tot||st.g.length?[]:[{h:'ملاحظة',note:'لا توجد بيانات مسجّلة لهذا الطالب في الفترة المختارة.'}]),
-   st.g.length?{h:'تطور مستوى الطالب',head:['الامتحان','التاريخ','الدرجة','التغيّر'],rows:st.g.map((x,i)=>{const p=st.ps[i],d=i?p-st.ps[i-1]:null;return [x.t,fds(x.d),C(x.sc+'/'+x.max,pcol(p)),d==null?'—':C((d>0?'▲ +':d<0?'▼ ':'● ')+r1(x.sc-st.g[i-1].sc),d>0?'#16a34a':d<0?'#e5484d':'#d97706')]}),note:seq+(st.tr?'  —  مستوى الطالب: '+st.tr.t:'')}:{h:'تطور مستوى الطالب',note:'لا توجد درجات في الفترة المحددة'},
+  return mk('تقرير الطالب الشامل',[['الحضور',st.tot?(st.p+st.l)+' من '+st.tot:'—',null],['حاضر',st.p],['متأخر',st.l],['غائب',st.a],['متوسط الدرجات',avTxt(st.g),st.av==null?null:pcol(st.av)],['الحالة',sd.t,sd.c]],[...(st.tot||st.g.length?[]:[{h:'ملاحظة'}]),
+   st.g.length?{h:'تطور مستوى الطالب',head:['الامتحان','التاريخ','الدرجة','التغيّر'],rows:st.g.map((x,i)=>{const p=st.ps[i],d=i?p-st.ps[i-1]:null;return [x.t,fds(x.d),C(x.sc+'/'+x.max,pcol(p)),d==null?'—':C((d>0?'▲ +':d<0?'▼ ':'● ')+r1(x.sc-st.g[i-1].sc),d>0?'#16a34a':d<0?'#e5484d':'#d97706')]}),note:seq+(st.tr?'  —  مستوى الطالب: '+st.tr.t:'')}:{h:'تطور مستوى الطالب'},
    {h:'سجل الحضور',head:['التاريخ','الحالة','وقت الحضور','ما تم شرحه'],rows:st.rs.map(x=>[fds(x.d),C(CL[x.c],CC[x.c]),x.tm?f12(x.tm):'—',x.topic||'—'])},
-   {h:'تواريخ الغياب والتأخير',note:'الغياب ('+ab.length+'): '+(ab.map(x=>fds(x.d)).join('، ')||'لا يوجد')+'\nالتأخير ('+lt.length+'): '+(lt.map(x=>fds(x.d)+(x.tm?' '+f12(x.tm):'')).join('، ')||'لا يوجد')},
+   {h:'تواريخ الغياب والتأخير'+ab.length+'): '+(ab.map(x=>fds(x.d)).join('، ')||'لا يوجد')+'\nالتأخير ('+lt.length+'): '+(lt.map(x=>fds(x.d)+(x.tm?' '+f12(x.tm):'')).join('، ')||'لا يوجد')},
    {h:'الملاحظات',head:['التاريخ','الملاحظة','تحتاج متابعة'],rows:nrows},
    {h:'المتابعات',head:['التاريخ والوقت','النوع','التفاصيل'],rows:frows}
   ],[['المدرسة',s.school||'—'],['هاتف الطالب',s.phone||'—'],['هاتف ولي الأمر',s.gphone||'—']].map(x=>x).concat([['المجموعة',gname(s.gid)]]).filter((x,i,a)=>!(x[0]==='المجموعة'&&gr)))}
@@ -3845,7 +3875,7 @@ function rBuild(){
   if(s0&&rows.length)bl.push({h:'التفاصيل',note:rows[0].st.g.map((x,i)=>`الامتحان ${ORD[i]||(i+1)}: ${x.sc}/${x.max}`).join('\n')+(rows[0].st.tr?'\nمستوى '+(s0&&s0.sex==='f'?'الطالبة':'الطالب')+': '+rows[0].st.tr.t:'')});
   return mk('تقرير تطور مستوى الطلاب',[['طلاب بدرجات',rows.length],['في تحسن',up],['في تراجع',dn],['مستقر',rows.filter(r=>r.st.tr&&Math.abs(r.st.tr.d)<3).length]],bl)}
  if(t==='hw'){const it=db.sessions.filter(x=>x.hw&&x.hw.trim()&&(!rp.g||x.k.startsWith(rp.g+'|'))&&inRg(x.k.split('|')[1],f,e)).sort((a,b)=>b.k.split('|')[1].localeCompare(a.k.split('|')[1]));
-  return mk('تقرير الواجبات',[['حصص بها واجب',it.length],['عدد المجموعات',new Set(it.map(x=>x.k.split('|')[0])).size]],[{h:'الواجبات المطلوبة في الحصص',head:['التاريخ','المجموعة','ما تم شرحه','الواجب المطلوب'],rows:it.map(x=>[fds(x.k.split('|')[1]),gname(x.k.split('|')[0]),x.topic||'—',x.hw.trim()])},{h:'ملاحظة',note:'المنصة تسجّل الواجب المطلوب في كل حصة، ولا تتتبّع حالة تسليم كل طالب.'}])}
+  return mk('تقرير الواجبات',[['حصص بها واجب',it.length],['عدد المجموعات',new Set(it.map(x=>x.k.split('|')[0])).size]],[{h:'الواجبات المطلوبة في الحصص',head:['التاريخ','المجموعة','ما تم شرحه','الواجب المطلوب'],rows:it.map(x=>[fds(x.k.split('|')[1]),gname(x.k.split('|')[0]),x.topic||'—',x.hw.trim()])},{h:'ملاحظة'}])}
  if(t==='need'){const ids=new Set(SS().map(x=>x.id)),op=nots().filter(n=>!/^abs[n2]$/.test(n.type)&&!n.done&&ids.has(n.sid)),dn=(db.fu||[]).filter(x=>x.closed&&ids.has(x.sid)&&inRg(dsLocal(x.ts),f,e));
   return mk('تقرير الطلاب الذين يحتاجون متابعة',[['إجمالي الحالات',op.length],['عاجل',op.filter(n=>n.pr===0).length],['يحتاج متابعة',op.filter(n=>n.pr===1).length],['عدد الطلاب',new Set(op.map(n=>n.sid)).size]],[{h:'الحالات المفتوحة',head:['الطالب','المجموعة','الأولوية','السبب','منذ'],rows:op.map(n=>[S(n.sid).name,gname(S(n.sid).gid),C(NP[n.pr].i+' '+NP[n.pr].n,NP[n.pr].c),n.why,fdt(n.c)])},{h:'متابعات تمت في الفترة',head:['الطالب','التاريخ والوقت','السبب','نتيجة المتابعة'],rows:dn.map(x=>[(S(x.sid)||{}).name||'—',fdt(x.ts),x.why||'—',x.note||'—'])}])}
  /* month / term */
@@ -4101,7 +4131,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v103';
+ var BUILD='v104';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -4171,7 +4201,7 @@ function lev(a,b,mx){if(a===b)return 0;const la=a.length,lb=b.length;if(Math.abs
   for(let i=1;i<=la;i++){const c=[i];let mn=i;for(let j=1;j<=lb;j++){const v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));c[j]=v;if(v<mn)mn=v}if(mn>mx)return mx+1;p=c}return p[lb]}
 const tol=w=>w.length>=7?2:w.length>=4?1:0;
 const near=(a,b)=>a===b||(a.length>=3&&b.startsWith(a))||lev(a,b,tol(a))<=tol(a);
-const KW0={abs:'غياب غايب غاب غائب غائبين غيابات ماحضرش ماحضروش ماجاش ماجوش مجاش',hwx:'مقصر مقصرين مقصره مقصرات مسلمش مسلموش متسلمش مسلمتش ماعملش ماعملوش معملش معملوش ناقص',late:'تاخر تاخير متاخر متاخرين تاخرو',fail:'راسب راسبين راسبه رسب رسوب ضعيف ضعاف اضعف',commit:'ملتزم ملتزمين التزام منتظم منتظمين مواظب مواظبين',sum:'ملخص لخص تلخيص خلاصه',perf:'اداء مستوي متوسط معدل نتيجه نتايج درجات',hw:'واجب واجبات',imp:'اتحسن تحسن تحسنو تقدم تطور',fu:'متابعه تنبيه تنبيهات انذار انذارات محتاج يحتاج خطر',top:'متفوق متفوقين اوائل افضل احسن اشطر',last:'اخر اخيره اخير امس النهارده انهارده اليوم دلوقتي',ses:'حصه حصص محاضره درس'};
+const KW0={abs:'غياب غايب غاب غائب غائبين غيابات ماحضرش ماحضروش ماجاش ماجوش مجاش',hwx:'مقصر مقصرين مقصره مقصرات مسلمش مسلموش متسلمش مسلمتش ماعملش ماعملوش معملش معملوش ناقص',fail:'راسب راسبين راسبه رسب رسوب ضعيف ضعاف اضعف',commit:'ملتزم ملتزمين التزام منتظم منتظمين مواظب مواظبين',sum:'ملخص لخص تلخيص خلاصه',perf:'اداء مستوي متوسط معدل نتيجه نتايج درجات',hw:'واجب واجبات',imp:'اتحسن تحسن تحسنو تقدم تطور',fu:'متابعه تنبيه تنبيهات انذار انذارات محتاج يحتاج خطر',top:'متفوق متفوقين اوائل افضل احسن اشطر',last:'اخر اخيره اخير امس النهارده انهارده اليوم دلوقتي',ses:'حصه حصص محاضره درس'};
 const KW={};Object.keys(KW0).forEach(k=>KW[k]=KW0[k].split(' ').map(NN));
 const STOP=/^(في|من|مين|علي|الي|عن|هو|هي|كل|ده|دي|اللي|الذين|الذي|كام|ايه|ما|هل|لو|ممكن|عايز|عاوز|اريد|لي|لنا|بتاع|بتاعه|عرض|اعرض|اظهر|وريني|هات|الطلاب|طلاب|الطالب|طالب|مجموعه|مجموعات|اعلي|اكتر|اكثر|اقل|الاكثر|الاقل|بين|مع|او|و)$/;
 const MORE=/^(اعلي|اكتر|اكثر|الاكثر)$/;
@@ -4608,7 +4638,7 @@ function timetable(){
  let rows='';
  WK.forEach((d,i)=>{const dt=new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+i,12),ds=fs(dt),isT=ds===today();
   const gl=G.filter(g=>gDays(g).includes(d)).sort((a,b)=>(gStart(a)??99999)-(gStart(b)??99999));
-  rows+=`<div class="tt-day${isT?' today':''}"><div class=tt-dn><b>${DN[d]}</b><small>${dt.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'})}</small>${isT?'<span class=tt-now>النهارده</span>':''}</div><div class=tt-s>${gl.length?gl.map(g=>{const [c,tx]=slotSt(g.id,ds),sp=gSpan(g)||esc(g.time||'');
+  rows+=`<div class="tt-day${isT?' today':''}"><div class=tt-dn><b>${DN[d]}</b><small>${dt.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short',year:'numeric'})}</small>${isT?'<span class=tt-now>النهارده</span>':''}</div><div class=tt-s>${gl.length?gl.map(g=>{const [c,tx]=slotSt(g.id,ds),sp=gSpan(g)||esc(g.time||'');
    return `<button class="tt-p ${c}" onclick="ttOpen('${g.id}','${ds}')"><b>${esc(g.name)}</b><span>${sp}</span><i>${tx}</i></button>`}).join(''):'<div class=tt-e>لا توجد حصص</div>'}</div></div>`});
  return `<div class=card><h3 class=hd>📅 جدول الأسبوع</h3>${any?'':`<div class=tt-nx>لسه ما حدّدتش أيام المجموعات — افتح تبويب <a href="#" onclick="go('groups');return false">المجموعات</a> واختار أيام كل مجموعة عشان الجدول يتملي.</div>`}${rows}<div class=mut style="margin-top:8px">اضغط على أي حصة لفتحها مباشرة. الحصص اللي ميعادها لسه ما جاش بتفتح لما يجي يومها.</div></div>`}
 
@@ -5529,7 +5559,7 @@ window.nsFixGroups=function(){
 function nsSummaryObj(){
  const gl=gs().map(g=>({name:g.name,days:gDays(g).map(d=>DN[d]),start:gStart(g)==null?null:nsH2(gStart(g)),students:sts().filter(s=>s.gid===g.id).length}));
  const cs=nots().filter(n=>!n.done).map(n=>{const s=S(n.sid)||{};return{priority:n.pr===0?'urgent':n.pr===1?'follow-up':'info',type:n.type,student:s.name||'',group:gname(s.gid),why:n.type==='note'?'ملاحظة تحتاج متابعة':n.why}});
- return{app:'apex',kind:'summary',version:1,generated:new Date().toISOString(),date:today(),counts:{students:sts().length,groups:gl.length,open_cases:cs.length,urgent:cs.filter(c=>c.priority==='urgent').length},groups:gl,cases:cs,note:'No phone numbers, no notes text, no grades detail.'}}
+ return{app:'apex',kind:'summary',version:1,generated:new Date().toISOString(),date:today(),counts:{students:sts().length,groups:gl.length,open_cases:cs.length,urgent:cs.filter(c=>c.priority==='urgent').length},groups:gl,cases:cs}}
 function nsSummaryText(){const o=nsSummaryObj(),L=['📋 ملخص Ms.Samar — '+o.date,'طلاب: '+o.counts.students+' | حالات مفتوحة: '+o.counts.open_cases+' | عاجل: '+o.counts.urgent,''];
  o.cases.slice(0,40).forEach(c=>L.push((c.priority==='urgent'?'🔴 ':'🟠 ')+c.student+' ('+c.group+'): '+c.why));return L.join('\n')}
 window.nsSumDl=function(){const s=JSON.stringify(nsSummaryObj(),null,1),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download='apex-summary-'+today()+'.json';a.click();toast('✓ تم تصدير الملخص (من غير أرقام تليفونات)')};
@@ -5584,10 +5614,10 @@ document.head.appendChild(st19);
 
 const SNZ=n=>{const e=(db.nf||{})[n.key];return !!(e&&e.snz&&e.snz>Date.now())};
 const W19={abs2:40,abs:28,absn:8,hw:10,late:12,note:18,norec:3};
-const IC19={abs2:'🚨',abs:'❌',absn:'❌',hw:'📚',late:'⏰',note:'🗒️',norec:'⚪'};
+const IC19={abs2:'🚨',abs:'❌',absn:'❌',hw:'📚'};
 const lastC19=sid=>{let t=0;(db.fu||[]).forEach(x=>{if(x.sid===sid&&x.ts>t)t=x.ts});return t};
 const dAgo19=ts=>Math.floor((Date.now()-ts)/864e5);
-const SUG19={abs2:'كلّم ولي الأمر النهارده واعرف سبب الغياب',abs:'كلّم ولي الأمر النهارده واعرف سبب الغياب',absn:'ابعت لولي الأمر رسالة عن الغياب',hw:'ابعت لولي الأمر تذكير بالواجب',late:'نبّه الطالب على ميعاد الحصة',note:'نفّذ الملاحظة اللي سجلتها عنه',norec:'سجّل حضوره في الحصة اللي فاتت'};
+const SUG19={abs2:'كلّم ولي الأمر النهارده واعرف سبب الغياب',abs:'كلّم ولي الأمر النهارده واعرف سبب الغياب',absn:'ابعت لولي الأمر رسالة عن الغياب',hw:'ابعت لولي الأمر تذكير بالواجب'};
 window.pend=function(){return nots().filter(n=>!n.done&&n.pr<2&&!SNZ(n))};
 nsUrgent=function(){return nots().filter(n=>!n.done&&n.pr===0&&!SNZ(n))};
 const _bu19=window.bellUpd;
@@ -5967,7 +5997,7 @@ function aiPage(){
  const chips=AI_Q.map(q=>`<button type=button class=g onclick="aiAsk(this.textContent)">${esc(q)}</button>`).join('');
  const opts=st.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar')).map(s=>`<option value="${s.id}">${esc(s.name)} — ${esc(gname(s.gid))}</option>`).join('');
  const risk=aiRisk();
- const kinds=[['sum','📄 تقرير شامل'],['abs','❌ غياب'],['late','⏰ تأخر'],['grade','📝 درجات'],['praise','🏅 شكر وتقدير']].map(([k,l])=>`<button type=button class=g onclick="aiDraft('${k}')">${l}</button>`).join('');
+ const kinds=[['sum','📄 تقرير شامل'],['abs','❌ غياب'],['grade','📝 درجات'],['praise','🏅 شكر وتقدير']].map(([k,l])=>`<button type=button class=g onclick="aiDraft('${k}')">${l}</button>`).join('');
  return `<div class=card>
   <h3 class=hd>🤖 اسألني عن بياناتك</h3>
   <p class=mut style="margin:0 0 8px">اسأل بأي صيغة، والمساعد يحسب الإجابة من بياناتك جوّه الجهاز. مفيش أي بيانات بتطلع من التطبيق.</p>
@@ -6240,12 +6270,10 @@ function insight(s){
   var tr=ps.length>=2?ps[ps.length-1]-ps[ps.length-2]:null;
   var hw=hwOf(s);
   var notes=(s.nlog||[]).filter(function(n){return n.fl});
-  if(streak>=2)return {pr:0,t:w+' '+(f?'غابت':'غاب')+' '+streak+' حصص ورا بعض',facts:['آخر غياب '+fds2(ab[ab.length-1].d),'إجمالي '+ab.length+' غياب من '+rs.length+' حصة'],act:'abs'};
+  if(streak>=2)return {pr:0,t:(streak===2?(f?'غابت حصتين ورا بعض':'غاب حصتين ورا بعض'):w+' '+(f?'غابت':'غاب')+' '+ARD(streak)+' حصص ورا بعض'),facts:['آخر غياب '+fds2(ab[ab.length-1].d),'إجمالي '+ARD(ab.length)+' غياب من '+ARD(rs.length)+' حصة'],act:'abs'};
   if(ab.length>=3)return {pr:0,t:w+' '+(f?'عندها':'عنده')+' '+(ab.length)+' غياب من '+rs.length+' حصة',facts:['نسبة الحضور '+Math.round((rs.length-ab.length)/rs.length*100)+'%','آخر غياب '+fds2(ab[ab.length-1].d)],act:'abs'};
-  if(tr!=null&&tr<=-8)return {pr:1,t:'مستوى '+w+' نزل '+Math.abs(tr)+' نقطة في آخر امتحان',facts:[g[g.length-1].t+': '+pct(g[g.length-1].sc,g[g.length-1].max)+'%',g[g.length-2].t+': '+ps[ps.length-2]+'%'],act:'grade'};
   if(hw.miss>=2)return {pr:1,t:w+' '+(f?'ماسلّمتش':'ماسلّمش')+' '+hw.miss+' واجبات من '+hw.seen,facts:['آخر واجب ناقص '+fds2(hw.last)],act:'hw'};
-  if(late>=3)return {pr:1,t:w+' '+(f?'بتتأخر':'بيتأخر')+' كتير — '+late+' مرات في آخر '+last6.length+' حصص',facts:['متوسط التأخير مشكلة مستمرة'],act:'late'};
-  if(notes.length)return {pr:1,t:'ملاحظة تحتاج متابعة: '+(notes[0].t.length>60?notes[0].t.slice(0,60)+'…':notes[0].t),facts:['مسجّلة '+fdt(notes[0].ts)],act:'note'};
+
   if(ps.length&&ps[ps.length-1]>=85)return {pr:2,t:w+' من المتفوقين — آخر درجة '+ps[ps.length-1]+'%',facts:[],act:'good'};
   return null;
 }
@@ -6433,7 +6461,7 @@ function timetable(){
   WK.forEach(function(d,i){
     var dt=new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+i,12),ds=fsD(dt),isT=ds===today();
     var gl=G.filter(function(g){return gDays(g).indexOf(d)>=0}).sort(function(a,b){return (gStart(a)==null?99999:gStart(a))-(gStart(b)==null?99999:gStart(b))});
-    rows+='<div class="tt-day'+(isT?' today':'')+'"><div class=tt-dn><b>'+DN[d]+'</b><small>'+dt.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'})+'</small>'+(isT?'<span class=tt-now>النهارده</span>':'')+'</div><div class=tt-s>'+
+    rows+='<div class="tt-day'+(isT?' today':'')+'"><div class=tt-dn><b>'+DN[d]+'</b><small>'+dt.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short',year:'numeric'})+'</small>'+(isT?'<span class=tt-now>النهارده</span>':'')+'</div><div class=tt-s>'+
       (gl.length?gl.map(function(g){
         var k=g.id+'|'+ds,done=!!(db.att[k]),past=ds<today();
         var c=done?'done':(isT?'go':(past?'miss':'fut')),tx=done?'تمت':(isT?'النهارده':(past?'فاتت':'قادمة'));
@@ -7991,7 +8019,7 @@ W.groups=function(){
   return '<div class="card"><details'+(G.length?'':' open')+'>'
     +'<summary style="cursor:pointer;font-weight:700;display:flex;align-items:center;gap:7px">'+ic('plus')+'إضافة مجموعة جديدة</summary>'
     +'<div class="fg" style="margin-top:10px"><div class="w"><label>اسم المجموعة</label><input id="gn" placeholder="مثال: الصف الثالث الثانوي"></div>'
-    +'<div><label>الموعد (وصف)</label><input id="gt" placeholder="السبت ٥ م"></div>'
+    +'<div><label>الموعد (وصف)</label><input id="gt" placeholder="السبت 5 م"></div>'
     +'<div><label>ساعة البدء</label><input id="gt24" type="time"></div>'
     +'<div><label>ساعة النهاية</label><input id="ge24" type="time"></div></div>'
     +'<button class="s" style="width:100%;margin-top:4px" onclick="addG()">'+ic('plus')+'إضافة المجموعة</button>'
@@ -8401,7 +8429,7 @@ W.log=function(){
 };
 
 /* --------------------------------------------------------- reports */
-var ICONS={student:'user',group:'users',att:'checkc',late:'clock',exam:'chart',prog:'chart',hw:'book',need:'target',month:'cal',term:'cal'};
+var ICONS={student:'user',group:'users',att:'checkc',exam:'chart',prog:'chart',hw:'book',need:'target',month:'cal',term:'cal'};
 W.rep=function(){
   var st=rp.g?sts().filter(function(s){return s.gid===rp.g}):sts(),t=rp.t;
   var tiles=RT.map(function(x){
@@ -8583,152 +8611,12 @@ function logIt(rec,act,by,note){
 var ST_LABEL={new:'جديد',read:'تمت قراءته',prog:'قيد المتابعة',contacted:'تم التواصل',done:'تم الحل',snoozed:'مؤجل',archived:'مؤرشف'};
 var LVL=[{n:'عاجل',k:'urgent'},{n:'متوسط',k:'mid'},{n:'معلوماتي',k:'info'}];
 
-/* ---------------- attendance rules (the part he cares about most) ---------- */
-function attendanceAlerts(keys,out){
-  var att=ATT(),S=ST();
-  S.forEach(function(s){
-    var recs=recsOf(s.id,keys);
-    var allAbs=recs.filter(function(x){return x.c==='a'});
-    var abs=allAbs.filter(function(x){return inWindow(x.d)});
-    if(!abs.length){ if(allAbs.length) OUTW[s.id+'|abs']=1; return }
-    var streak=0;
-    for(var i=recs.length-1;i>=0&&recs[i].c==='a';i--) streak++;
-    var win=abs.filter(function(x){return daysAgo(x.d)<=14}).length;
-    var last=abs[abs.length-1];
-    var urgent=(streak>=2||win>=3);
-    var why=streak>=2
-      ? SX(s).w+' '+(s.sex==='f'?'غابت':'غاب')+' '+streak+' حصص ورا بعض'
-      : (win>=3 ? SX(s).w+' '+(s.sex==='f'?'غابت':'غاب')+' '+win+' حصص في آخر أسبوعين' : SX(s).w+' '+(s.sex==='f'?'غابت':'غاب')+' عن الحصة');
-    out.push({
-      key:s.id+'|abs', type:'abs', lvl:urgent?0:1, sid:s.id, gid:s.gid,
-      title: urgent? 'غياب متكرر' : 'غياب عن حصة',
-      why: why, d:last.d, k:last.k,
-      facts:['غياب '+abs.length+' من '+recs.length+' '+(recs.length===2?'حصتين':recs.length>2&&recs.length<11?'حصص':'حصة'), 'آخر غياب '+FD(last.d), streak>=2?('ورا بعض: '+streak+' حصص'):'مش ورا بعض'],
-      act:'اتصل بولي الأمر أو ابعت رسالة متابعة، وسجّل النتيجة',
-      action:'contact'
-    });
-  });
-  return out;
-}
 
-/* ---------------- build the full list ---------------- */
-/* ---------------- homework + evaluations (types 4,5,6) --------------- */
-function hwAlerts(keys,out){
-  var att=ATT(),S=ST();
-  S.forEach(function(s){
-    var missBook=0,missEval=0,both=0,lastB='',lastE='';
-    keys.forEach(function(k){
-      var r=att[k]||{},rec=(r.rec||{})[s.id];
-      if(rec==='a') return;                       /* absent students are not "did not submit" */
-      var hw=(r.hwi||{})[s.id], bk=(r.hws||{})[s.id];
-      var noBook=(hw&&typeof hw==='object')?(hw.book===0):(bk==='no');
-      var noEval=(hw&&typeof hw==='object')?(hw.eval===0):false;
-      if(!inWindow(r.d)){                         /* outside the window: kept in the record only */
-        if(noBook&&noEval) oldBoth++; else if(noBook) oldB++; else if(noEval) oldE++;
-        return;
-      }
-      if(noBook&&noEval){both++;lastB=r.d||'';lastE=r.d||''}
-      else if(noBook){missBook++;lastB=r.d||''}
-      else if(noEval){missEval++;lastE=r.d||''}
-    });
-    if(!both&&!missBook&&!missEval){
-      if(oldBoth) OUTW[s.id+'|hwx']=1;
-      if(oldB) OUTW[s.id+'|hwb']=1;
-      if(oldE) OUTW[s.id+'|hwe']=1;
-      return;
-    }
-    if(both){
-      out.push({key:s.id+'|hwx',type:'hwx',lvl:both>=2?0:1,sid:s.id,gid:s.gid,
-        title:'تقصير كامل في الواجب',
-        why:SX(s).w+' '+(s.sex==='f'?'ماسلّمتش':'ماسلّمش')+' واجب الكتاب والتقييمات'+(both>1?' في '+both+' حصص':''),
-        d:lastB,k:'',facts:['حصص ناقصة: '+both,'آخر حصة '+FD(lastB)],
-        act:'كلّم ولي الأمر واتفق على خطة تسليم، وسجّل النتيجة',action:'contact'});
-      return;
-    }
-    if(missBook){
-      out.push({key:s.id+'|hwb',type:'hwb',lvl:missBook>=2?0:1,sid:s.id,gid:s.gid,
-        title:'واجب الكتاب مش مسلّم',
-        why:SX(s).w+' '+(s.sex==='f'?'ماسلّمتش':'ماسلّمش')+' واجب الكتاب'+(missBook>1?' في '+missBook+' حصص':''),
-        d:lastB,k:'',facts:['مرات عدم التسليم: '+missBook,'آخر حصة '+FD(lastB)],
-        act:'نبّه الطالب وولي الأمر، وسجّل التسليم بعد كده',action:'contact'});
-    }
-    if(missEval){
-      out.push({key:s.id+'|hwe',type:'hwe',lvl:missEval>=2?0:1,sid:s.id,gid:s.gid,
-        title:'التقييمات مش مسلّمة',
-        why:SX(s).w+' '+(s.sex==='f'?'ماسلّمتش':'ماسلّمش')+' التقييمات'+(missEval>1?' في '+missEval+' حصص':''),
-        d:lastE,k:'',facts:['مرات عدم التسليم: '+missEval,'آخر حصة '+FD(lastE)],
-        act:'اتابع التقييم الناقص مع الطالب قبل الحصة القادمة',action:'contact'});
-    }
-  });
-}
 
-/* ---------------- parent follow-up needed (type 10) -------------------- */
-/* an urgent case that has sat untouched (not contacted / not in progress)
-   for PFU_DAYS or more becomes its own "talk to the parent" alert. */
-var PFU_DAYS=3;
-function pfuAlerts(keys,out,list,store){
-  var bySid={};
-  list.forEach(function(a){
-    if(a.lvl!==0||!a.sid||a.type==='pfu') return;
-    var r=store[a.key]||{};
-    if(!/^(new|read)$/.test(r.st||'new')) return;
-    var age=(Date.now()-(+r.first||Date.now()))/864e5;
-    if(age<PFU_DAYS) return;
-    var cur=bySid[a.sid];
-    if(!cur||age>cur.age) bySid[a.sid]={age:age,a:a};
-  });
-  Object.keys(bySid).forEach(function(sid){
-    var x=bySid[sid],a=x.a,s=ST().filter(function(z){return z.id===sid})[0]||{};
-    out.push({key:sid+'|pfu',type:'pfu',lvl:1,sid:sid,gid:a.gid,
-      title:'محتاج متابعة ولي الأمر',
-      why:'حالة عاجلة ('+a.title+') مفتوحة من '+Math.floor(x.age)+' يوم من غير تواصل مع ولي الأمر',
-      d:a.d,k:a.k,facts:['الحالة الأصلية: '+a.title,'من '+Math.floor(x.age)+' يوم'],
-      act:'اتصل بولي الأمر، وسجّل نتيجة التواصل على الحالة الأصلية',action:'contact'});
-  });
-}
-
-/* ---------------- session-level data problems (types 9,11) ------------ */
-function sessionAlerts(keys,out){
-  var att=ATT(),S=ST();
-  keys.forEach(function(k){
-    var r=att[k]||{},gid=String(k).split('|')[0];
-    if(!inWindow(r.d)){ OUTW['inc|'+k]=1; OUTW['exg|'+k]=1; return }
-    var mem=S.filter(function(s){return s.gid===gid});
-    if(!mem.length) return;
-    var rec=r.rec||{};
-    var marked=mem.filter(function(s){return rec[s.id]}).length;
-    if(marked===0){
-      out.push({key:'inc|'+k,type:'inc',lvl:2,sid:'',gid:gid,
-        title:'بيانات ناقصة في سجل الحصة',
-        why:'الحصة محفوظة من غير تسجيل حضور لأي طالب',
-        d:r.d||'',k:k,facts:['المجموعة: '+(GNAME(gid)||'—'),'عدد الطلاب: '+mem.length],
-        act:'افتح الحصة وسجّل الحضور، عشان المتابعة تبقى صح',action:'open'});
-    }
-    var ex=r.ex||{},mx=+(ex.max||0);
-    if(ex.t&&mx>0){
-      var graded=mem.filter(function(s){var v=(r.sc||{})[s.id];return v!==''&&v!=null&&!isNaN(+v)}).length;
-      if(!graded){
-        out.push({key:'exg|'+k,type:'exg',lvl:2,sid:'',gid:gid,
-          title:'درجات امتحان مش مسجّلة',
-          why:'الحصة فيها امتحان «'+ex.t+'» من '+mx+' درجة، ومن غير أي درجة مسجّلة',
-          d:r.d||'',k:k,facts:['المجموعة: '+(GNAME(gid)||'—'),'الامتحان: '+ex.t+' / '+mx],
-          act:'افتح الحصة وسجّل درجات الامتحان',action:'open'});
-      }
-    }
-  });
-}
-  /* future types (homework, exams, missing data) plug in here */
-
-/* v101: المصدر الواحد للحالات هو نفس المصدر اللي بيغذّي الجرس وملف الطالب
-   (nots) — عشان الرقم في الجرس والمركز والرأس يبقى واحد. */
-var TITLES={abs:['غياب متكرر','غياب عن حصة'],late:['تأخير متكرر','تأخير'],
-  hw:['واجب مش مسلّم','واجب مش مسلّم'],note:['ملاحظة تحتاج متابعة','ملاحظة تحتاج متابعة'],
-  norec:['حضور مش مسجّل','حضور مش مسجّل']};
-var ACTS={abs:'اتصل بولي الأمر أو ابعت رسالة متابعة، وسجّل النتيجة',
-  late:'نبّه الطالب على ميعاد الحصة وسجّل النتيجة',
-  hw:'ابعت لولي الأمر تذكير بالواجب وسجّل النتيجة',
-  note:'نفّذ الملاحظة اللي سجلتها وسجّل النتيجة',
-  norec:'سجّل حضوره في الحصة اللي فاتت'};
+var TITLES={abs:['غياب متكرر','غياب عن حصة'],
+  hw:['واجب مش مسلّم','واجب مش مسلّم']};
+var ACTS={abs:'اتصل بولي الأمر واعرف السبب، وسجّل النتيجة',
+  hw:'كلّم ولي الأمر واتفق على خطة تسليم، وسجّل النتيجة'};
 function compute(){
   OUTW={};
   var out=[], L=[];
@@ -8749,8 +8637,8 @@ function compute(){
     if(!d&&t==='late') d=recDate(n.sid,'l');
     var tt=TITLES[t]||['حالة تحتاج متابعة','حالة تحتاج متابعة'];
     out.push({key:n.key,type:t,lvl:pr,sid:n.sid,gid:s.gid,nfDone:!!n.done,
-      title:(pr===0?tt[0]:tt[1])||tt[0], why:n.why||'', d:d, k:k, facts:[],
-      act:ACTS[t]||'راجع الطالب وسجّل النتيجة'});
+      title:n.title||((pr===0?tt[0]:tt[1])||tt[0]), why:n.why||'', d:d, k:k, facts:[],
+      act:n.act||ACTS[t]||'راجع الطالب وسجّل النتيجة'});
   });
   out.sort(function(a,b){return a.lvl-b.lvl||String(b.d).localeCompare(String(a.d))});
   return out;
@@ -8867,8 +8755,8 @@ var fLvl='',fState='',fQ='',fG='',fType='',fDays='';
 var LV=[{n:'عاجل',c:'var(--rl-bad)',bg:'rgba(196,92,98,.10)'},{n:'متوسط',c:'var(--rl-warn)',bg:'rgba(210,154,67,.12)'},{n:'معلوماتي',c:'var(--rl-slate)',bg:'rgba(100,116,139,.10)'}];
 var STCOL={'new':'var(--rl-gold)','read':'var(--rl-slate)','prog':'var(--rl-warn)','contacted':'#2F6FB0','done':'var(--rl-ok)','snoozed':'var(--rl-slate)','archived':'var(--rl-slate)'};
 
-var TYPES=[['','كل الأنواع'],['abs','غياب'],['late','تأخير'],['hw','واجب'],['note','ملاحظات'],['norec','حضور غير مسجّل']];
-var TIC={abs:'cal',late:'clock',hw:'book',note:'edit',norec:'alert'};
+var TYPES=[['','كل الأنواع'],['abs','غياب'],['hw','واجب']];
+var TIC={abs:'cal',hw:'book'};
 function all(){try{return W.SmartAlerts.list()}catch(e){return []}}
 function match(a){
   if(fLvl!==''&&+a.lvl!==+fLvl) return false;
@@ -9156,22 +9044,13 @@ PX.cases=function(){var out=[];
   var rs=[];PX.attKeys().forEach(function(k){var r=db.att[k]||{};if(r.rec&&r.rec[s.id])rs.push({d:PX.dateOf(k),c:r.rec[s.id]})});
   var abs=rs.filter(function(x){return x.c==='a'}),late=rs.slice(-5).filter(function(x){return x.c==='l'});
   var streak=0;for(var i=rs.length-1;i>=0&&rs[i].c==='a';i--)streak++;
-  if(streak>=2||abs.length>=4)out.push({key:s.id+'|abs|'+Math.max(streak,abs.length),sid:s.id,type:'غياب متكرر',pr:streak>=3?0:1,
-   why:(streak>=2?streak+' غياب ورا بعض':abs.length+' غياب إجمالًا')+(abs.length?' — آخر غياب '+abs[abs.length-1].d:'')});
-  if(late.length>=3)out.push({key:s.id+'|late|'+late.length,sid:s.id,type:'تأخير متكرر',pr:1,why:late.length+' تأخير في آخر '+Math.min(5,rs.length)+' حصص'});
-  var tr=PX.trend(s);
-  if(tr.n>=3&&(tr.diff<=-10||tr.declineRun>=2))out.push({key:s.id+'|grade|'+tr.last+'|'+tr.declineRun,sid:s.id,type:'انخفاض درجات',pr:tr.diff<=-20?0:1,
-   why:'آخر درجة '+tr.last+'% · الاتجاه '+(tr.diff>0?'+':'')+tr.diff+'%'+(tr.declineRun>=2?' · نزول '+tr.declineRun+' مرات ورا بعض':'')});
+  if(streak>=2)out.push({key:s.id+'|abs|'+Math.max(streak,abs.length),sid:s.id,type:'غياب متكرر',pr:streak>=3?0:1,
+   why:(streak===2?'غاب حصتين ورا بعض':ARD(streak)+' حصص ورا بعض')});
+  
   var hw=PX.hwStats(s.id);
   if(hw.tot>=3&&hw.rate<60)out.push({key:s.id+'|hw|'+Math.floor(hw.rate/10),sid:s.id,type:'عدم التزام بالواجبات',pr:hw.rate<40?0:1,
    why:'نسبة التزام الواجب '+hw.rate+'% (كتاب '+hw.bookRate+'% · تقييمات '+hw.evalRate+'%)'});
  });
- /* حضور غير مسجّل: حصص مجموعة الطالب في آخر 14 يوم من غير تسجيل له */
- var from=PX.iso(new Date(Date.now()-14*864e5));
- sts().forEach(function(s){var miss=[];
-  PX.attKeys().forEach(function(k){if(k.split('|')[0]!==s.gid)return;var d=PX.dateOf(k);if(d<from)return;var r=db.att[k]||{};
-   if(r.rec&&Object.keys(r.rec).length&&!r.rec[s.id])miss.push(d)});
-  if(miss.length>=2)out.push({key:s.id+'|norec|'+miss.length,sid:s.id,type:'حضور غير مسجّل',pr:2,why:'مش مسجّل في '+miss.length+' حصص — آخرها '+miss[miss.length-1]})});
  var store=PX.fuStore();
  out.forEach(function(c){var e=store[c.key]||{};c.closed=!!e.closed;c.actions=e.actions||[]});
  return out.sort(function(a,b){return (a.closed-b.closed)||a.pr-b.pr})};
@@ -9221,10 +9100,10 @@ PX.student360=function(sid){var s=S(sid);if(!s)return '';var tr=PX.trend(s),hw=P
  var tot=att.p+att.l+att.a;
  return '<div class=ps data-px-360><h4>🧭 ملف 360 — نظرة شاملة</h4>'
  +'<div class=s4><div><b>'+(tot?Math.round((att.p+att.l)/tot*100)+'%':'—')+'</b>الحضور</div><div><b>'+(tr.avg==null?'—':tr.avg+'%')+'</b>متوسط الدرجات</div><div><b>'+(hw.rate==null?'—':hw.rate+'%')+'</b>التزام الواجب</div><div><b>'+esc(tr.dir)+'</b>اتجاه المستوى</div></div>'
- +'<p class=mut style="margin:6px 0">ولي الأمر: '+esc(s.gphone||'—')+(ga!=null?' · متوسط مجموعته '+ga+'%':'')+(tr.last!=null?' · آخر درجة '+tr.last+'%':'')+'</p>'
- +'<h4 style="margin:10px 0 4px">🕘 الخط الزمني الموحد</h4><div class=tlw>'
- +PX.timeline(sid).slice(0,40).map(function(e){return '<div class=tle><b>'+e.ic+' '+esc(e.t)+'</b> <span class=mut style="font-size:12px">· '+esc(e.d)+'</span></div>'}).join('')
- +'</div></div>'};
+ +'<p class=mut style="margin:6px 0">ولي الأمر: '+esc(s.gphone||'—')+(ga!=null?' · متوسط مجموعته <span dir=ltr style="unicode-bidi:isolate">'+ga+'%</span>':'')+(tr.last!=null?' · آخر درجة <span dir=ltr style="unicode-bidi:isolate">'+tr.last+'%</span>':'')+'</p>'
+ +'<h4 style="margin:10px 0 6px">الخط الزمني الموحد</h4>'
+ +AXTL(sid)
+ '</div></div>'};
 var _prof94=window.prof;
 if(typeof _prof94==='function'){window.prof=function(id){var r=_prof94.apply(this,arguments);
  try{var mc=document.getElementById('mc');if(mc&&!mc.querySelector('[data-px-360]')){var d=document.createElement('div');d.innerHTML=PX.student360(id);mc.appendChild(d)}}catch(e){}
@@ -9351,6 +9230,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
 })();
 
 </script>
+
 
 
 
@@ -9642,7 +9522,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
   ];
   var STCOL = { 'new': 'var(--rl-gold)', read: 'var(--rl-slate)', prog: 'var(--rl-warn)',
     contacted: '#2F6FB0', done: 'var(--rl-ok)', snoozed: 'var(--rl-slate)', archived: 'var(--rl-slate)' };
-  var TYPES = [['abs', 'غياب'], ['late', 'تأخير'], ['hw', 'واجب'], ['note', 'ملاحظات'], ['norec', 'حضور غير مسجّل']];
+  var TYPES = [['abs', 'غياب'], ['hw', 'واجب']];
 
   /* ---- the one definition of "needs action", used by the badge, the bell
          drawer and the centre headline, so the three can never disagree ---- */
@@ -9684,7 +9564,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
     if (!best) return '';
     var lab = String(best.act || '');
     if (/^state:/.test(lab)) lab = (SA().ST_LABEL || {})[lab.split(':')[1]] || '';
-    return 'آخر إجراء: ' + (lab || 'تم') + (best.ts ? ' · ' + shortDate(best.ts) : '');
+    return 'آخر إجراء: ' + (lab || 'تم') + (best.ts ? ' · ' + ARD(shortDate(best.ts)) : '');
   }
 
   function match(a) {
@@ -9712,7 +9592,13 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
     var did = lastAction(a);
     var meta = [];
     var g = gnameOf(a.gid); if (g) meta.push(E(g));
-    var ag = ago(a.d); if (ag) meta.push(E(ARD(ag)));
+    var opened = '';
+    try {
+      var L0 = a.log || [];
+      if (L0.length && L0[0].ts) opened = ago(new Date(+L0[0].ts).toISOString().slice(0, 10));
+    } catch (e) {}
+    if (!opened) opened = ago(a.d);
+    if (opened) meta.push(/^(النهاردة|امبارح)/.test(opened) ? ('مفتوحة من ' + E(ARD(opened))) : ('مفتوحة ' + E(ARD(opened))));
     return '<div class="fu-card lv' + a.lvl + '" onclick="saOpen(\'' + a.key + '\')">'
       + '<div class="fu-c1"><span class="fu-nm">' + E(a.sid ? sname(a.sid) : 'حالة على المجموعة') + '</span>'
       + '<span class="fu-pill" style="color:' + lv.c + ';background:' + lv.bg + '">' + lv.n + '</span></div>'
@@ -9721,7 +9607,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       + (meta.length ? '<div class="fu-meta">' + meta.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' : '')
       + '<div class="fu-ft"><span class="fu-st" style="color:' + (STCOL[a.state] || 'var(--rl-slate)') + '">' + E(st) + '</span>'
       + '<span class="fu-did">' + (did ? E(did) : 'لسه مفيش إجراء مسجّل') + '</span>'
-      + '<span class="fu-go">‹</span></div>'
+      + '<button class="fu-act" style="background:#fff;border:1px solid #e3e5ea;color:#1c2530;border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:800;font-family:inherit" onclick="event.stopPropagation();saOpen(\'' + a.key + '\')">تسجيل متابعة</button></div>'
       + '</div>';
   }
 
@@ -9813,13 +9699,13 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
   function sec(title, list, tone) {
     if (!list.length) return '';
     return '<div class="fu-sec"' + (tone ? ' style="color:' + tone + '"' : '') + '>' + title
-      + '<span class="ln"></span><span class="c">' + list.length + '</span></div>'
+      + '<span class="ln"></span><span class="c">' + ARD(list.length) + '</span></div>'
       + '<div class="fu-list">' + list.map(card).join('') + '</div>';
   }
   function fold(title, list, openIt) {
     if (!list.length) return '';
     return '<details class="fu-fold"' + (openIt ? ' open' : '') + '><summary>' + title
-      + '<span class="c">' + list.length + '</span></summary>'
+      + '<span class="c">' + ARD(list.length) + '</span></summary>'
       + '<div class="in">' + list.map(card).join('') + '</div></details>';
   }
 
@@ -9848,7 +9734,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
         + '<button class="fu-clear" style="margin-top:12px" onclick="saClearFilters()">مسح كل التصفية</button></div>';
     } else {
       if (filtered) {
-        html += '<div class="fu-sec">نتائج التصفية<span class="ln"></span><span class="c">' + shown.length + '</span></div>';
+        html += '<div class="fu-sec">نتائج التصفية<span class="ln"></span><span class="c">' + ARD(shown.length) + '</span></div>';
       }
       html += sec('عاجل — محتاج تصرف النهاردة', urgent, 'var(--rl-bad)');
       html += sec('متابعة', mid, 'var(--rl-warn)');
@@ -10040,6 +9926,196 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       return L.filter(function (n) { return keys[n.key]; });
     };
   }
+})();
+
+/* ============================================================================
+   Absence cases: one ordered reading of the group's sessions, used by the
+   auto-close rule (built, switched off until the teacher confirms it).
+   ============================================================================ */
+(function () {
+  'use strict';
+  var AUTOCLOSE = true;       /* confirmed by the teacher on Dec 20 */
+
+  function sessions() {
+    var out = [];
+    try {
+      for (var k in db.att) {
+        var r = db.att[k];
+        if (!r || !r.rec) continue;
+        var p = String(k).split('|');
+        out.push({ k: k, gid: p[0], slot: +p[1] || 0, d: r.d || '', rec: r.rec });
+      }
+    } catch (e) { return [] }
+    out.sort(function (a, b) { if (a.d !== b.d) return a.d < b.d ? -1 : 1; return a.slot - b.slot });
+    return out;
+  }
+
+  window.AXStats = function (sid) {
+    var rows = [], all = sessions();
+    for (var i = 0; i < all.length; i++) {
+      var c = all[i].rec[sid];
+      if (c) rows.push({ k: all[i].k, d: all[i].d, c: c });
+    }
+    var abs = 0, streak = 0, att = 0;
+    for (var j = 0; j < rows.length; j++) if (rows[j].c === 'a') abs++;
+    for (var a = rows.length - 1; a >= 0 && rows[a].c === 'a'; a--) streak++;
+    for (var b = rows.length - 1; b >= 0 && (rows[b].c === 'p' || rows[b].c === 'l'); b--) att++;
+    return { rows: rows, abs: abs, streak: streak, attStreak: att, total: rows.length };
+  };
+
+  /* a case that was followed up closes itself once the student attends two
+     sessions in a row; a later absence opens a fresh case on its own key */
+  window.AXAbsReset = function (sid, d) {
+    try {
+      if (!sid || !d) return;
+      db.axAbsReset = db.axAbsReset || {};
+      var cur = db.axAbsReset[sid] || '';
+      if (String(d) > cur) { db.axAbsReset[sid] = String(d); try { save() } catch (e) {} }
+    } catch (e) {}
+  };
+
+  window.AXAutoClose = function () {
+    try {
+      if (!AUTOCLOSE) return 0;
+      if (typeof db === 'undefined' || !db || !db.al) return 0;
+      var n = 0, ts = Date.now();
+      Object.keys(db.al).forEach(function (k) {
+        var r = db.al[k];
+        if (!r || !r.snap || r.snap.type !== 'abs') return;
+        if (!/^(contacted|prog)$/.test(String(r.st || ''))) return;
+        var st = window.AXStats(r.snap.sid);
+        if (!st) return;
+        var fu = 0;
+        (r.log || []).forEach(function (e) { if (e && /^(state:contacted|state:prog)$/.test(String(e.act || ''))) fu = Math.max(fu, +e.ts || 0) });
+        if (!fu) return;
+        var fuD = new Date(fu).toISOString().slice(0, 10);
+        var after = null;
+        for (var i = 0; i < st.rows.length; i++) {
+          var x = st.rows[i];
+          if ((x.c === 'p' || x.c === 'l') && x.d > fuD) { after = x; break; }
+        }
+        if (!after) return;
+        r.st = 'done'; r.last = ts;
+        window.AXAbsReset(r.snap.sid, fuD);
+        r.log = r.log || [];
+        r.log.push({ ts: ts, act: 'auto_resolved', by: 'system',
+          note: 'اتقفلت تلقائيًا: الطالب حضر بعد متابعة ولي الأمر اللي اتسجلت في ' +
+                new Date(fu).toLocaleDateString('ar-EG') + ' — أول حضور ' +
+                (function () { try { return (window.ARD ? ARD(fd(after.d)) : fd(after.d)) || after.d } catch (e) { return after.d } })() });
+        n++;
+      });
+      if (n) { try { save() } catch (e) {} }
+      return n;
+    } catch (e) { return 0 }
+  };
+
+  var SA = window.SmartAlerts;
+  if (SA && typeof SA.setState === 'function') {
+    var _setState = SA.setState;
+    SA.setState = function (key, st) {
+      var out = _setState.apply(this, arguments);
+      try {
+        if (String(st) === 'done' && /\|abs\|/.test(String(key))) {
+          var rec = db.al && db.al[key];
+          var sid = rec && rec.snap && rec.snap.sid;
+          var d = new Date().toISOString().slice(0, 10);
+          if (sid) window.AXAbsReset(sid, d);
+        }
+      } catch (e) {}
+      return out;
+    };
+  }
+  if (SA && typeof SA.list === 'function') {
+    var _list = SA.list;
+    SA.list = function () {
+      var n = 0;
+      try { n = window.AXAutoClose() } catch (e) {}
+      var out = _list.apply(this, arguments);
+      if (n) { try { out = _list.apply(this, arguments) } catch (e) {} }
+      return out;
+    };
+  }
+})();
+
+/* ============================================================================
+   Student file: one entry per session in the unified timeline.
+   Date on the badge, what happened on the line, details underneath.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var MON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function ar(x) { try { return window.ARD ? ARD(x) : String(x) } catch (e) { return String(x) } }
+  function isoOf(ts) { try { return new Date(+ts).toISOString().slice(0, 10) } catch (e) { return '' } }
+  function sh(d) {
+    try {
+      var t = new Date(String(d) + 'T12:00');
+      if (isNaN(t.getTime())) return ar(d || '');
+      return ar(t.getDate()) + ' ' + MON[t.getMonth()] + ' ' + ar(t.getFullYear());
+    } catch (e) { return ar(d || '') }
+  }
+  function pct(sc, mx) { try { return ar(Math.round(+sc / +mx * 100)) + '%' } catch (e) { return '' } }
+
+  window.AXTL = function (sid) {
+    var s = null;
+    try { s = S(sid) } catch (e) {}
+    if (!s) return '';
+    var out = [], seenGrades = {}, shownExam = {};
+    var keys = [];
+    try { keys = (window.PX && PX.attKeys) ? PX.attKeys() : [] } catch (e) { keys = [] }
+    keys.sort(function (a, b) {
+      var da = String((window.PX && PX.dateOf) ? PX.dateOf(a) : ''), db2 = String((window.PX && PX.dateOf) ? PX.dateOf(b) : '');
+      return da < db2 ? -1 : (da > db2 ? 1 : 0);
+    });
+    keys.forEach(function (k) {
+      var r = (db.att || {})[k]; if (!r || !r.rec || !r.rec[sid]) return;
+      var c = r.rec[sid], d = (window.PX && PX.dateOf) ? PX.dateOf(k) : (r.d || '');
+      var g = '';
+      try { g = gname(String(k).split('|')[0]) } catch (e) {}
+      var subs = [];
+      var hw = null;
+      try { hw = (window.PX && PX.hwItem) ? PX.hwItem(r, sid) : null } catch (e) {}
+      if (hw && (c === 'p' || c === 'l')) {
+        var lab = (hw.b && hw.e) ? 'واجب كامل' : (!hw.b && !hw.e ? 'واجب مش مسلّم' : 'واجب جزئي');
+        subs.push(lab + ' · كتاب ' + (hw.b ? '✓' : '✗') + ' · تقييم ' + (hw.e ? '✓' : '✗'));
+      }
+      var sc = (r.sc || {})[sid], mx = +((r.ex || {}).max || 0);
+      if (sc !== '' && sc != null && !isNaN(+sc) && mx > 0) {
+        var _exT = String(((r.ex || {}).t) || '');
+        var _nm = /امتحان/.test(_exT) ? _exT : ('امتحان' + (_exT ? ' ' + _exT : ''));
+        shownExam[ar(sc) + '|' + ar(mx)] = _nm;
+        subs.push(_nm + ': ' + ar(sc) + ' من ' + ar(mx) + ' — ' + pct(sc, mx));
+        seenGrades[d] = 1;
+      }
+      out.push({ d: d, ic: c === 'a' ? '🔴' : (c === 'l' ? '🟠' : '🟢'),
+        title: (c === 'a' ? 'غياب' : (c === 'l' ? 'حضور متأخر' : 'حضور')) + (g ? ' — ' + g : ''), subs: subs });
+    });
+    (s.grades || []).forEach(function (x) {
+      if (x.d && seenGrades[x.d]) return;
+      if (shownExam[ar(x.sc) + '|' + ar(x.max)]) return;
+      var subs = [];
+      if (+x.max > 0) subs.push('الدرجة ' + ar(x.sc) + ' من ' + ar(x.max) + ' — ' + pct(x.sc, x.max));
+      var _tt = String(x.t || '');
+      out.push({ d: x.d || '', ic: '📝', title: /امتحان/.test(_tt) ? _tt : ('امتحان' + (_tt ? ' — ' + _tt : '')), subs: subs });
+    });
+    (s.nlog || []).forEach(function (x) {
+      out.push({ d: x.ts ? isoOf(x.ts) : (x.d || ''), ic: x.fl ? '🚩' : '🗒️', title: 'ملاحظة' + (x.fl ? ' (تحتاج متابعة)' : ''), subs: x.t ? [x.t] : [] });
+    });
+    try {
+      Object.keys(db.pxFu || {}).forEach(function (key) {
+        if (String(key).indexOf(sid + '|') !== 0) return;
+        ((db.pxFu[key] || {}).actions || []).forEach(function (a) {
+          out.push({ d: a.ts ? isoOf(a.ts) : '', ic: '🎯', title: 'متابعة ولي الأمر', subs: a.t ? [a.t] : [] });
+        });
+      });
+    } catch (e) {}
+    out.sort(function (a, b) { return String(b.d).localeCompare(String(a.d)) });
+    if (!out.length) return '<small class=mut>مفيش أحداث مسجّلة بعد</small>';
+    return '<div class=tlw>' + out.slice(0, 40).map(function (e) {
+      return '<div class=tle><b>' + sh(e.d) + '</b><span class=mut>' + e.ic + ' ' + esc(e.title) + '</span>'
+        + (e.subs && e.subs.length ? '<div class="tl-sub">' + e.subs.map(function (x) { return '<span>' + esc(x) + '</span>' }).join('') + '</div>' : '')
+        + '</div>';
+    }).join('') + '</div>';
+  };
 })();
 
 </script>

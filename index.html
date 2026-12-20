@@ -3186,7 +3186,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v90';
+ var BUILD='v91';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -8137,6 +8137,55 @@ document.addEventListener('keydown',function(e){
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button,a,[role="button"]');if(b)lastFocus=b},true);
 document.querySelectorAll('button:not([aria-label])').forEach(function(b){var t=(b.textContent||'').trim();if(t&&t.length<=2)b.setAttribute('aria-label',t)});
 })();
+</script>
+<script>
+/* ===== v91 Premium: Dashboard + تحليل أكاديمي (قراءة فقط، بدون تغيير تخزين) ===== */
+(function(){
+'use strict';
+var PX=window.PX=window.PX||{};
+PX.attKeys=function(){return Object.keys(db.att||{}).sort(function(a,b){return String((db.att[a]||{}).d||a.split('|')[1]).localeCompare(String((db.att[b]||{}).d||b.split('|')[1]))})};
+PX.dateOf=function(k){var r=db.att[k]||{};return r.d||k.split('|')[1]||''};
+PX.gradePcts=function(s){return (s.grades||[]).slice().sort(function(a,b){return String(a.d||'').localeCompare(String(b.d||''))}).map(function(x){return {d:x.d||'',t:x.t||'',p:(+x.max>0?Math.round((+x.sc||0)/+x.max*100):null)}}).filter(function(x){return x.p!=null})};
+PX.trend=function(s){var g=PX.gradePcts(s);if(g.length<2)return {dir:'—',diff:0,n:g.length,last:g.length?g[g.length-1].p:null,avg:g.length?Math.round(g.reduce(function(a,x){return a+x.p},0)/g.length):null,declineRun:0};
+ var last=g.slice(-3),prev=g.slice(-6,-3);var avg=function(a){return a.length?a.reduce(function(x,y){return x+y.p},0)/a.length:null};
+ var diff=prev.length?Math.round(avg(last)-avg(prev)):g[g.length-1].p-g[g.length-2].p;
+ var run=0;for(var i=g.length-1;i>0;i--){if(g[i].p<g[i-1].p)run++;else break}
+ return {dir:diff>=5?'تحسّن':diff<=-5?'تراجع':'استقرار',diff:diff,n:g.length,last:g[g.length-1].p,avg:Math.round(avg(g)),declineRun:run}};
+PX.groupAvg=function(gid){var pool=sts().filter(function(s){return s.gid===gid});var ps=[];pool.forEach(function(s){PX.gradePcts(s).forEach(function(x){ps.push(x.p)})});
+ return ps.length?Math.round(ps.reduce(function(a,b){return a+b},0)/ps.length):null};
+PX.attStats=function(from,to){var p=0,l=0,a=0;PX.attKeys().forEach(function(k){var d=PX.dateOf(k);if(from&&d<from)return;if(to&&d>to)return;var rec=(db.att[k]||{}).rec||{};Object.keys(rec).forEach(function(id){if(rec[id]==='p')p++;else if(rec[id]==='l')l++;else if(rec[id]==='a')a++})});
+ var t=p+l+a;return {p:p,l:l,a:a,t:t,rate:t?Math.round((p+l)/t*100):null}};
+PX.iso=function(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')};
+PX.weeks=function(n){var out=[],now=new Date();now.setHours(0,0,0,0);for(var i=n-1;i>=0;i--){var end=new Date(now.getTime()-i*7*864e5),start=new Date(end.getTime()-6*864e5);
+ out.push({label:PX.iso(start).slice(5),st:PX.attStats(PX.iso(start),PX.iso(end))})}return out};
+PX.months=function(n){var out=[],now=new Date();for(var i=n-1;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);var from=PX.iso(d);var to=PX.iso(new Date(d.getFullYear(),d.getMonth()+1,0));
+ out.push({label:from.slice(0,7),st:PX.attStats(from,to)})}return out};
+PX.bars=function(rows,color){var max=100;return '<div style="display:flex;align-items:flex-end;gap:6px;height:92px;padding-top:8px">'+rows.map(function(r){var v=r.st.rate;
+ return '<div style="flex:1;text-align:center;min-width:0"><small style="font-size:11px">'+(v==null?'—':v+'%')+'</small><div style="height:'+(v==null?3:Math.max(4,v/max*58))+'px;background:'+(color||'var(--pr)')+';border-radius:6px 6px 0 0;margin:2px auto 4px;max-width:34px"></div><small class=mut style="font-size:10px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(r.label)+'</small></div>'}).join('')+'</div>'};
+PX.recent=function(){var ev=[];PX.attKeys().slice(-8).forEach(function(k){var r=db.att[k]||{};ev.push({d:PX.dateOf(k),t:'حصة '+gname(k.split('|')[0])+' — '+Object.keys(r.rec||{}).length+' طالب مسجّل'})});
+ (db.fu||[]).slice(-5).forEach(function(x){var s=S(x.sid);ev.push({d:x.d||'',t:'متابعة '+(s?s.name:'')+(x.closed?' (اتقفلت)':'')})});
+ return ev.sort(function(a,b){return String(b.d).localeCompare(String(a.d))}).slice(0,6)};
+PX.dashCard=function(){try{
+ var st=sts(),gr=gs(),t0=today(),todayAtt=PX.attStats(t0,t0),all=PX.attStats();
+ var trends=st.map(function(s){return {s:s,tr:PX.trend(s)}}).filter(function(x){return x.tr.n>=2});
+ var up=trends.filter(function(x){return x.tr.diff>=5}).sort(function(a,b){return b.tr.diff-a.tr.diff}).slice(0,5);
+ var down=trends.filter(function(x){return x.tr.diff<=-5||x.tr.declineRun>=2}).sort(function(a,b){return a.tr.diff-b.tr.diff}).slice(0,5);
+ var open=0;try{open=pend().length}catch(e){}
+ var row=function(x){var ga=PX.groupAvg(x.s.gid);return '<div class=row style="padding:6px 0;border-bottom:1px solid var(--bd)"><b style=flex:1;cursor:pointer onclick="prof(\''+x.s.id+'\')">'+esc(x.s.name)+'</b><span class=mut>'+esc(gname(x.s.gid))+'</span><span class=tag>'+(x.tr.diff>0?'+':'')+x.tr.diff+'%</span>'+(ga!=null?'<span class=mut style="font-size:12px">متوسط مجموعته '+ga+'%</span>':'')+'</div>'};
+ return '<div class=card><h3 class=hd>📊 لوحة المؤشرات</h3>'
+ +'<div class=s4><div><b>'+st.length+'</b>طالب نشط</div><div><b>'+gr.length+'</b>مجموعة</div><div><b>'+(all.rate==null?'—':all.rate+'%')+'</b>نسبة الحضور</div><div><b style="color:'+(open?'var(--red)':'inherit')+'">'+open+'</b>متابعة مفتوحة</div></div>'
+ +'<p class=mut style="margin:6px 0">حصص النهاردة: '+(todayAtt.t?('حاضر '+(todayAtt.p+todayAtt.l)+' · غائب '+todayAtt.a):'لسه مفيش حضور مسجّل النهاردة')+'</p>'
+ +'<h4 style="margin:10px 0 2px">الحضور آخر 8 أسابيع</h4>'+PX.bars(PX.weeks(8))
+ +'<h4 style="margin:10px 0 2px">الحضور آخر 6 شهور</h4>'+PX.bars(PX.months(6),'var(--ac)')
+ +(up.length?'<h4 style="margin:12px 0 2px">📈 الأكثر تحسنًا</h4>'+up.map(row).join(''):'')
+ +(down.length?'<h4 style="margin:12px 0 2px">📉 يحتاجوا انتباه أكاديمي</h4>'+down.map(row).join(''):'')
+ +'<h4 style="margin:12px 0 2px">🕘 آخر الأنشطة</h4>'+(PX.recent().map(function(e){return '<div class=row style="padding:5px 0;border-bottom:1px solid var(--bd)"><span style=flex:1>'+esc(e.t)+'</span><span class=mut style="font-size:12px">'+esc(e.d)+'</span></div>'}).join('')||'<p class=mut>مفيش نشاط مسجّل لسه.</p>')
+ +'</div>';
+}catch(e){return ''}};
+var _dash91=window.dash;
+if(typeof _dash91==='function'){window.dash=function(){return PX.dashCard()+_dash91.apply(this,arguments)}}
+})();
+
 </script>
 </body>
 </html>

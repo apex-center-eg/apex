@@ -3825,12 +3825,51 @@ function nCard(n,back){const p=NP[n.pr],s=S(n.sid);
 function fuAsk(mode,sid,key,back){const s=S(sid),n=key?nGet(key):null,d=mode==='done';
  openM(`<div class=row><h3 style="flex:1;margin:0">${d?'✓ تمت المتابعة':'📞 تسجيل متابعة'}</h3><button class=g onclick="fuBack('${back}','${sid}')">✕</button></div><p style="margin:8px 0"><b>${esc(s.name)}</b>${n?`<br><span class=mut>${esc(n.why)}</span>`:''}</p><label>${d?'ملاحظتك عن نتيجة المتابعة':'ملاحظة المتابعة (اتصلت بولي الأمر، كلّمت الطالب...)'}</label><textarea id=fun style="height:110px"></textarea><p class=mut style="font-size:12px">يُسجَّل التاريخ والوقت تلقائياً${d?'، ويُنقل الإشعار إلى سجل المتابعات ولا يُحذف':''}.</p><div class=row><button class=s onclick="fuSave('${mode}','${sid}','${key}','${back}')">${d?'✓ تأكيد':'💾 حفظ المتابعة'}</button><button class=g onclick="fuBack('${back}','${sid}')">إلغاء</button></div>`)}
 function fuBack(back,sid){if(back==='prof')prof(sid);else if(back==='bell')openBell();else closeM()}
+/* one follow-up store: the case sheet's state and note writes also land in db.fu */
+(function(){
+  function logFu(sid,key,note,closed){
+    try{
+      if(!sid) return;
+      db.fu=db.fu||[];
+      var last=db.fu[0];
+      if(last && last.sid===sid && Math.abs((+last.ts||0)-Date.now())<1500) return;
+      db.fu.unshift({id:uid(),sid:sid,ts:Date.now(),note:String(note||''),nkey:key||'',why:'',closed:!!closed});
+      try{save()}catch(e){}
+    }catch(e){}
+  }
+  window.__fuLog=logFu;
+  function patch(){
+    var SA=window.SmartAlerts;
+    if(!SA||SA.__fuPatched) return;
+    SA.__fuPatched=true;
+    var _set=SA.setState, _note=SA.note;
+    SA.setState=function(key,st,n){
+      var out=_set.apply(this,arguments);
+      try{ if(/^(contacted|prog|done)$/.test(String(st))){ var r=(db.al||{})[key]; var sid=r&&r.snap&&r.snap.sid; if(sid) logFu(sid,key,n,st==='done') } }catch(e){}
+      return out;
+    };
+    SA.note=function(key,text){
+      var out=_note.apply(this,arguments);
+      try{ var r=(db.al||{})[key]; var sid=r&&r.snap&&r.snap.sid; if(sid) logFu(sid,key,text,false) }catch(e){}
+      return out;
+    };
+  }
+  setTimeout(patch,0); setTimeout(patch,700); setTimeout(patch,2000); setTimeout(patch,4000);
+})();
 window.fuSave=function(mode,sid,key,back){
  try{
   var note=(($('#fun')||{}).value||'').trim();
   var now=Date.now(), n=(key&&typeof nGet==='function')?nGet(key):null;
   (db.fu=db.fu||[]).unshift({id:uid(),sid:sid,ts:now,note:note,nkey:key||'',why:(n&&n.why)||'',closed:mode==='done'});
   if(mode==='done'&&key){var nf=db.nf=db.nf||{};var e=nf[key]||(nf[key]={c:now});e.done=now;delete e.snz}
+  try{
+    var al=(db.al=db.al||{}), rec=key&&al[key];
+    if(rec&&String(rec.st||'')!=='done'){
+      rec.st=(mode==='done')?'done':'contacted'; rec.last=now;
+      rec.log=rec.log||[];
+      rec.log.push({ts:now,act:(mode==='done')?'state:done':'state:contacted',by:'teacher',note:note||''});
+    }
+  }catch(_e4){}
   try{nC=null}catch(_e1){}
   save(); closeM();
   toast(mode==='done'?'✓ تمت المتابعة':'✓ تم تسجيل المتابعة');
@@ -4159,7 +4198,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v118';
+ var BUILD='v119';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -9979,6 +10018,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
         if (!st) return;
         var fu = 0;
         (r.log || []).forEach(function (e) { if (e && /^(state:contacted|state:prog)$/.test(String(e.act || ''))) fu = Math.max(fu, +e.ts || 0) });
+        try { (db.fu || []).forEach(function (f) { if (f && f.sid === r.snap.sid && (+f.ts || 0) > fu) fu = +f.ts || 0 }); } catch (e2) {}
         if (!fu) return;
         var fuD = new Date(fu).toISOString().slice(0, 10);
         var after = null;

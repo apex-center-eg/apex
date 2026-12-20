@@ -3346,6 +3346,15 @@ body[data-rl-page=att] main > .card:has(#s1) small{margin-top:auto!important}
 /* nothing may sit under the sticky action bar */
 body.has-fbar main{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))!important}
 
+/* v112: the session-time card and the attendance counter must read cleanly at 390px */
+.tmc{max-width:100%}
+.tmc .fg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 8px!important}
+.tmc .fg>div{min-width:0}
+.tmc .tmi{min-width:0;gap:5px}
+.tmc .tmi input{min-width:0!important;width:100%!important;flex:1 1 0!important;padding:8px 4px!important;font-size:13px!important}
+.tmc .tmi button{flex:0 0 auto!important;padding:8px 6px!important;font-size:11px!important;white-space:nowrap}
+.tmc .fg label{font-size:12.5px;white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -3596,7 +3605,7 @@ function att(){
  const head=`<div class=ahd><div class=row><button class=bk onclick="cg='';render()">→</button><b style=flex:1>${esc(gname(cg))}</b><input type=date value="${cd}" onchange="cd=this.value;render()"></div></div>
 `;
  const pctD=st.length?Math.round(mk/st.length*100):0;
- return head+`<div class=stk><div class=cn><div style="background:#16a34a"><b>${cnt('p')}</b>حاضر</div><div style="background:#d97706"><b>${cnt('l')}</b>متأخر</div><div style="background:#e5484d"><b>${cnt('a')}</b>غائب</div></div><div class=pr><span><b>${mk}</b> / ${st.length} تم تسجيلهم</span><div class=bar><i style="width:${pctD}%"></i></div></div></div>
+ return head+`<div class=stk><div class=cn><div style="background:#16a34a"><b>${cnt('p')}</b>حاضر</div><div style="background:#d97706"><b>${cnt('l')}</b>متأخر</div><div style="background:#e5484d"><b>${cnt('a')}</b>غائب</div></div><div class=pr><span>تم تسجيل <b>${mk}</b> من ${st.length}</span><div class=bar><i style="width:${pctD}%"></i></div></div></div>
  ${st.map((s,i)=>{const c=rr.rec[s.id],w=alerts(s),tm=rr.tm[s.id],pr=c==='p'||c==='l';return `<div class="arw ${c==='p'?'is-p':c==='l'?'is-l':c==='a'?'is-a':''}"><div class=arh><span class=num>${i+1}</span><div class=nm onclick="prof('${s.id}')">${esc(s.name)}${w.length?` ⚠️<span class=al>${w.join(' · ')}</span>`:''}</div></div><div class=ab2><button class="${c==='l'?'sl':c==='p'?'sp':''}" onclick="setSt('${s.id}','p')">${c==='l'?'⏰ متأخر':'✔ حاضر'}</button><button class="${c==='a'?'sa':''}" onclick="setSt('${s.id}','a')">✖ غائب</button></div>${pr&&(mx||true)?`<div class=ax>${mx?`<div><label>📝 الدرجة (من ${mx})</label><input type=number inputmode=decimal value="${esc(rr.sc[s.id])}" placeholder="—" oninput="setSc('${s.id}',this.value)"></div>`:''}</div>`:''}</div>`}).join('')||`<div class=card><p class=mut style="text-align:center;margin:0">لا يوجد طلاب في المجموعة</p></div>`}
   <details class=card style="padding:12px 18px!important;border-radius:16px" ${rr.ex.t||rr.ex.max?'open':''}><summary style="cursor:pointer;font-weight:700">📝 امتحان موحد (اختياري)</summary><div class=fg style="margin-top:8px"><div><label>اسم الامتحان</label><input value="${esc(rr.ex.t)}" onchange="exSet('t',this.value)"></div><div><label>الدرجة النهائية</label><input type=number inputmode=decimal value="${esc(rr.ex.max)}" onchange="exSet('max',this.value)"></div></div>${mx?'':'<div class=mut>اكتب الدرجة النهائية لتظهر خانة الدرجة لكل طالب.</div>'}${(()=>{const q=sesChk(k);return q.bad?'<div class="note warn" style="margin-top:8px">⚠️ في درجة مسجلة ('+q.top+') أعلى من الدرجة النهائية ('+q.mx+'). عدّل الدرجة النهائية أو الدرجات — التقرير مش هيعرض نسب لحد ما يتظبط.</div>':''})()}</details>
  ${fin(k)}`;
@@ -4124,7 +4133,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v112';
+ var BUILD='v113';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -4563,7 +4572,7 @@ window.att=function(){
  const head=`<div class=ahd><div class=row><button class=bk onclick="cg='';render()">→</button><b style=flex:1>${esc(gname(cg))}</b><input type=date value="${cd}" onchange="cd=this.value;render()"></div></div>
 `;
  const pctD=st.length?Math.round(mk/st.length*100):0;
- const qs=`<div class=qs><div class=qg><div class=q-p><b>${cnt('p')}</b>حاضر</div><div class=q-l><b>${cnt('l')}</b>متأخر</div><div class=q-a><b>${cnt('a')}</b>غايب</div><div class=q-u><b>${left}</b>لسه</div></div><div class=qb><span><b>${mk}</b> / ${st.length} تم تسجيلهم</span><div class=bar><i style="width:${pctD}%"></i></div></div></div>`;
+ const qs=`<div class=qs><div class=qg><div class=q-p><b>${cnt('p')}</b>حاضر</div><div class=q-l><b>${cnt('l')}</b>متأخر</div><div class=q-a><b>${cnt('a')}</b>غايب</div><div class=q-u><b>${left}</b>لسه</div></div><div class=qb><span>تم تسجيل <b>${mk}</b> من ${st.length}</span><div class=bar><i style="width:${pctD}%"></i></div></div></div>`;
  const exam=`<details class=card style="padding:12px 18px!important;border-radius:18px" ${rr.ex.t||rr.ex.max?'open':''}><summary style="cursor:pointer;font-weight:700">📝 امتحان موحد (اختياري)</summary><div class=fg style="margin-top:8px"><div><label>اسم الامتحان</label><input value="${esc(rr.ex.t)}" onchange="exSet('t',this.value)"></div><div><label>الدرجة النهائية</label><input type=number inputmode=decimal value="${esc(rr.ex.max)}" onchange="exSet('max',this.value)"></div></div>${mx?'':'<div class=mut>اكتب الدرجة النهائية لتظهر خانة الدرجة لكل طالب.</div>'}${(()=>{const q=sesChk(k);return q.bad?'<div class="note warn" style="margin-top:8px">⚠️ في درجة مسجلة ('+q.top+') أعلى من الدرجة النهائية ('+q.mx+'). عدّل الدرجة النهائية أو الدرجات — التقرير مش هيعرض نسب لحد ما يتظبط.</div>':''})()}</details>`;
  const cards=st.map((s,i)=>{const c=rr.rec[s.id],w=alerts(s),tmv=rr.tm[s.id],pr=c==='p'||c==='l';
   const cls=c==='p'?'is-p':c==='l'?'is-l':c==='a'?'is-a':'';
@@ -4867,7 +4876,7 @@ window.att=function(){
  const cnt=c=>st.filter(s=>rr.rec[s.id]===c).length,mk=st.filter(s=>rr.rec[s.id]).length,left=st.length-mk;
  const head=`<div class=ahd><div class=row><button class=bk onclick="cg='';render()">→</button><b style=flex:1>${esc(gname(cg))}</b><input type=date value="${cd}" onchange="cd=this.value;render()"></div></div>`;
  const pctD=st.length?Math.round(mk/st.length*100):0;
- const qs=`<div class=qs><div class=qg><div class=q-p><b>${cnt('p')}</b>حاضر</div><div class=q-l><b>${cnt('l')}</b>متأخر</div><div class=q-a><b>${cnt('a')}</b>غايب</div><div class=q-u><b>${left}</b>لسه</div></div><div class=qb><span><b>${mk}</b> / ${st.length} تم تسجيلهم</span><div class=bar><i style="width:${pctD}%"></i></div></div></div>`;
+ const qs=`<div class=qs><div class=qg><div class=q-p><b>${cnt('p')}</b>حاضر</div><div class=q-l><b>${cnt('l')}</b>متأخر</div><div class=q-a><b>${cnt('a')}</b>غايب</div><div class=q-u><b>${left}</b>لسه</div></div><div class=qb><span>تم تسجيل <b>${mk}</b> من ${st.length}</span><div class=bar><i style="width:${pctD}%"></i></div></div></div>`;
  const pl=st.filter(s=>rr.rec[s.id]==='p'||rr.rec[s.id]==='l'),hc=c=>pl.filter(s=>H[s.id]===c).length,hu=pl.filter(s=>!H[s.id]).length;
  const hwc=`<div class=card style="padding:12px 16px!important;border-radius:18px"><div class=row><b style=flex:1>📚 تسليم الواجب</b><button class=g style="padding:7px 12px;font-size:13px" onclick="hwAll()">✔ تسليم الكل</button></div><div class=mut style="margin-top:6px;margin-top:6px">✔ ${hc('d')} تم · ◐ ${hc('m')} ناقص · ✖ ${hc('n')} لم يُسلّم · ${hu} لسه</div></div>`;
  const exam=`<details class=card style="padding:12px 18px!important;border-radius:18px" ${rr.ex.max?'open':''}><summary style="cursor:pointer;font-weight:700">📝 امتحان النهاردة (اختياري)</summary><div class=fg style="margin-top:8px"><div><label>الدرجة النهائية</label><input type=number inputmode=decimal value="${esc(rr.ex.max)}" onchange="exSet('max',this.value)"></div></div>${mx?'':'<div class=mut>اكتب الدرجة النهائية لتظهر خانة الدرجة لكل طالب.</div>'}${(()=>{const q=sesChk(k);return q.bad?'<div class="note warn" style="margin-top:8px">⚠️ في درجة مسجلة ('+q.top+') أعلى من الدرجة النهائية ('+q.mx+'). عدّل الدرجة النهائية أو الدرجات — التقرير مش هيعرض نسب لحد ما يتظبط.</div>':''})()}</details>`;

@@ -4199,7 +4199,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v121';
+ var BUILD='v122';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -8735,6 +8735,18 @@ function sync(list){
     var r2=st[k2];
     if(live[k2]||r2.st!=='archived'||!r2.snap) continue;
     out.push(Object.assign({key:k2},r2.snap,{state:'archived',stateLabel:ST_LABEL.archived,log:r2.log||[],first:r2.first||ts,lvl:r2.lvl}));
+  }
+  /* an open follow-up stays visible until it actually closes, even when its
+     alert key disappeared (the reason left the 14-day window) */
+  for(var k3 in st){
+    var r3=st[k3];
+    if(live[k3]||!r3.snap) continue;
+    if(!/^(prog|contacted)$/.test(String(r3.st||''))) continue;
+    out.push(Object.assign({key:k3},r3.snap,{
+      state:r3.st, stateLabel:ST_LABEL[r3.st]||r3.st, log:r3.log||[], first:r3.first||ts,
+      lvl:(r3.lvl==null?1:r3.lvl), orphan:1,
+      why:(r3.snap.why||'')+(r3.snap.why?' — ':'')+'المتابعة لسه مفتوحة'
+    }));
   }
   return out;
 }

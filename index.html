@@ -3186,7 +3186,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v99';
+ var BUILD='v100';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -9155,6 +9155,155 @@ try{
   tagPage();setTimeout(tagPage,300);
 }catch(e){}
 window.PX=window.PX||{};window.PX.allPagesCss=css;
+})();
+
+</script>
+<script>
+/* ===== v100 Premium: تصميم الصورة المرجعية (كحلي/ذهبي) على كل الصفحات — طبقة تصميم فقط، بدون مساس بالبيانات أو الوظائف ===== */
+(function(){
+'use strict';
+var css=[
+/* ---------- هوية الصورة المرجعية ---------- */
+':root{--lp-bg:#F7F8FA;--lp-navy:#142B4A;--lp-navy2:#1D3E68;--lp-gold:#C6A15B;--lp-gold2:#A8843F;--lp-gold-soft:#F6EEDD;--lp-line:#E6E8EE;--lp-line2:#EEF0F4;--lp-r:16px}',
+'body{background:var(--lp-bg)}',
+/* ---------- أزرار ذهبية أساسية كالصورة ---------- */
+'button:not(.g):not(.d):not(.danger):not(.chip):not(.on),.btn:not(.g){background:linear-gradient(180deg,#D3AF6E,#BE9750);color:#231A05;border:1px solid #B18D45;box-shadow:0 6px 16px -10px rgba(177,141,69,.75);font-weight:700}',
+'button:not(.g):not(.d):not(.danger):not(.chip):not(.on):hover,.btn:not(.g):hover{background:linear-gradient(180deg,#C6A15B,#A8843F);color:#231A05}',
+'nav button,nav#nav button{background:transparent!important;box-shadow:none!important;border:none!important;color:inherit}',
+'.tabs button,.rl-tabs button,.chip{background:var(--lp-surface)!important;box-shadow:none!important}',
+'.chip.on,.tabs button.on{background:var(--lp-navy)!important;color:#fff!important}',
+'button.g{background:var(--lp-surface);color:var(--lp-navy);border:1px solid var(--lp-line);font-weight:600}',
+'button.g:hover{border-color:var(--lp-gold);color:var(--lp-gold2)}',
+/* حالات الحضور تبقى بألوانها الواضحة */
+'.ac-seg button,.rl-seg button,.ab2 button,.arw button{background:var(--lp-surface2)!important;box-shadow:none!important;color:var(--lp-muted)!important}',
+'.ac-seg button.cp.act,.rl-seg button.cp.act,.ab2 button.sp.act{background:var(--lp-ok)!important;color:#fff!important}',
+'.ac-seg button.cl.act,.rl-seg button.cl.act,.ab2 button.sl.act{background:var(--lp-warn)!important;color:#fff!important}',
+'.ac-seg button.ca.act,.rl-seg button.ca.act,.ab2 button.sa.act{background:var(--lp-bad)!important;color:#fff!important}',
+/* ---------- شريط علوي أبيض + شعار ---------- */
+'header{background:rgba(255,255,255,.96)!important;border-bottom:1px solid var(--lp-line);box-shadow:0 1px 0 rgba(20,43,74,.03)}',
+':root[data-theme=dark] header{background:rgba(19,32,60,.96)!important}',
+'header .bb{background:var(--lp-navy)!important;color:var(--lp-gold)!important;border:1px solid rgba(198,161,91,.6)!important;border-radius:10px!important;display:grid;place-items:center}',
+'header .bb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
+'header .bn{color:var(--lp-navy);font-weight:700}',
+/* ---------- قائمة جانبية كحلية + عنصر نشط ذهبي (كمبيوتر) ---------- */
+'@media(min-width:1024px){',
+' nav#nav{background:linear-gradient(180deg,#162F52,#0E2140)!important}',
+' nav#nav button{color:#C9D4E8;border-radius:11px}',
+' nav#nav button:hover{background:rgba(255,255,255,.07);color:#fff}',
+' nav#nav button.on{background:linear-gradient(180deg,#D3AF6E,#BE9750)!important;color:#231A05!important;font-weight:700;box-shadow:0 8px 18px -10px rgba(198,161,91,.8)}',
+' nav#nav button.on::after{display:none}',
+' nav#nav button.on svg.lp-ic{stroke:#231A05}',
+' .rl-brand{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 8px 18px;border-bottom:1px solid rgba(255,255,255,.10);margin-bottom:10px}',
+' .rl-brand .rl-mark{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(198,161,91,.65);color:var(--lp-gold)}',
+' .rl-brand .rl-mark svg{width:40px;height:40px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
+' .rl-brand b{font-size:19px;color:#fff}',
+' .rl-brand small{color:var(--lp-gold);letter-spacing:1.6px;font-size:10.5px;font-weight:600}',
+' .rl-sec{color:#8FA3C4}',
+' body.rl-collapsed .rl-brand .rl-mark{width:44px;height:44px}',
+'}',
+/* ---------- بانر الترحيب الكحلي ---------- */
+'.lp-welcome{position:relative;overflow:hidden;background:linear-gradient(120deg,#0E2140,#1D3E68 70%,#27497A);border:1px solid rgba(198,161,91,.45);border-radius:18px;padding:26px 28px;margin:2px 0 20px;box-shadow:0 18px 36px -22px rgba(14,33,64,.65)}',
+'.lp-welcome::after{content:"";position:absolute;inset-inline-end:18px;bottom:10px;width:150px;height:84px;opacity:.9;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 150 84%27%3E%3Cg fill=%27%23C6A15B%27%3E%3Crect x=%2710%27 y=%2758%27 width=%2714%27 height=%2720%27 rx=%273%27/%3E%3Crect x=%2736%27 y=%2744%27 width=%2714%27 height=%2734%27 rx=%273%27/%3E%3Crect x=%2762%27 y=%2732%27 width=%2714%27 height=%2746%27 rx=%273%27/%3E%3Crect x=%2788%27 y=%2720%27 width=%2714%27 height=%2758%27 rx=%273%27/%3E%3Crect x=%27114%27 y=%278%27 width=%2714%27 height=%2770%27 rx=%273%27/%3E%3C/g%3E%3Cpath d=%27M8 62 L44 46 L70 34 L96 22 L132 6%27 stroke=%27%23E8CF9E%27 stroke-width=%273%27 fill=%27none%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M118 4 L134 4 L134 20%27 stroke=%27%23E8CF9E%27 stroke-width=%273%27 fill=%27none%27 stroke-linecap=%27round%27/%3E%3C/svg%3E") no-repeat center/contain}',
+'.lp-welcome h2{color:#fff;font-size:25px;font-weight:700;margin:0 0 4px;position:relative;z-index:1}',
+'.lp-welcome p{color:#C9D4E8;font-size:13.5px;margin:0;position:relative;z-index:1;max-width:70%}',
+'.lp-welcome .lp-rule{background:var(--lp-gold);margin-top:12px;position:relative;z-index:1}',
+'@media(max-width:860px){.lp-welcome{padding:20px}.lp-welcome h2{font-size:20px}.lp-welcome::after{width:96px;height:56px;opacity:.55}.lp-welcome p{max-width:100%}}',
+/* ---------- بطاقات KPI منفصلة بأيقونات ملونة ---------- */
+'.dst,.s4,.stats{background:transparent!important;border:none!important;box-shadow:none!important;overflow:visible;gap:14px}',
+'.dst>div,.s4>div,.stats>div{position:relative;background:var(--lp-surface);border:1px solid var(--lp-line)!important;border-radius:var(--lp-r);box-shadow:var(--lp-sh);padding:18px 18px 16px;overflow:hidden}',
+'.dst>div::before,.s4>div::before,.stats>div::before{content:"✓";position:absolute;top:14px;inset-inline-end:14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:700;background:var(--lp-ok-bg);color:var(--lp-ok)}',
+'.dst>div:nth-child(2)::before,.s4>div:nth-child(2)::before,.stats>div:nth-child(2)::before{content:"👥";background:var(--lp-gold-soft);color:var(--lp-gold2);font-size:15px}',
+'.dst>div:nth-child(3)::before,.s4>div:nth-child(3)::before,.stats>div:nth-child(3)::before{content:"🎓";background:var(--lp-info-bg);color:var(--lp-info);font-size:15px}',
+'.dst>div:nth-child(4)::before,.s4>div:nth-child(4)::before,.stats>div:nth-child(4)::before{content:"🗓";background:#F1EAFB;color:#7A5AC8;font-size:15px}',
+'.dst b,.s4 b,.stats b{font-size:28px;color:var(--lp-navy)}',
+':root[data-theme=dark] .dst b,:root[data-theme=dark] .s4 b,:root[data-theme=dark] .stats b{color:var(--lp-ink)}',
+'.rl-stats,.rl-fu-stats,.rp-stats{background:transparent!important;border:none!important;box-shadow:none!important;overflow:visible;gap:14px}',
+'.rl-stat,.rl-fu-stat{background:var(--lp-surface)!important;border:1px solid var(--lp-line)!important;border-radius:var(--lp-r);box-shadow:var(--lp-sh);padding:16px}',
+'.rl-stat+.rl-stat,.rl-fu-stat+.rl-fu-stat{border-inline-start:1px solid var(--lp-line)!important}',
+'.rl-stat b,.rl-fu-stat b{color:var(--lp-navy)}',
+/* ---------- بطاقات وجداول وشارات كالصورة ---------- */
+'.card{border-radius:var(--lp-r);border:1px solid var(--lp-line);box-shadow:var(--lp-sh)}',
+'.tw{border-radius:var(--lp-r);border:1px solid var(--lp-line);box-shadow:var(--lp-sh);background:var(--lp-surface)}',
+'thead th,th{background:#F2F4F8;color:var(--lp-navy);font-weight:700;font-size:12.5px;border-bottom:2px solid var(--lp-gold-soft)}',
+':root[data-theme=dark] thead th,:root[data-theme=dark] th{background:var(--lp-surface2);color:var(--lp-ink)}',
+'tbody tr:hover td{background:#FBF7EC}',
+':root[data-theme=dark] tbody tr:hover td{background:rgba(198,161,91,.07)}',
+'.tag,.pill,.rl-badge{border-radius:99px;font-weight:700;padding:3px 12px}',
+'.tag.ok,.pill.ok{background:var(--lp-ok-bg)!important;color:var(--lp-ok)!important}',
+'input[type=search],input[type=text],select{border-radius:11px}',
+'input:focus,select:focus,textarea:focus{border-color:var(--lp-gold);box-shadow:0 0 0 3px rgba(198,161,91,.18)}',
+/* أولويات المتابعة */
+'.rl-flag,.tag.warn{background:var(--lp-warn-bg)!important;color:var(--lp-warn)!important}',
+'.rl-case,.rl-fu-card{border-inline-start:4px solid var(--lp-gold)}',
+/* ---------- ملف الطالب: تبويبات ورأس ---------- */
+'.rl-tabs button.on{color:var(--lp-navy);border-bottom:3px solid var(--lp-gold);font-weight:700}',
+'.ahd,.phd{border-top:4px solid var(--lp-gold)!important}',
+/* ---------- تقارير ---------- */
+'.rl-rtile{border-radius:var(--lp-r-m);transition:border-color .18s,transform .18s}',
+'.rl-rtile:hover{border-color:var(--lp-gold);transform:translateY(-2px)}',
+'.rp-paper{border:1px solid var(--lp-line);border-radius:var(--lp-r)}',
+/* ---------- لوحة الشرف: منصة ذهبية ---------- */
+'.podium{align-items:flex-end;gap:14px;padding-top:10px}',
+'.pod{border-radius:18px!important;padding:22px 14px 18px;position:relative}',
+'.pod.p1{background:linear-gradient(180deg,#FBF3DF,#F3E3BC)!important;border:2px solid var(--lp-gold)!important;box-shadow:0 20px 36px -20px rgba(177,141,69,.8)!important;transform:translateY(-10px)}',
+'.pod.p1::before{content:"👑";position:absolute;top:-20px;inset-inline-start:50%;transform:translateX(50%);font-size:26px}',
+'.pod.p2,.pod.p3{background:var(--lp-surface)!important;border:1px solid var(--lp-line)!important}',
+'.pmed,.hawd{color:var(--lp-gold2);font-size:20px}',
+'.psc,.hsc{color:var(--lp-gold2);font-weight:700}',
+'.hrow,.hrow2{border-radius:12px;padding-inline:10px}',
+'.hrow:hover,.hrow2:hover{background:#FBF7EC}',
+/* ---------- إعدادات: بطاقات أقسام وزر حفظ ذهبي ---------- */
+'body[data-lp-page=set] .card{border-radius:var(--lp-r)}',
+'body[data-lp-page=set] .card h3,body[data-lp-page=set] .hd{color:var(--lp-navy)}',
+/* ---------- شاشة البداية كحلية ذهبية ---------- */
+'#sp{background:radial-gradient(120% 90% at 50% 0%,#1D3E68 0%,#0E2140 55%,#081831 100%)!important;color:#fff!important}',
+'#sp .frame{background:transparent!important;border:none!important;box-shadow:none!important}',
+'#sp .rl-sp-mark{background:transparent!important;border:none!important;color:var(--lp-gold)!important;box-shadow:none!important;width:auto;height:auto}',
+'#sp .rl-sp-mark svg{width:84px;height:84px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}',
+'#sp .rl-sp-name{color:#fff!important;font-size:34px!important;letter-spacing:.4px}',
+'#sp .rl-sp-rule i{background:var(--lp-gold)!important}',
+'#sp .enter{background:linear-gradient(180deg,#D3AF6E,#BE9750)!important;color:#231A05!important;border:1px solid #B18D45!important;border-radius:12px;font-weight:700;box-shadow:0 12px 26px -14px rgba(198,161,91,.9)!important}',
+'#sp .mut,#sp p,#sp small{color:#C9D4E8!important}',
+/* ---------- هاتف: شريط سفلي + تكديس نظيف ---------- */
+'@media(max-width:1023px){nav{background:rgba(255,255,255,.97)!important;border-top:1px solid var(--lp-line)!important}nav button.on{color:var(--lp-navy)!important}nav button.on::after{background:var(--lp-gold)!important}}',
+':root[data-theme=dark] nav{background:rgba(19,32,60,.97)!important}',
+'@media(max-width:860px){.dst,.s4,.stats{gap:10px}.dst>div,.s4>div,.stats>div{padding:14px}.dst>div::before,.s4>div::before,.stats>div::before{width:32px;height:32px;top:10px;inset-inline-end:10px;font-size:13px}.dst b,.s4 b,.stats b{font-size:22px}.pod.p1{transform:none}}',
+'@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}',
+'@media print{.lp-welcome{background:#fff!important;color:#000;box-shadow:none}.lp-welcome h2{color:#000}.lp-welcome p{color:#444}.lp-welcome::after{display:none}}'
+].join('\n');
+try{var st=document.createElement('style');st.id='lp-ref-css';st.textContent=css;(document.head||document.documentElement).appendChild(st)}catch(e){}
+
+/* شعار الكتاب وقبعة التخرج الذهبي (عرض فقط) */
+var EMBLEM='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 14 58 24 32 34 6 24Z"/><path d="M16 29v11c0 4 7 8 16 8s16-4 16-8V29"/><path d="M58 24v14"/><circle cx="58" cy="42" r="2.4"/><path d="M10 52c7-3.4 15-3.4 22 .6 7-4 15-4 22-.6v6c-7-3.4-15-3.4-22 .6-7-4-15-4-22-.6Z"/></svg>';
+function brandify(){
+  try{
+    document.querySelectorAll('.rl-brand .rl-mark,header .bb,#sp .rl-sp-mark').forEach(function(m){
+      if(!m.querySelector('svg'))m.innerHTML=EMBLEM;
+    });
+    var bt=document.querySelector('.rl-brand small');
+    if(bt&&bt.textContent.indexOf('Learn')<0)bt.textContent='Learn • Grow • Excel';
+  }catch(e){}
+}
+try{
+  brandify();setTimeout(brandify,300);setTimeout(brandify,1200);
+  if(window.MutationObserver){
+    var navEl=document.getElementById('nav'),busy=false;
+    if(navEl)new MutationObserver(function(){if(busy)return;busy=true;setTimeout(function(){busy=false;brandify()},60)})
+      .observe(navEl,{childList:true,subtree:true});
+  }
+}catch(e){}
+
+/* بانر الترحيب بنص الصورة المرجعية (عرض فقط، البيانات الحقيقية كما هي) */
+try{
+  var _dash100=window.dash;
+  if(typeof _dash100==='function'){
+    window.dash=function(){
+      var h=_dash100.apply(this,arguments);
+      return String(h).replace(/<h2>أهلًا بيك[^<]*<\/h2>/,'<h2>مرحباً بك في Apex Center</h2>');
+    };
+  }
+}catch(e){}
+window.PX=window.PX||{};window.PX.refCss=css;
 })();
 
 </script>

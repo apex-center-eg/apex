@@ -4124,7 +4124,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v110';
+ var BUILD='v111';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -5253,7 +5253,7 @@ let hwT={};
 window.hwOpen=function(id){const d=getD(cg+'|'+cd),i=(d.hwi||{})[id],h=(d.hws||{})[id];hwT={id,b:i?!!i.book:h==='d',e:i?!!i.eval:h==='d'};
  const s=S(id);
  openM(`<div class=row><h3 style="flex:1;margin:0">📚 تسليم الواجب</h3><button type=button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:6px 0">${esc(s?s.name:'')} — ضع علامة ✓ أمام الواجب اللي سلّمه فعلًا:</p>
- <div class=hwp><button type=button id=hwb class="${hwT.b?'on':''}" onclick="hwTg('b')"><span>${hwT.b?'✓':''}</span>واجب الكتاب</button><button type=button id=hwe class="${hwT.e?'on':''}" onclick="hwTg('e')"><span>${hwT.e?'✓':''}</span>واجب التقييمات</button></div>
+ <div class=hwp><button type=button id=hwb class="${hwT.b?'on':''}" onclick="hwTg('b')"><span>${hwT.b?'✓':''}</span>كتاب</button><button type=button id=hwe class="${hwT.e?'on':''}" onclick="hwTg('e')"><span>${hwT.e?'✓':''}</span>تقييم</button></div>
  <div id=hwm class=warn style="min-height:22px;font-size:13px"></div>
  <div class=row><button type=button class=s style="flex:1" onclick="hwOk()">تأكيد التسجيل</button><button type=button class=g onclick=closeM()>إلغاء</button></div>`)};
 window.hwTg=function(k){hwT[k]=!hwT[k];const b=$(k==='b'?'#hwb':'#hwe');if(b){b.classList.toggle('on',hwT[k]);b.firstChild.textContent=hwT[k]?'✓':''}const m=$('#hwm');if(m)m.textContent=''};
@@ -7913,7 +7913,7 @@ function hwRow2(id,H,rr){
   var col=v==='d'?'var(--rl-ok)':v==='m'?'var(--rl-warn)':v==='n'?'var(--rl-bad)':'var(--rl-slate-2)';
   return '<div style="display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--rl-line)">'
     +'<span style="font-size:11px;color:var(--rl-slate);font-weight:600;flex:1">الواجب: <b style="color:'+col+'">'+lab+'</b></span>'
-    +'<button class="g" style="min-height:28px;height:28px;font-size:10.5px;padding:0 8px;border-radius:8px" onclick="hwOk(\''+id+'\')">سلّم</button>'
+    +'<button class="g" style="min-height:28px;height:28px;font-size:10.5px;padding:0 8px;border-radius:8px" onclick="hwOpen(\''+id+'\')">سلّم</button>'
     +'<button class="g" style="min-height:28px;height:28px;font-size:10.5px;padding:0 8px;border-radius:8px" onclick="hwNo(\''+id+'\')">لم يسلّم</button>'
     +'</div>';
 }

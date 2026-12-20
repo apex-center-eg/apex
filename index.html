@@ -3825,6 +3825,20 @@ function nCard(n,back){const p=NP[n.pr],s=S(n.sid);
 function fuAsk(mode,sid,key,back){const s=S(sid),n=key?nGet(key):null,d=mode==='done';
  openM(`<div class=row><h3 style="flex:1;margin:0">${d?'✓ تمت المتابعة':'📞 تسجيل متابعة'}</h3><button class=g onclick="fuBack('${back}','${sid}')">✕</button></div><p style="margin:8px 0"><b>${esc(s.name)}</b>${n?`<br><span class=mut>${esc(n.why)}</span>`:''}</p><label>${d?'ملاحظتك عن نتيجة المتابعة':'ملاحظة المتابعة (اتصلت بولي الأمر، كلّمت الطالب...)'}</label><textarea id=fun style="height:110px"></textarea><p class=mut style="font-size:12px">يُسجَّل التاريخ والوقت تلقائياً${d?'، ويُنقل الإشعار إلى سجل المتابعات ولا يُحذف':''}.</p><div class=row><button class=s onclick="fuSave('${mode}','${sid}','${key}','${back}')">${d?'✓ تأكيد':'💾 حفظ المتابعة'}</button><button class=g onclick="fuBack('${back}','${sid}')">إلغاء</button></div>`)}
 function fuBack(back,sid){if(back==='prof')prof(sid);else if(back==='bell')openBell();else closeM()}
+window.fuSave=function(mode,sid,key,back){
+ try{
+  var note=(($('#fun')||{}).value||'').trim();
+  var now=Date.now(), n=(key&&typeof nGet==='function')?nGet(key):null;
+  (db.fu=db.fu||[]).unshift({id:uid(),sid:sid,ts:now,note:note,nkey:key||'',why:(n&&n.why)||'',closed:mode==='done'});
+  if(mode==='done'&&key){var nf=db.nf=db.nf||{};var e=nf[key]||(nf[key]={c:now});e.done=now;delete e.snz}
+  try{nC=null}catch(_e1){}
+  save(); closeM();
+  toast(mode==='done'?'✓ تمت المتابعة':'✓ تم تسجيل المتابعة');
+  if(back==='prof'&&typeof prof==='function')prof(sid);
+  else if(back==='bell'&&typeof openBell==='function')openBell();
+  else render();
+ }catch(e){ toast('⚠️ حصلت مشكلة، جرّب تاني','warn') }
+};
 function fu(){
  const all=nots(),open=all.filter(n=>!n.done),log=db.fu||[],cnt=p=>open.filter(n=>n.pr===p).length,dn=log.filter(x=>x.closed).length;
  const flt=n=>fuf==='all'||(fuf==='abs'?(n.type==='abs'||n.type==='absn'||n.type==='abs2'):n.type===fuf);
@@ -4040,7 +4054,7 @@ window.getSnapJson=async function(t){try{const r=await run('snaps','readonly',o=
 /* استرجاع آمن: نسخة من الحالي أولاً ثم تحقق بعد الكتابة */
 async function applyDb(n,why){if(!valid(n))throw 0;
  try{await snapWait(why)}catch(e){throw new Error('safety-copy-failed')}
- const keep=db;db=n;
+ const keep=db;db=n;try{delete db._meta}catch(_me){}
  try{
   if(db&&typeof db==='object'){db.restoreAt=Date.now();delete db._wipe;delete db.wipeAt;
    var T=db.tomb||{},alive={};(db.students||[]).forEach(s=>{alive['s:'+s.id]=1});(db.groups||[]).forEach(g=>{alive['g:'+g.id]=1});
@@ -4073,7 +4087,7 @@ window.rsGo=function(){const r=new FileReader();
   window.__impGo=async function(){closeM();try{await applyDb(n,'قبل استيراد ملف');render();toast('✓ تم الاستيراد')}catch(e){if(String(e&&e.message||e)==='safety-copy-failed'){errBox('مقدرناش ناخد نسخة أمان','الاستيراد اتوقف قبل أي تغيير، وبياناتك زي ما هي.','فضّي مساحة على الجهاز أو صدّر نسخة احتياطية، وبعدها جرّب الاستيراد تاني.');return}errBox('تعذّر الاستيراد','النسخة دي تالفة أو مش متاحة. بياناتك الحالية سليمة ومتغيّرتش.','جرّب ملف تاني.')}};
  };r.readAsText(pf)};
 window.bk=async function(){
- const base=Object.assign({},db);
+ const base=Object.assign({},db);delete base._meta;
  const meta={app:'apex',at:Date.now(),n:db.students.length,g:db.groups.length,schema:2,build:(typeof BUILD!=='undefined'?BUILD:'')};
  let s=JSON.stringify(Object.assign({},base,{_meta:meta}));
  try{if(!valid(JSON.parse(s)))throw 0}catch(e){return errBox('فشل التحقق من النسخة','النسخة اللي اتحفظت مش مطابقة للأصل، فاتوقف الإجراء.','بياناتك الحالية سليمة. جرّب تاني، ولو استمرت صدّر نسخة احتياطية كملف.')}
@@ -4145,7 +4159,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v117';
+ var BUILD='v118';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -6182,7 +6196,7 @@ window.ask=function(m,okT,noT){return new Promise(r=>show('<div class=dm>'+E(m)+
 window.alert=function(m){show('<div class=dm>'+E(m)+'</div><div class=db><button class=ok onclick="__dlgOk()">حسناً</button></div>',()=>{})};
 window.askText=function(t,v){show('<div class=dt>'+E(t)+'</div><textarea readonly data-k=x onfocus="this.select()">'+E(v)+'</textarea><div class=db><button class=ok onclick="__dlgOk()">تم</button></div>',()=>{});setTimeout(()=>{const a=document.querySelector('#dc textarea');if(a){a.focus();a.select()}},50)};
 window.askForm=function(title,fs){return new Promise(r=>{const h=fs.map(f=>'<label>'+E(f[1])+'</label>'+(f[3]?'<select data-k='+f[0]+'>'+f[3].map(o=>'<option value="'+E(o[0])+'"'+(o[0]===f[2]?' selected':'')+'>'+E(o[1])+'</option>').join('')+'</select>':'<input data-k='+f[0]+' value="'+E(f[2])+'">')).join('');show('<div class=dt>'+E(title)+'</div>'+h+'<div class=db><button class=ok onclick="__dlgOk()">حفظ</button><button class=no onclick="__dlgNo()">إلغاء</button></div>',v=>r(v&&v!==true?v:null))})};
-window.errBox=function(title,why,fix,retry){window.__errRetry=retry||null;show('<div class=dt style="color:#ff9b9b">'+E(title)+'</div><div class=dm>'+E(why)+'</div><div class=dm style="margin-top:-6px"><b style="color:#e8c27a">الحل:</b> '+E(fix)+'</div><div class=db>'+(retry?'<button class=ok onclick="__errGo()">جرّب تاني</button>':'')+'<button class=no onclick="__dlgNo()">إغلاق</button></div>',()=>{})};
+window.errBox=function(title,why,fix,retry){window.__errRetry=retry||null;show('<div class=dt style="color:var(--bad)">'+E(title)+'</div><div class=dm>'+E(why)+'</div><div class=dm style="margin-top:-6px"><b style="color:var(--gold2)">الحل:</b> '+E(fix)+'</div><div class=db>'+(retry?'<button class=ok onclick="__errGo()">جرّب تاني</button>':'')+'<button class=no onclick="__dlgNo()">إغلاق</button></div>',()=>{})};
 window.__errGo=function(){const f=window.__errRetry;window.__errRetry=null;hide(null);if(f)setTimeout(f,50)};
 })();
 </script>
@@ -8924,9 +8938,9 @@ PX.attStats=function(from,to){var p=0,l=0,a=0;PX.attKeys().forEach(function(k){v
  var t=p+l+a;return {p:p,l:l,a:a,t:t,rate:t?Math.round((p+l)/t*100):null}};
 PX.iso=function(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')};
 PX.weeks=function(n){var out=[],now=new Date();now.setHours(0,0,0,0);for(var i=n-1;i>=0;i--){var end=new Date(now.getTime()-i*7*864e5),start=new Date(end.getTime()-6*864e5);
- out.push({label:PX.iso(start).slice(5),st:PX.attStats(PX.iso(start),PX.iso(end))})}return out};
+ out.push({label:(function(v){return v.slice(8,10)+'/'+v.slice(5,7)})(PX.iso(start)),st:PX.attStats(PX.iso(start),PX.iso(end))})}return out};
 PX.months=function(n){var out=[],now=new Date();for(var i=n-1;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);var from=PX.iso(d);var to=PX.iso(new Date(d.getFullYear(),d.getMonth()+1,0));
- out.push({label:from.slice(0,7),st:PX.attStats(from,to)})}return out};
+ out.push({label:from.slice(5,7)+'/'+from.slice(0,4),st:PX.attStats(from,to)})}return out};
 PX.bars=function(rows,color){var max=100;return '<div style="display:flex;align-items:flex-end;gap:6px;height:92px;padding-top:8px">'+rows.map(function(r){var v=r.st.rate;
  return '<div style="flex:1;text-align:center;min-width:0"><small style="font-size:11px">'+(v==null?'—':v+'%')+'</small><div style="height:'+(v==null?3:Math.max(4,v/max*58))+'px;background:'+(color||'var(--pr)')+';border-radius:6px 6px 0 0;margin:2px auto 4px;max-width:34px"></div><small class=mut style="font-size:10px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(r.label)+'</small></div>'}).join('')+'</div>'};
 PX.recent=function(){var ev=[];PX.attKeys().slice(-8).forEach(function(k){var r=db.att[k]||{};ev.push({d:PX.dateOf(k),t:'حصة '+gname(k.split('|')[0])+' — '+Object.keys(r.rec||{}).length+' طالب مسجّل'})});
@@ -9104,7 +9118,7 @@ PX.report=function(type,sid){var now=new Date();
  return head('📑 تقرير')+'</div>'};
 PX.repType='week';PX.repSid='';
 PX.reportsCard=function(){var types=[['week','أسبوعي'],['month','شهري'],['academic','أكاديمي'],['homework','واجبات'],['attendance','حضور وغياب'],['declining','متراجعين'],['groups','مقارنة مجموعات'],['student','طالب شامل']];
- return '<div class=card><h3 class=hd>✨ تقارير Premium</h3><div class=row style="flex-wrap:wrap;gap:6px">'
+ return '<div class=card><h3 class=hd>✨ تقارير متقدمة</h3><div class=row style="flex-wrap:wrap;gap:6px">'
  +types.map(function(t){return '<button class="'+(PX.repType===t[0]?'':'g')+'" onclick="PX.repType=\''+t[0]+'\';render()">'+t[1]+'</button>'}).join('')
  +'</div>'+(PX.repType==='student'?'<select onchange="PX.repSid=this.value;render()" style="margin:8px 0"><option value="">اختر الطالب…</option>'
    +sts().map(function(s){return '<option value="'+s.id+'"'+(PX.repSid===s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')+'</select>':'')
@@ -9137,7 +9151,7 @@ PX.ask=function(q){q=String(q||'');
  if(/عاجل|تدخل|حالات|متابعة/.test(q)){var cs=PX.cases().filter(function(c){return !c.closed});
   return card('🎯 حالات تحتاج تدخلًا',cs.length?cs.slice(0,10).map(function(c){var s=S(c.sid);return s?link(s,'<span class=tag>'+esc(c.type)+'</span><span class=mut style="font-size:12px">'+esc(c.why)+'</span>'):''}).join('')
    +'<button style="width:100%;margin-top:8px" onclick="go(\'fu\')">افتح مركز المتابعة</button>':'<p class=mut>مفيش حالات مفتوحة ✨</p>')}
- if(/تقرير/.test(q)){return card('📑 التقارير','<p class=mut>تقارير Premium جاهزة في صفحة التقارير.</p><button style="width:100%" onclick="go(\'rep\')">افتح التقارير</button>')}
+ if(/تقرير/.test(q)){return card('📑 التقارير','<p class=mut>تقارير متقدمة جاهزة في صفحة التقارير.</p><button style="width:100%" onclick="go(\'rep\')">افتح التقارير</button>')}
  return card('🤖 اسألني مثلًا','<p class=mut>من أكثر الطلاب غيابًا؟ · من انخفض مستواه؟ · ما متوسط كل مجموعة؟ · من الأقل التزامًا بالواجبات؟ · ما الحالات التي تحتاج تدخلًا عاجلًا؟</p>')};
 PX.askUI=function(){var qs=['من أكثر الطلاب غيابًا؟','من انخفض مستواه؟','ما متوسط كل مجموعة؟','من الأقل التزامًا بالواجبات؟','ما الحالات التي تحتاج تدخلًا عاجلًا؟'];
  return '<div class=card><h3 class=hd>🤖 المساعد التحليلي</h3><div class=row style="flex-wrap:wrap;gap:6px">'
@@ -10214,7 +10228,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
   function wrap(inp){
     if(inp.dataset.dx) {
       var old=inp.parentNode&&inp.parentNode.querySelector('.dxv');
-      if(old) old.textContent=fmt(inp.value);
+      if(old){ var want=fmt(inp.value); if(old.textContent!==want) old.textContent=want }
       return;
     }
     if(inp.type!=='date') return;
@@ -10230,14 +10244,49 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
   function scan(){
     try{ document.querySelectorAll('input[type=date]').forEach(wrap) }catch(e){}
   }
-  var t=null;
-  function later(){ clearTimeout(t); t=setTimeout(scan,60) }
+
+  /* visible ISO dates read day/month/year, and the honour page stops printing its title twice */
+  function tidyDates(root){
+    try{
+      var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+      var n,list=[];
+      while((n=w.nextNode())){
+        var p=n.parentNode;
+        if(!p) continue;
+        var tag=p.nodeName;
+        if(tag==='SCRIPT'||tag==='STYLE'||tag==='TEXTAREA'||tag==='INPUT'||tag==='OPTION') continue;
+        if(/\d{4}-\d{2}-\d{2}/.test(n.nodeValue)) list.push(n);
+      }
+      list.forEach(function(t){
+        t.nodeValue=t.nodeValue.replace(/(\d{4})-(\d{2})-(\d{2})/g,function(m,y,mo,d){return d+'/'+mo+'/'+y});
+      });
+    }catch(e){}
+  }
+  function tidyHonour(){
+    try{
+      var v=document.getElementById('v'); if(!v) return;
+      var h1=v.querySelector('.rl-ph h1'); if(!h1) return;
+      var title=(h1.textContent||'').trim();
+      [].slice.call(v.querySelectorAll('.hbx *')).forEach(function(el){
+        if(el.closest('.rl-ph')) return;
+        if((el.textContent||'').trim()===title) el.style.display='none';
+      });
+    }catch(e){}
+  }
+  function tidy(){
+    var v=document.getElementById('v'); if(!v) return;
+    tidyDates(v); tidyHonour();
+  }
+  function scanAll(){ scan(); tidy(); }
+
+  var t=null,busy=false;
+  function later(){ if(busy) return; clearTimeout(t); t=setTimeout(function(){ busy=true; try{scanAll()}finally{ setTimeout(function(){busy=false},40) } },80) }
   if(window.MutationObserver){
     try{ new MutationObserver(later).observe(document.body,{childList:true,subtree:true}) }catch(e){}
   }
   window.addEventListener('load',later);
   document.addEventListener('DOMContentLoaded',later);
-  setTimeout(scan,300); setTimeout(scan,1200);
+  setTimeout(scanAll,300); setTimeout(scanAll,1200); setTimeout(scanAll,2500);
 })();
 
 </script>

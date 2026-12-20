@@ -4124,7 +4124,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v107';
+ var BUILD='v108';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -9788,6 +9788,20 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
   } catch (e) {}
 })();
 
+
+/* ============================================================================
+   v108 — الأرقام كلها لاتينية في كل الشاشات.
+   ARD كان بيحوّل أي رقم لعربية-هندية (٠١٢…)، فالتواريخ والدرجات والنِسب كانت
+   بتطلع ١٧ ديسمبر ٢٠٢٦. بقى بيحوّل العكس: أي رقم عربي-هندي بيتكتب لاتيني.
+   ============================================================================ */
+(function () {
+  'use strict';
+  window.ARD = function (x) {
+    return String(x == null ? '' : x).replace(/[\u0660-\u0669]/g, function (d) {
+      return String(d.charCodeAt(0) - 0x0660);
+    });
+  };
+})();
 /* ============================================================================
    POLISH PASS — remove the empty card the session-log screen rendered, and
    keep any other card from showing up blank. Presentation only.

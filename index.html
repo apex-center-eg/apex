@@ -3355,6 +3355,18 @@ body.has-fbar main{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))!
 .tmc .tmi button{flex:0 0 auto!important;padding:8px 6px!important;font-size:11px!important;white-space:nowrap}
 .tmc .fg label{font-size:12.5px;white-space:nowrap}
 
+/* v117: toasts clear the bottom bar and the action bar */
+#toasts{top:auto!important;bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+body.has-fbar #toasts{bottom:calc(178px + env(safe-area-inset-bottom,0px))!important}
+
+/* v117: the hero repeated the date the header already shows */
+.rl-ph-t .rl-eyebrow{display:none!important}
+
+/* v117: day/month/year date fields */
+.dxw{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);font-variant-numeric:tabular-nums;cursor:pointer;width:100%;box-sizing:border-box}
+.dxw .dxv{font-size:14px;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+.dxin{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;cursor:pointer;z-index:2}
+
 </style>
 </head>
 <body>
@@ -3409,7 +3421,7 @@ const S=id=>db.students.find(x=>x.id===id);
 function themeResolve(m){if(m==='dark')return 'dark';if(m==='light')return 'light';try{return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){return 'light'}}
 function applyTheme(mode){if(mode!=='light'&&mode!=='dark')mode='auto';const t=themeResolve(mode),r=document.documentElement;r.dataset.theme=t;r.dataset.themeMode=mode;r.style.colorScheme=(t==='dark'?'dark':'only light');try{const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.setAttribute('content',t==='dark'?'#070a1a':'#10153a')}catch(e){}const i=$('#th i');if(i)i.textContent=t==='dark'?'🌙':'☀️'}
 function setTheme(mode){applyTheme(mode);try{localStorage.setItem('ctheme',mode)}catch(e){}}
-function go(p){if(p==='reg')rv='list';page=p;render();scrollTo(0,0)}
+function go(p){if(p==='reg')rv='list';page=p;try{render()}catch(_e1){page='dash';try{render()}catch(_e2){}}try{var _vv=document.getElementById('v');if(_vv&&!String(_vv.innerText||'').trim()){page='dash';render()}}catch(_e3){}scrollTo(0,0)}
 function closeM(){$('#md').classList.remove('show')}
 function openM(h){$('#mc').innerHTML=h;$('#md').classList.add('show')}
 
@@ -4133,7 +4145,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v116';
+ var BUILD='v117';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -5518,7 +5530,7 @@ const _prof20=window.prof;
 window.prof=function(id,lim){_prof20.apply(this,arguments);try{pfEnh(id)}catch(e){console.error(e)}};
 
 /* ===== v3: تنبيهات الموبايل (PWA) ===== */
-const NS_K='cnotif',NS_V='3.1';
+const NS_K='cnotif',NS_V=(typeof BUILD!=='undefined'&&BUILD?String(BUILD).replace(/^v/,''):'3.1');
 const nsGet=()=>{let o={};try{o=JSON.parse(localStorage.getItem(NS_K)||'{}')||{}}catch(e){}return Object.assign({on:false,lead:30,urgent:true,fired:{}},o)};
 const nsSet=o=>{try{localStorage.setItem(NS_K,JSON.stringify(o))}catch(e){}};
 const nsH2=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
@@ -10185,6 +10197,47 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
     } catch (e) {}
     return r;
   };
+})();
+
+/* v117: dates read day/month/year in the app's own format.
+   The native date input keeps its calendar, but its US-order text is covered
+   by a Latin dd/mm/yyyy label. */
+(function(){
+  'use strict';
+  var MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function fmt(v){
+    if(!v) return 'يوم/شهر/سنة';
+    var p=String(v).split('-');
+    if(p.length!==3) return v;
+    return p[2]+'/'+p[1]+'/'+p[0];
+  }
+  function wrap(inp){
+    if(inp.dataset.dx) {
+      var old=inp.parentNode&&inp.parentNode.querySelector('.dxv');
+      if(old) old.textContent=fmt(inp.value);
+      return;
+    }
+    if(inp.type!=='date') return;
+    inp.dataset.dx='1';
+    var box=document.createElement('span'); box.className='dxw';
+    var lab=document.createElement('span'); lab.className='dxv'; lab.textContent=fmt(inp.value);
+    inp.parentNode.insertBefore(box, inp);
+    box.appendChild(lab); box.appendChild(inp);
+    inp.classList.add('dxin');
+    var sync=function(){ lab.textContent=fmt(inp.value) };
+    inp.addEventListener('change',sync); inp.addEventListener('input',sync);
+  }
+  function scan(){
+    try{ document.querySelectorAll('input[type=date]').forEach(wrap) }catch(e){}
+  }
+  var t=null;
+  function later(){ clearTimeout(t); t=setTimeout(scan,60) }
+  if(window.MutationObserver){
+    try{ new MutationObserver(later).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+  }
+  window.addEventListener('load',later);
+  document.addEventListener('DOMContentLoaded',later);
+  setTimeout(scan,300); setTimeout(scan,1200);
 })();
 
 </script>

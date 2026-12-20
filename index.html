@@ -2435,6 +2435,7 @@ h3 svg,h4 svg,summary svg,.hd svg{width:17px;height:17px;vertical-align:-3px;mar
 
 
 
+
 <style id="apex-v2">
 /* ============================================================================
    Apex Center — v2 design system  (presentation only: no data, no logic)
@@ -3533,7 +3534,7 @@ function dash(){
 function openAtt(g){cg=g;cd=today();at='att';go('att')}
 
 function groups(){
- return `<div class=card><h3 class=hd>إضافة مجموعة</h3><div class=fg><div class=w><label>اسم المجموعة</label><input id=gn></div><div><label>الموعد (وصف)</label><input id=gt placeholder="السبت 5 م"></div><div><label>ساعة بدء الحصة (لحساب التأخير)</label><input id=gt24 type=time></div><div><label>ساعة نهاية الحصة (اختياري)</label><input id=ge24 type=time></div></div><button onclick="addG()">+ إضافة المجموعة</button></div>
+ return `<div class=card><h3 class=hd>إضافة مجموعة</h3><div class=fg><div class=w><label>اسم المجموعة</label><input id=gn></div><div><label>الموعد (وصف)</label><input id=gt placeholder="السبت 5 م"></div><div><label>ساعة بدء الحصة</label><input id=gt24 type=time></div><div><label>ساعة نهاية الحصة (اختياري)</label><input id=ge24 type=time></div></div><button onclick="addG()">+ إضافة المجموعة</button></div>
  <div class=card><h3 class=hd>المجموعات (${gs().length})</h3>${gs().map(g=>`<div class=gi><b>${esc(g.name)}</b><div class=row style="margin:6px 0"><span class=tag>${esc(g.time)}</span>${gStart(g)!=null?`<span class=tag>🕐 ${f12(String(Math.floor(gStart(g)/60))+':'+String(gStart(g)%60).padStart(2,'0'))}</span>`:'<span class="tag warn">حدد ساعة البدء</span>'}${g.e24?`<span class=tag>🏁 ${f12(g.e24)}</span>`:''}<span class=tag>${sts().filter(s=>s.gid===g.id).length} طالب</span></div><div class=row><button class=g onclick="editG('${g.id}')">تعديل</button></div></div>`).join('')||'<p>لا توجد مجموعات بعد</p>'}</div>`;
 }
 function addG(){const n=$('#gn').value.trim();if(!n)return alert('اكتب اسم المجموعة');db.groups.push({id:uid(),name:n,time:$('#gt').value,t24:$('#gt24').value,e24:$('#ge24').value});save();render()}
@@ -3565,9 +3566,9 @@ function list(){const el=$('#ls');if(!el)return;const f=sts().filter(s=>(s.name+
 let at='att';
 function keep(){const y=scrollY;render();scrollTo(0,y)}
 function setSt(id,c){const d=getD(cg+'|'+cd),cur=d.rec[id];
- if((c==='a'&&cur==='a')||(c==='p'&&(cur==='p'||cur==='l'))){delete d.rec[id];delete d.tm[id];saveDR();return keep()}
- if(c==='a'){d.rec[id]='a';delete d.tm[id]}else{if(!d.tm[id])d.tm[id]=cd===today()?mnow():'';d.rec[id]=calc(cg,d.tm[id])}saveDR();keep()}
-function setTm(id,v){const d=getD(cg+'|'+cd);d.tm[id]=v;d.rec[id]=calc(cg,v);saveDR();keep()}
+ if((c==='a'&&cur==='a')||(c==='p'&&(cur==='p'||cur==='l'))){delete d.rec[id];saveDR();return keep()}
+ d.rec[id]=c;saveDR();keep()}
+
 function setSc(id,v){const d=getD(cg+'|'+cd),mx=+(d.ex||{}).max||0;
  if(v!==''&&v!=null){const n=+v;
   if(isNaN(n)||n<0||(mx&&n>mx)){toast('راجع البيانات: الدرجة لازم تكون من 0 إلى الدرجة النهائية','warn');
@@ -3596,7 +3597,7 @@ function att(){
 `;
  const pctD=st.length?Math.round(mk/st.length*100):0;
  return head+`<div class=stk><div class=cn><div style="background:#16a34a"><b>${cnt('p')}</b>حاضر</div><div style="background:#d97706"><b>${cnt('l')}</b>متأخر</div><div style="background:#e5484d"><b>${cnt('a')}</b>غائب</div></div><div class=pr><span><b>${mk}</b> / ${st.length} تم تسجيلهم</span><div class=bar><i style="width:${pctD}%"></i></div></div></div>
- ${st.map((s,i)=>{const c=rr.rec[s.id],w=alerts(s),tm=rr.tm[s.id],pr=c==='p'||c==='l';return `<div class="arw ${c==='p'?'is-p':c==='l'?'is-l':c==='a'?'is-a':''}"><div class=arh><span class=num>${i+1}</span><div class=nm onclick="prof('${s.id}')">${esc(s.name)}${w.length?` ⚠️<span class=al>${w.join(' · ')}</span>`:''}</div></div><div class=ab2><button class="${c==='l'?'sl':c==='p'?'sp':''}" onclick="setSt('${s.id}','p')">${c==='l'?'⏰ متأخر':'✔ حاضر'}</button><button class="${c==='a'?'sa':''}" onclick="setSt('${s.id}','a')">✖ غائب</button></div>${pr&&(mx||true)?`<div class=ax><div><label>⏰ وقت الحضور</label><input type=time value="${tm||''}" onchange="setTm('${s.id}',this.value)"></div>${mx?`<div><label>📝 الدرجة (من ${mx})</label><input type=number inputmode=decimal value="${esc(rr.sc[s.id])}" placeholder="—" oninput="setSc('${s.id}',this.value)"></div>`:''}</div>`:''}</div>`}).join('')||`<div class=card><p class=mut style="text-align:center;margin:0">لا يوجد طلاب في المجموعة</p></div>`}
+ ${st.map((s,i)=>{const c=rr.rec[s.id],w=alerts(s),tm=rr.tm[s.id],pr=c==='p'||c==='l';return `<div class="arw ${c==='p'?'is-p':c==='l'?'is-l':c==='a'?'is-a':''}"><div class=arh><span class=num>${i+1}</span><div class=nm onclick="prof('${s.id}')">${esc(s.name)}${w.length?` ⚠️<span class=al>${w.join(' · ')}</span>`:''}</div></div><div class=ab2><button class="${c==='l'?'sl':c==='p'?'sp':''}" onclick="setSt('${s.id}','p')">${c==='l'?'⏰ متأخر':'✔ حاضر'}</button><button class="${c==='a'?'sa':''}" onclick="setSt('${s.id}','a')">✖ غائب</button></div>${pr&&(mx||true)?`<div class=ax>${mx?`<div><label>📝 الدرجة (من ${mx})</label><input type=number inputmode=decimal value="${esc(rr.sc[s.id])}" placeholder="—" oninput="setSc('${s.id}',this.value)"></div>`:''}</div>`:''}</div>`}).join('')||`<div class=card><p class=mut style="text-align:center;margin:0">لا يوجد طلاب في المجموعة</p></div>`}
   <details class=card style="padding:12px 18px!important;border-radius:16px" ${rr.ex.t||rr.ex.max?'open':''}><summary style="cursor:pointer;font-weight:700">📝 امتحان موحد (اختياري)</summary><div class=fg style="margin-top:8px"><div><label>اسم الامتحان</label><input value="${esc(rr.ex.t)}" onchange="exSet('t',this.value)"></div><div><label>الدرجة النهائية</label><input type=number inputmode=decimal value="${esc(rr.ex.max)}" onchange="exSet('max',this.value)"></div></div>${mx?'':'<div class=mut>اكتب الدرجة النهائية لتظهر خانة الدرجة لكل طالب.</div>'}${(()=>{const q=sesChk(k);return q.bad?'<div class="note warn" style="margin-top:8px">⚠️ في درجة مسجلة ('+q.top+') أعلى من الدرجة النهائية ('+q.mx+'). عدّل الدرجة النهائية أو الدرجات — التقرير مش هيعرض نسب لحد ما يتظبط.</div>':''})()}</details>
  ${fin(k)}`;
 }
@@ -3634,7 +3635,6 @@ window.honShare=function(){const rows=(window.apexRank?window.apexRank():[]).fil
 function tools(){
  return `<div class=card><h3>🛡️ النسخ الاحتياطي</h3><p>الحفظ التلقائي يعمل باستمرار، ومفيش أي حذف نهائي للبيانات. نزّل نسخة دورياً للاحتياط.</p><div class="row np"><button onclick="bk()">⬇️ تنزيل نسخة</button><label class=btn style="background:var(--ac)">⬆️ استعادة<input type=file accept=.json hidden onchange="rs(this.files[0])"></label><button class=g onclick="print()">🖨️ طباعة الكشوفات</button></div></div>
  <div class=card><h3 class=hd>📲 تقارير الحصص</h3><label>رقم واتساب لاستلام تقرير كل حصة</label><input type=tel value="${esc(db.rn||'')}" placeholder="اكتب رقمك هنا" onchange="db.rn=this.value.trim();save();render()">${db.rn?'':'<div class="note warn" style="margin:8px 0 0">مفيش رقم مسجل. اكتب رقمك هنا عشان يوصلك ملخص الحصة على واتساب.</div>'}</div>
- <div class=card><h3 class=hd>⏰ احتساب التأخير</h3><label>يُسجَّل "حاضر متأخر" لو الطالب حضر بعد معاد الحصة بأكثر من (دقيقة)</label><input type=number value="${LT()}" onchange="db.lt=Math.max(0,+this.value||0);save()"></div>
  ${archCard()}${snapCard()}
  <div class=card><h3>كشف الطلاب</h3><div class=tw><table><tr><th>الاسم</th><th>المجموعة</th><th>ولي الأمر</th><th>الغياب</th><th>المتوسط</th></tr>${sts().map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(gname(s.gid))}</td><td>${esc(s.gphone)}</td><td>${absences(s.id).length}</td><td>${avTxt(s)}</td></tr>`).join('')}</table></div></div>`;
 }
@@ -3843,7 +3843,7 @@ function rBuild(){
   const frows=(db.fu||[]).filter(x=>x.sid===s.id&&inRg(dsLocal(x.ts),f,e)).map(x=>[fdt(x.ts),x.closed?'تمت المتابعة':'متابعة مسجلة',((x.why?x.why+' — ':'')+(x.note||'')).trim()||'—']);
   return mk('تقرير الطالب الشامل',[['الحضور',st.tot?(st.p+st.l)+' من '+st.tot:'—',null],['حاضر',st.p],['متأخر',st.l],['غائب',st.a],['متوسط الدرجات',avTxt(st.g),st.av==null?null:pcol(st.av)],['الحالة',sd.t,sd.c]],[...(st.tot||st.g.length?[]:[{h:'ملاحظة'}]),
    st.g.length?{h:'تطور مستوى الطالب',head:['الامتحان','التاريخ','الدرجة','التغيّر'],rows:st.g.map((x,i)=>{const p=st.ps[i],d=i?p-st.ps[i-1]:null;return [x.t,fds(x.d),C(x.sc+'/'+x.max,pcol(p)),d==null?'—':C((d>0?'▲ +':d<0?'▼ ':'● ')+r1(x.sc-st.g[i-1].sc),d>0?'#16a34a':d<0?'#e5484d':'#d97706')]}),note:seq+(st.tr?'  —  مستوى الطالب: '+st.tr.t:'')}:{h:'تطور مستوى الطالب'},
-   {h:'سجل الحضور',head:['التاريخ','الحالة','وقت الحضور'],rows:st.rs.map(x=>[fds(x.d),C(CL[x.c],CC[x.c]),x.tm?f12(x.tm):'—'])},
+   {h:'سجل الحضور',head:['التاريخ','الحالة'],rows:st.rs.map(x=>[fds(x.d),C(CL[x.c],CC[x.c])])},
    {h:'تواريخ الغياب والتأخير'+ab.length+'): '+(ab.map(x=>fds(x.d)).join('، ')||'لا يوجد')+'\nالتأخير ('+lt.length+'): '+(lt.map(x=>fds(x.d)+(x.tm?' '+f12(x.tm):'')).join('، ')||'لا يوجد')},
    {h:'الملاحظات',head:['التاريخ','الملاحظة','تحتاج متابعة'],rows:nrows},
    {h:'المتابعات',head:['التاريخ والوقت','النوع','التفاصيل'],rows:frows}
@@ -3857,7 +3857,7 @@ function rBuild(){
  if(t==='att'){const rows=rowsOf(SS()),ses=SES();
   const bl=[{h:'ملخص الحضور لكل طالب',head:['الطالب','المجموعة','حاضر','متأخر','غائب','إجمالي الحصص'],rows:rows.map(r=>[r.s.name,gname(r.s.gid),r.st.p,r.st.l,r.st.a,r.st.tot])},
    {h:'تواريخ الغياب',head:['الطالب','عدد مرات الغياب','التواريخ'],rows:rows.filter(r=>r.st.a).sort((a,b)=>b.st.a-a.st.a).map(r=>[r.s.name,r.st.a,r.st.rs.filter(x=>x.c==='a').map(x=>fds(x.d)).join('، ')])}];
-  if(s0)bl.push({h:'سجل الحضور التفصيلي',head:['التاريخ','الحالة','وقت الحضور'],rows:rows[0].st.rs.map(x=>[fds(x.d),C(CL[x.c],CC[x.c]),x.tm?f12(x.tm):'—'])});else bl.push(sesBlock(ses,!rp.g));
+  if(s0)bl.push({h:'سجل الحضور التفصيلي',head:['التاريخ','الحالة'],rows:rows[0].st.rs.map(x=>[fds(x.d),C(CL[x.c],CC[x.c])])});else bl.push(sesBlock(ses,!rp.g));
   return mk('تقرير الحضور والغياب',[['عدد الحصص',ses.length],['إجمالي الحضور',rows.reduce((a,r)=>a+r.st.p+r.st.l,0)],['إجمالي الغياب',rows.reduce((a,r)=>a+r.st.a,0)],['إجمالي الحصص المسجلة للطلاب',rows.reduce((a,r)=>a+r.st.tot,0)]],bl)}
  if(t==='late'){const rows=rowsOf(SS()).filter(r=>r.st.l).sort((a,b)=>b.st.l-a.st.l);
   return mk('تقرير التأخير',[['إجمالي مرات التأخير',rows.reduce((a,r)=>a+r.st.l,0)],['عدد الطلاب المتأخرين',rows.length],['الأكثر تأخرًا',rows.length?rows[0].s.name:'—']],[{h:'الطلاب المتأخرون',head:['الطالب','المجموعة','عدد المرات','من إجمالي الحصص','التواريخ ووقت الوصول'],rows:rows.map(r=>[r.s.name,gname(r.s.gid),r.st.l,r.st.tot,r.st.rs.filter(x=>x.c==='l').map(x=>fds(x.d)+(x.tm?' '+f12(x.tm):'')).join('، ')])}])}
@@ -4124,7 +4124,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v111';
+ var BUILD='v112';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -4173,7 +4173,7 @@ function wt(name,msg){const o=window[name];if(typeof o!=='function')return;windo
 const m2t=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 window.tmLab=function(k){const r=db.att[k]||{};return (r.ts||r.te)?' · ⏰ '+(r.ts?f12(r.ts):'—')+' ← '+(r.te?f12(r.te):'—'):''};
 function timeCard(k){const d=getD(k),gr=db.groups.find(x=>x.id===cg)||{},gs0=gStart(gr),dd=d.ts&&d.te&&tmin(d.te)>tmin(d.ts)?dur(tmin(d.te)-tmin(d.ts)):'';
-  return `<div class="card tmc"><div class=row style="flex-wrap:nowrap"><b style=flex:1>⏱️ وقت الحصة الفعلي</b><span class=tag id=tmd>${dd?'المدة: '+dd:'اختياري'}</span></div><div class=fg style="margin-top:8px"><div><label>🟢 بداية الحصة</label><div class=tmi><input type=time id=tms value="${d.ts||''}" onchange="setSesT('ts',this.value)"><button class=g type=button onclick="setSesT('ts',mnow(),1)">الآن</button></div></div><div><label>🏁 نهاية الحصة</label><div class=tmi><input type=time id=tme value="${d.te||''}" onchange="setSesT('te',this.value)"><button class=g type=button onclick="setSesT('te',mnow(),1)">الآن</button></div></div></div><div class=mut style="font-size:12px">يظهر في تقرير أولياء الأمور. ${gs0!=null?'تأخير الطلاب يُحسب تلقائياً من موعد المجموعة الثابت ('+f12(m2t(gs0))+').':'حدد ساعة بدء المجموعة لحساب التأخير تلقائياً.'}</div></div>`}
+  return `<div class="card tmc"><div class=row style="flex-wrap:nowrap"><b style=flex:1>⏱️ وقت الحصة الفعلي</b><span class=tag id=tmd>${dd?'المدة: '+dd:'اختياري'}</span></div><div class=fg style="margin-top:8px"><div><label>🟢 بداية الحصة</label><div class=tmi><input type=time id=tms value="${d.ts||''}" onchange="setSesT('ts',this.value)"><button class=g type=button onclick="setSesT('ts',mnow(),1)">الآن</button></div></div><div><label>🏁 نهاية الحصة</label><div class=tmi><input type=time id=tme value="${d.te||''}" onchange="setSesT('te',this.value)"><button class=g type=button onclick="setSesT('te',mnow(),1)">الآن</button></div></div></div><div class=mut style="font-size:12px">يظهر في تقرير أولياء الأمور.</div></div>`}
 window.setSesT=function(f,v,upd){const d=getD(cg+'|'+cd);d[f]=v||'';saveDR();if(upd){const i=$(f==='ts'?'#tms':'#tme');if(i)i.value=v}
   const ok=d.ts&&d.te&&tmin(d.te)>tmin(d.ts),el=$('#tmd');if(el)el.textContent=ok?'المدة: '+dur(tmin(d.te)-tmin(d.ts)):'اختياري';
   if(d.ts&&d.te&&!ok)toast('⚠️ نهاية الحصة قبل بدايتها — راجع الوقت');else if(v)toast('✓ تم تحديد '+(f==='ts'?'بداية':'نهاية')+' الحصة')};
@@ -4553,12 +4553,8 @@ window.report=function(k){
    3) شاشة الحضور الجديدة
    ===================================================================== */
 window.setSt3=function(id,c){const d=getD(cg+'|'+cd),cur=d.rec[id];
- if(cur===c){delete d.rec[id];delete d.tm[id];saveDR();return keep()}
- if(c==='a'){d.rec[id]='a';delete d.tm[id]}
- else{if(!d.tm[id])d.tm[id]=cd===today()?mnow():'';
-  d.rec[id]=c==='l'?'l':calc(cg,d.tm[id]);
-  if(c==='p'&&d.rec[id]==='l')toast('⏰ اتسجّل متأخر — وصل '+f12(d.tm[id]),'info')}
- saveDR();keep()};
+ if(cur===c){delete d.rec[id];saveDR();return keep()}
+ d.rec[id]=c;saveDR();keep()};
 
 window.att=function(){
  if(!cg)return `<p class=mut style="margin:-8px 2px 14px">اختر المجموعة</p>${gs().map(g=>`<button class="g gc" onclick="cg='${g.id}';at='att';render();scrollTo(0,0)"><b class=big>${esc(g.name)}</b><br><span class=mut>${esc(g.time)} · ${sts().filter(s=>s.gid===g.id).length} طالب</span></button>`).join('')||'<div class=card>أضف مجموعة أولاً</div>'}`;
@@ -4571,10 +4567,10 @@ window.att=function(){
  const exam=`<details class=card style="padding:12px 18px!important;border-radius:18px" ${rr.ex.t||rr.ex.max?'open':''}><summary style="cursor:pointer;font-weight:700">📝 امتحان موحد (اختياري)</summary><div class=fg style="margin-top:8px"><div><label>اسم الامتحان</label><input value="${esc(rr.ex.t)}" onchange="exSet('t',this.value)"></div><div><label>الدرجة النهائية</label><input type=number inputmode=decimal value="${esc(rr.ex.max)}" onchange="exSet('max',this.value)"></div></div>${mx?'':'<div class=mut>اكتب الدرجة النهائية لتظهر خانة الدرجة لكل طالب.</div>'}${(()=>{const q=sesChk(k);return q.bad?'<div class="note warn" style="margin-top:8px">⚠️ في درجة مسجلة ('+q.top+') أعلى من الدرجة النهائية ('+q.mx+'). عدّل الدرجة النهائية أو الدرجات — التقرير مش هيعرض نسب لحد ما يتظبط.</div>':''})()}</details>`;
  const cards=st.map((s,i)=>{const c=rr.rec[s.id],w=alerts(s),tmv=rr.tm[s.id],pr=c==='p'||c==='l';
   const cls=c==='p'?'is-p':c==='l'?'is-l':c==='a'?'is-a':'';
-  let sub='';if(c==='l'){const d=tmv&&s0!=null?tmin(tmv)-s0:0;sub=tmv?'وصل '+f12(tmv)+(d>0?' · اتأخر '+dur(d):''):'متأخر — حدد وقت الوصول'}else if(c==='p'&&tmv)sub='وصل '+f12(tmv);
+  let sub='';
   return `<div class="ac ${cls}"><div class=ac-h><span class=ac-n>${i+1}</span><div class=ac-nm onclick="prof('${s.id}')">${esc(s.name)}${w.length?` ⚠️<span class=ac-al>${esc(w.join(' · '))}</span>`:''}${sub?`<span class=ac-sub>${esc(sub)}</span>`:''}</div></div>
   <div class=ac-seg><button class="cp${c==='p'?' act':''}" onclick="setSt3('${s.id}','p')">✔ حاضر</button><button class="cl${c==='l'?' act':''}" onclick="setSt3('${s.id}','l')">⏰ متأخر</button><button class="ca${c==='a'?' act':''}" onclick="setSt3('${s.id}','a')">✖ غايب</button></div>
-  ${pr?`<div class=ac-x><div><label>⏰ وقت الحضور</label><input type=time value="${tmv||''}" onchange="setTm('${s.id}',this.value)"></div>${mx?`<div><label>📝 الدرجة (من ${mx})</label><input type=number inputmode=decimal value="${esc(rr.sc[s.id])}" placeholder="—" oninput="setSc('${s.id}',this.value)"></div>`:''}</div>`:''}</div>`}).join('')||`<div class=card><p class=mut style="text-align:center;margin:0">لا يوجد طلاب في المجموعة</p></div>`;
+  ${pr?`<div class=ac-x>${mx?`<div><label>📝 الدرجة (من ${mx})</label><input type=number inputmode=decimal value="${esc(rr.sc[s.id])}" placeholder="—" oninput="setSc('${s.id}',this.value)"></div>`:''}</div>`:''}</div>`}).join('')||`<div class=card><p class=mut style="text-align:center;margin:0">لا يوجد طلاب في المجموعة</p></div>`;
  return head+qs+timeCard(k)+exam+cards};
 
 /* الشريط السفلي العائم (زرّان فقط) */
@@ -4594,7 +4590,7 @@ function dchips(sel,id){return `<div class=dchips id="${id}">${WK.map(d=>`<butto
 const readDays=id=>[...document.querySelectorAll('#'+id+' .dchip.on')].map(b=>+b.dataset.d);
 
 window.groups=function(){
- return `<div class=card><h3 class=hd>إضافة مجموعة</h3><div class=fg><div class=w><label>اسم المجموعة</label><input id=gn></div><div><label>الموعد (وصف)</label><input id=gt placeholder="السبت 5 م"></div><div><label>ساعة بدء الحصة (لحساب التأخير)</label><input id=gt24 type=time></div><div><label>ساعة نهاية الحصة (اختياري)</label><input id=ge24 type=time></div><div class=w><label>أيام الحصة (للجدول الأسبوعي)</label>${dchips([],'gdays')}</div></div><button onclick="addG()">+ إضافة المجموعة</button></div>
+ return `<div class=card><h3 class=hd>إضافة مجموعة</h3><div class=fg><div class=w><label>اسم المجموعة</label><input id=gn></div><div><label>الموعد (وصف)</label><input id=gt placeholder="السبت 5 م"></div><div><label>ساعة بدء الحصة</label><input id=gt24 type=time></div><div><label>ساعة نهاية الحصة (اختياري)</label><input id=ge24 type=time></div><div class=w><label>أيام الحصة (للجدول الأسبوعي)</label>${dchips([],'gdays')}</div></div><button onclick="addG()">+ إضافة المجموعة</button></div>
  <div class=card><h3 class=hd>المجموعات (${gs().length})</h3>${gs().map(g=>{const dd=gDays(g);return `<div class=gi><b>${esc(g.name)}</b><div class=row style="margin:6px 0"><span class=tag>${esc(g.time)}</span>${gStart(g)!=null?`<span class=tag>🕐 ${f12(m2t(gStart(g)))}</span>`:'<span class="tag warn">حدد ساعة البدء</span>'}${g.e24?`<span class=tag>🏁 ${f12(g.e24)}</span>`:''}<span class=tag>${sts().filter(s=>s.gid===g.id).length} طالب</span></div><div class=row style="margin:0 0 8px">${dd.length?WK.filter(d=>dd.includes(d)).map(d=>`<span class=tag>📅 ${DN[d]}</span>`).join(''):'<span class="tag warn">لم تُحدَّد أيام الحصة</span>'}</div><div class=row><button class=g onclick="editG('${g.id}')">تعديل</button><button class=g onclick="rankTop('${g.id}')">🏅 رسائل الترتيب</button><button class=g onclick="openDays('${g.id}')">📅 الأيام</button><button class=g onclick="rosterPdf('${g.id}')">📄 بيانات الطلاب PDF</button><button class=d onclick="delAsk('g','${g.id}')">🗑️ حذف نهائي</button></div></div>`}).join('')||'<p>لا توجد مجموعات بعد</p>'}</div>`};
 window.addG=function(){const n=$('#gn').value.trim();if(!n)return alert('اكتب اسم المجموعة');
  const days=readDays('gdays'),g={id:uid(),name:n,time:$('#gt').value,t24:$('#gt24').value,e24:$('#ge24').value};
@@ -4708,9 +4704,7 @@ tr:`تقرير مجموعة {اسم_المجموعة}
 
 {قسم_الدرجات}
 
-{قسم_الدرجات_الضعيفة}
-
-{الواجب_والملاحظات}`};
+{قسم_الدرجات_الضعيفة}`};
 const fillT=(t,v)=>String(t).replace(/\{([^{}\n]+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(v,k)?v[k]:m);
 const tidy=s=>s.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 const tget=k=>TPL_DEF[k];
@@ -4802,11 +4796,10 @@ const HG=[
  {i:'🧭',t:'الأزرار اللي على الشاشة (خريطة سريعة)',w:'عشان متتلخبطش، دي الأزرار الأساسية ومكانها.',h:['<b>الشريط اللي تحت:</b> الرئيسية، المجموعات، الطلاب، الحضور، السجل، المتابعة، التقارير، الشرف، والنسخ والاسترجاع (فيه الإعدادات).','<b>فوق على الشمال:</b> علامة <b>✓ محفوظ</b> (بتقولك إن بياناتك اتحفظت)، ❓ الدليل ده، 🔔 الإشعارات، ☀️ الوضع الليلي.','<b>🔎 بحث سريع:</b> الزرار العايم اللي بيطلعلك في الصفحات.'],p:'لو العلامة فوق قالت "فشل الحفظ"، نزّل نسخة احتياطية فورًا من تبويب النسخ والاسترجاع.'}]},
 {c:'📚 الأساسيات',k:'#7c3aed',s:[
  {i:'🏠',t:'الرئيسية وجدول الأسبوع',w:'شاشة النهاردة. بتوريك حصص اليوم وحالة كل حصة: <b>لم تبدأ / جارية / تمت</b>، وتحتها جدول الأسبوع كله.',h:['دوس <b>▶ ابدأ الحصة</b> على المجموعة اللي بتدرّس لها دلوقتي.','لو الحصة اتفتحت قبل كده بتلاقي <b>متابعة الحصة</b>، وبعد ما تخلص بتلاقي <b>عرض / تعديل</b>.','في <b>📅 جدول الأسبوع</b> دوس على أي حصة تفتحها على طول، وكمان حصص الأيام اللي فاتت لو نسيت تسجّلها (الحصص اللي لسه ميعادها ما جاش مش بتفتح).','لو فيه حصة تعويضية لمجموعة مش ميعادها النهاردة، هتلاقيها في <b>مجموعات تانية</b>.'],p:'الجدول بيتملي من "أيام الحصة" اللي بتحددها لكل مجموعة.'},
- {i:'👥',t:'المجموعات',w:'كل مجموعة ليها اسم وميعاد وأيام ثابتة. من هنا بيتحسب التأخير ويتبني الجدول.',h:['دوس تبويب <b>👥 المجموعات</b> واكتب <b>اسم المجموعة</b>.','اكتب <b>الموعد</b> كوصف (زي: السبت 5 م).','حدد <b>ساعة بدء الحصة</b> (مهمة جدًا لحساب التأخير) و<b>ساعة النهاية</b> (اختياري، بتظهر في التقرير مع مدة الحصة).','اختار <b>أيام الحصة</b> وبعدين <b>+ إضافة المجموعة</b>.','بعد كده تقدر تعدّل المجموعة، أو تغيّر أيامها من زرار <b>📅 الأيام</b>، أو تنقلها للأرشيف.'],p:'لو نسيت تحدد ساعة البدء هتلاقي تنبيه أحمر "حدد ساعة البدء" جنب المجموعة.'},
+ {i:'👥',t:'المجموعات',w:'كل مجموعة ليها اسم وميعاد وأيام ثابتة. من هنا يتبني الجدول.',h:['دوس تبويب <b>👥 المجموعات</b> واكتب <b>اسم المجموعة</b>.','اكتب <b>الموعد</b> كوصف (زي: السبت 5 م).','حدد <b>ساعة بدء الحصة</b> و<b>ساعة النهاية</b> (اختياري، بتظهر في التقرير مع مدة الحصة).','اختار <b>أيام الحصة</b> وبعدين <b>+ إضافة المجموعة</b>.','بعد كده تقدر تعدّل المجموعة، أو تغيّر أيامها من زرار <b>📅 الأيام</b>، أو تنقلها للأرشيف.'],p:'لو نسيت تحدد ساعة البدء هتلاقي تنبيه أحمر "حدد ساعة البدء" جنب المجموعة.'},
  {i:'🧑‍🎓',t:'الطلاب وملف الطالب',w:'هنا بتسجّل الطلاب. وكل طالب ليه ملف فيه حضوره ودرجاته وملاحظاتك عنه.',h:['افتح <b>🧑‍🎓 الطلاب</b> ودوس إضافة طالب.','اكتب الاسم، النوع، المجموعة، المدرسة، ورقم <b>ولي الأمر</b> (ده الأهم عشان الواتساب).','من القائمة دوس على اسم أي طالب يفتحلك <b>ملفه</b>: إحصائيات سريعة، حضوره، امتحاناته، وتطور مستواه.','في الملف أزرار جاهزة: <b>تقرير لولي الأمر</b>، <b>رسالة مخصصة</b>، <b>سجل الحضور</b>، <b>سجل الدرجات</b>، <b>إضافة ملاحظة</b>، <b>إضافة درجة</b>، <b>تسجيل متابعة</b>.','من نفس الملف: ✏️ تعديل، 🗂️ أرشفة، 🗑️ حذف نهائي.'],p:'اكتب ملاحظة ثابتة عن الطالب في ملفه، هتظهر لوحدها في تقرير ولي الأمر الشامل.'}]},
 {c:'✅ أثناء الحصة',k:'#16a34a',s:[
- {i:'✅',t:'تسجيل الحضور (أهم صفحة)',w:'الصفحة اللي بتشتغل عليها وقت الحصة. لكل طالب كارت وتلات أزرار.',h:['دوس <b>✔ حاضر</b> أو <b>⏰ متأخر</b> أو <b>✖ غايب</b> على كارت الطالب. دوسة تانية على نفس الزرار تلغي الاختيار.','للحاضر والمتأخر بيظهر <b>وقت الحضور</b> وخانة الدرجة لو في امتحان، و<b>أزرار الواجب</b>.','الشريط اللي فوق بيعدّلك الحاضر والمتأخر والغايب واللي لسه.','فوق في الصفحة شريط بيقولك الحصة <b>محفوظة</b> ولا فيها تعديلات لسه ما اتحفظتش.','لو قفلت الصفحة بالغلط، <b>المسودة بتتحفظ</b>.'],p:'علامة ⚠️ جنب اسم الطالب بتبان بعد 3 غيابات وبتختفي لما يلتزم حصتين ورا بعض، أما تنبيه الموبايل فبيوصل بعد غياب حصتين متتاليتين.'},
- {i:'⏰',t:'التأخير التلقائي',w:'مش لازم تراقب الساعة. التطبيق بيحسب مين اتأخر.',h:['حدد <b>ساعة بدء الحصة</b> في المجموعة.','لما الطالب يوصل بعد الميعاد بأكتر من المدة المسموحة بيتحسب <b>متأخر</b> لوحده.','المدة المسموحة بتتغيّر من <b>🛡️ النسخ والاسترجاع ← احتساب التأخير</b>.','في التقرير بيتكتب جنب الطالب: <b>تأخير 20 دقيقة - حضر الساعة 3:20 م</b>.'],p:'لو الطالب اتأخر بس وقته مش متسجّل، هيظهر "متأخر (وقت الوصول غير مسجّل)".'},
+ {i:'✅',t:'تسجيل الحضور (أهم صفحة)',w:'الصفحة اللي بتشتغل عليها وقت الحصة. لكل طالب كارت وتلات أزرار.',h:['دوس <b>✔ حاضر</b> أو <b>⏰ متأخر</b> أو <b>✖ غايب</b> على كارت الطالب. دوسة تانية على نفس الزرار تلغي الاختيار.','للحاضر والمتأخر بتظهر خانة الدرجة لو في امتحان، و<b>أزرار الواجب</b>.','الشريط اللي فوق بيعدّلك الحاضر والمتأخر والغايب واللي لسه.','فوق في الصفحة شريط بيقولك الحصة <b>محفوظة</b> ولا فيها تعديلات لسه ما اتحفظتش.','لو قفلت الصفحة بالغلط، <b>المسودة بتتحفظ</b>.'],p:'علامة ⚠️ جنب اسم الطالب بتبان بعد 3 غيابات وبتختفي لما يلتزم حصتين ورا بعض، أما تنبيه الموبايل فبيوصل بعد غياب حصتين متتاليتين.'},
  {i:'📝',t:'الامتحان والدرجات',w:'سجّل درجة امتحان النهاردة لكل طالب، وبتتحفظ في ملفه وبتتحسب منها النسب والمتوسط.',h:['في صفحة الحضور افتح كارت <b>📝 امتحان النهاردة</b> واكتب <b>الدرجة النهائية</b> بس.','هتظهر خانة <b>الدرجة</b> تحت كل طالب حاضر أو متأخر.','اكتب الدرجة وخلاص. الغايب مالوش درجة.','تقدر كمان تضيف درجة من ملف الطالب.'],p:'التطبيق بيحسب لوحده المتوسط ومستوى الطالب واتجاه التقدم.'},
  {i:'📚',t:'تسليم الواجب',w:'تسجّل لكل طالب في كل حصة سلّم الواجب ولا لأ.',h:['تحت كل طالب حاضر أو متأخر هتلاقي: <b>✔ تم التسليم</b> / <b>◐ ناقص</b> / <b>✖ لم يُسلّم</b>.','دوسة واحدة تختار، ودوسة تانية على نفس الزرار تلغي.','لو الأغلبية سلّموا، دوس <b>✔ تسليم الكل</b> في كارت الواجب وبعدين عدّل الاستثناءات بس.','الواجب الناقص أو اللي ما اتسلمش بيجيلك عنه <b>إشعار</b> وبيظهر في مركز المتابعة، وتقدر تبعت لولي الأمر من الإشعار.'],p:'تبويب 📖 السجل بيوريك كل حصة وملخص الواجب بتاعها.'},
  {i:'🏁',t:'إنهاء الحصة',w:'الزرار اللي بيحفظ الحصة نهائيًا في السجلات وملفات الطلاب.',h:['لما تخلص دوس <b>✓ إنهاء الحصة</b> في الشريط اللي تحت.','لو فيه طلاب ما اتسجلوش هيسألك تأكيد قبل الحفظ.','بعد الحفظ بيظهر إشعار صغير ✅ من غير ما يفتح أي نافذة أو واتساب.','لو الحصة محفوظة قبل كده، الزرار بيبقى <b>🔄 تحديث الحصة</b> والشريط فوق بيقولك فيه تعديلات لسه ما اتحفظتش.'],p:'تقدر ترجع لأي حصة قديمة من تبويب السجل وتعدّلها وتحدّثها.'}]},
@@ -4879,10 +4872,10 @@ window.att=function(){
  const hwc=`<div class=card style="padding:12px 16px!important;border-radius:18px"><div class=row><b style=flex:1>📚 تسليم الواجب</b><button class=g style="padding:7px 12px;font-size:13px" onclick="hwAll()">✔ تسليم الكل</button></div><div class=mut style="margin-top:6px;margin-top:6px">✔ ${hc('d')} تم · ◐ ${hc('m')} ناقص · ✖ ${hc('n')} لم يُسلّم · ${hu} لسه</div></div>`;
  const exam=`<details class=card style="padding:12px 18px!important;border-radius:18px" ${rr.ex.max?'open':''}><summary style="cursor:pointer;font-weight:700">📝 امتحان النهاردة (اختياري)</summary><div class=fg style="margin-top:8px"><div><label>الدرجة النهائية</label><input type=number inputmode=decimal value="${esc(rr.ex.max)}" onchange="exSet('max',this.value)"></div></div>${mx?'':'<div class=mut>اكتب الدرجة النهائية لتظهر خانة الدرجة لكل طالب.</div>'}${(()=>{const q=sesChk(k);return q.bad?'<div class="note warn" style="margin-top:8px">⚠️ في درجة مسجلة ('+q.top+') أعلى من الدرجة النهائية ('+q.mx+'). عدّل الدرجة النهائية أو الدرجات — التقرير مش هيعرض نسب لحد ما يتظبط.</div>':''})()}</details>`;
  const cards=st.map((s,i)=>{const c=rr.rec[s.id],w=alerts(s),tmv=rr.tm[s.id],pr=c==='p'||c==='l',cls=c==='p'?'is-p':c==='l'?'is-l':c==='a'?'is-a':'';
-  let sub='';if(c==='l'){const d=tmv&&s0!=null?tmin(tmv)-s0:0;sub=tmv?'وصل '+f12(tmv)+(d>0?' · اتأخر '+dur(d):''):'متأخر — حدد وقت الوصول'}else if(c==='p'&&tmv)sub='وصل '+f12(tmv);
+  let sub='';
   return `<div class="ac ${cls}"><div class=ac-h><span class=ac-n>${i+1}</span><div class=ac-nm onclick="prof('${s.id}')">${esc(s.name)}${w.length?` ⚠️<span class=ac-al>${esc(w.join(' · '))}</span>`:''}${sub?`<span class=ac-sub>${esc(sub)}</span>`:''}</div></div>
   <div class=ac-seg><button class="cp${c==='p'?' act':''}" onclick="setSt3('${s.id}','p')">✔ حاضر</button><button class="cl${c==='l'?' act':''}" onclick="setSt3('${s.id}','l')">⏰ متأخر</button><button class="ca${c==='a'?' act':''}" onclick="setSt3('${s.id}','a')">✖ غايب</button></div>
-  ${pr?`<div class=ac-x><div><label>⏰ وقت الحضور</label><input type=time value="${tmv||''}" onchange="setTm('${s.id}',this.value)"></div>${mx?`<div><label>📝 الدرجة (من ${mx})</label><input type=number inputmode=decimal value="${esc(rr.sc[s.id])}" placeholder="—" oninput="setSc('${s.id}',this.value)"></div>`:''}</div>
+  ${pr?`<div class=ac-x>${mx?`<div><label>📝 الدرجة (من ${mx})</label><input type=number inputmode=decimal value="${esc(rr.sc[s.id])}" placeholder="—" oninput="setSc('${s.id}',this.value)"></div>`:''}</div>
   ${hwRow(s.id,H,rr)}`:''}</div>`}).join('')||`<div class=card><p class=mut style="text-align:center;margin:0">لا يوجد طلاب في المجموعة</p></div>`;
  const [bc,bt]=sesState(k);
  return head+`<div id=sesb class="note ${bc}" style="margin-bottom:10px">${bt}</div>`+qs+timeCard(k)+hwc+exam+grpCard(k)+cards};
@@ -5181,13 +5174,12 @@ window.openAI=function(){_oai17.apply(this,arguments);const i=$('#aiq'),ait=$('#
 window.stTheme=k=>{setTheme(k);render();toast(k==='auto'?'✓ المظهر تلقائي حسب الموبايل':(k==='dark'?'✓ المظهر داكن':'✓ المظهر فاتح'))};
 const thCard=()=>{const m=document.documentElement.dataset.themeMode||'auto';return `<div class=card><h3 class=hd>🎨 مظهر التطبيق</h3><div class=tpt>${[['auto','📱 تلقائي حسب الموبايل'],['light','☀️ فاتح'],['dark','🌙 داكن']].map(([k,l])=>`<button type=button class="${k===m?'on':'g'}" onclick="stTheme('${k}')">${l}</button>`).join('')}</div><p class=mut style="margin:8px 2px 0">تلقائي بيتبع وضع الموبايل: لو الموبايل داكن يبقى البرنامج داكن، ولو فاتح يبقى فاتح.</p></div>`};
 const rnCard=()=>`<div class=card><h3 class=hd>📲 تقارير الحصص</h3><label>رقم واتساب لاستلام تقرير كل حصة</label><input type=tel value="${esc(db.rn||'')}" placeholder="اكتب رقمك هنا" onchange="db.rn=this.value.trim();save();render()">${db.rn?'':'<div class="note warn" style="margin:8px 0 0">مفيش رقم مسجل. اكتب رقمك هنا عشان يوصلك ملخص الحصة على واتساب.</div>'}</div>`;
-const ltCard=()=>`<div class=card><h3 class=hd>⏰ احتساب التأخير</h3><label>يُسجَّل "حاضر متأخر" لو الطالب حضر بعد معاد الحصة بأكثر من (دقيقة)</label><input type=number value="${LT()}" onchange="db.lt=Math.max(0,+this.value||0);save()"></div>`;
-const dgCard=()=>`<div class=card style="border-color:var(--red)"><h3 class=hd style="color:var(--red)">🧨 منطقة الخطر</h3><p class=mut style="margin:0 0 10px">يمسح جميع بيانات البرنامج: المجموعات والطلاب والحصص والحضور والدرجات والواجبات والملاحظات والمتابعات. لا يمس المظهر وحجم الخط ورقم الواتساب وإعداد التأخير.</p><button type=button class=d style="width:100%" onclick="wipeAsk()">🗑️ محو جميع البيانات</button></div>`;
-window.setPg=function(){return `<p class=mut style="margin:-8px 2px 14px">كل خيارات تخصيص البرنامج في مكان واحد.</p>`+thCard()+fsCard()+rnCard()+ltCard()+dgCard()};
+const dgCard=()=>`<div class=card style="border-color:var(--red)"><h3 class=hd style="color:var(--red)">🧨 منطقة الخطر</h3><p class=mut style="margin:0 0 10px">يمسح جميع بيانات البرنامج: المجموعات والطلاب والحصص والحضور والدرجات والواجبات والملاحظات والمتابعات. لا يمس المظهر وحجم الخط ورقم الواتساب.</p><button type=button class=d style="width:100%" onclick="wipeAsk()">🗑️ محو جميع البيانات</button></div>`;
+window.setPg=function(){return `<p class=mut style="margin:-8px 2px 14px">كل خيارات تخصيص البرنامج في مكان واحد.</p>`+thCard()+fsCard()+rnCard()+dgCard()};
 pages.set='⚙️ الإعدادات';
 const _tools17=window.tools;
 window.tools=function(){let h=_tools17();try{h=h.replace(fsCard(),'')}catch(e){}
- return h.replace(/<div class=card><h3 class=hd>📲 تقارير الحصص<\/h3>.*?<\/div>/s,'').replace(/<div class=card><h3 class=hd>⏰ احتساب التأخير<\/h3>.*?<\/div>/s,'')};
+ return h.replace(/<div class=card><h3 class=hd>📲 تقارير الحصص<\/h3>.*?<\/div>/s,'')};
 window.wipeAsk=function(){openM(`<h3 style="color:var(--red)">⚠️ محو جميع البيانات</h3><p>سيتم حذف <b>جميع</b> بيانات البرنامج: ${db.groups.length} مجموعة · ${db.students.length} طالب · ${Object.keys(db.att).length} حصة، بكل ما فيها من حضور ودرجات وواجبات وملاحظات ومتابعات.</p><p class=warn>هذه العملية قد لا يمكن التراجع عنها.</p><label style="display:flex;gap:8px;align-items:center;margin:12px 0;color:var(--tx);font-size:14px"><input type=checkbox id=wk style="width:auto;margin:0" onchange="$('#wn').disabled=!this.checked"> أفهم أن البيانات ستُحذف</label><div class=row><button type=button class=d id=wn disabled onclick="wipeStep2()">متابعة</button><button type=button class=g onclick=closeM()>إلغاء</button></div>`)};
 window.wipeStep2=function(){openM(`<h3 style="color:var(--red)">🛑 التأكيد النهائي</h3><p>اكتب كلمة <b>مسح</b> للتأكيد:</p><input id=wt autocomplete=off oninput="$('#wg').disabled=this.value.trim()!=='مسح'" placeholder="مسح"><div style="margin:10px 0;color:var(--tx);font-size:14px"><label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type=radio name=wm value=snap checked style="width:auto;margin:0"> احتفظ بنسخة أمان أخيرة على هذا الجهاز (موصى به)</label><label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type=radio name=wm value=all style="width:auto;margin:0"> احذف أيضًا كل النسخ المحفوظة على الجهاز (لا رجعة فيه)</label></div><div class=row><button type=button class=d id=wg disabled onclick="wipeDo()">🗑️ امسح كل البيانات</button><button type=button class=g onclick=closeM()>إلغاء</button></div>`)};
 window.wipeDo=async function(){const t=$('#wt');if(!t||t.value.trim()!=='مسح')return;if(!canWrite()){closeM();toast('⚠️ التعديل مقفول هنا — اعمل التعديل من التاب الشغال','warn');return}const m=(document.querySelector('input[name=wm]:checked')||{}).value;
@@ -6127,7 +6119,7 @@ if(typeof op==='function')window.prof=function(id){const r=op.apply(this,argumen
    }
    R.blocks=(R.blocks||[]).filter(b=>b.h!=='تطور مستوى الطالب'&&!(isStu&&(b.h==='المتابعات'||(b.head&&b.rows&&b.rows.length===0)))).map(b=>{
     if(isStu&&b.h==='سجل الحضور'&&b.head&&b.rows){
-     try{const ti=b.head.indexOf('وقت الحضور'),st0=S(rp.s),pr=rP(),recs=sRecs(st0).filter(x=>inRg(x.d,pr[0],pr[1]));
+     try{const ti=b.head.length,st0=S(rp.s),pr=rP(),recs=sRecs(st0).filter(x=>inRg(x.d,pr[0],pr[1]));
       if(ti>=0&&recs.length===b.rows.length){
        b.head.splice(ti,1,'الدرجات','الواجبات');
        b.rows=b.rows.map((r,j)=>{const x=recs[j],a=db.att[x.k]||{},id=st0.id,out=r.slice();
@@ -8040,7 +8032,7 @@ function acRow(s,i,rr,mx,H){
   if(c==='l'){
     var s0=null;try{s0=gStart(db.groups.find(function(g){return g.id===cg}))}catch(e){}
     var d=(tm&&s0!=null)?tmin(tm)-s0:0;
-    sub=tm?('وصل '+f12(tm)+(d>0?' · اتأخر '+dur(d):'')):'متأخر — حدد وقت الوصول';
+    sub=tm?('وصل '+f12(tm)+(d>0?' · اتأخر '+dur(d):''):'';
   }else if(c==='p'&&tm) sub='وصل '+f12(tm);
   var cls=c==='p'?'is-p':c==='l'?'is-l':c==='a'?'is-a':'';
   var hw='';
@@ -8057,9 +8049,7 @@ function acRow(s,i,rr,mx,H){
     +'<button class="l'+(c==='l'?' act':'')+'" onclick="setSt3(\''+s.id+'\',\'l\')">'+ic('clock')+'متأخر</button>'
     +'<button class="a'+(c==='a'?' act':'')+'" onclick="setSt3(\''+s.id+'\',\'a\')">'+ic('x')+'غائب</button>'
     +'</div>'
-    +(pr?'<div class="rl-ac-x"><div><label>وقت الحضور</label><input type="time" value="'+(tm||'')+'" onchange="setTm(\''+s.id+'\',this.value)"></div>'
-      +(mx?'<div><label>الدرجة (من '+mx+')</label><input type="number" inputmode="decimal" value="'+E(rr.sc[s.id]||'')+'" placeholder="—" oninput="setSc(\''+s.id+'\',this.value)"></div>':'<div></div>')
-      +'</div>':'')
+    +(pr&&mx?'<div class="rl-ac-x" style="grid-template-columns:1fr"><div><label>الدرجة (من '+mx+')</label><input type="number" inputmode="decimal" value="'+E(rr.sc[s.id]||'')+'" placeholder="—" oninput="setSc(\''+s.id+'\',this.value)"></div></div>':'')
     +hw+quick+'</div>';
 }
 W.att=function(){
@@ -8126,7 +8116,7 @@ W.att=function(){
 W.rlAllPresent=function(){
   var d=getD(cg+'|'+cd),n=0;
   sts().filter(function(s){return s.gid===cg}).forEach(function(s){
-    if(!d.rec[s.id]){d.rec[s.id]='p';if(!d.tm[s.id])d.tm[s.id]=mnow();n++}
+    if(!d.rec[s.id]){d.rec[s.id]='p';n++}
   });
   saveDR();keep();
   if(n)toast('✓ تم تسجيل حضور '+n+' طالب');
@@ -9187,6 +9177,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
 })();
 
 </script>
+
 
 
 

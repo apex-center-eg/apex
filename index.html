@@ -4199,7 +4199,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v122';
+ var BUILD='v123';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -9987,12 +9987,16 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
   var _pend = window.pend;
   if (typeof _pend === 'function') {
     window.pend = function () {
-      var keys = {};
+      /* the centre lists SmartAlerts.open(); every badge counts the same list,
+         so an open follow-up whose alert key disappeared is counted too */
       try {
-        (window.apexNeed ? window.apexNeed() : []).forEach(function (a) { keys[a.key] = 1; });
-      } catch (e) { return _pend.apply(this, arguments); }
-      var L = _pend.apply(this, arguments) || [];
-      return L.filter(function (n) { return keys[n.key]; });
+        var SA = window.SmartAlerts;
+        if (SA && typeof SA.open === 'function') {
+          var L = SA.open();
+          if (L && typeof L.length === 'number') return L;
+        }
+      } catch (e) {}
+      return _pend.apply(this, arguments);
     };
   }
 })();

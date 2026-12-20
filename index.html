@@ -3186,7 +3186,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v93';
+ var BUILD='v94';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -8289,6 +8289,72 @@ PX.fuCard=function(){try{
 }catch(e){return ''}};
 var _fu93=window.fu;
 if(typeof _fu93==='function'){window.fu=function(){return PX.fuCard()+_fu93.apply(this,arguments)}};
+})();
+
+</script>
+<script>
+/* ===== v94 Premium: ملف طالب 360 + تقارير جديدة قابلة للطباعة ===== */
+(function(){
+'use strict';
+var PX=window.PX=window.PX||{};
+PX.timeline=function(sid){var s=S(sid);if(!s)return [];var ev=[];
+ PX.attKeys().forEach(function(k){var r=db.att[k]||{};if(!r.rec||!r.rec[sid])return;var d=PX.dateOf(k);
+  var c=r.rec[sid];ev.push({d:d,ic:c==='a'?'🔴':c==='l'?'🟠':'🟢',t:(c==='a'?'غياب':c==='l'?'حضور متأخر':'حضور')+' — '+gname(k.split('|')[0])});
+  var hw=PX.hwItem(r,sid);if(hw&&(c==='p'||c==='l'))ev.push({d:d,ic:'📚',t:'واجب: '+(hw.b&&hw.e?'كامل':!hw.b&&!hw.e?'لم يُسلّم':'جزئي')+' (كتاب '+(hw.b?'✓':'✖')+' · تقييمات '+(hw.e?'✓':'✖')+')'})});
+ (s.grades||[]).forEach(function(x){ev.push({d:x.d||'',ic:'📝',t:(x.t||'امتحان')+': '+x.sc+'/'+x.max+(+x.max?' ('+Math.round(x.sc/x.max*100)+'%)':'')})});
+ (s.nlog||[]).forEach(function(x){ev.push({d:x.ts?PX.iso(new Date(x.ts)):(x.d||''),ic:'🗒️',t:'ملاحظة: '+(x.t||'')})});
+ ((db.pxFu&&Object.keys(db.pxFu))||[]).forEach(function(key){if(key.indexOf(sid+'|')!==0)return;
+  (db.pxFu[key].actions||[]).forEach(function(a){ev.push({d:PX.iso(new Date(a.ts)),ic:'🎯',t:'متابعة: '+a.t})})});
+ return ev.sort(function(a,b){return String(b.d).localeCompare(String(a.d))})};
+PX.student360=function(sid){var s=S(sid);if(!s)return '';var tr=PX.trend(s),hw=PX.hwStats(sid),ga=PX.groupAvg(s.gid);
+ var att={p:0,l:0,a:0};PX.attKeys().forEach(function(k){var r=db.att[k]||{};if(r.rec&&r.rec[sid])att[r.rec[sid]]++});
+ var tot=att.p+att.l+att.a;
+ return '<div class=ps data-px-360><h4>🧭 ملف 360 — نظرة شاملة</h4>'
+ +'<div class=s4><div><b>'+(tot?Math.round((att.p+att.l)/tot*100)+'%':'—')+'</b>الحضور</div><div><b>'+(tr.avg==null?'—':tr.avg+'%')+'</b>متوسط الدرجات</div><div><b>'+(hw.rate==null?'—':hw.rate+'%')+'</b>التزام الواجب</div><div><b>'+esc(tr.dir)+'</b>اتجاه المستوى</div></div>'
+ +'<p class=mut style="margin:6px 0">ولي الأمر: '+esc(s.gphone||'—')+(ga!=null?' · متوسط مجموعته '+ga+'%':'')+(tr.last!=null?' · آخر درجة '+tr.last+'%':'')+'</p>'
+ +'<h4 style="margin:10px 0 4px">🕘 الخط الزمني الموحد</h4><div class=tlw>'
+ +PX.timeline(sid).slice(0,40).map(function(e){return '<div class=tle><b>'+e.ic+' '+esc(e.t)+'</b> <span class=mut style="font-size:12px">· '+esc(e.d)+'</span></div>'}).join('')
+ +'</div></div>'};
+var _prof94=window.prof;
+if(typeof _prof94==='function'){window.prof=function(id){var r=_prof94.apply(this,arguments);
+ try{var mc=document.getElementById('mc');if(mc&&!mc.querySelector('[data-px-360]')){var d=document.createElement('div');d.innerHTML=PX.student360(id);mc.appendChild(d)}}catch(e){}
+ return r}}
+/* تقارير جديدة */
+PX.report=function(type,sid){var now=new Date();
+ var range=function(days){return PX.attStats(PX.iso(new Date(now.getTime()-(days-1)*864e5)),PX.iso(now))};
+ var head=function(t){return '<div class=card><h3 class=hd>'+t+'</h3><p class=mut>'+PX.iso(now)+' · '+sts().length+' طالب · '+gs().length+' مجموعة</p>'};
+ var stuRow=function(s,extra){return '<div class=row style="padding:6px 0;border-bottom:1px solid var(--bd)"><b style=flex:1;cursor:pointer onclick="prof(\''+s.id+'\')">'+esc(s.name)+'</b><span class=mut>'+esc(gname(s.gid))+'</span>'+extra+'</div>'};
+ if(type==='week'||type==='month'){var st=range(type==='week'?7:30);
+  return head(type==='week'?'📅 التقرير الأسبوعي':'🗓️ التقرير الشهري')
+  +'<div class=s4><div><b>'+(st.rate==null?'—':st.rate+'%')+'</b>نسبة الحضور</div><div><b>'+st.p+'</b>حاضر</div><div><b>'+st.l+'</b>متأخر</div><div><b>'+st.a+'</b>غائب</div></div>'
+  +(type==='week'?PX.bars(PX.weeks(8)):PX.bars(PX.months(6),'var(--ac)'))+'</div>'}
+ if(type==='attendance'){var a=PX.attStats();
+  return head('✅ تقرير الحضور والغياب')+'<div class=s4><div><b>'+(a.rate==null?'—':a.rate+'%')+'</b>نسبة الحضور</div><div><b>'+a.p+'</b>حاضر</div><div><b>'+a.l+'</b>متأخر</div><div><b>'+a.a+'</b>غائب</div></div>'
+  +sts().map(function(s){var c={p:0,l:0,a:0};PX.attKeys().forEach(function(k){var r=db.att[k]||{};if(r.rec&&r.rec[s.id])c[r.rec[s.id]]++});return {s:s,c:c}})
+   .sort(function(x,y){return y.c.a-x.c.a}).slice(0,15).map(function(x){return stuRow(x.s,'<span class=tag>غياب '+x.c.a+'</span><span class=tag>تأخير '+x.c.l+'</span>')}).join('')+'</div>'}
+ if(type==='academic'||type==='declining'){var rows=sts().map(function(s){return {s:s,tr:PX.trend(s)}}).filter(function(x){return x.tr.n>=2});
+  rows.sort(function(a,b){return type==='declining'?a.tr.diff-b.tr.diff:b.tr.avg-a.tr.avg});
+  if(type==='declining')rows=rows.filter(function(x){return x.tr.diff<=-5||x.tr.declineRun>=2});
+  return head(type==='declining'?'📉 تقرير الطلاب المتراجعين':'📊 التقرير الأكاديمي')
+  +(rows.slice(0,20).map(function(x){return stuRow(x.s,'<span class=tag>متوسط '+(x.tr.avg==null?'—':x.tr.avg+'%')+'</span><span class=tag>'+esc(x.tr.dir)+' '+(x.tr.diff>0?'+':'')+x.tr.diff+'%</span>')}).join('')||'<p class=mut>مفيش بيانات كفاية.</p>')+'</div>'}
+ if(type==='homework'){var rank=PX.hwRanking();
+  return head('📚 تقرير الواجبات')+(rank.map(function(x){return stuRow(x.s,'<span class=tag>'+x.h.rate+'%</span><span class=mut style="font-size:12px">كتاب '+x.h.bookRate+'% · تقييمات '+x.h.evalRate+'%</span>')}).join('')||'<p class=mut>مفيش واجبات مسجّلة.</p>')+'</div>'}
+ if(type==='groups'){return head('👥 مقارنة المجموعات')+gs().map(function(g){var pool=sts().filter(function(s){return s.gid===g.id});
+   var hwR=pool.map(function(s){return PX.hwStats(s.id).rate}).filter(function(v){return v!=null});
+   return '<div class=row style="padding:8px 0;border-bottom:1px solid var(--bd)"><b style=flex:1>'+esc(g.name)+'</b><span class=tag>'+pool.length+' طالب</span><span class=tag>متوسط درجات '+(PX.groupAvg(g.id)==null?'—':PX.groupAvg(g.id)+'%')+'</span><span class=tag>واجب '+(hwR.length?Math.round(hwR.reduce(function(a,b){return a+b},0)/hwR.length)+'%':'—')+'</span></div>'}).join('')+'</div>'}
+ if(type==='student'){var s=S(sid)||sts()[0];if(!s)return head('📋 تقرير طالب شامل')+'<p class=mut>مفيش طلاب.</p></div>';
+  return head('📋 تقرير شامل — '+esc(s.name))+PX.student360(s.id)+PX.hwCard(s.id)+'</div>'}
+ return head('📑 تقرير')+'</div>'};
+PX.repType='week';PX.repSid='';
+PX.reportsCard=function(){var types=[['week','أسبوعي'],['month','شهري'],['academic','أكاديمي'],['homework','واجبات'],['attendance','حضور وغياب'],['declining','متراجعين'],['groups','مقارنة مجموعات'],['student','طالب شامل']];
+ return '<div class=card><h3 class=hd>✨ تقارير Premium</h3><div class=row style="flex-wrap:wrap;gap:6px">'
+ +types.map(function(t){return '<button class="'+(PX.repType===t[0]?'':'g')+'" onclick="PX.repType=\''+t[0]+'\';render()">'+t[1]+'</button>'}).join('')
+ +'</div>'+(PX.repType==='student'?'<select onchange="PX.repSid=this.value;render()" style="margin:8px 0"><option value="">اختر الطالب…</option>'
+   +sts().map(function(s){return '<option value="'+s.id+'"'+(PX.repSid===s.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')+'</select>':'')
+ +PX.report(PX.repType,PX.repSid)
+ +'<button style="width:100%;padding:12px;margin-top:8px" onclick="window.print()">🖨️ طباعة / حفظ PDF</button></div>'};
+var _rep94=window.rep;
+if(typeof _rep94==='function'){window.rep=function(){return PX.reportsCard()+_rep94.apply(this,arguments)}};
 })();
 
 </script>

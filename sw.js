@@ -1,4 +1,4 @@
-const V='apex-v89-rl1',FILES=['./','index.html','manifest.webmanifest','splash.jpg','icons/icon-192.png','icons/icon-512.png','fonts/plex-arabic-400.woff2','fonts/plex-arabic-600.woff2','fonts/plex-arabic-700.woff2','fonts/plex-latin-400.woff2','fonts/plex-latin-600.woff2','fonts/plex-latin-700.woff2','fonts/corm-latin-600.woff2'];
+const V='apex-v90-rl1',FILES=['./','index.html','manifest.webmanifest','splash.jpg','icons/icon-192.png','icons/icon-512.png','fonts/plex-arabic-400.woff2','fonts/plex-arabic-600.woff2','fonts/plex-arabic-700.woff2','fonts/plex-latin-400.woff2','fonts/plex-latin-600.woff2','fonts/plex-latin-700.woff2','fonts/corm-latin-600.woff2','privacy.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='apex-sched').map(x=>caches.delete(x)))).then(()=>self.clients.claim()).then(()=>due().catch(()=>{})))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
@@ -18,7 +18,7 @@ async function due(){
   o.shown[it.id]=now;ch=true;
   const title=(late&&it.lateTitle)?it.lateTitle:it.title;
   const body=(late&&it.lateBody)?it.lateBody:it.body;
-  try{await self.registration.showNotification(title,{body:body,tag:it.id,icon:'icons/notif-icon-192.png',badge:'icons/badge-72.png',lang:'ar',dir:'rtl',data:{page:it.page||''}})}catch(e){}
+  try{await self.registration.showNotification(title,{body:body,tag:it.id,icon:'icons/icon-192.png',badge:'icons/icon-192.png',lang:'ar',dir:'rtl',data:{page:it.page||''}})}catch(e){}
  }
  for(const k in o.shown)if(now-o.shown[k]>3*864e5){delete o.shown[k];ch=true}
  if(ch)await save(o)}

@@ -3186,7 +3186,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v94';
+ var BUILD='v95';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -8355,6 +8355,89 @@ PX.reportsCard=function(){var types=[['week','أسبوعي'],['month','شهري'
  +'<button style="width:100%;padding:12px;margin-top:8px" onclick="window.print()">🖨️ طباعة / حفظ PDF</button></div>'};
 var _rep94=window.rep;
 if(typeof _rep94==='function'){window.rep=function(){return PX.reportsCard()+_rep94.apply(this,arguments)}};
+})();
+
+</script>
+<script>
+/* ===== v95 Premium: مساعد تحليلي + حماية (PIN اختياري + قفل خمول + سجل تعديلات) ===== */
+(function(){
+'use strict';
+var PX=window.PX=window.PX||{};
+/* ---------- المساعد التحليلي ---------- */
+PX.ask=function(q){q=String(q||'');
+ var link=function(s,extra){return '<div class=row style="padding:6px 0;border-bottom:1px solid var(--bd)"><b style=flex:1;cursor:pointer;color:var(--pr)" onclick="prof(\''+s.id+'\')">'+esc(s.name)+'</b><span class=mut>'+esc(gname(s.gid))+'</span>'+extra+'</div>'};
+ var card=function(t,body){return '<div class=card><h3 class=hd>'+t+'</h3>'+body+'</div>'};
+ if(/غياب|غايب|أكثر.*حضور/.test(q)){var rows=sts().map(function(s){var a=0;PX.attKeys().forEach(function(k){var r=db.att[k]||{};if(r.rec&&r.rec[s.id]==='a')a++});return {s:s,a:a}})
+   .filter(function(x){return x.a>0}).sort(function(a,b){return b.a-a.a}).slice(0,10);
+  return card('🔴 الأكثر غيابًا',rows.length?rows.map(function(x){return link(x.s,'<span class=tag>غياب '+x.a+'</span>')}).join(''):'<p class=mut>مفيش غياب مسجّل.</p>')}
+ if(/انخفض|تراجع|نزل|مستو/.test(q)){var d=sts().map(function(s){return {s:s,tr:PX.trend(s)}}).filter(function(x){return x.tr.n>=2&&(x.tr.diff<=-5||x.tr.declineRun>=2)})
+   .sort(function(a,b){return a.tr.diff-b.tr.diff}).slice(0,10);
+  return card('📉 اللي مستواهم محتاج انتباه',d.length?d.map(function(x){return link(x.s,'<span class=tag>'+x.tr.diff+'%</span><span class=mut style="font-size:12px">آخر درجة '+x.tr.last+'%</span>')}).join(''):'<p class=mut>مفيش تراجع واضح.</p>')}
+ if(/متوسط.*مجموع|مجموع.*متوسط/.test(q)){return card('👥 متوسط كل مجموعة',gs().map(function(g){
+   return '<div class=row style="padding:6px 0;border-bottom:1px solid var(--bd)"><b style=flex:1>'+esc(g.name)+'</b><span class=tag>'+(PX.groupAvg(g.id)==null?'—':PX.groupAvg(g.id)+'%')+'</span><span class=mut>'+sts().filter(function(s){return s.gid===g.id}).length+' طالب</span></div>'}).join(''))}
+ if(/واجب/.test(q)){var r=PX.hwRanking().slice(0,10);
+  return card('📚 الأقل التزامًا بالواجبات',r.length?r.map(function(x){return link(x.s,'<span class=tag>'+x.h.rate+'%</span>')}).join(''):'<p class=mut>مفيش واجبات مسجّلة كفاية.</p>')}
+ if(/عاجل|تدخل|حالات|متابعة/.test(q)){var cs=PX.cases().filter(function(c){return !c.closed});
+  return card('🎯 حالات تحتاج تدخلًا',cs.length?cs.slice(0,10).map(function(c){var s=S(c.sid);return s?link(s,'<span class=tag>'+esc(c.type)+'</span><span class=mut style="font-size:12px">'+esc(c.why)+'</span>'):''}).join('')
+   +'<button style="width:100%;margin-top:8px" onclick="go(\'fu\')">افتح مركز المتابعة</button>':'<p class=mut>مفيش حالات مفتوحة ✨</p>')}
+ if(/تقرير/.test(q)){return card('📑 التقارير','<p class=mut>تقارير Premium جاهزة في صفحة التقارير.</p><button style="width:100%" onclick="go(\'rep\')">افتح التقارير</button>')}
+ return card('🤖 اسألني مثلًا','<p class=mut>من أكثر الطلاب غيابًا؟ · من انخفض مستواه؟ · ما متوسط كل مجموعة؟ · من الأقل التزامًا بالواجبات؟ · ما الحالات التي تحتاج تدخلًا عاجلًا؟</p>')};
+PX.askUI=function(){var qs=['من أكثر الطلاب غيابًا؟','من انخفض مستواه؟','ما متوسط كل مجموعة؟','من الأقل التزامًا بالواجبات؟','ما الحالات التي تحتاج تدخلًا عاجلًا؟'];
+ return '<div class=card><h3 class=hd>🤖 المساعد التحليلي</h3><div class=row style="flex-wrap:wrap;gap:6px">'
+ +qs.map(function(q){return '<button class=g onclick="PX.askGo(this.textContent)">'+esc(q)+'</button>'}).join('')
+ +'</div><div class=row style="gap:6px;margin-top:8px"><input id=pxq placeholder="اكتب سؤالك…" style="flex:1" onkeydown="if(event.key===\'Enter\')PX.askGo(this.value)"><button onclick="PX.askGo(document.getElementById(\'pxq\').value)">اسأل</button></div><div id=pxans></div></div>'};
+PX.askGo=function(q){var el=document.getElementById('pxans');if(el)el.innerHTML=PX.ask(q)};
+var _ai95=window.aiPage;
+if(typeof _ai95==='function'){window.aiPage=function(){return PX.askUI()+_ai95.apply(this,arguments)}};
+/* ---------- الحماية ---------- */
+PX.pinHash=function(pin){var h=5381,s='apex-pin:'+String(pin);for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;
+ var h2=52711;for(var j=s.length-1;j>=0;j--)h2=((h2<<5)+h2+s.charCodeAt(j))>>>0;return 'h'+h.toString(36)+'.'+h2.toString(36)};
+PX.pinSet=function(){var a=document.getElementById('pxpin1'),b=document.getElementById('pxpin2');
+ var v=a?a.value.trim():'';if(!/^\d{4,8}$/.test(v))return toast('الـPIN من 4 لـ8 أرقام','warn');
+ if(b&&v!==b.value.trim())return toast('الـPIN مش متطابق','warn');
+ try{localStorage.setItem('apex_pin',PX.pinHash(v))}catch(e){}
+ toast('✓ اتفعّل قفل PIN');render()};
+PX.pinOff=function(){try{localStorage.removeItem('apex_pin')}catch(e){}toast('اتلغى قفل PIN');render()};
+PX.lockNow=function(){var h=null;try{h=localStorage.getItem('apex_pin')}catch(e){}if(!h)return;
+ var d=document.createElement('div');d.id='pxlock';
+ d.style.cssText='position:fixed;inset:0;z-index:999;background:var(--bg,#f4f5fb);display:flex;align-items:center;justify-content:center;padding:20px';
+ d.innerHTML='<div class=card style="max-width:340px;width:100%;text-align:center"><div style="font-size:44px">🔒</div><h3 class=hd>Apex Center مقفول</h3>'
+ +'<input id=pxpinIn type=password inputmode=numeric placeholder="الـPIN" style="text-align:center;font-size:22px;letter-spacing:6px;width:100%;margin:10px 0">'
+ +'<button style="width:100%;padding:13px" onclick="PX.unlock()">فتح</button>'
+ +'<p class=mut style="font-size:12px;margin-top:10px">نسيت الـPIN؟ البيانات نفسها مش مشفرة ومش هتضيع — امسح بيانات الموقع من المتصفح أو كلّمنا ونرجعها من النسخة الاحتياطية/المزامنة.</p></div>';
+ document.body.appendChild(d);var i=document.getElementById('pxpinIn');if(i)i.focus()};
+PX.unlock=function(){var i=document.getElementById('pxpinIn'),h=null;try{h=localStorage.getItem('apex_pin')}catch(e){}
+ if(i&&PX.pinHash(i.value.trim())===h){var d=document.getElementById('pxlock');if(d)d.remove();PX._idleReset()}
+ else toast('PIN غلط','warn')};
+PX._idleMin=function(){try{return +localStorage.getItem('apex_idle')||0}catch(e){return 0}};
+PX._idleReset=function(){clearTimeout(PX._idleT);var m=PX._idleMin();if(m>0)PX._idleT=setTimeout(function(){PX.lockNow()},m*60000)};
+PX.idleSet=function(v){try{localStorage.setItem('apex_idle',String(+v||0))}catch(e){}PX._idleReset();toast('✓ اتحفظ')};
+try{['click','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){PX._idleReset()},{passive:true})});
+ PX._idleReset();if(localStorage.getItem('apex_pin'))setTimeout(function(){PX.lockNow()},600)}catch(e){}
+/* سجل تعديلات خفيف + تنبيه فشل حفظ */
+PX.logChange=function(what){try{db.pxLog=db.pxLog||[];db.pxLog.push({t:what,ts:Date.now()});if(db.pxLog.length>200)db.pxLog=db.pxLog.slice(-200)}catch(e){}};
+try{var _save95=window.save;if(typeof _save95==='function'){window.save=function(){var r=_save95.apply(this,arguments);
+ try{var probe=localStorage.getItem('cdb');if(!probe)toast('⚠️ الحفظ المحلي مش شغال — اعمل نسخة احتياطية دلوقتي','warn')}catch(e){toast('⚠️ فشل الحفظ — اعمل نسخة احتياطية','warn')}
+ return r}}}catch(e){}
+PX.protectCard=function(){var has=false;try{has=!!localStorage.getItem('apex_pin')}catch(e){}
+ var log=(db.pxLog||[]).slice(-8).reverse();
+ return '<div class=card><h3 class=hd>🛡️ الحماية</h3>'
+ +(has?'<p class=mut>قفل PIN مفعّل.</p><div class=row style="gap:6px"><button class=g onclick="PX.lockNow()">🔒 اقفل دلوقتي</button><button class=g onclick="PX.pinOff()">إلغاء الـPIN</button></div>'
+      :'<p class=mut>فعّل قفل PIN اختياري (4–8 أرقام). البيانات مش هتتشفر، والقفل مش هيمنع استرجاعها من النسخة الاحتياطية.</p>'
+       +'<div class=row style="gap:6px"><input id=pxpin1 type=password inputmode=numeric placeholder="PIN جديد" style="flex:1"><input id=pxpin2 type=password inputmode=numeric placeholder="تأكيد" style="flex:1"><button onclick="PX.pinSet()">تفعيل</button></div>')
+ +'<div class=row style="gap:6px;margin-top:10px;align-items:center"><span style=flex:1>قفل تلقائي بعد خمول</span><select onchange="PX.idleSet(this.value)">'
+ +[0,5,10,15,30].map(function(m){return '<option value="'+m+'"'+(PX._idleMin()===m?' selected':'')+'>'+(m?m+' دقيقة':'معطّل')+'</option>'}).join('')+'</select></div>'
+ +'<div class=row style="gap:6px;margin-top:10px"><button class=g onclick="PX.verifyBackup()">✓ التحقق من النسخة الاحتياطية</button></div><div id=pxbk></div>'
+ +(log.length?'<h4 style="margin:12px 0 4px">سجل التعديلات</h4>'+log.map(function(x){return '<div class=row style="padding:4px 0;border-bottom:1px solid var(--bd)"><span style=flex:1>'+esc(x.t)+'</span><span class=mut style="font-size:12px">'+new Date(x.ts).toLocaleString('ar-EG-u-nu-latn')+'</span></div>'}).join(''):'')
+ +'</div>'};
+PX.verifyBackup=function(){var el=document.getElementById('pxbk');var msgs=[];
+ try{var raw=localStorage.getItem('cdb');if(!raw)msgs.push('⚠️ مفيش بيانات محفوظة محليًا');
+  else{var p=JSON.parse(raw);msgs.push('✓ البيانات المحلية سليمة: '+(p.students||[]).length+' طالب · '+(p.groups||[]).length+' مجموعة · '+Object.keys(p.att||{}).length+' حصة')}
+  msgs.push(db._lastExp?('آخر تصدير نسخة: '+new Date(db._lastExp).toLocaleString('ar-EG-u-nu-latn')):'⚠️ لسه معملتش تصدير نسخة احتياطية');
+ }catch(e){msgs.push('⚠️ مشكلة في قراءة البيانات المحلية')}
+ if(el)el.innerHTML='<div style="margin-top:8px">'+msgs.map(function(m){return '<div>'+esc(m)+'</div>'}).join('')+'</div>'};
+var _set95=window.setPg;
+if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_set95.apply(this,arguments)}};
 })();
 
 </script>

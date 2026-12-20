@@ -2433,6 +2433,7 @@ h3 svg,h4 svg,summary svg,.hd svg{width:17px;height:17px;vertical-align:-3px;mar
 
 
 
+
 <style id="apex-v2">
 /* ============================================================================
    Apex Center — v2 design system  (presentation only: no data, no logic)
@@ -4131,7 +4132,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v104';
+ var BUILD='v105';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -9237,6 +9238,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
 
 
 
+
 <script id="apex-v2-js">
 /* ============================================================================
    Apex Center — v2 shell decorator
@@ -10087,7 +10089,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
         seenGrades[d] = 1;
       }
       out.push({ d: d, ic: c === 'a' ? '🔴' : (c === 'l' ? '🟠' : '🟢'),
-        title: (c === 'a' ? 'غياب' : (c === 'l' ? 'حضور متأخر' : 'حضور')) + (g ? ' — ' + g : ''), subs: subs });
+        title: (c === 'a' ? 'غياب' : (c === 'l' ? 'حضور متأخر' : 'حضور')), subs: subs });
     });
     (s.grades || []).forEach(function (x) {
       if (x.d && seenGrades[x.d]) return;

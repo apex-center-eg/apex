@@ -3719,6 +3719,7 @@ const _shC=new Map();function tl(s){const ev=[],T=(d,t)=>new Date(d+'T'+(t||'12:
 
  (s.nlog||[]).forEach(n=>ev.push({ts:n.ts,ic:n.fl?'🚩':'🗒️',t:'ملاحظة'+(n.fl?' (تحتاج متابعة)':''),sub:n.t,lab:fdt(n.ts)}));
  (db.fu||[]).filter(f=>f.sid===s.id).forEach(f=>ev.push({ts:f.ts,ic:f.closed?'✅':'📞',t:f.closed?'تمت المتابعة':'تسجيل متابعة',sub:(f.why?f.why+(f.note?' — ':''):'')+(f.note||''),lab:fdt(f.ts)}));
+ try{Object.keys(db.al||{}).forEach(function(k){var r=db.al[k];if(!r||!r.snap||r.snap.sid!==s.id)return;(r.log||[]).forEach(function(e){if(e&&e.act==='auto_resolved')ev.push({ts:e.ts,ic:'✅',t:'إقفال تلقائي للمتابعة',sub:e.note||'',lab:fdt(e.ts)})})})}catch(_e7){}
  return ev.sort((a,b)=>b.ts-a.ts)}
 const cbtn=n=>n?`<a class=ctb href="tel:${esc(n)}">📞</a><a class=ctb href="https://wa.me/${phoneWa(n)}" target=_blank>💬</a>`:'';
 function prof(id,lim){
@@ -4198,7 +4199,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v119';
+ var BUILD='v120';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -8673,7 +8674,18 @@ function sync(list){
   list.forEach(function(a){
     live[a.key]=1;
     var r=st[a.key];
-    if(!r){ st[a.key]={st:'new',first:ts,last:ts,lvl:a.lvl,snap:snapOf(a),log:[{ts:ts,act:'created',by:'system'}]}; changed=true; return }
+    if(!r){
+      var _carry=[];
+      try{
+        Object.keys(st).forEach(function(k0){
+          var r0=st[k0];
+          if(!r0||k0===a.key||!r0.snap||r0.snap.sid!==a.sid) return;
+          (r0.log||[]).forEach(function(e){ if(e&&/^(state:|note|auto_resolved|still_open)/.test(String(e.act||''))) _carry.push(e) });
+        });
+        _carry=_carry.sort(function(x,y){return (+x.ts||0)-(+y.ts||0)}).slice(-40);
+      }catch(_e6){}
+      st[a.key]={st:'new',first:ts,last:ts,lvl:a.lvl,snap:snapOf(a),log:[{ts:ts,act:'created',by:'system'}].concat(_carry)};
+      changed=true; return }
     r.snap=snapOf(a);
     if(r.lvl!==a.lvl){
       var up=a.lvl<r.lvl;
@@ -8693,10 +8705,24 @@ function sync(list){
       logIt(r,'window','system',winNote());
       changed=true; continue;
     }
-    if(/^(new|read|prog|contacted|snoozed)$/.test(r.st)&&!r.arch){
+    var _st=String(r.st||'');
+    if(/^(new|read)$/.test(_st)&&!r.arch){
       r.st='done'; r.last=ts; r.auto=1;
       logIt(r,'auto_resolved','system','الحالة اتحلّت لوحدها: السبب اختفى من البيانات');
       changed=true;
+    }else if(/^(prog|contacted|snoozed)$/.test(_st)&&!r.arch){
+      /* an open follow-up only closes when the owner's rule is met:
+         a follow-up was recorded AND the student attended after it */
+      var _met=false;
+      try{ _met=!!(window.AXFollowedUp&&window.AXFollowedUp(r)) }catch(_e5){}
+      if(_met){
+        r.st='done'; r.last=ts; r.auto=1;
+        logIt(r,'auto_resolved','system','اتقفلت تلقائيًا: الطالب حضر بعد متابعة ولي الأمر');
+        changed=true;
+      }else if(!(r.log||[]).some(function(e){return e&&e.act==='still_open'})){
+        logIt(r,'still_open','system','التنبيه اتغيّر بس المتابعة لسه مفتوحة — محتاجة نتيجة منك');
+        changed=true;
+      }
     }
   }
   if(changed){ try{ save() }catch(e){} }
@@ -9994,8 +10020,8 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
     return { rows: rows, abs: abs, streak: streak, attStreak: att, total: rows.length };
   };
 
-  /* a case that was followed up closes itself once the student attends two
-     sessions in a row; a later absence opens a fresh case on its own key */
+  /* a case that was followed up closes itself once the student attends one
+     session dated after the follow-up; a later absence opens a fresh case */
   window.AXAbsReset = function (sid, d) {
     try {
       if (!sid || !d) return;
@@ -10003,6 +10029,24 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       var cur = db.axAbsReset[sid] || '';
       if (String(d) > cur) { db.axAbsReset[sid] = String(d); try { save() } catch (e) {} }
     } catch (e) {}
+  };
+
+  window.AXFollowedUp = function (r) {
+    try {
+      if (!r || !r.snap || r.snap.type !== 'abs') return false;
+      var st = window.AXStats(r.snap.sid);
+      if (!st || !st.rows || !st.rows.length) return false;
+      var fu = 0;
+      (r.log || []).forEach(function (e) { if (e && /^(state:contacted|state:prog)$/.test(String(e.act || ''))) fu = Math.max(fu, +e.ts || 0) });
+      try { (db.fu || []).forEach(function (f) { if (f && f.sid === r.snap.sid && (+f.ts || 0) > fu) fu = +f.ts || 0 }); } catch (e2) {}
+      if (!fu) return false;
+      var fuD = new Date(fu).toISOString().slice(0, 10);
+      for (var i = 0; i < st.rows.length; i++) {
+        var x = st.rows[i];
+        if ((x.c === 'p' || x.c === 'l') && x.d > fuD) return true;
+      }
+      return false;
+    } catch (e) { return false }
   };
 
   window.AXAutoClose = function () {

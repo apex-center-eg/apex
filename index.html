@@ -2444,7 +2444,7 @@ h3 svg,h4 svg,summary svg,.hd svg{width:17px;height:17px;vertical-align:-3px;mar
 <main id="v"></main>
 <div class="modal" id="md" onclick="if(event.target===this)closeM()"><div class="card" id="mc"></div></div>
 
-<div id=sp><div class=rl-sp-halo></div><div class=rl-sp><div class=rl-sp-mark><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v4.5c0 1.2 2.7 2.5 6 2.5s6-1.3 6-2.5V12"/></svg></div><div class=rl-sp-name>Ms.Samar</div><div class=rl-sp-rule><i></i><span>✦</span><i></i></div><div class=l1>بُنيَ هذا التطبيق بحب</div><div class="l2 rl-sp-heart">لمن علمتني<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4l8.8 8.8 8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/></svg></div><div class=ld id=spld></div><button class=enter id=spb style="display:none" onclick="$('#sp').classList.add('out')">دخول</button></div></div><script>function spReady(){var d=document.getElementById('spld'),b=document.getElementById('spb');if(d)d.style.display='none';if(b)b.style.display=''}window.addEventListener('load',function(){setTimeout(spReady,150)});setTimeout(spReady,4000)</script>
+<div id=sp><div class=rl-sp-halo></div><div class=rl-sp><div class=rl-sp-mark><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v4.5c0 1.2 2.7 2.5 6 2.5s6-1.3 6-2.5V12"/></svg></div><div class=rl-sp-name>Ms.Samar</div><div class=rl-sp-rule><i></i><span>✦</span><i></i></div><div class=l1>بُنيَ هذا التطبيق بحب</div><div class="l2 rl-sp-heart">لمن علمتني<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4l8.8 8.8 8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/></svg></div><div class=ld id=spld></div><button class=enter id=spb style="display:none" onclick="$('#sp').classList.add('out')">دخول</button></div></div><script>function spReady(){var d=document.getElementById('spld'),b=document.getElementById('spb');if(d)d.style.display='none';if(b)b.style.display=''}function spGo(){var s=document.getElementById('sp');if(s)s.classList.add('out')}window.addEventListener('load',function(){setTimeout(function(){spReady();setTimeout(spGo,900)},150)});setTimeout(function(){spReady();setTimeout(spGo,900)},4000)</script>
 <script>
 const $=s=>document.querySelector(s);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -2625,6 +2625,13 @@ function groups(){
 function addG(){const n=$('#gn').value.trim();if(!n)return alert('اكتب اسم المجموعة');db.groups.push({id:uid(),name:n,time:$('#gt').value,t24:$('#gt24').value,e24:$('#ge24').value});save();render()}
 async function editG(id){const g=db.groups.find(x=>x.id===id);const v=await askForm('تعديل المجموعة',[['n','اسم المجموعة',g.name],['tm','الموعد',g.time||''],['t','ساعة بدء الحصة (24 ساعة، مثال 17:00)',g.t24||''],['e','ساعة نهاية الحصة (اختياري، مثال 18:30)',g.e24||'']]);if(!v)return;g.name=v.n.trim()||g.name;g.time=v.tm;const t=v.t;if(/^\d{1,2}:\d{2}$/.test(t.trim()))g.t24=t.trim().padStart(5,'0');const te=v.e;if(/^\d{1,2}:\d{2}$/.test(te.trim()))g.e24=te.trim().padStart(5,'0');else if(!te.trim())delete g.e24;save();render()}
 function arch(t,id){const o=t==='s'?S(id):db.groups.find(g=>g.id===id);o.arch=Date.now();if(t==='g')cg='';save();closeM();render()}
+/* v101: استعادة اللي في الأرشيف — كانت الأزرار بتنادي دالة مش موجودة */
+window.unarch=function(t,id){var o=t==='s'?S(id):db.groups.find(g=>g.id===id);if(!o)return;
+ delete o.arch;if(t==='g')cg='';save();render();try{toast('↩ رجع من الأرشيف')}catch(e){}};
+/* v101: الأرشفة رجعت للواجهة — بتسأل الأول، وبتحفظ كل السجلات، والاستعادة من «النسخ والاسترجاع» */
+window.archAsk=async function(t,id){const o=t==='s'?S(id):db.groups.find(g=>g.id===id);if(!o)return;
+ const nm=o.name||'';const msg=(t==='s'?'أرشفة الطالب «':'أرشفة المجموعة «')+nm+'»؟\n\nهيفضل محفوظ بكل سجلاته (حضور ودرجات وواجبات)، ويختفي من القوايم والشاشات. تقدر ترجّعه في أي وقت من «النسخ والاسترجاع ← الأرشيف».';
+ if(await ask(msg,'أرشفة','إلغاء'))arch(t,id)};
 
 let rv='list';
 function newS(){page='reg';rv='form';render();scrollTo(0,0)}
@@ -2743,7 +2750,7 @@ function aiDraw(){const b=$('#aib');if(!b)return;
 function openAI(){openM(`<div class=row><h3 style="flex:1;margin:0">🔎 البحث السريع</h3><button class=g onclick="aiMsgs=[];aiDraw()">مسح</button><button class=g onclick=closeM()>✕</button></div><div id=aib class=aib></div><div class=row style="margin-top:10px;flex-wrap:nowrap"><input id=aiq placeholder="اكتب سؤالك أو اسم طالب..." style="margin:0;flex:1" onkeydown="if(event.key==='Enter')aiSend()"><button onclick="aiSend()">بحث</button></div><small class=mut>الإجابات من بيانات المنصة نفسها، وبتشتغل بدون إنترنت.</small>`);aiDraw()}
 let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
 function archCard(){const ag=db.groups.filter(g=>g.arch),as=db.students.filter(x=>x.arch);
- return `<div class=card><h3 class=hd>🗂️ الأرشيف</h3><p class=mut>الأرشيف = سلة المحذوفات. اللي بتنقله للأرشيف بيفضل محفوظ بكل سجلاته، وتقدر ترجّعه هنا.</p>${ag.concat(as).length?ag.map(g=>`<div class=row style="margin-bottom:8px"><span style=flex:1>👥 ${esc(g.name)}</span><button class=g onclick="unarch('g','${g.id}')">↩ استعادة</button><button class=d onclick="delAsk('g','${g.id}')">🗑️</button></div>`).join('')+as.map(x=>`<div class=row style="margin-bottom:8px"><span style=flex:1>🧑‍🎓 ${esc(x.name)}</span><button class=g onclick="unarch('s','${x.id}')">↩ استعادة</button><button class=d onclick="delAsk('s','${x.id}')">🗑️</button></div>`).join(''):'<p class=mut>الأرشيف فاضي</p>'}</div>`}
+ return `<div class=card><h3 class=hd>🗂️ الأرشيف (${ag.length+as.length})</h3><p class=mut>الأرشيف = سلة المحذوفات. اللي بتنقله للأرشيف بيفضل محفوظ بكل سجلاته، وتقدر ترجّعه هنا.</p>${ag.concat(as).length?ag.map(g=>`<div class=row style="margin-bottom:8px"><span style=flex:1>👥 ${esc(g.name)}</span><button class=g onclick="unarch('g','${g.id}')">↩ استعادة</button><button class=d onclick="delAsk('g','${g.id}')">🗑️</button></div>`).join('')+as.map(x=>`<div class=row style="margin-bottom:8px"><span style=flex:1>🧑‍🎓 ${esc(x.name)}</span><button class=g onclick="unarch('s','${x.id}')">↩ استعادة</button><button class=d onclick="delAsk('s','${x.id}')">🗑️</button></div>`).join(''):'<p class=mut>الأرشيف فاضي</p>'}</div>`}
 
 
 async function editS(id){const s=S(id);const v=await askForm('تعديل بيانات الطالب',[['n','الاسم',s.name],['gp','هاتف ولي الأمر',s.gphone||''],['p','هاتف الطالب',s.phone||''],['sc','المدرسة',s.school||''],['sx','النوع',s.sex==='f'?'f':'m',[['m','ذكر'],['f','أنثى']]]]);if(!v)return;s.name=v.n.trim()||s.name;s.gphone=v.gp;s.phone=v.p;{const w=window.gpWarn?gpWarn(s.gphone,s.phone,s.id):[];if(w.length)alert('تنبيه على رقم ولي الأمر:\n'+w.join('\n'))}s.school=v.sc;s.sex=v.sx==='f'?'f':'m';save();prof(id);render()}
@@ -3186,7 +3193,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v100';
+ var BUILD='v101';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -3885,7 +3892,7 @@ const HG=[
 {c:'🏆 التحفيز',k:'#d97706',s:[
  {i:'🏆',t:'لوحة الشرف والشهادات',w:'اختار الطلاب المتميزين بنفسك، واطبعلهم شهادات تقدير باسمهم.',h:['افتح تبويب <b>🏆 الشرف</b> ودوس <b>➕ إضافة طلاب</b>.','ابحث بالاسم وعلّم على الطلاب اللي عايزهم، وبعدين <b>تم ✓</b>.','قدام كل طالب زرار <b>🎓 شهادة</b>: بتفتح الشهادة واسمه متكتب عليها لوحده.','دوس <b>🖨️ طباعة / حفظ PDF</b> للشهادة، أو <b>🖨️ طباعة الكل</b> لشهادات كل اللوحة (شهادة في كل صفحة).','علامة ✕ بتشيل الطالب من اللوحة بس، مش بتمسحه.'],p:'في نافذة الطباعة فعّل "رسومات الخلفية" والورق A4 بالعرض. وتحت لوحة الشرف فيه ترشيحات تلقائية بتساعدك تختار.'}]},
 {c:'🛡️ أمان بياناتك',k:'#dc2626',s:[
- {i:'🗂️',t:'الأرشيف',w:'أزرار الأرشفة اتشالت من الواجهة.',h:['لو عندك عناصر مؤرشفة من قبل، هيظهر كارت <b>الأرشيف</b> في النسخ والاسترجاع عشان <b>↩ استعادة</b> أو 🗑️ حذف.','لو مفيش حاجة مؤرشفة الكارت مبيظهرش.'],p:'للمسح استخدم 🗑️ حذف نهائي.'},
+ {i:'🗂️',t:'الأرشيف',w:'بدل الحذف النهائي: بتنقل الطالب أو المجموعة للأرشيف.',h:['من ملف الطالب: زر <b>🗂️ أرشفة</b>. ومن كارت المجموعة: زر الأرشفة.','اللي في الأرشيف بيفضل محفوظ بكل سجلاته، ويختفي من القوايم والحضور والمتابعة.','ترجّعه في أي وقت من <b>النسخ والاسترجاع ← الأرشيف</b> بزر <b>↩ استعادة</b>.'],p:'الأرشفة مش حذف — استخدمها بدل 🗑️ حذف نهائي.'},
  {i:'🗑️',t:'الحذف النهائي',w:'لو عايز تمسح طالب أو مجموعة خالص بكل بياناتهم.',h:['دوس <b>🗑️ حذف نهائي</b> من ملف الطالب أو قائمة المجموعات أو الأرشيف.','هتظهر نافذة تأكيد بتقولك هيتمسح إيه بالظبط.','علّم على <b>أنا متأكد</b> عشان زرار الحذف يتفتح، وبعدين دوس <b>احذف نهائيًا</b>.','مسح مجموعة بيمسح طلابها وحصصها كمان.'],p:'التطبيق بياخد نسخة احتياطية قبل الحذف، فلو حصلت غلطة تقدر ترجع من النسخ التلقائية على طول.'},
  {i:'💾',t:'النسخ الاحتياطي',w:'عشان بياناتك متضيعش لو الموبايل اتغيّر أو اتمسح.',h:['من <b>النسخ والاسترجاع</b> دوس <b>⬇️ تنزيل نسخة</b> وخزّنها (واتساب لنفسك أو على فلاشة).','للاسترجاع دوس <b>⬆️ استعادة</b> واختار الملف.','التطبيق كمان بياخد <b>نسخ تلقائية</b> على جهازك، وتقدر ترجع لأي واحدة منهم من نفس الصفحة.'],p:'نزّل نسخة مرة في الأسبوع على الأقل.'}
 ]},
@@ -5153,7 +5160,7 @@ applyBrand();setTimeout(()=>{try{render()}catch(e){}},0);
    while(c.firstChild)body.appendChild(c.firstChild);
    h.style.display='none';
    d.appendChild(s);d.appendChild(body);
-   const keep=(d.id==='parc'||d.id==='pshc'||title.indexOf('النسخ الاحتياطية والاسترجاع')>=0);
+   const keep=(d.id==='parc'||d.id==='pshc'||title.indexOf('النسخ الاحتياطية والاسترجاع')>=0||title.indexOf('الأرشيف')>=0);
    d.open=keep||!!open[title];
    d.addEventListener('toggle',()=>{open[title]=d.open});
    c.replaceWith(d);
@@ -6692,8 +6699,8 @@ function pageHead(p){
     } else if(p==='log'){
       sub=db.sessions.length+' حصة مسجّلة';
     } else if(p==='fu'){
-      var c=0; try{c=W.SmartAlerts.counts().open}catch(e){try{c=pend().length}catch(e2){}}
-      sub=c?c+' تنبيه مفتوح محتاج متابعة':'مفيش تنبيهات مفتوحة';
+      var c=0,inf=0; try{var cc=W.SmartAlerts.counts();c=cc.open;inf=cc.info||0}catch(e){try{c=pend().length}catch(e2){}}
+      sub=c?c+' تنبيه مفتوح محتاج متابعة':(inf?inf+' معلومي — مش محتاج إجراء':'مفيش تنبيهات مفتوحة');
     } else if(p==='honor'){
       sub='ترتيب الطلاب داخل كل مجموعة';
     } else if(p==='rep'){
@@ -7089,14 +7096,14 @@ W.reg=function(){
       +'<label style="display:flex;gap:9px;align-items:center;margin-top:2px"><input id="gpv" type="checkbox" style="width:auto"> تأكدت من رقم ولي الأمر</label></div>'
       +'<button class="s" style="width:100%;height:48px" onclick="addS()">'+ic('down')+'حفظ الطالب</button>';
   }
-  var chips='<div class="rl-chips"><button class="'+(rlg?'':'on')+'" onclick="rlg=\'\';W.list()">كل الطلاب</button>'
+  var chips='<div class="rl-chips"><button class="'+(rlg?'':'on')+'" onclick="rlg=\'\';window.list()">كل الطلاب</button>'
     + gs().map(function(g){
         var n=sts().filter(function(s){return s.gid===g.id}).length;
-        return '<button class="'+(rlg===g.id?'on':'')+'" onclick="rlg=\''+g.id+'\';W.list()">'+E(g.name)+' '+n+'</button>';
+        return '<button class="'+(rlg===g.id?'on':'')+'" onclick="rlg=\''+g.id+'\';window.list()">'+E(g.name)+' '+n+'</button>';
       }).join('')+'</div>';
   return '<div class="rl-search">'+ic('search')
     +'<input id="rlq" type="search" autocomplete="off" placeholder="ابحث بالاسم أو الهاتف أو المدرسة" value="'+E(q||'')+'"'
-    +' oninput="q=this.value;W.list()"></div>'+chips+'<div id="ls"></div>';
+    +' oninput="q=this.value;window.list()"></div>'+chips+'<div id="ls"></div>';
 };
 
 /* ------------------------------------------------------------ groups */
@@ -7112,9 +7119,10 @@ W.groups=function(){
       +'<div style="flex:1;min-width:0"><b style="font-size:14.5px">'+E(g.name)+'</b>'
       +'<div class="mut" style="margin-top:2px">'+(days?E(days)+' · ':'')+E(span)+'</div></div>'
       +'<span class="tag">'+n+' طالب</span></div>'
-      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px">'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:7px;margin-top:11px">'
       +'<button class="g" style="min-height:38px;font-size:12px" onclick="openAtt(\''+g.id+'\')">'+ic('checkc')+'تسجيل الحضور</button>'
       +'<button class="g" style="min-height:38px;font-size:12px" onclick="editG(\''+g.id+'\')">'+ic('edit')+'تعديل</button>'
+      +'<button class="g" style="min-height:38px;font-size:12px;padding:0 10px" onclick="archAsk(\'g\',\''+g.id+'\')" title="أرشفة المجموعة" aria-label="أرشفة المجموعة">'+ic('folder')+'</button>'
       +'</div></div>';
   }).join('');
   return '<div class="card"><details'+(G.length?'':' open')+'>'
@@ -7244,7 +7252,7 @@ W.att=function(){
     +tabs
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">'
     +'<button class="g" style="min-height:40px;font-size:12px" onclick="rlAllPresent()">'+ic('check')+'حاضر للباقي</button>'
-    +'<button class="g" style="min-height:40px;font-size:12px" onclick="W.hwAll()">'+ic('book')+'تسليم الكل</button></div>'
+    +'<button class="g" style="min-height:40px;font-size:12px" onclick="window.hwAll()">'+ic('book')+'تسليم الكل</button></div>'
     +rows
     +exam+hw+time+grp;
 };
@@ -7471,6 +7479,7 @@ W.prof=function(id,lim){
     +'<div class="ps"><h4>الملاحظات</h4><textarea placeholder="ملاحظات سريعة تظهر في تقارير ولي الأمر..." oninput="S(\''+id+'\').notes=this.value;save()">'+E(s.notes)+'</textarea>'+notes+'</div>'
     +'<div class="ps"><h4>السجل الزمني</h4>'+timeline+'</div>'
     +'<div class="ng" style="margin-top:4px"><button class="g" onclick="editS(\''+id+'\')">'+ic('edit')+'تعديل البيانات</button>'
+    +'<button class="g" onclick="archAsk(\'s\',\''+id+'\')">'+ic('folder')+'أرشفة</button>'
     +'<button class="d" onclick="delAsk(\'s\',\''+id+'\')">'+ic('trash')+'حذف نهائي</button></div>';
   try{openM(html);D.getElementById('md').scrollTop=lim?y:0}catch(e){}
 };
@@ -7847,15 +7856,39 @@ function sessionAlerts(keys,out){
 }
   /* future types (homework, exams, missing data) plug in here */
 
+/* v101: المصدر الواحد للحالات هو نفس المصدر اللي بيغذّي الجرس وملف الطالب
+   (nots) — عشان الرقم في الجرس والمركز والرأس يبقى واحد. */
+var TITLES={abs:['غياب متكرر','غياب عن حصة'],late:['تأخير متكرر','تأخير'],
+  hw:['واجب مش مسلّم','واجب مش مسلّم'],note:['ملاحظة تحتاج متابعة','ملاحظة تحتاج متابعة'],
+  norec:['حضور مش مسجّل','حضور مش مسجّل']};
+var ACTS={abs:'اتصل بولي الأمر أو ابعت رسالة متابعة، وسجّل النتيجة',
+  late:'نبّه الطالب على ميعاد الحصة وسجّل النتيجة',
+  hw:'ابعت لولي الأمر تذكير بالواجب وسجّل النتيجة',
+  note:'نفّذ الملاحظة اللي سجلتها وسجّل النتيجة',
+  norec:'سجّل حضوره في الحصة اللي فاتت'};
 function compute(){
   OUTW={};
-  var keys=savedKeys(), out=[];
-  attendanceAlerts(keys,out);
-
-  try{ hwAlerts(keys,out) }catch(e){}
-  try{ sessionAlerts(keys,out) }catch(e){}
-  out.sort(function(a,b){return a.lvl-b.lvl||String(b.d).localeCompare(String(a.d))});
-  try{ pfuAlerts(keys,out,out.slice(),store()) }catch(e){}
+  var out=[], L=[];
+  try{ L=nots() }catch(e){ return out }
+  var byId={}; try{ sts().forEach(function(s){byId[s.id]=s}) }catch(e){}
+  var dC={};
+  function recDate(sid,code){
+    var ck=sid+'|'+code; if(dC[ck]!==undefined) return dC[ck];
+    var last='';
+    try{ sRecs(byId[sid]).forEach(function(x){ if(x.c===code&&String(x.d||'')>last) last=String(x.d||'') }) }catch(e){}
+    dC[ck]=last; return last;
+  }
+  L.forEach(function(n){
+    var s=byId[n.sid]; if(!s) return;
+    var t=String(n.type||''), pr=+n.pr||0, val=n.val, d='', k='';
+    if(val&&typeof val==='object'){ d=val.d||''; k=val.k||'' }
+    if(!d&&t==='abs') d=recDate(n.sid,'a');
+    if(!d&&t==='late') d=recDate(n.sid,'l');
+    var tt=TITLES[t]||['حالة تحتاج متابعة','حالة تحتاج متابعة'];
+    out.push({key:n.key,type:t,lvl:pr,sid:n.sid,gid:s.gid,nfDone:!!n.done,
+      title:(pr===0?tt[0]:tt[1])||tt[0], why:n.why||'', d:d, k:k, facts:[],
+      act:ACTS[t]||'راجع الطالب وسجّل النتيجة'});
+  });
   out.sort(function(a,b){return a.lvl-b.lvl||String(b.d).localeCompare(String(a.d))});
   return out;
 }
@@ -7909,19 +7942,25 @@ function sync(list){
 }
 
 function list(){
-  try{ return sync(compute()) }catch(e){ try{console.error(e)}catch(_){} return [] }
+  var L;
+  try{ L=sync(compute()) }catch(e){ try{console.error(e)}catch(_){} return [] }
+  /* حالة «تم الحل» اللي اتسجلت من الجرس/ملف الطالب تظهر هنا كمان */
+  L.forEach(function(a){ if(a.nfDone&&!/^(done|archived)$/.test(a.state)) a.state='done' });
+  return L;
 }
 function open(){ return list().filter(function(a){return !/^(done|archived)$/.test(a.state)}) }
 function counts(){
-  var L=list();
+  var L=list(), op=open(), o=[];
+  try{ o=pend() }catch(e){ o=op.filter(function(a){return a.lvl<2&&a.state!=='snoozed'}) }
   return {
     total:L.length,
-    open:open().length,
-    urgent:L.filter(function(a){return a.lvl===0&&!/^(done|archived)$/.test(a.state)}).length,
-    fresh:L.filter(function(a){return a.state==='new'}).length,
+    open:o.length,
+    urgent:op.filter(function(a){return a.lvl===0}).length,
+    fresh:op.filter(function(a){return a.state==='new'}).length,
     solved:L.filter(function(a){return a.state==='done'}).length,
-    waiting:L.filter(function(a){return /^(prog|contacted|snoozed)$/.test(a.state)}).length,
-    students:new Set(open().map(function(a){return a.sid})).size
+    waiting:op.filter(function(a){return /^(prog|contacted|snoozed)$/.test(a.state)}).length,
+    info:op.filter(function(a){return a.lvl===2}).length,
+    students:new Set(op.filter(function(a){return a.lvl<2}).map(function(a){return a.sid})).size
   };
 }
 function setState(key,st,note){
@@ -7929,6 +7968,12 @@ function setState(key,st,note){
   if(!ST_LABEL[st]) return false;
   s.st=st; s.last=nowTs(); s.auto=0;
   logIt(s,'state:'+st,'teacher',note||ST_LABEL[st]);
+  /* v101: نفس الحالة لازم تبان في الجرس وملف الطالب كمان */
+  try{
+    var d2=DB(), nf=d2.nf=d2.nf||{}, e=nf[key]||(nf[key]={c:nowTs()});
+    if(st==='done'||st==='archived') e.done=nowTs(); else delete e.done;
+    if(st==='snoozed') e.snz=nowTs()+3*864e5; else delete e.snz;
+  }catch(_e){}
   try{ save() }catch(e){}
   return true;
 }
@@ -7959,8 +8004,8 @@ var fLvl='',fState='',fQ='',fG='',fType='',fDays='';
 var LV=[{n:'عاجل',c:'var(--rl-bad)',bg:'rgba(196,92,98,.10)'},{n:'متوسط',c:'var(--rl-warn)',bg:'rgba(210,154,67,.12)'},{n:'معلوماتي',c:'var(--rl-slate)',bg:'rgba(100,116,139,.10)'}];
 var STCOL={'new':'var(--rl-gold)','read':'var(--rl-slate)','prog':'var(--rl-warn)','contacted':'#2F6FB0','done':'var(--rl-ok)','snoozed':'var(--rl-slate)','archived':'var(--rl-slate)'};
 
-var TYPES=[['','كل الأنواع'],['abs','غياب'],['hwb','واجب الكتاب'],['hwe','التقييمات'],['hwx','تقصير كامل'],['exg','درجات امتحان'],['inc','بيانات ناقصة'],['pfu','متابعة ولي الأمر']];
-var TIC={abs:'cal',hwb:'book',hwe:'checkc',hwx:'alert',exg:'chart',inc:'file',pfu:'phone'};
+var TYPES=[['','كل الأنواع'],['abs','غياب'],['late','تأخير'],['hw','واجب'],['note','ملاحظات'],['norec','حضور غير مسجّل']];
+var TIC={abs:'cal',late:'clock',hw:'book',note:'edit',norec:'alert'};
 function all(){try{return W.SmartAlerts.list()}catch(e){return []}}
 function match(a){
   if(fLvl!==''&&+a.lvl!==+fLvl) return false;
@@ -7974,7 +8019,7 @@ function match(a){
     if((s+' '+a.why+' '+a.title).toLowerCase().indexOf(q)<0) return false}
   return true;
 }
-function dateTxt(d){try{return fd(d)||d}catch(e){return d||''}}
+function dateTxt(d){try{return d?(fd(d)||d):'—'}catch(e){return d||'—'}}
 function sname(sid){try{return (S(sid)||{}).name||'—'}catch(e){return '—'}}
 function gnameOf(gid){try{return gname(gid)||''}catch(e){return ''}}
 
@@ -8022,14 +8067,17 @@ function chips(){
 /* ---------------------------------------------------------------- page */
 W.fu=function(){
   var L=all(), c=W.SmartAlerts.counts(), shown=L.filter(match);
-  var open=shown.filter(function(a){return !/^(done|archived)$/.test(a.state)});
+  var live=shown.filter(function(a){return !/^(done|archived)$/.test(a.state)});
+  var open=live.filter(function(a){return a.lvl<2&&a.state!=='snoozed'});
+  var info=live.filter(function(a){return a.lvl===2});
   var done=shown.filter(function(a){return a.state==='done'});
   var arch=shown.filter(function(a){return a.state==='archived'});
   var html='';
   html+=stats(c);
   html+=chips();
   html+='<div class="sa-list">'+(open.length?open.map(card).join('')
-    :'<div class="card sa-empty">'+ic('check')+'<b>مفيش تنبيهات مفتوحة</b><span>كل الحالات اللي محتاجة متابعة اتعالجت.</span></div>')+'</div>';
+    :(live.length||done.length||arch.length?'':'<div class="card sa-empty">'+ic('check')+'<b>مفيش تنبيهات مفتوحة</b><span>كل الحالات اللي محتاجة متابعة اتعالجت.</span></div>'))+'</div>';
+  if(info.length)html+='<div class="sa-sec">معلوماتي — للعلم ('+info.length+')</div><div class="sa-list">'+info.map(card).join('')+'</div>';
   if(done.length)html+='<div class="sa-sec">تم حلها</div><div class="sa-list done">'+done.slice(0,20).map(card).join('')+'</div>';
   if(arch.length)html+='<div class="sa-sec">مؤرشف — خارج نافذة المتابعة ('+arch.length+')</div><div class="sa-list done">'+arch.slice(0,12).map(card).join('')+'</div>';
   html+='<div class="sa-gap"></div>';
@@ -8287,8 +8335,7 @@ PX.fuCard=function(){try{
  +(closed.length?'<details><summary style="cursor:pointer;font-weight:700">الحالات المقفولة ('+closed.length+')</summary>'+closed.map(card).join('')+'</details>':'')
  +'</div>';
 }catch(e){return ''}};
-var _fu93=window.fu;
-if(typeof _fu93==='function'){window.fu=function(){return PX.fuCard()+_fu93.apply(this,arguments)}};
+/* v101: اتشال — مركز المتابعة بقى عرض واحد بس (منع تكرار الكروت والعدادات) */
 })();
 
 </script>
@@ -8835,7 +8882,7 @@ var IC={
  ai:'<path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4L12 3Z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"/>',
  tools:'<ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v13c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-13"/><path d="M4 12c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8"/>',
  set:'<circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/>',
- more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+ more:'<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>'
 };
 function iconize(){
   try{
@@ -9269,7 +9316,17 @@ var css=[
 ':root[data-theme=dark] nav{background:rgba(19,32,60,.97)!important}',
 '@media(max-width:860px){.dst,.s4,.stats{gap:10px}.dst>div,.s4>div,.stats>div{padding:14px}.dst>div::before,.s4>div::before,.stats>div::before{width:32px;height:32px;top:10px;inset-inline-end:10px;font-size:13px}.dst b,.s4 b,.stats b{font-size:22px}.pod.p1{transform:none}}',
 '@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}',
-'@media print{.lp-welcome{background:#fff!important;color:#000;box-shadow:none}.lp-welcome h2{color:#000}.lp-welcome p{color:#444}.lp-welcome::after{display:none}}'
+'@media print{.lp-welcome{background:#fff!important;color:#000;box-shadow:none}.lp-welcome h2{color:#000}.lp-welcome p{color:#444}.lp-welcome::after{display:none}}',
+/* ---------- v101: الهيدر الفاتح — الأيقونات والاسم واضحين ---------- */
+'header button{color:var(--lp-navy)!important;background:rgba(16,36,77,.055)!important;border:1px solid var(--lp-line)!important}',
+'header button:hover{background:rgba(16,36,77,.10)!important}',
+'header h1#brand .bn{color:var(--lp-navy)!important;opacity:1!important;text-shadow:none!important}',
+'header .chip{background:rgba(16,36,77,.055)!important;border:1px solid var(--lp-line)!important;color:var(--lp-navy)!important;opacity:1!important}',
+':root[data-theme=dark] header button{color:#EDF1F8!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important}',
+':root[data-theme=dark] header h1#brand .bn{color:#EDF1F8!important}',
+':root[data-theme=dark] header .chip{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.18)!important;color:#EDF1F8!important}',
+/* ---------- v101: رقم الكارت مايتغطاش بالأيقونة (شاشة الموبايل) ---------- */
+'@media(max-width:860px){.dst>div,.s4>div,.stats>div{padding:34px 8px 12px!important}.dst>div::before,.s4>div::before,.stats>div::before{width:24px!important;height:24px!important;top:6px!important;inset-inline-end:6px!important;font-size:11px!important}.dst b,.s4 b,.stats b{font-size:20px!important;line-height:1.1!important}}'
 ].join('\n');
 try{var st=document.createElement('style');st.id='lp-ref-css';st.textContent=css;(document.head||document.documentElement).appendChild(st)}catch(e){}
 

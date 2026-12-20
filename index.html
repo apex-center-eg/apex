@@ -4133,7 +4133,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v115';
+ var BUILD='v116';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -6044,7 +6044,7 @@ applyBrand();setTimeout(()=>{try{render()}catch(e){}},0);
    while(c.firstChild)body.appendChild(c.firstChild);
    h.style.display='none';
    d.appendChild(s);d.appendChild(body);
-   const keep=(d.id==='parc'||d.id==='pshc'||title.indexOf('النسخ الاحتياطية والاسترجاع')>=0||title.indexOf('الأرشيف')>=0);
+   const keep=(d.id==='parc'||d.id==='pshc'||title.indexOf('النسخ الاحتياطية والاسترجاع')>=0||title.indexOf('الأرشيف')>=0||title.indexOf('النسخ المحفوظة')>=0);
    d.open=keep||!!open[title];
    d.addEventListener('toggle',()=>{open[title]=d.open});
    c.replaceWith(d);

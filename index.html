@@ -3799,7 +3799,7 @@ function nWa(key){const n=nGet(key);if(n)pfMsg(n.sid,nMsg(n))}
 function nCard(n,back){const p=NP[n.pr],s=S(n.sid);
  const __dd=Math.round((Date.now()-(+n.c||Date.now()))/864e5);
  const __ag=__dd<=0?'النهاردة':(__dd===1?'امبارح':(__dd===2?'منذ يومين':'منذ '+ARD(__dd)+' يوم'));
- return `<div class=nt style="border-inline-start:5px solid ${p.c}"><div class=row><b style=flex:1>${esc(s.name)}</b><span class=tag style="background:${p.c}22;color:${p.c}">${p.i} ${p.n}</span></div><div style="font-size:15px;font-weight:800;margin:6px 0 3px;line-height:1.35">${esc(n.title||'')}</div><div class=mut style="margin:0 0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ARD(n.why||''))}</div><div class=mut style="font-size:11.5px;margin-bottom:8px">${esc(gname(s.gid))} · ${/^(النهاردة|امبارح)/.test(__ag)?'مفتوحة من '+__ag:'مفتوحة '+__ag}</div><div class=ng><button class=g onclick="prof('${n.sid}')">👤 فتح ملف الطالب</button><button class=g onclick="nWa('${n.key}')">📲 إرسال WhatsApp</button><button class=g onclick="fuAsk('log','${n.sid}','${n.key}','${back}')">📞 تسجيل متابعة</button><button class=s onclick="fuAsk('done','${n.sid}','${n.key}','${back}')">✓ تمت المتابعة</button></div></div>`}
+ return `<div class=nt style="border-inline-start:5px solid ${p.c}"><div class=row><b style=flex:1>${esc(s.name)}</b><span class=tag style="background:${p.c}22;color:${p.c}">${p.i} ${p.n}</span></div><div style="font-size:15px;font-weight:800;margin:6px 0 3px;line-height:1.35">${esc(n.title||'')}</div><div class=mut style="margin:0 0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ARD(n.why||''))}</div><div class=mut style="font-size:11.5px;margin-bottom:8px">${esc(gname(s.gid))}</div><div class=ng><button class=g onclick="prof('${n.sid}')">👤 فتح ملف الطالب</button><button class=g onclick="nWa('${n.key}')">📲 إرسال WhatsApp</button><button class=g onclick="fuAsk('log','${n.sid}','${n.key}','${back}')">📞 تسجيل متابعة</button><button class=s onclick="fuAsk('done','${n.sid}','${n.key}','${back}')">✓ تمت المتابعة</button></div></div>`}
 
 function fuAsk(mode,sid,key,back){const s=S(sid),n=key?nGet(key):null,d=mode==='done';
  openM(`<div class=row><h3 style="flex:1;margin:0">${d?'✓ تمت المتابعة':'📞 تسجيل متابعة'}</h3><button class=g onclick="fuBack('${back}','${sid}')">✕</button></div><p style="margin:8px 0"><b>${esc(s.name)}</b>${n?`<br><span class=mut>${esc(n.why)}</span>`:''}</p><label>${d?'ملاحظتك عن نتيجة المتابعة':'ملاحظة المتابعة (اتصلت بولي الأمر، كلّمت الطالب...)'}</label><textarea id=fun style="height:110px"></textarea><p class=mut style="font-size:12px">يُسجَّل التاريخ والوقت تلقائياً${d?'، ويُنقل الإشعار إلى سجل المتابعات ولا يُحذف':''}.</p><div class=row><button class=s onclick="fuSave('${mode}','${sid}','${key}','${back}')">${d?'✓ تأكيد':'💾 حفظ المتابعة'}</button><button class=g onclick="fuBack('${back}','${sid}')">إلغاء</button></div>`)}
@@ -4124,7 +4124,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v108';
+ var BUILD='v110';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -5637,7 +5637,7 @@ const fuFlt19=m=>{if(fuG&&m.s.gid!==fuG)return false;if(fuQ){const q=NN19(fuQ);i
 const NN19=x=>String(x||'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase().trim();
 function fuCard19(m,compact){
  const s=m.s,c=lvC19[m.lvl],rs=m.items.slice(0,compact?2:6).map(n=>`<div class=fu19-r>${IC19[n.type]||'•'} ${esc(n.why)}</div>`).join('')+(m.items.length>(compact?2:6)?`<div class=mut style="font-size:12px">+${m.items.length-(compact?2:6)} حالات أخرى</div>`:'');
- const meta=[esc(gname(s.gid)),m.items.length+(m.items.length>2?' حالات':' حالة'),m.age>=2?'مفتوحة من '+m.age+' يوم':''].filter(Boolean).join(' · ');
+ const meta=[esc(gname(s.gid)),m.items.length+(m.items.length>2?' حالات':' حالة')].filter(Boolean).join(' · ');
  const lc=m.lc?`<div class=mut style="font-size:12px">📞 آخر تواصل: ${dAgo19(m.lc)===0?'النهارده':'منذ '+dAgo19(m.lc)+' يوم'}${m.recent?' (الأولوية اتخفّضت)':''}</div>`:'';
  return `<div class=nt style="border-inline-start:5px solid ${c}"><div class=row><b style=flex:1 onclick="closeM();prof('${s.id}')" style="cursor:pointer">${esc(s.name)}</b><span class=tag style="background:${c}22;color:${c}">${lvI19[m.lvl]} ${lvN19[m.lvl]}</span></div>
  <div class=mut style="margin:2px 0 6px">${meta}</div>${rs}${lc}<div class=fu19-sg><b>🎯 الخطوة التالية:</b> ${SUG19[m.top.type]||'سجّل متابعة'}</div>
@@ -8182,8 +8182,7 @@ function fuCard(m){
       +'<span style="width:5px;height:5px;border-radius:50%;background:'+LV[lv][1]+';margin-top:8px;flex:none"></span>'
       +'<span>'+E(n.why||'')+'</span></div>';
   }).join('');
-  var meta=[gname(s.gid),(m.items||[]).length+' '+(m.items.length>2?'حالات':'حالة'),
-    m.age>=2?'مفتوحة من '+m.age+' يوم':''].filter(Boolean).join(' · ');
+  var meta=[gname(s.gid),(m.items||[]).length+' '+(m.items.length>2?'حالات':'حالة')].filter(Boolean).join(' · ');
   var last=m.lc?'<div class="mut" style="font-size:11px;margin-top:6px">آخر تواصل: '+(dAgo(m.lc)===0?'النهارده':'منذ '+dAgo(m.lc)+' يوم')+'</div>':'';
   var key=(m.top||{}).key||'';
   return '<div class="rl-fu-card p'+lv+'">'
@@ -9552,13 +9551,6 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
     var did = lastAction(a);
     var meta = [];
     var g = gnameOf(a.gid); if (g) meta.push(E(g));
-    var opened = '';
-    try {
-      var L0 = a.log || [];
-      if (L0.length && L0[0].ts) opened = ago(new Date(+L0[0].ts).toISOString().slice(0, 10));
-    } catch (e) {}
-    if (!opened) opened = ago(a.d);
-    if (opened) meta.push(/^(النهاردة|امبارح)/.test(opened) ? ('مفتوحة من ' + E(ARD(opened))) : ('مفتوحة ' + E(ARD(opened))));
     return '<div class="fu-card lv' + a.lvl + '" onclick="saOpen(\'' + a.key + '\')">'
       + '<div class="fu-c1"><span class="fu-nm">' + E(a.sid ? sname(a.sid) : 'حالة على المجموعة') + '</span>'
       + '<span class="fu-pill" style="color:' + lv.c + ';background:' + lv.bg + '">' + lv.n + '</span></div>'
@@ -10164,6 +10156,34 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       else out = String((g && g.time) || '');
       return out;   /* Latin digits, same as the rest of the app */
     } catch (e) { return ''; }
+  };
+})();
+
+/* ============================================================================
+   v110 — ملف الطالب: كارت الملاحظات وأزرار (تعديل البيانات / أرشفة / حذف نهائي)
+   اتنقلوا لآخر الصفحة، بعد الخط الزمني وملف 360.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var base = window.prof;
+  if (typeof base !== 'function') return;
+  window.prof = function () {
+    var r = base.apply(this, arguments);
+    try {
+      var mc = document.getElementById('mc');
+      if (!mc) return r;
+      var notes = null, acts = null;
+      [].slice.call(mc.querySelectorAll('.ps')).forEach(function (el) {
+        var h = el.querySelector('h4');
+        if (!notes && h && /الملاحظات/.test(h.textContent || '')) notes = el;
+      });
+      [].slice.call(mc.querySelectorAll('.ng')).forEach(function (el) {
+        if (!acts && /حذف نهائي/.test(el.textContent || '')) acts = el;
+      });
+      if (notes) mc.appendChild(notes);
+      if (acts) mc.appendChild(acts);
+    } catch (e) {}
+    return r;
   };
 })();
 

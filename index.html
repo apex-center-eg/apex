@@ -4124,7 +4124,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v106';
+ var BUILD='v107';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -10043,7 +10043,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
         var _exT = String(((r.ex || {}).t) || '');
         var _nm = /امتحان/.test(_exT) ? _exT : ('امتحان' + (_exT ? ' ' + _exT : ''));
         shownExam[ar(sc) + '|' + ar(mx)] = _nm;
-        subs.push(_nm + ': ' + ar(sc) + ' من ' + ar(mx) + ' — ' + pct(sc, mx));
+        subs.push(_nm + ': ' + ar(sc) + ' من ' + ar(mx));   /* v107: من غير نسبة */
         seenGrades[d] = 1;
       }
       out.push({ d: d, ic: c === 'a' ? '🔴' : (c === 'l' ? '🟠' : '🟢'),
@@ -10053,7 +10053,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       if (x.d && seenGrades[x.d]) return;
       if (shownExam[ar(x.sc) + '|' + ar(x.max)]) return;
       var subs = [];
-      if (+x.max > 0) subs.push('الدرجة ' + ar(x.sc) + ' من ' + ar(x.max) + ' — ' + pct(x.sc, x.max));
+      if (+x.max > 0) subs.push('الدرجة ' + ar(x.sc) + ' من ' + ar(x.max));   /* v107: من غير نسبة */
       var _tt = String(x.t || '');
       out.push({ d: x.d || '', ic: '📝', title: /امتحان/.test(_tt) ? _tt : ('امتحان' + (_tt ? ' — ' + _tt : '')), subs: subs });
     });

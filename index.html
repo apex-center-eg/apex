@@ -4079,7 +4079,7 @@ const _tools=window.tools;
 window.tools=function(){const le=db._lastExp,old=!le||Date.now()-le>7*864e5;
  const head=`<div class=card><h3 class=hd>💾 النسخ الاحتياطية والاسترجاع</h3>
  <div class=stats><div><b>${db.students.length}</b>طالب</div><div><b>${db.groups.length}</b>مجموعة</div><div><b id=snc>…</b>نسخة محلية</div></div>
- <p class=mut id=snclaims style="display:${window.__snapBroken?'none':''}">✓ الحفظ تلقائي مع كل تعديل · ✓ نسخة تلقائية كل 6 ساعات · ✓ نسخة قبل أي عملية خطيرة · ✓ مفيش حذف نهائي (الأرشيف = سلة المحذوفات).</p>
+ <p class=mut id=snclaims style="display:${window.__snapBroken?'none':''}">✓ الحفظ تلقائي مع كل تعديل · ✓ نسخة تلقائية كل 6 ساعات · ✓ نسخة قبل أي عملية خطيرة · ✓ الحذف النهائي بيطلب تأكيد صريح (الأرشيف = سلة المحذوفات).</p>
  <div id=snlast class="note ${old?'warn':'okk'}" style="display:${window.__snapBroken?'none':''}">${old?'⚠️ '+(le?'آخر نسخة خارجية: '+dt(le):'لم تُصدّر نسخة خارجية بعد')+'. أفضل حماية ضد ضياع الموبايل أو الفورمات هي تصدير نسخة خارج الجهاز (واتساب لنفسك / فلاشة / أي مكان آمن).':'✓ آخر نسخة خارجية: '+dt(le)}</div>
  <div id=snfull class="note warn" style="display:${window.__snapFull?'':'none'}">⚠️ النسخ التلقائية متوقفة — مساحة النسخ وصلت الحد. النسخ اليدوية والتصدير شغالين عادي.</div>
  <div id=snbrk class="note warn" style="display:${window.__snapBroken?'':'none'}">⚠️ النسخ التلقائية مش متاحة على الجهاز ده (التخزين مقفول أو المساحة مش كفاية)، فمفيش نسخة أمان ولا استرجاع، والعمليات الخطيرة (استيراد / محو / استرجاع) متقفلة. صدّر نسخة واحفظها بره الجهاز.</div>
@@ -4133,7 +4133,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v114';
+ var BUILD='v115';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -6681,7 +6681,7 @@ if(typeof _setPg==='function'){
       var f=W.apexHealth(),mb=W.stoMb?W.stoMb(f.size):'—';
       var row=function(t,w,st){return '<div class="hrow2"><span class="hst '+(st||'ok')+'">'+ic(st==='bad'?'alert':st==='warn'?'clock':'checkc')+'</span><span class=htx><b>'+t+'</b><small>'+w+'</small></span></div>'};
       h+='<div class=card><h3 class=hd>'+ic('shield')+' صحة البيانات</h3>'+
-        row('الإصدار '+f.v,'كل النسخ القديمة بتتقرأ زي ما هي',f.v? 'ok':'warn')+
+        row('الإصدار '+((typeof BUILD!=='undefined'&&BUILD)?BUILD:('v'+f.v)),'كل النسخ القديمة بتتقرأ زي ما هي',f.v? 'ok':'warn')+
         row(f.students+' طالب · '+f.groups+' مجموعة · '+f.sessions+' حصة','حجم البيانات على الجهاز: '+mb,'ok')+
         row('طلاب من غير مجموعة',f.orphanS?f.orphanS+' طالب محتاجين مجموعة':'مفيش',f.orphanS?'warn':'ok')+
         row('حصص لمجموعة محذوفة',f.orphanK?f.orphanK+' حصة محفوظة من مجموعة مش موجودة':'مفيش',f.orphanK?'warn':'ok')+
@@ -8972,7 +8972,7 @@ PX.hwCard=function(sid){var h=PX.hwStats(sid);if(!h.tot)return '';
  +'<div class=bar><i style="width:'+h.rate+'%"></i></div>'
  +'<p class=mut style="margin:6px 0">كامل '+h.full+' · جزئي '+h.part+' · لم يُسلّم '+h.none+'</p>'
  +'<div class=row style="flex-wrap:wrap;gap:6px">'+last+'</div></div>'};
-PX.hwRanking=function(){return sts().map(function(s){return {s:s,h:PX.hwStats(s.id)}}).filter(function(x){return x.h.tot>=3}).sort(function(a,b){return a.h.rate-b.h.rate})};
+PX.hwRanking=function(){return sts().map(function(s){return {s:s,h:PX.hwStats(s.id)}}).filter(function(x){return x.h.tot>=1}).sort(function(a,b){return a.h.rate-b.h.rate})};
 /* دمج في ملف الطالب: نضيف الكارت بعد فتح الملف بدون لمس بنائه الأصلي */
 var _prof92=window.prof;
 if(typeof _prof92==='function'){window.prof=function(id){var r=_prof92.apply(this,arguments);

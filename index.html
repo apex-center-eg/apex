@@ -3,7 +3,7 @@
 <head><script>window.ARD=function(x){return String(x==null?"":x).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d]})};</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ms.Samar</title>
+<title>Apex Center</title>
 <meta name="theme-color" content="#10153a">
 <meta name="color-scheme" content="only light">
 <script>/* v91: المظهر يتحدد قبل أول رسم — مفيش وميض ومفيش قلب ألوان من كروم */
@@ -12,8 +12,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="application-name" content="Ms.Samar">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ms.Samar">
+<meta name="application-name" content="Apex Center">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Apex Center">
 
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f5fb;--card:#fff;--tx:#1f2340;--mut:#7a7f9c;--pr:#5b5bd6;--ac:#14b8a6;--bd:#e5e7f2;--red:#e5484d;--grn:#16a34a}
@@ -4153,7 +4153,7 @@ function pruneSnaps(){runM('readonly',o=>o.getAll()).then(a=>{
  const del=a.filter(x=>keep.indexOf(x)<0).map(x=>x.t);
  if(del.length){runM('readwrite',o=>{del.forEach(k=>o.delete(k))}).catch(()=>{});run('snaps','readwrite',o=>{del.forEach(k=>o.delete(k))}).catch(()=>{})}
 }).catch(()=>{})}
-function autoSnap(){if(!db.students.length||window.__snapFull)return;getSnaps().then(a=>{if(!a[0]||Date.now()-a[0].t>216e5)snap('نسخة تلقائية')})}
+function autoSnap(){if(!db.students.length||window.__snapFull)return;getSnaps().then(a=>{if(!a[0]||Date.now()-a[0].t>1728e5)snap('نسخة تلقائية')   /* v139: نسخة تلقائية كل يومين */})}
 /* v130: نسخ الأمان المكرّرة في localStorage كانت بتاكل من نفس مساحة البيانات
    الحية (5 ميجا لكل موقع). بنتأكد الأول إن IndexedDB فيه نسخة كاملة بتتقرا،
    وبعدين بس نشيل المكرّر. لو التحقق فشل، مفيش حاجة بتتمسح. */
@@ -4295,7 +4295,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v138';
+ var BUILD='v139';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -8264,7 +8264,18 @@ function acRow(s,i,rr,mx,H){
   var hw='';
   try{hw=pr?hwRow2(s.id,H,rr):''}catch(e){}
   var quick='';
-  try{quick=''}catch(e){}
+  /* v139: الغياب كان بيظهر من غير أي إجراء — الإجراءات بقت في نفس السطر فوراً */
+  try{
+   if(c==='a'){
+    var nk='';try{var _n=nots().filter(function(n){return n.sid===s.id&&n.type==='abs'&&!n.done})[0];nk=_n?_n.key:''}catch(e){}
+    var ph=String(s.gphone||'').replace(/[^0-9+]/g,'');
+    quick='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
+     +(ph?'<a class="g" style="padding:6px 12px;text-decoration:none" href="tel:'+ph+'">📞 اتصل بولي الأمر</a>':'')
+     +'<button class="g" style="padding:6px 12px" onclick="fuAsk(\'\',\''+s.id+'\',\''+nk+'\',\'att\')">📝 تسجيل متابعة</button>'
+     +(nk?'<button class="g" style="padding:6px 12px" onclick="fuAsk(\'done\',\''+s.id+'\',\''+nk+'\',\'att\')">✓ تمت المتابعة</button>':'')
+     +'</div>';
+   }
+  }catch(e){}
   return '<div class="rl-ac '+cls+'">'
     +'<div class="rl-ac-h"><span class="rl-ac-n">'+(i+1)+'</span>'
     +'<div class="rl-ac-nm" onclick="prof(\''+s.id+'\')">'+E(s.name)

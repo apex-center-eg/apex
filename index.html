@@ -4239,7 +4239,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v126';
+ var BUILD='v127';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -10265,17 +10265,6 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       var _tt = String(x.t || '');
       out.push({ d: x.d || '', ic: '📝', title: /امتحان/.test(_tt) ? _tt : ('امتحان' + (_tt ? ' — ' + _tt : '')), subs: subs });
     });
-    (s.nlog || []).forEach(function (x) {
-      out.push({ d: x.ts ? isoOf(x.ts) : (x.d || ''), ic: x.fl ? '🚩' : '🗒️', title: 'ملاحظة' + (x.fl ? ' (تحتاج متابعة)' : ''), subs: x.t ? [x.t] : [] });
-    });
-    try {
-      Object.keys(db.pxFu || {}).forEach(function (key) {
-        if (String(key).indexOf(sid + '|') !== 0) return;
-        ((db.pxFu[key] || {}).actions || []).forEach(function (a) {
-          out.push({ d: a.ts ? isoOf(a.ts) : '', ic: '🎯', title: 'متابعة ولي الأمر', subs: a.t ? [a.t] : [] });
-        });
-      });
-    } catch (e) {}
     out.sort(function (a, b) { return String(b.d).localeCompare(String(a.d)) });
     if (!out.length) return '<small class=mut>مفيش أحداث مسجّلة بعد</small>';
     return '<div class=tlw>' + out.slice(0, 40).map(function (e) {

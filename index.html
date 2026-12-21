@@ -3532,7 +3532,15 @@ function endSes(){closeM();const k=cg+'|'+cd,d=getD(k),m=+d.ex.max,oa=db.att[k]|
  openM(`<div style="text-align:center"><div style="font-size:44px">✅</div><h3>تم حفظ الحصة</h3><p class=mut>جهّز تقرير أولياء الأمور وراجعه قبل الإرسال:</p>${rbtn(k,1)}${url?`<a class="btn np" style="display:block;background:var(--card);color:var(--mut);border:1px solid var(--bd);margin-bottom:10px;text-decoration:none;font-size:12px" href="${url}" target=_blank>ملخص المعلم الخاص (لو الواتساب مفتحش)</a>`:`<div class="note warn" style="margin-bottom:10px">مفيش رقم مسجل ليك. سجّله من الإعدادات عشان يوصلك ملخص الحصة على واتساب.</div>`}<button class=g style="width:100%" onclick="closeM();cg='';render()">تم</button></div>`);
  render()}
 const fin=k=>`<div class=card style="border-color:var(--grn)">${rbtn(k)}<div class=mut style="margin-bottom:10px">الحفظ في ملفات الطلاب بيتم عند إنهاء الحصة.</div><button class=s style="width:100%;padding:14px" onclick="endAsk()">${db.att[k]?'✓ تحديث الحصة وإرسال التقرير':'✓ إنهاء الحصة وإرسال التقرير'}</button></div>`;
-window.openMore=function(){const ks=Object.keys(pages).filter(k=>!['dash','att','reg','fu'].includes(k));openM(`<div class=row><h3 style="flex:1;margin:0">المزيد</h3><button type=button class=g onclick=closeM()>✕</button></div><div style="display:grid;gap:8px;margin-top:12px">${ks.map(k=>`<button type=button class="${k===page?'on':'g'}" style="text-align:right;padding:13px;font-size:15px" onclick="closeM();go('${k}')">${pages[k].replace('النسخ والاسترجاع','النسخ والاسترجاع')}</button>`).join('')}</div>`)};
+/* v146: رقم النسخة مش كان ظاهر على الموبايل خالص (الفوتر بتاع الكمبيوتر بس).
+   بقى في آخر «المزيد»، ودوسة عليه بتوريك آخر أسباب إعادة التحميل. */
+function verLine(){var v=(typeof BUILD!=='undefined'&&BUILD)?BUILD:'v';return '<button type=button class=g style="margin-top:14px;width:100%;padding:10px;font-size:12.5px;opacity:.85" onclick="showRlLog()">النسخة '+esc(v)+'</button>'}
+window.showRlLog=function(){
+ var a=[];try{a=window.apexReloadLog?window.apexReloadLog():JSON.parse(localStorage.getItem('__rlog')||'[]')}catch(e){}
+ var L=a.map(function(x){try{return new Date(x.t).toLocaleString('ar-EG')+' — '+x.why}catch(e){return String(x&&x.why)}});
+ openM('<div class=row><h3 style="flex:1;margin:0">النسخة '+esc((typeof BUILD!=='undefined'&&BUILD)?BUILD:'')+'</h3><button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:8px 0">آخر مرات تحميل الصفحة وأسبابها (الأحدث فوق).</p><div style="font-size:12.5px;line-height:1.9;max-height:45vh;overflow:auto">'+(L.length?L.join('<br>'):'مفيش سجل لسه')+'</div>');
+};
+window.openMore=function(){const ks=Object.keys(pages).filter(k=>!['dash','att','reg','fu'].includes(k));openM(`<div class=row><h3 style="flex:1;margin:0">المزيد</h3><button type=button class=g onclick=closeM()>✕</button></div><div style="display:grid;gap:8px;margin-top:12px">${ks.map(k=>`<button type=button class="${k===page?'on':'g'}" style="text-align:right;padding:13px;font-size:15px" onclick="closeM();go('${k}')">${pages[k].replace('النسخ والاسترجاع','النسخ والاسترجاع')}</button>`).join('')}</div>${verLine()}`)};
 function render(){
  nSync();
  const MAIN=['dash','att','reg','fu'],inMore=!MAIN.includes(page),nb1=k=>{const [i,...w]=pages[k].split(' ');return `<button class="${k===page?'on':''}" onclick="go('${k}')"><span>${i}</span>${k==='fu'&&pend().length?'<i class=nb>'+pend().length+'</i>':''}${w.join(' ')}</button>`};
@@ -4298,7 +4306,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v145';
+ var BUILD='v146';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة

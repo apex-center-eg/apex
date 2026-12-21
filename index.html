@@ -4119,15 +4119,20 @@ function pruneSnaps(){runM('readonly',o=>o.getAll()).then(a=>{
  const was=window.__snapFull;
  a=(a||[]).sort((x,y)=>y.t-x.t);
  const man=a.filter(isMan),auto=a.filter(x=>!isMan(x)),days={},keep=[];
- man.forEach(x=>keep.push(x));
+ /* v131: النسخ اليدوية كانت بتتحفظ كلها بلا حد، فهي اللي كانت بتملّي الرف
+    وتوقف النسخ التلقائي. بقت آخر 4 بس، والأقدم بيتشال. */
+ const manKeep=man.slice(0,4);
+ manKeep.forEach(x=>keep.push(x));
  auto.forEach((x,i)=>{const d=new Date(x.t).toISOString().slice(0,10);if(i<12||!days[d]){keep.push(x);days[d]=1}});
  keep.sort((x,y)=>y.t-x.t);
  const bytes=()=>keep.reduce((s,x)=>s+(x.bytes||0),0);
  const dropAuto=()=>{for(let i=keep.length-1;i>=0;i--)if(!isMan(keep[i])){keep.splice(i,1);return true}return false};
  while(keep.length>60&&dropAuto()){}
  while(bytes()>48*1024*1024&&dropAuto()){}
+ while(bytes()>48*1024*1024&&keep.length>4){keep.pop()}
  window.__snapFull=(keep.length>=60||bytes()>48*1024*1024);
  if(window.__snapFull&&!was){try{toast('⚠️ النسخ التلقائية اتوقفت — المساحة وصلت الحد','warn')}catch(e){}}
+ else if(!window.__snapFull&&was){try{toast('✓ المساحة اتحررت والنسخ التلقائية رجعت','ok')}catch(e){}}
  snapPausedNote();
  const del=a.filter(x=>keep.indexOf(x)<0).map(x=>x.t);
  if(del.length){runM('readwrite',o=>{del.forEach(k=>o.delete(k))}).catch(()=>{});run('snaps','readwrite',o=>{del.forEach(k=>o.delete(k))}).catch(()=>{})}
@@ -4262,14 +4267,17 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
  else{db=cur;if(idbOK)try{const c=await run('kv','readonly',o=>o.get('cur'));if(!c)await run('kv','readwrite',o=>o.put(raw,'cur'))}catch(e){}
   if(!lsGet('cmig2')){snap('نسخة أولية قبل تحديث v2');try{localStorage.setItem('cmig2','1')}catch(e){}}}
  try{await Promise.race([window.__lockP||Promise.resolve(),new Promise(function(r){setTimeout(r,400)})])}catch(e){}
- try{__saved=JSON.stringify(db)}catch(e){};window.__booted=1;setSy(__writer?'✓ محفوظ':(__lockOK?'⚠️ التعديل مقفول هنا':'⚠️ الحفظ مش متاح'));autoSnap();try{snapProbe()}catch(e){}
+ try{__saved=JSON.stringify(db)}catch(e){};window.__booted=1;setSy(__writer?'✓ محفوظ':(__lockOK?'⚠️ التعديل مقفول هنا':'⚠️ الحفظ مش متاح'));
+ /* v131: تنضيف الرف بيحصل عند الإقلاع كمان، مش بس لما نسخة جديدة تتعمل */
+ try{setTimeout(function(){try{pruneSnaps()}catch(e){}},1200)}catch(e){}
+ autoSnap();try{snapProbe()}catch(e){}
  try{setTimeout(function(){try{window.freeLocalCopies&&window.freeLocalCopies()}catch(e){}},2500)}catch(e){}})();
 })();
 
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v130';
+ var BUILD='v131';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');

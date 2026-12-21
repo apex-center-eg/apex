@@ -4117,7 +4117,7 @@ window.snap=function(why){try{
   if(isMerge||isAuto){ if(last&&now-last<60000) return; }
   if(isMerge){
     var lm=0;try{lm=+(localStorage.getItem('cmergeT')||0)}catch(e){}
-    if(lm&&now-lm<864e5) return;
+    if(lm&&now-lm<1728e5) return;   /* v136: نسخة كل يومين */
     try{localStorage.setItem('cmergeT',String(now))}catch(e){}
   }
   try{localStorage.setItem('csnapT',String(now))}catch(e){}
@@ -4141,10 +4141,12 @@ function pruneSnaps(){runM('readonly',o=>o.getAll()).then(a=>{
  keep.sort((x,y)=>y.t-x.t);
  const bytes=()=>keep.reduce((s,x)=>s+(x.bytes||0),0);
  const dropAuto=()=>{for(let i=keep.length-1;i>=0;i--)if(!isMan(keep[i])){keep.splice(i,1);return true}return false};
- while(keep.length>60&&dropAuto()){}
- while(bytes()>48*1024*1024&&dropAuto()){}
- while(bytes()>48*1024*1024&&keep.length>4){keep.pop()}
- window.__snapFull=(keep.length>=60||bytes()>48*1024*1024);
+ /* v136: سقف صريح 20 نسخة على الجهاز. بنشيل الأقدم، والتلقائية الأول،
+    وعمرنا ما بنشيل الأحدث ولا النسخة اللي اتاخدت قبل العملية الجارية. */
+ function trimOne(){let i=-1;for(let j=keep.length-1;j>=1;j--){if(!isMan(keep[j])){i=j;break}}if(i<0)i=keep.length-1;keep.splice(i,1)}
+ while(keep.length>20&&keep.length>1)trimOne();
+ while(bytes()>48*1024*1024&&keep.length>4)trimOne();
+ window.__snapFull=(bytes()>48*1024*1024);
  if(window.__snapFull&&!was){try{toast('⚠️ النسخ التلقائية اتوقفت — المساحة وصلت الحد','warn')}catch(e){}}
  else if(!window.__snapFull&&was){try{toast('✓ المساحة اتحررت والنسخ التلقائية رجعت','ok')}catch(e){}}
  snapPausedNote();
@@ -4293,7 +4295,19 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v135';
+ var BUILD='v138';
+ /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
+    كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
+    والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
+    (الـSW بيجيب الصفحة من الشبكة الأول)، فمفيش داعي لأي ريلود من جانبنا. */
+ /* v138: كل إقلاع بيتسجل، فلو الصفحة اتحملت من غير كودنا (المتصفح/النظام) ده بيبان في السجل */
+ setTimeout(function(){try{__rlLog('boot')}catch(e){}},600);
+ function __rlLog(why){try{var a=JSON.parse(localStorage.getItem('__rlog')||'[]');a.unshift({t:Date.now(),why:why,b:BUILD,hid:document.hidden?1:0});localStorage.setItem('__rlog',JSON.stringify(a.slice(0,20)))}catch(e){}try{console.log('[apex] reload: '+why+' ('+BUILD+')')}catch(e){}}
+ window.apexReloadLog=function(){var a=[];try{a=JSON.parse(localStorage.getItem('__rlog')||'[]')}catch(e){};try{console.table(a)}catch(e){};return a};
+ window.__updGo=function(){__rlLog('user-tap');try{location.replace(location.pathname+'?b='+Date.now())}catch(e){try{location.reload()}catch(_){}}};
+ function updBar(txt){try{var b=document.getElementById('updbar');
+  if(!b){b=document.createElement('div');b.id='updbar';b.style.cssText='position:relative;z-index:8;background:#dbeafe;color:#1e3a8a;padding:8px 12px;font-size:13px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #bfdbfe';document.body.insertBefore(b,document.body.firstChild)}
+  b.innerHTML='<span style="flex:1">'+txt+'</span><button class="g" style="padding:4px 10px" onclick="__updGo()">تحديث</button>';b.style.display=''}catch(e){}}
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -4302,24 +4316,23 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
     /* v124: رد مش نسخة (زي صفحة HTML راجعة من الكاش) مابقاش يتفسّر كفرق نسخة،
        وريلود واحد بس لكل نسخة جديدة، ومش وإحنا في نص تسجيل حصة. */
     if(!/^v[0-9]+$/.test(t)||t===BUILD)return;
+    /* v137: مفيش رجوع لنسخة أقدم ولا مقارنة نصية بتلف بين نسختين */
+    if(+t.replace('v','')<=+BUILD.replace('v',''))return;
     var done='';try{done=localStorage.getItem('cbld')||''}catch(e){}
     if(done===t)return;
     try{if(typeof DR==='object'&&DR&&Object.keys(DR).length)return}catch(e){}
-    try{if(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return}catch(e){}
     try{localStorage.setItem('cbld',t)}catch(e){}
-    try{location.replace(location.pathname+'?b='+Date.now())}catch(e){}
+    /* v137: مفيش ريلود والصفحة ظاهرة — شريط تحديث بدل ما الصفحة تتحمل تحت إيده */
+    if(document.hidden){__rlLog('build-hidden');try{location.replace(location.pathname+'?b='+Date.now())}catch(e){}return}
+    updBar('في تحديث جديد للبرنامج ('+t+') — التحديث مش هيمسح أي بيانات.');
   }).catch(function(){});
  }catch(e){}})();
  navigator.serviceWorker.addEventListener('controllerchange',function(){
   if(!__hadCtl||__swr)return;__swr=1;
-  /* v124: ريلود واحد بس، ومش في نص تسجيل حصة أو كتابة */
-  try{if(typeof DR==='object'&&DR&&Object.keys(DR).length)return}catch(e){}
-  try{if(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return}catch(e){}
-  /* نفس النسخة ميتعملش لها ريلود تاني لو فحص النسخة عمله بالفعل */
-  var _cb='';try{_cb=localStorage.getItem('cbld')||''}catch(e){}
-  if(_cb===String(BUILD))return;
-  try{localStorage.setItem('cbld',String(BUILD))}catch(e){}
-  try{location.reload()}catch(e){}
+  /* v137: مفيش ريلود خالص هنا. الـSW الجديد بياخد التحكم، والصفحة اللي مفتوحة
+     بتكمل شغلها عادي، وأول فتحة جاية بتجيب النسخة الجديدة من الشبكة.
+     (ده كان بيعمل ريلود تاني بعد ريلود فحص النسخة = صفحة بتحمل مرتين.) */
+  try{__rlLog('controllerchange(no-reload)')}catch(e){}
  });
  var __swUpd=function(){try{navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})}catch(e){}};
  addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})}catch(e){}});
@@ -9550,6 +9563,11 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       '<button type="button" data-m="auto">تلقائي</button></div>' +
       '<div class="v2-v"><small>النسخة</small><b>' + esc(ver) + '</b></div>';
     nav.appendChild(foot);
+    /* v137: دوس 3 مرات على رقم النسخة يوريك آخر أسباب إعادة التحميل (للتشخيص بس) */
+    try{var _vb=foot.querySelector('.v2-v b');var _vt=0,_vn=0;
+     if(_vb)_vb.addEventListener('click',function(){var n=Date.now();_vn=(n-_vt<900)?_vn+1:1;_vt=n;
+      if(_vn>=3){_vn=0;var a=window.apexReloadLog?window.apexReloadLog():[];var L=a.map(function(x){return new Date(x.t).toLocaleString('ar-EG')+' — '+x.why});alert('آخر أسباب إعادة التحميل ('+(a.length||0)+'):\n'+(L.length?L.join('\n'):'مفيش — الصفحة ما اتعملهاش ريلود من البرنامج'))}});
+    }catch(e){}
     $$('.v2-tm button', foot).forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-m') === mode);
       b.addEventListener('click', function () {

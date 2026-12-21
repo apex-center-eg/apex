@@ -4239,7 +4239,7 @@ window.tools=function(){const le=db._lastExp,old=!le||Date.now()-le>7*864e5;
  <div id=snlast class="note ${old?'warn':'okk'}" style="display:${window.__snapBroken?'none':''}">${old?'⚠️ '+(le?'آخر نسخة خارجية: '+dt(le):'لم تُصدّر نسخة خارجية بعد')+'. أفضل حماية ضد ضياع الموبايل أو الفورمات هي تصدير نسخة خارج الجهاز (واتساب لنفسك / فلاشة / أي مكان آمن).':'✓ آخر نسخة خارجية: '+dt(le)}</div>
  <div id=snfull class="note warn" style="display:${window.__snapFull?'':'none'}">⚠️ النسخ التلقائية متوقفة — مساحة النسخ وصلت الحد. النسخ اليدوية والتصدير شغالين عادي.</div>
  <div id=snbrk class="note warn" style="display:${window.__snapBroken?'':'none'}">⚠️ النسخ التلقائية مش متاحة على الجهاز ده (التخزين مقفول أو المساحة مش كفاية)، فمفيش نسخة أمان ولا استرجاع، والعمليات الخطيرة (استيراد / محو / استرجاع) متقفلة. صدّر نسخة واحفظها بره الجهاز.</div>
- <div class="row np" style="margin-top:12px"><button onclick="bk()">⬇️ تصدير نسخة</button><button class=g onclick="bkNow()">➕ نسخة الآن</button><label class=btn style="background:var(--ac)">⬆️ استيراد<input type=file accept=.json hidden onchange="rs(this.files[0]);this.value=''"></label></div>
+ <div class="row np" style="margin-top:12px"><button onclick="bk()">⬇️ تصدير نسخة</button><button class=g onclick="bkNow()">➕ نسخة الآن</button><button class=g onclick="driveBks()">☁️ نسخ درايف</button><label class=btn style="background:var(--ac)">⬆️ استيراد<input type=file accept=.json hidden onchange="rs(this.files[0]);this.value=''"></label></div>
  <p class=mut style="font-size:12px">التخزين الأساسي محلي على هذا الجهاز، ومفيش أي حساب أو مزامنة سحابية. لنقل البيانات لجهاز تاني: صدّر نسخة من هنا واستوردها على الجهاز الجديد.</p></div>
  <div class=card><h3 class=hd>🕘 النسخ المحفوظة على الجهاز</h3>${snapCard()}</div>`;
  getSnaps().then(a=>{const e=$('#snc');if(e){const h=a.filter(x=>x&&x.n===0).length;e.textContent=a.length+(h?' ('+h+' مخفية)':'')}});
@@ -4295,7 +4295,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v142';
+ var BUILD='v143';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -7516,6 +7516,33 @@ window.__dailyBk=function(){
     }).catch(function(){
       var f=0;try{f=+(localStorage.getItem('cbkFails')||0)+1;localStorage.setItem('cbkFails',String(f))}catch(e){}
       if(f>=3){try{toast('\u26a0\ufe0f النسخة اليومية على جوجل وقفت من 3 أيام — اتأكد من النت ومن حساب جوجل','warn')}catch(e){}}
+    });
+  }catch(e){}
+};
+/* v143: نسخ جوجل درايف اليومية — قايمة للاسترجاع. النسخة اليومية ملف باسم التاريخ
+   ومش بتتمسح، فالتاريخ بيفضل على درايف مهما طال الوقت. */
+window.driveBks=function(){
+  try{
+    if(typeof signed==='function'&&!signed()){toast('اربط حساب جوجل الأول من الإعدادات');return}
+    openM('<h3>☁️ نسخ جوجل درايف</h3><p class=mut style="margin:8px 0">جاري التحميل…</p>');
+    getToken(false).then(function(){return listFolder()}).then(function(files){
+      var b=(files||[]).filter(function(f){return /^apex-backup-\d{4}-\d{2}-\d{2}\.json$/.test(f.name||'')}).sort(function(x,y){return x.name<y.name?1:-1});
+      var rows=b.map(function(f){return '<div class="ar row" style="flex-wrap:nowrap"><div style=flex:1><b>'+esc(String(f.name).replace(/^apex-backup-/,'').replace(/\.json$/,''))+'</b></div><button class=g onclick="driveBkGo(\''+f.id+'\')">↩ استعادة</button></div>'}).join('')
+        ||'<div class=empty>مفيش نسخ على درايف لسه — النسخة اليومية بتتحفظ أول ما تفتح البرنامج كل يوم.</div>';
+      openM('<div class=row><h3 style="flex:1;margin:0">☁️ نسخ جوجل درايف</h3><button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:6px 0 10px">نسخة كل يوم باسم التاريخ، وبتفضل على درايف. الاستعادة بتاخد نسخة أمان من بياناتك الحالية الأول.</p>'+rows);
+    }).catch(function(){openM('<h3>☁️ نسخ جوجل درايف</h3><p style="margin:8px 0">مقدرناش نجيب القايمة. اتأكد من النت ومن ربط حساب جوجل.</p><div class=row><button class=g onclick=closeM()>تمام</button></div>')});
+  }catch(e){}
+};
+window.driveBkGo=function(id){
+  try{
+    if(typeof canWrite==='function'&&!canWrite()){toast('⚠️ التعديل مقفول هنا — اعمل التعديل من التاب الشغال','warn');return}
+    getToken(false).then(function(){return download(id)}).then(function(o){
+      var n=(o&&o.data)||o;
+      if(!n||typeof n!=='object'||!valid(n))throw new Error('bad');
+      return applyDb(n,'قبل استرجاع نسخة من درايف').then(function(){closeM();render();toast('✓ تم الاسترجاع من درايف')});
+    }).catch(function(e){
+      if(String((e&&e.message)||e)==='safety-copy-failed'){errBox('مقدرناش ناخد نسخة أمان','الاسترجاع اتوقف قبل أي تغيير، وبياناتك زي ما هي.','فضّي مساحة على الجهاز وبعدها جرّب تاني.');return}
+      errBox('تعذّر استرجاع نسخة درايف','الملف مش مقروء أو ناقص. بياناتك الحالية زي ما هي ومتغيّرتش.','جرّب نسخة تانية من القايمة.');
     });
   }catch(e){}
 };

@@ -4242,7 +4242,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v124';
+ var BUILD='v125';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -8046,6 +8046,9 @@ function hwRow2(id,H,rr){
     +'</div>';
 }
 var rlg='';  /* group filter for the students list */
+/* v125: الشيبس كانت بتكتب في متغيّر عام بدل متغيّر الفلتر اللي جوه السكوب ده،
+   فالدوسة مكانت بتعمل أي حاجة. بقت بتنادي الدالة دي. */
+W.setRlg=function(v){rlg=String(v||'');try{W.list()}catch(e){}};
 
 /* ---------------------------------------------------------- students */
 function initials(n){
@@ -8104,10 +8107,10 @@ W.reg=function(){
       +'<label style="display:flex;gap:9px;align-items:center;margin-top:2px"><input id="gpv" type="checkbox" style="width:auto"> تأكدت من رقم ولي الأمر</label></div>'
       +'<button class="s" style="width:100%;height:48px" onclick="addS()">'+ic('down')+'حفظ الطالب</button>';
   }
-  var chips='<div class="rl-chips"><button class="'+(rlg?'':'on')+'" onclick="rlg=\'\';window.list()">كل الطلاب</button>'
+  var chips='<div class="rl-chips"><button class="'+(rlg?'':'on')+'" onclick="setRlg(\'\')">كل الطلاب</button>'
     + gs().map(function(g){
         var n=sts().filter(function(s){return s.gid===g.id}).length;
-        return '<button class="'+(rlg===g.id?'on':'')+'" onclick="rlg=\''+g.id+'\';window.list()">'+E(g.name)+' '+n+'</button>';
+        return '<button class="'+(rlg===g.id?'on':'')+'" onclick="setRlg(\''+g.id+'\')">'+E(g.name)+' '+n+'</button>';
       }).join('')+'</div>';
   return '<div class="rl-search">'+ic('search')
     +'<input id="rlq" type="search" autocomplete="off" placeholder="ابحث بالاسم أو الهاتف أو المدرسة" value="'+E(q||'')+'"'

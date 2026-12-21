@@ -4293,7 +4293,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v134';
+ var BUILD='v135';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -8329,9 +8329,6 @@ W.att=function(){
     +'<div class="u"><b>'+left+'</b><small>لسه</small></div></div>'
     +'<div class="rl-prog"><div class="lb"><span><b>'+mk+'</b> من '+st.length+' تم تسجيلهم</span><span>'+pctD+'%</span></div>'
     +'<div class="bar"><i style="width:'+pctD+'%"></i></div></div>'
-    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">'
-    +'<button class="g" style="min-height:40px;font-size:12px" onclick="rlAllPresent()">'+ic('check')+'حاضر للباقي</button>'
-    +'<button class="g" style="min-height:40px;font-size:12px" onclick="window.hwAll()">'+ic('book')+'تسليم الكل</button></div>'
     +rows
     +exam+hw+grp;
 };

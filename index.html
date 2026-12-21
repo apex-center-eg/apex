@@ -4295,13 +4295,15 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v143';
+ var BUILD='v144';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
     (الـSW بيجيب الصفحة من الشبكة الأول)، فمفيش داعي لأي ريلود من جانبنا. */
  /* v138: كل إقلاع بيتسجل، فلو الصفحة اتحملت من غير كودنا (المتصفح/النظام) ده بيبان في السجل */
- setTimeout(function(){try{__rlLog('boot')}catch(e){}},600);
+ /* v144: كل إقلاع بيتسجل بنوع التنقل — reload معناها حد عمل ريفريش، navigate معناها فتحة جديدة (النظام قفل الصفحة وفتحها) */
+ setTimeout(function(){try{var nt='?';try{var pe=performance.getEntriesByType('navigation');nt=(pe&&pe[0]&&pe[0].type)||'?'}catch(e){}
+  __rlLog('boot/'+nt+(document.hidden?'/hidden':'/visible')+((navigator.serviceWorker&&navigator.serviceWorker.controller)?'/sw':'/nosw'))}catch(e){}},600);
  function __rlLog(why){try{var a=JSON.parse(localStorage.getItem('__rlog')||'[]');a.unshift({t:Date.now(),why:why,b:BUILD,hid:document.hidden?1:0});localStorage.setItem('__rlog',JSON.stringify(a.slice(0,20)))}catch(e){}try{console.log('[apex] reload: '+why+' ('+BUILD+')')}catch(e){}}
  window.apexReloadLog=function(){var a=[];try{a=JSON.parse(localStorage.getItem('__rlog')||'[]')}catch(e){};try{console.table(a)}catch(e){};return a};
  window.__updGo=function(){__rlLog('user-tap');try{location.replace(location.pathname+'?b='+Date.now())}catch(e){try{location.reload()}catch(_){}}};

@@ -4229,20 +4229,20 @@ window.bkNow=function(){snapWait('نسخة يدوية').then(function(){toast('�
 const _arch=window.arch;window.arch=function(t,id){snap(t==='g'?'قبل أرشفة مجموعة':'قبل أرشفة طالب');_arch(t,id)};
 /* صفحة النسخ الاحتياطية والاسترجاع */
 const dt=t=>new Date(t).toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
-let __sc=null;function __scFill(a){const e=$('#snl');if(!e)return;const vi=a.map((x,i)=>[x,i]).filter(p=>p[0]&&p[0].n!==0);e.innerHTML=vi.map(([x,i])=>`<div class="ar row" style="flex-wrap:nowrap"><div style=flex:1><b>${dt(x.t)}</b><br><small class=mut>${esc(x.why)} · ${x.n??'؟'} طالب · ${x.g??'؟'} مجموعة ✓ موثّقة</small></div><button class=g onclick="snapAsk(${i})">↩ استعادة</button></div>`).join('')||'<div class=empty>لا توجد نسخ بعد</div>'}
+let __sc=null;function __scFill(a){const e=$('#snl');if(!e)return;const vi=a.map((x,i)=>[x,i]).filter(p=>p[0]&&p[0].n!==0);e.innerHTML=vi.map(([x,i])=>`<div class="ar row" style="flex-wrap:nowrap"><div style=flex:1><b>${dt(x.t)}</b><br><small class=mut>${esc(x.why)} · ${x.n??'؟'} طالب · ${x.g??'؟'} مجموعة ✓ موثّقة</small></div><button class=g onclick="snapAsk(${i})">↩ استعادة</button></div>`).join('')+((a.length>vi.length)?'<div class=mut style="font-size:12px;margin-top:6px">في '+(a.length-vi.length)+' نسخة فاضية (مفيهاش طلاب) مخفية من القايمة — العدد الكلي '+a.length+' نسخة.</div>':'<div class=mut style="font-size:12px;margin-top:6px">العدد الكلي '+a.length+' نسخة.</div>')||'<div class=empty>لا توجد نسخ بعد</div>'}
 window.snapCard=()=>{getSnaps().then(a=>{__sc=a;__scFill(a)}).catch(()=>{});if(__sc)setTimeout(()=>__scFill(__sc),0);return '<div id=snl class=mut>جاري التحميل…</div>'};
 const _tools=window.tools;
 window.tools=function(){const le=db._lastExp,old=!le||Date.now()-le>7*864e5;
  const head=`<div class=card><h3 class=hd>💾 النسخ الاحتياطية والاسترجاع</h3>
  <div class=stats><div><b>${db.students.length}</b>طالب</div><div><b>${db.groups.length}</b>مجموعة</div><div><b id=snc>…</b>نسخة محلية</div></div>
- <p class=mut id=snclaims style="display:${window.__snapBroken?'none':''}">✓ الحفظ تلقائي مع كل تعديل · ✓ نسخة تلقائية كل 6 ساعات · ✓ نسخة قبل أي عملية خطيرة · ✓ الحذف النهائي بيطلب تأكيد صريح (الأرشيف = سلة المحذوفات).</p>
+ <p class=mut id=snclaims style="display:${window.__snapBroken?'none':''}">✓ الحفظ تلقائي مع كل تعديل · ✓ نسخة تلقائية كل يومين · ✓ بحد أقصى 20 نسخة على الجهاز · ✓ نسخة قبل أي عملية خطيرة · ✓ الحذف النهائي بيطلب تأكيد صريح (الأرشيف = سلة المحذوفات).</p>
  <div id=snlast class="note ${old?'warn':'okk'}" style="display:${window.__snapBroken?'none':''}">${old?'⚠️ '+(le?'آخر نسخة خارجية: '+dt(le):'لم تُصدّر نسخة خارجية بعد')+'. أفضل حماية ضد ضياع الموبايل أو الفورمات هي تصدير نسخة خارج الجهاز (واتساب لنفسك / فلاشة / أي مكان آمن).':'✓ آخر نسخة خارجية: '+dt(le)}</div>
  <div id=snfull class="note warn" style="display:${window.__snapFull?'':'none'}">⚠️ النسخ التلقائية متوقفة — مساحة النسخ وصلت الحد. النسخ اليدوية والتصدير شغالين عادي.</div>
  <div id=snbrk class="note warn" style="display:${window.__snapBroken?'':'none'}">⚠️ النسخ التلقائية مش متاحة على الجهاز ده (التخزين مقفول أو المساحة مش كفاية)، فمفيش نسخة أمان ولا استرجاع، والعمليات الخطيرة (استيراد / محو / استرجاع) متقفلة. صدّر نسخة واحفظها بره الجهاز.</div>
  <div class="row np" style="margin-top:12px"><button onclick="bk()">⬇️ تصدير نسخة</button><button class=g onclick="bkNow()">➕ نسخة الآن</button><label class=btn style="background:var(--ac)">⬆️ استيراد<input type=file accept=.json hidden onchange="rs(this.files[0]);this.value=''"></label></div>
  <p class=mut style="font-size:12px">التخزين الأساسي محلي على هذا الجهاز، ومفيش أي حساب أو مزامنة سحابية. لنقل البيانات لجهاز تاني: صدّر نسخة من هنا واستوردها على الجهاز الجديد.</p></div>
  <div class=card><h3 class=hd>🕘 النسخ المحفوظة على الجهاز</h3>${snapCard()}</div>`;
- getSnaps().then(a=>{const e=$('#snc');if(e)e.textContent=a.length});
+ getSnaps().then(a=>{const e=$('#snc');if(e){const h=a.filter(x=>x&&x.n===0).length;e.textContent=a.length+(h?' ('+h+' مخفية)':'')}});
  let rest=_tools().replace('<div id=snl class=mut>جاري التحميل…</div>','');rest=rest.replace(/<div class=card><h3>🛡️ النسخ الاحتياطي<\/h3>.*?<\/div><\/div>/s,'').replace(/<div class=card><h3 class=hd>🕘 النسخ التلقائية.*?<\/div>(?=<div class=card><h3>كشف)/s,'');
  return head+'<h3 class=sec>⚙️ الإعدادات والأرشيف</h3>'+rest};
 /* ===== البحث الذكي ===== */
@@ -4295,7 +4295,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v140';
+ var BUILD='v141';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة

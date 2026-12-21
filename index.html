@@ -4108,7 +4108,21 @@ function snapWait(why){return new Promise(function(res,rej){
    .then(()=>{pruneSnaps();res(t)})
    .catch(function(){if(!lsSnap(e))snapBroken(1);try{const l=JSON.parse(lsGet('csnaps')||'[]');if(l.some(x=>x&&x.t===e.t))res(t);else rej('nocopy')}catch(err){rej(err)}})
  }catch(e){rej(e)}})}
-window.snap=function(why){try{const j=JSON.stringify(db);if(!valid(JSON.parse(j)))return;putSnap(j,why)}catch(e){}};
+window.snap=function(why){try{
+  var w=String(why||''),now=Date.now(),last=0;
+  try{last=+(localStorage.getItem('csnapT')||0)}catch(e){}
+  /* v132: المزامنة كانت بتاخد نسخة كاملة مع كل تشغيل، وهي اللي ملات الرف.
+     بقت نسخة واحدة في اليوم بالكتير، ومفيش نسختين في نفس الدقيقة. */
+  var isMerge=/دمج/.test(w), isAuto=/تلقائية/.test(w);
+  if(isMerge||isAuto){ if(last&&now-last<60000) return; }
+  if(isMerge){
+    var lm=0;try{lm=+(localStorage.getItem('cmergeT')||0)}catch(e){}
+    if(lm&&now-lm<864e5) return;
+    try{localStorage.setItem('cmergeT',String(now))}catch(e){}
+  }
+  try{localStorage.setItem('csnapT',String(now))}catch(e){}
+  const j=JSON.stringify(db);if(!valid(JSON.parse(j)))return;putSnap(j,why)
+}catch(e){}};
 function snapPausedNote(){try{const c=document.getElementById('snfull');if(c)c.style.display=window.__snapFull?'':'none'}catch(e){}}
 function snapBroken(on){on=!!on;const was=!!window.__snapBroken;window.__snapBroken=on;try{const c=document.getElementById('snclaims');if(c)c.style.display=on?'none':'';const d=document.getElementById('snbrk');if(d)d.style.display=on?'':'none'}catch(e){}
  if(on&&!was&&!window.__snapWarned){window.__snapWarned=1;try{toast('\u26a0\ufe0f النسخ التلقائية مش شغالة — صدّر نسخة يدوية','warn')}catch(e){}}}
@@ -4277,7 +4291,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v131';
+ var BUILD='v132';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');

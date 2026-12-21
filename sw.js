@@ -1,8 +1,8 @@
-const V='apex-v123',FILES=['./','index.html','manifest.webmanifest','splash.jpg','icons/icon-192.png','icons/icon-512.png','fonts/cairo-arabic-var.woff2','fonts/cairo-latin-var.woff2','fonts/amiri-400-arabic.woff2','fonts/amiri-700-arabic.woff2','fonts/amiri-400-latin.woff2','fonts/amiri-700-latin.woff2','fonts/greatvibes-400.woff2','fonts/corm-latin-600.woff2','privacy.html'];
+const V='apex-v124',FILES=['./','index.html','manifest.webmanifest','splash.jpg','icons/icon-192.png','icons/icon-512.png','fonts/cairo-arabic-var.woff2','fonts/cairo-latin-var.woff2','fonts/amiri-400-arabic.woff2','fonts/amiri-700-arabic.woff2','fonts/amiri-400-latin.woff2','fonts/amiri-700-latin.woff2','fonts/greatvibes-400.woff2','fonts/corm-latin-600.woff2','privacy.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='apex-sched').map(x=>caches.delete(x)))).then(()=>self.clients.claim()).then(()=>due().catch(()=>{})))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
- e.respondWith(fetch(r,r.mode==='navigate'?{cache:'reload'}:undefined).then(res=>{const c=res.clone();caches.open(V).then(x=>x.put(r,c)).catch(()=>{});return res}).catch(()=>caches.match(r).then(m=>m||caches.match('index.html'))))});
+ e.respondWith(fetch(r,r.mode==='navigate'?{cache:'reload'}:undefined).then(res=>{const c=res.clone();caches.open(V).then(x=>x.put(r,c)).catch(()=>{});return res}).catch(()=>caches.match(r).then(m=>m||(r.mode==='navigate'?caches.match('index.html'):Response.error()))))});
 const SK='sched.json';
 async function load(){try{const c=await caches.open('apex-sched'),r=await c.match(SK);return r?await r.json():{items:[],shown:{}}}catch(e){return{items:[],shown:{}}}}
 async function save(o){const c=await caches.open('apex-sched');await c.put(SK,new Response(JSON.stringify(o)))}

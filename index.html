@@ -3579,10 +3579,12 @@ function reg(){
  <button class=s style="width:100%;padding:14px" onclick="addS()">💾 حفظ الطالب</button>`;
  return `<button style="width:100%;padding:14px;margin-bottom:14px" onclick="newS()">➕ تسجيل طالب جديد</button><input placeholder="🔍 بحث بالاسم أو الهاتف أو المدرسة" value="${esc(q)}" oninput="q=this.value;window.list()"><div id=ls></div>`;
 }
-async function addS(){const n=$('#n').value.trim(),gp=$('#gp').value.trim();if(!n||!gp)return alert('الاسم ورقم ولي الأمر مطلوبان');{const w=window.gpWarn?gpWarn(gp,$('#p').value,''):[];if(w.length&&!await ask('تنبيه على رقم ولي الأمر:\n'+w.join('\n')+'\n\nتحفظ الطالب برضه؟'))return}
+async function addS(){const n=$('#n').value.trim(),gp=$('#gp').value.trim();if(!n||!gp)return alert('الاسم ورقم ولي الأمر مطلوبان');{const __dup=db.students.filter(function(x){return (x.name||'').trim()===n});if(__dup.length&&!await ask('فيه طالب مسجّل بنفس الاسم «'+n+'» بالفعل'+(__dup[0].gphone?' (ولي أمره '+__dup[0].gphone+')':'')+'.\n\nلو ده طالب تاني احفظه عادي — هيظهر في القايمة برقم ولي الأمر عشان تفرّق بينهم.'))return}
+{const w=window.gpWarn?gpWarn(gp,$('#p').value,''):[];if(w.length&&!await ask('تنبيه على رقم ولي الأمر:\n'+w.join('\n')+'\n\nتحفظ الطالب برضه؟'))return}
  const nid=uid();db.students.push({id:nid,name:n,sex:$('#sxs').value,gid:$('#g').value,phone:$('#p').value,gphone:gp,school:$('#sc').value,notes:'',grades:[]});if(($('#gpv')||{}).checked&&validPh(gp)){const v=pver();v[nid]=gp;try{localStorage.setItem('pver',JSON.stringify(v))}catch(_e){}}save();rv='list';render();scrollTo(0,0)}
 function list(){const el=$('#ls');if(!el)return;const f=sts().filter(s=>(s.name+s.phone+s.gphone+s.school).includes(q));
- el.innerHTML=gs().map(g=>{const m=f.filter(s=>s.gid===g.id);return m.length?`<h3 class=hd style="margin-top:16px">${esc(g.name)} <span class=tag>${m.length}</span></h3>`+m.map(s=>`<button class="g gc" onclick="prof('${s.id}')"><b class="${alerts(s).length?'warn':''}">${esc(s.name)} ${alerts(s).length?'⚠️':''}</b><br><small>${esc(s.school)}${s.school&&s.phone?' · ':''}${esc(s.phone)}</small><br>${pBadge(s)}</button>`).join(''):''}).join('')||'<div class=card>لا يوجد طلاب</div>'}
+ const __dn={};db.students.forEach(function(x){var kk=String(x.name||'').trim();__dn[kk]=(__dn[kk]||0)+1});
+ el.innerHTML=gs().map(g=>{const m=f.filter(s=>s.gid===g.id);return m.length?`<h3 class=hd style="margin-top:16px">${esc(g.name)} <span class=tag>${m.length}</span></h3>`+m.map(s=>`<button class="g gc" onclick="prof('${s.id}')"><b class="${alerts(s).length?'warn':''}">${esc(s.name)} ${alerts(s).length?'⚠️':''}</b><br><small>${esc(s.school)}${s.school&&s.phone?' · ':''}${esc(s.phone)}${__dn[String(s.name||'').trim()]>1?' · ولي الأمر '+esc(s.gphone||''):''}</small><br>${pBadge(s)}</button>`).join(''):''}).join('')||'<div class=card>لا يوجد طلاب</div>'}
 
 let at='att';
 function keep(){const y=scrollY;render();scrollTo(0,y)}
@@ -3742,8 +3744,20 @@ function pfLog(id,ty){const s=S(id),st=sStat(s);
  if(ty==='att')b=`<h3 class=hd style="margin-top:12px">📅 سجل الحضور الكامل</h3><div class=mini><div><b>${st.p}</b>حاضر</div><div><b>${st.l}</b>متأخر</div><div><b>${st.a}</b>غائب</div></div><div class=tw><table><tr><th>التاريخ</th><th>الحالة</th><th>الوصول</th></tr>${st.rs.slice().reverse().map(x=>`<tr><td>${fds(x.d)}</td><td style="color:${CC[x.c]};font-weight:700">${CL[x.c]}</td><td>${x.tm?f12(x.tm):'—'}</td></tr>`).join('')||'<tr><td colspan=3>لا توجد سجلات</td></tr>'}</table></div>`;
  else b=`<h3 class=hd style="margin-top:12px">📊 سجل الدرجات الكامل</h3><div class=row style="margin-bottom:8px"><b style="font-size:26px">${avPct(st.g)==null?'—':avPct(st.g)+'%'}</b><span class=mut style=flex:1>المتوسط · ${avT(st.g)}</span>${st.tr?`<span style="color:${st.tr.c};font-weight:700">${st.tr.i} ${st.tr.t}</span>`:''}</div><div class=tw><table><tr><th>الامتحان</th><th>التاريخ</th><th>الدرجة</th><th>التغيّر</th></tr>${st.g.map((x,i)=>{const p=st.ps[i],d=i?p-st.ps[i-1]:null;return `<tr><td>${esc(x.t)}</td><td>${fds(x.d)}</td><td style="font-weight:700;color:${p>=85?'#16a34a':'#d97706'}">${x.sc}/${x.max}</td><td style="color:${d>0?'#16a34a':d<0?'#e5484d':'inherit'}">${d==null?'—':(d>0?'▲ +':d<0?'▼ ':'● ')+r1(x.sc-st.g[i-1].sc)}</td></tr>`}).reverse().join('')||'<tr><td colspan=4>لا توجد درجات</td></tr>'}</table></div>`;
  openM(top+b)}
+/* v124: رسالة ولي الأمر بتبدأ فاضية كانت بتطلع «السلام عليكم» وبس.
+   بنجهّز نفس محتوى تنبيه المتابعة: الغياب، الحضور، آخر درجة، والتوقيع. */
+window.pfMsgText=function(id){
+ const s=S(id);if(!s)return '';
+ const o=sx(s),f=s.sex==='f';
+ let t='ولي أمر '+o.w+' '+s.name+'،\nالسلام عليكم ورحمة الله وبركاته..\n\n';
+ try{const cs=nots().filter(n=>n.sid===id&&!n.done);if(cs.length){cs.forEach(n=>{t+='• '+(n.why||n.title||'')+'\n'});t+='\n'}}catch(e){}
+ try{const st=sStat(s);if(st&&st.tot){t+='الحضور: '+(st.p+st.l)+' من '+st.tot+' حصة';const ab=st.rs.filter(x=>x.c==='a');if(ab.length)t+=' — الغياب '+ab.length+' مرة، آخِرها '+(fds?fds(ab[ab.length-1].d):ab[ab.length-1].d);t+='\n'}}catch(e){}
+ try{const g=(s.grades||[]);if(g.length){const l=g[g.length-1];if(+l.max>0)t+='آخر درجة: '+l.sc+' من '+l.max+(l.d?' ('+l.d+')':'')+'\n'}}catch(e){}
+ t+='\nلو محتاج أي توضيح أنا موجودة.\nMs.Samar';
+ return t;
+};
 function pfMsg(id,tx){const s=S(id);if(!s.gphone)return alert('لا يوجد رقم ولي أمر');const o=sx(s);
- openM(`<div class=row><h3 style="flex:1;margin:0">💬 رسالة لولي الأمر</h3><button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:6px 0">إلى ولي أمر ${esc(s.name)} (${esc(s.gphone)})</p><textarea id=pmt style="height:40vh">${esc(tx||`السلام عليكم ولي أمر ${o.w} ${s.name}\n`)}</textarea><div class=row><button class=s style=flex:1 onclick="pmSend('${id}')">📲 إرسال على واتساب</button><button class=g onclick="closeM()">إلغاء</button></div>`)}
+ openM(`<div class=row><h3 style="flex:1;margin:0">💬 رسالة لولي الأمر</h3><button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:6px 0">إلى ولي أمر ${esc(s.name)} (${esc(s.gphone)})</p><textarea id=pmt style="height:40vh">${esc(tx||(window.pfMsgText?pfMsgText(id):`السلام عليكم ولي أمر ${o.w} ${s.name}\n`))}</textarea><div class=row><button class=s style=flex:1 onclick="pmSend('${id}')">📲 إرسال على واتساب</button><button class=g onclick="closeM()">إلغاء</button></div>`)}
 function pmSend(id){const v=$('#pmt').value.trim();if(!v)return;openWa(S(id).gphone,v)}
 function pfNote(id){openM(`<div class=row><h3 style="flex:1;margin:0">🗒️ إضافة ملاحظة</h3><button class=g onclick="prof('${id}')">✕</button></div><textarea id=pnt style="height:120px;margin-top:10px" placeholder="اكتب الملاحظة..."></textarea><label style="display:flex;gap:8px;align-items:center;margin:4px 0 12px"><input type=checkbox id=pnf style="width:auto;margin:0"> 🚩 تحتاج متابعة (تُنشئ إشعار متابعة)</label><div class=row><button class=s onclick="pfNoteSave('${id}')">💾 حفظ</button><button class=g onclick="prof('${id}')">إلغاء</button></div>`)}
 function pfNoteSave(id){const t=$('#pnt').value.trim();if(!t)return alert('اكتب الملاحظة');const s=S(id);(s.nlog=s.nlog||[]).unshift({id:uid(),t,ts:Date.now(),fl:$('#pnf').checked?1:0});save();prof(id);render()}
@@ -3764,13 +3778,20 @@ function nots(){
   const rs=sRecs(s),ab=rs.filter(x=>x.c==='a'&&(!__rst||String(x.d||'')>__rst)),n=ab.length,f=s.sex==='f';
   const PL=(k)=>k===2?'حصتين':(ARD(k)+' '+(k>=3&&k<=10?'حصص':'حصة'));
   let __stk=0;for(let i=rs.length-1;i>=0&&rs[i].c==='a';i--)__stk++;
-  if(n>=1&&(__stk>=2||n===1)){
+  if(n>=1){
    const last=ab[ab.length-1].d;
    let __t,__wy,__pr=1;
    if(__stk>=2){
     __t='غياب متكرر';
     __wy=(f?'غابت':'غاب')+' '+PL(__stk)+' ورا بعض'+(n>__stk?'، وإجمالي الغياب '+PL(n):'');
     __pr=0;
+   } else if(n>=3){
+    __t='غياب متكرر';
+    __wy=(f?'غابت':'غاب')+' '+PL(n);
+    __pr=0;
+   } else if(n>=2){
+    __t='غياب متكرر';
+    __wy=(f?'غابت':'غاب')+' '+PL(n);
    } else {
     __t='غياب عن حصة';
     __wy=(f?'غابت':'غاب')+' حصة';
@@ -4028,7 +4049,14 @@ let __lockResolve=null;window.__lockP=new Promise(function(r){__lockResolve=r});
 function holdLock(steal){if(!__lockOK){try{__lockResolve&&__lockResolve()}catch(e){};return}
  navigator.locks.request(__lockName,steal?{steal:true}:{},function(){
   try{__lockResolve&&__lockResolve()}catch(e){}
-  if(window.__booted&&!steal){try{sessionStorage.setItem('__take','1')}catch(e){};location.reload();return new Promise(function(){})}
+  if(window.__booted&&!steal){
+   /* v124: نفس الريلود ميتكررش ورا بعضه — قبل كده تابين بيتخانقوا على القفل
+      كان كل واحد فيهم يعمل ريلود، فالصفحة تفضل تتحمل من غير توقف */
+   var _lt=0;try{_lt=+(sessionStorage.getItem('__lockT')||0)}catch(e){}
+   if(Date.now()-_lt<20000)return new Promise(function(){});
+   try{sessionStorage.setItem('__lockT',String(Date.now()))}catch(e){}
+   try{sessionStorage.setItem('__take','1')}catch(e){}
+   location.reload();return new Promise(function(){})}
   window.__granted=1;__writer=true;setSy('✓ محفوظ');try{lockBar()}catch(e){};return new Promise(function(){})})
  .catch(function(){try{__lockResolve&&__lockResolve()}catch(e){};__writer=false;setSy('⚠️ التعديل مقفول هنا');try{lockBar()}catch(e){}})}
 window.takeLock=function(){
@@ -4040,6 +4068,20 @@ window.takeLock=function(){
 window.lockBar=lockBar;
 try{holdLock(sessionStorage.getItem('__take')==='1');sessionStorage.removeItem('__take')}catch(e){holdLock(false)}
 lockBar();
+/* v124: تاب بيبدأ من غير القفل وهو مفيش حد ماسكه = تعديلات بتضيع في صمت.
+   بنستلم القفل لوحده (من غير ريلود) لو مفيش تاب تاني ماسكه فعلاً. */
+setTimeout(function(){
+ try{
+  if(__writer||!__lockOK)return;
+  navigator.locks.query().then(function(q){
+   try{
+    if(__writer)return;
+    var held=(q&&q.held||[]).some(function(l){return l&&l.name===__lockName});
+    if(!held)holdLock(true);
+   }catch(e){}
+  }).catch(function(){});
+ }catch(e){}
+},1500);
 addEventListener('storage' ,function(ev){try{if(!__lockOK&&(ev.key==='cdb'||ev.key==='cdbRev')&&ev.newValue&&!__ro){__ro=true;toast('⚠️ البرنامج مفتوح في تاب تاني — اعمل تحديث للصفحة قبل أي تعديل','warn');setSy('⚠️ حدّث الصفحة')}}catch(e){}});
 /* النسخ: متزامنة في localStorage (آخر 5) + IndexedDB (آخر 30) مع تحقق */
 /* v83: حمولة النسخ في apexdb (متوافقة مع v82) + فهرس خفيف في apexmeta */
@@ -4113,7 +4155,8 @@ async function shaOf(o){try{if(!(window.crypto&&crypto.subtle&&window.TextEncode
  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(o)));
  return Array.from(new Uint8Array(h)).map(function(b){return ('0'+b.toString(16)).slice(-2)}).join('')}catch(e){return null}}
 window.rsGo=function(){const r=new FileReader();
- r.onload=async function(){if(!canWrite()){closeM();toast('⚠️ التعديل مقفول هنا — اعمل التعديل من التاب الشغال','warn');return}
+ r.onerror=function(){try{errBox('مقدرناش نقرا الملف','الملف مش متاح أو اتقفل قبل ما يتقرا. بياناتك الحالية زي ما هي.','جرّب تختار الملف تاني من «استعادة».')}catch(e){try{alert('تعذّر قراءة الملف')}catch(_){}}};
+ r.onload=async function(){try{if(!canWrite()){closeM();toast('⚠️ التعديل مقفول هنا — اعمل التعديل من التاب الشغال','warn');return}
   let n=null,bad=false;
   try{n=JSON.parse(r.result)}catch(e){bad=true}
   const m=n&&n._meta;
@@ -4125,7 +4168,7 @@ window.rsGo=function(){const r=new FileReader();
   if(bad){errBox('الملف غير صالح أو ناقص','الملف ده مش نسخة احتياطية كاملة من التطبيق. بياناتك الحالية سليمة ومتغيّرتش.','اختار ملف النسخة الاحتياطية (.json) اللي اتصدّر من التطبيق نفسه، من "النسخ والاسترجاع".');return}
   openM('<h3>⬆️ استيراد نسخة</h3><p>'+fileSummary(n)+'</p><p class=mut style="margin:6px 0 0">هيتاخد نسخة أمان من بياناتك الحالية الأول.</p><div class=row><button onclick="__impGo()">استورد</button><button class=g onclick=closeM()>إلغاء</button></div>');
   window.__impGo=async function(){closeM();try{await applyDb(n,'قبل استيراد ملف');render();toast('✓ تم الاستيراد')}catch(e){if(String(e&&e.message||e)==='safety-copy-failed'){errBox('مقدرناش ناخد نسخة أمان','الاستيراد اتوقف قبل أي تغيير، وبياناتك زي ما هي.','فضّي مساحة على الجهاز أو صدّر نسخة احتياطية، وبعدها جرّب الاستيراد تاني.');return}errBox('تعذّر الاستيراد','النسخة دي تالفة أو مش متاحة. بياناتك الحالية سليمة ومتغيّرتش.','جرّب ملف تاني.')}};
- };r.readAsText(pf)};
+ }catch(e){try{errBox('تعذّر الاستيراد','حصل خطأ وإحنا بنقرا الملف. بياناتك الحالية سليمة ومتغيّرتش.','جرّب ملف تاني.')}catch(_){try{alert('تعذّر الاستيراد')}catch(__){}}}};r.readAsText(pf)};
 window.bk=async function(){
  const base=Object.assign({},db);delete base._meta;
  const meta={app:'apex',at:Date.now(),n:db.students.length,g:db.groups.length,schema:2,build:(typeof BUILD!=='undefined'?BUILD:'')};
@@ -4199,16 +4242,34 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v123';
+ var BUILD='v124';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
   fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
     t=(t||'').trim();
-    if(t&&t!==BUILD){try{location.replace(location.pathname+'?b='+Date.now())}catch(e){}}
+    /* v124: رد مش نسخة (زي صفحة HTML راجعة من الكاش) مابقاش يتفسّر كفرق نسخة،
+       وريلود واحد بس لكل نسخة جديدة، ومش وإحنا في نص تسجيل حصة. */
+    if(!/^v[0-9]+$/.test(t)||t===BUILD)return;
+    var done='';try{done=localStorage.getItem('cbld')||''}catch(e){}
+    if(done===t)return;
+    try{if(typeof DR==='object'&&DR&&Object.keys(DR).length)return}catch(e){}
+    try{if(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return}catch(e){}
+    try{localStorage.setItem('cbld',t)}catch(e){}
+    try{location.replace(location.pathname+'?b='+Date.now())}catch(e){}
   }).catch(function(){});
  }catch(e){}})();
- navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtl||__swr)return;__swr=1;try{location.reload()}catch(e){}});
+ navigator.serviceWorker.addEventListener('controllerchange',function(){
+  if(!__hadCtl||__swr)return;__swr=1;
+  /* v124: ريلود واحد بس، ومش في نص تسجيل حصة أو كتابة */
+  try{if(typeof DR==='object'&&DR&&Object.keys(DR).length)return}catch(e){}
+  try{if(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return}catch(e){}
+  /* نفس النسخة ميتعملش لها ريلود تاني لو فحص النسخة عمله بالفعل */
+  var _cb='';try{_cb=localStorage.getItem('cbld')||''}catch(e){}
+  if(_cb===String(BUILD))return;
+  try{localStorage.setItem('cbld',String(BUILD))}catch(e){}
+  try{location.reload()}catch(e){}
+ });
  var __swUpd=function(){try{navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})}catch(e){}};
  addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})}catch(e){}});
  document.addEventListener('visibilitychange',function(){if(!document.hidden)__swUpd()});
@@ -5161,7 +5222,7 @@ window.lgWa=function(id,k){const s=S(id);if(!s)return;const dd=sesDate(k),r=sesR
 window.lgEditAsk=function(k){const [g,dd]=k.split('|');
  openM(`<h3>✏️ تعديل الحصة</h3><p>هل أنت متأكد من رغبتك في تعديل بيانات هذه الحصة؟</p><p class=mut>${esc(gname(g))} — ${fd(dd,1)}<br>ستُفتح الحصة في وضع التعديل، ولن يُحفظ أي تغيير إلا بعد الضغط على «حفظ التعديلات».</p><div class=row><button type=button class=s onclick="lgEditGo('${k}')">نعم، أريد التعديل</button><button type=button class=g onclick="lgOpen('${k}')">إلغاء</button></div>`)};
 window.lgEditGo=function(k){closeM();const [g,d]=k.split('|');lgEditK=k;cg=g;cd=d;at='att';delete DR[k];saveDR();go('att')};
-window.lgEditCancel=async function(k){if(!await ask('إلغاء التعديل؟ ستُتجاهل أي تغييرات لم تُحفظ.'))return;lgEditK='';delete DR[k];saveDR();cg='';page='log';render();lgOpen(k)}
+window.lgEditCancel=async function(k){if(!await ask('إلغاء التعديل؟ ستُتجاهل أي تغييرات لم تُحفظ.'))return;try{window.__axRestore&&window.__axRestore(k)}catch(e){}lgEditK='';delete DR[k];saveDR();cg='';page='log';render();lgOpen(k)}
 
 /* ---------- v84) حذف حصة من السجل (بتأكيد + نسخة أمان) ---------- */
 window.lgDelAsk=function(k){const g=k.split('|')[0],dd=sesDate(k)||k.split('|')[1]||'',r=sesRec(k),c=sesCnt(r),mx=+(r.ex||{}).max,hh=hwCnt(r),hasHw=(hh.d+hh.m+hh.n)>0;
@@ -8091,13 +8152,14 @@ function savedView(k){
     +'<div style="width:48px;height:48px;border-radius:16px;background:var(--okbg);color:var(--ok);display:grid;place-items:center;margin:0 auto 10px">'+ic('shield')+'</div>'
     +'<b style="font-size:15px">الحصة محفوظة</b>'
     +'<div class="mut" style="margin-top:4px">'+E(fd(dd,1))+' · '+E(gname(g))+'</div>'
+    +'<button class="s" style="width:100%;margin-top:14px;min-height:48px;font-size:15px" onclick="lgEditAsk(\''+k+'\')">'+ic('edit')+' تعديل الحضور والغياب</button>'
     +'<div class="rl-sum" style="margin:14px 0 12px"><div class="p"><b>'+c.p+'</b><small>حاضر</small></div>'
     +'<div class="l"><b>'+c.l+'</b><small>متأخر</small></div><div class="a"><b>'+c.a+'</b><small>غائب</small></div>'
     +'<div class="u"><b>'+(mx||'—')+'</b><small>'+(mx?'درجة الامتحان':'بدون امتحان')+'</small></div></div>'
     +'<div class="ng"><button onclick="lgOpen(\''+k+'\')">'+ic('search')+'عرض التفاصيل</button>'
     +'<button class="g" onclick="postRep(\''+k+'\')">'+ic('file')+'تقريري</button>'
     +'<button class="g" onclick="prOpen(\''+k+'\')">'+ic('share')+'تقارير الجروب</button>'
-    +'<button class="g" onclick="lgEditAsk(\''+k+'\')">'+ic('edit')+'تعديل الحصة</button></div>'
+    +'</div>'
     +'<button class="d" style="width:100%;margin-top:8px" onclick="lgDelAsk(\''+k+'\')">'+ic('trash')+'حذف الحصة</button></div>';
 }
 function acRow(s,i,rr,mx,H){
@@ -8327,7 +8389,10 @@ W.fu=function(){
 var PF=0;
 W.prof=function(id,lim){
   var s=null;try{s=S(id)}catch(e){}
-  if(!s)return;
+  if(!s){/* v124: ملف طالب برقم مش موجود كان بيسيب ملف الطالب اللي قبله على الشاشة
+     — يعني اسم ورقم طالب فوق بيانات طالب تاني. بنقفل وبنقول له يفتحه تاني. */
+    try{closeM();toast('ملف الطالب مش موجود — افتحه تاني من القايمة','warn')}catch(e){}
+    return;}
   PF=lim||30;
   var st=null,status={t:'',c:'#8A94A6'};
   try{st=sStat(s);status=stuStatus(s,st)}catch(e){st={rs:[],p:0,l:0,a:0,tot:0,g:[],ps:[]}}
@@ -10159,6 +10224,15 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       var da = String((window.PX && PX.dateOf) ? PX.dateOf(a) : ''), db2 = String((window.PX && PX.dateOf) ? PX.dateOf(b) : '');
       return da < db2 ? -1 : (da > db2 ? 1 : 0);
     });
+    /* v124: حصص المجموعة اللي الطالب ملوش فيها حضور مسجّل — عشان السطر ما يطلعش
+       امتحان وبس من غير ما يقول إن الحضور مش مسجل */
+    var _missAtt = {};
+    keys.forEach(function (k) {
+      var r0 = (db.att || {})[k]; if (!r0) return;
+      if (String(k).split('|')[0] !== s.gid) return;
+      var kd = (window.PX && PX.dateOf) ? PX.dateOf(k) : (r0.d || '');
+      if (!r0.rec || !r0.rec[sid]) _missAtt[kd] = 1;
+    });
     keys.forEach(function (k) {
       var r = (db.att || {})[k]; if (!r || !r.rec || !r.rec[sid]) return;
       var c = r.rec[sid], d = (window.PX && PX.dateOf) ? PX.dateOf(k) : (r.d || '');
@@ -10186,6 +10260,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       if (x.d && seenGrades[x.d]) return;
       if (shownExam[ar(x.sc) + '|' + ar(x.max)]) return;
       var subs = [];
+      if (_missAtt[x.d]) subs.push('الحضور مش مسجل في الحصة دي');
       if (+x.max > 0) subs.push('الدرجة ' + ar(x.sc) + ' من ' + ar(x.max));   /* v107: من غير نسبة */
       var _tt = String(x.t || '');
       out.push({ d: x.d || '', ic: '📝', title: /امتحان/.test(_tt) ? _tt : ('امتحان' + (_tt ? ' — ' + _tt : '')), subs: subs });
@@ -10220,21 +10295,48 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
   'use strict';
   var goEdit = window.lgEditGo, attBase = window.att, endSesBase = window.endSes;
   if (typeof endSesBase === 'function') {
-    window.endSes = function () { window.__axEditK = ''; return endSesBase.apply(this, arguments); };
+    window.endSes = function () { window.__axEditK = ''; window.__axSnap = null; return endSesBase.apply(this, arguments); };
   }
   if (typeof goEdit === 'function') {
-    window.lgEditGo = function (k) { window.__axEditK = String(k); return goEdit.apply(this, arguments); };
+    window.lgEditGo = function (k) {
+      window.__axEditK = String(k);
+      /* v124: صورة من الحصة وقت فتح التعديل — عشان «إلغاء» يرجّعها زي ما كانت */
+      try {
+        window.__axSnap = {
+          k: String(k),
+          att: (db.att && db.att[k]) ? JSON.parse(JSON.stringify(db.att[k])) : null,
+          ses: ((db.sessions || []).filter(function (x) { return x.k === k })[0]) || null
+        };
+      } catch (e) { window.__axSnap = null }
+      return goEdit.apply(this, arguments);
+    };
   }
   function banner(k) {
     return '<div class="note warn" style="margin-bottom:10px"><b>✏️ وضع التعديل</b> — التغييرات مش بتتحفظ غير لما تضغط «حفظ التعديلات».'
       + '<div class="row" style="margin-top:8px"><button type="button" class="s" onclick="endAsk()">💾 حفظ التعديلات</button>'
       + '<button type="button" class="g" onclick="axEditCancel(\'' + k + '\')">✖ إلغاء</button></div></div>';
   }
+  window.__axRestore = function (k) {
+    try {
+      var sn = window.__axSnap;
+      if (!sn || sn.k !== String(k)) return false;
+      if (sn.att) { db.att[k] = JSON.parse(JSON.stringify(sn.att)) }
+      else { try { delete db.att[k] } catch (e) {} }
+      var has = (db.sessions || []).some(function (x) { return x.k === k });
+      if (sn.ses) { if (!has) db.sessions.push(sn.ses) }
+      else if (has) { db.sessions = (db.sessions || []).filter(function (x) { return x.k !== k }) }
+      window.__axSnap = null;
+      try { save() } catch (e) {}
+      return true;
+    } catch (e) { return false }
+  };
   window.axEditCancel = function (k) {
+    var _undone = window.__axRestore(k);
     window.__axEditK = '';
     try { delete DR[k]; saveDR(); } catch (e) {}
     try { if (typeof lgEditK !== 'undefined') lgEditK = ''; } catch (e) {}
     try { render(); } catch (e) {}
+    try { if (_undone) toast('✖ التعديل اتلغى — الحصة رجعت زي ما كانت'); } catch (e) {}
   };
   function inEdit() {
     return !!(typeof cg !== 'undefined' && cg && window.__axEditK === (cg + '|' + cd));

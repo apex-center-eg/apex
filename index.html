@@ -4025,10 +4025,16 @@ window.persist=function(){
   old=lsGet('cdb');
   if(_cnt>=5&&p.students.length<_cnt*.5&&old)putSnap(old,'نسخة قبل انخفاض عدد الطلاب');
 
-  try{localStorage.setItem('cdb',s)}catch(e){try{localStorage.removeItem('cdb_prev');localStorage.setItem('cdb',s)}catch(_){}}
+  try{localStorage.setItem('cdb',s)}catch(e){
+   /* v129: المساحة امتلت. بنفضّي نسخ الأمان المكرّرة اللي في localStorage
+      (النسخ الكاملة محفوظة في IndexedDB) وبنجرّب تاني قبل ما نستسلم. */
+   try{localStorage.removeItem('csnaps')}catch(_){}
+   try{localStorage.removeItem('cdb_prev')}catch(_){}
+   try{localStorage.setItem('cdb',s)}catch(_){}
+  }
   if(lsGet('cdb')===s){ok=true;_cnt=p.students.length;__saved=s;revBump()}
  }catch(e){}
- setSy(ok?'✓ محفوظ':'⚠️ فشل الحفظ');if(!ok){const _n=Date.now();if(!window.__svE||_n-window.__svE>30000){window.__svE=_n;try{errBox('تعذّر حفظ البيانات على الجهاز','المساحة على الجهاز ممكن تكون مليانة أو المتصفح مانع الحفظ.','صدّر نسخة احتياطية الآن من "النسخ والاسترجاع"، وفضّي مساحة على الجهاز، وبعدها جرّب تاني.',()=>save())}catch(_){toast('⚠️ تعذّر الحفظ — صدّر نسخة احتياطية الآن')}}}
+ setSy(ok?'✓ محفوظ':'⚠️ فشل الحفظ');if(!ok){const _n=Date.now();if(!window.__svE||_n-window.__svE>30000){window.__svE=_n;try{errBox('المساحة على الموبايل امتلت — البرنامج مش قادر يحفظ','جرّبنا نفضّي نسخ الأمان القديمة من مساحة المتصفح وبرضه ماقدرناش نكتب. آخر تعديل لسه في الشاشة ومش محفوظ على الجهاز.','١) من «النسخ والاسترجاع» صدّر نسخة على واتساب أو فلاشة. ٢) من إعدادات الموبايل: Chrome ← التخزين ← فضّي مساحة (أو امسح بيانات المواقع التانية). ٣) ارجع للبرنامج ودوس حفظ تاني.',()=>save())}catch(_){toast('⚠️ تعذّر الحفظ — صدّر نسخة احتياطية الآن')}}}
  clearTimeout(_pt);_pt=setTimeout(async()=>{let idbOK=true;try{await run('kv','readwrite',o=>o.put(s,'cur'))}catch(e){idbOK=false}
   if(old&&old!==s){if(idbOK){try{await run('kv','readwrite',o=>o.put(old,'prev'))}catch(e){}}else{try{localStorage.setItem('cdb_prev',old)}catch(e){}}}
   autoSnap()},1200)};
@@ -4090,7 +4096,7 @@ const idbM=()=>_m||(_m=new Promise((ok,no)=>{try{const r=indexedDB.open('apexmet
 const runM=(m,fn)=>idbM().then(d=>new Promise((ok,no)=>{const tx=d.transaction('meta',m),o=fn(tx.objectStore('meta'));tx.oncomplete=()=>ok(o&&o.result);tx.onerror=tx.onabort=()=>no(tx.error)}));
 let _lastT=0;function nextT(){const n=Date.now();_lastT=n>_lastT?n:_lastT+1;return _lastT}
 const isMan=x=>/(يدوية|قبل)/.test((x&&x.why)||'');
-function lsSnap(e){try{let a=JSON.parse(lsGet('csnaps')||'[]');if(a.some(x=>x&&x.t===e.t))return true;a.unshift(e);a=a.slice(0,3);
+function lsSnap(e){try{let a=JSON.parse(lsGet('csnaps')||'[]');if(a.some(x=>x&&x.t===e.t))return true;a.unshift(e);a=a.slice(0,1);   /* v129: نسخة واحدة في localStorage — الباقي في IndexedDB */
  while(a.length){try{localStorage.setItem('csnaps',JSON.stringify(a));return true}catch(x){a.pop()}}}catch(_){}return false}
 function putSnap(j,why){try{const p=JSON.parse(j);const t=nextT(),e={t,why,json:j,n:(p.students||[]).length,g:(p.groups||[]).length,v:2};
  run('snaps','readwrite',o=>o.put(e)).then(()=>runM('readwrite',o=>o.put({t,why,n:e.n,g:e.g,bytes:j.length})))
@@ -4242,7 +4248,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v128';
+ var BUILD='v129';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -8227,15 +8233,13 @@ W.att=function(){
   var hc=function(c){return pl.filter(function(s){return H[s.id]===c}).length};
   var hu=pl.filter(function(s){return !H[s.id]}).length;
   var exam='<details class="card"'+(rr.ex.max?' open':'')+'><summary style="cursor:pointer;font-weight:700;display:flex;align-items:center;gap:7px">'+ic('file')+'امتحان الحصة (اختياري)<span class="tag" style="margin-inline-start:auto;font-weight:600">اضغط للتوسيع</span></summary>'
-    +'<div class="fg" style="margin-top:10px"><div><label>اسم الامتحان</label><input value="'+E(rr.ex.t)+'" onchange="exSet(\'t\',this.value)"></div>'
+    +'<div class="fg" style="margin-top:10px">'
     +'<div><label>الدرجة النهائية</label><input type="number" inputmode="decimal" value="'+E(rr.ex.max)+'" onchange="exSet(\'max\',this.value)"></div></div>'
     +(mx?'':'<div class="mut">اكتب الدرجة النهائية لتظهر خانة الدرجة لكل طالب.</div>')
     +'</details>';
   var hw='<div class="card"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:13.5px">'+ic('book')+' تسليم الواجب</b>'
     +'<button class="g" style="min-height:32px;font-size:11.5px;padding:0 10px" onclick="hwAll()">تسليم الكل</button></div>'
     +'<div class="mut" style="margin-top:6px">'+hc('d')+' تم · '+hc('m')+' ناقص · '+hc('n')+' لم يسلّم · '+hu+' لسه</div></div>';
-  var time='<details class="card"><summary style="cursor:pointer;font-weight:700;display:flex;align-items:center;gap:7px">'+ic('clock')+'وقت الحصة الفعلي<span class="tag" style="margin-inline-start:auto;font-weight:600">اضغط للتوسيع</span></summary>'
-    +'<div style="margin-top:10px">'+(function(){try{return timeCard(k)}catch(e){return ''}})()+'</div></details>';
   var grp='<div class="card"><h3 class="hd" style="margin-top:0 !important">تقارير جروب أولياء الأمور</h3>'
     +'<div class="ng"><button class="g" onclick="prOpen(\''+k+'\',\'weak\')">'+ic('alert')+'المقصرين</button>'
     +'<button class="g" onclick="prOpen(\''+k+'\',\'pdf\')">'+ic('file')+'PDF الحصة</button>'
@@ -8251,7 +8255,7 @@ W.att=function(){
     +'<button class="g" style="min-height:40px;font-size:12px" onclick="rlAllPresent()">'+ic('check')+'حاضر للباقي</button>'
     +'<button class="g" style="min-height:40px;font-size:12px" onclick="window.hwAll()">'+ic('book')+'تسليم الكل</button></div>'
     +rows
-    +exam+hw+time+grp;
+    +exam+hw+grp;
 };
 W.rlAllPresent=function(){
   var d=getD(cg+'|'+cd),n=0;

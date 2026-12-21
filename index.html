@@ -4295,7 +4295,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v141';
+ var BUILD='v142';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -5051,7 +5051,7 @@ applyFs();
    ===================================================================== */
 const _gD=window.getD;
 window.getD=function(k){const fresh=!DR[k],d=_gD(k);if(!d.hws)d.hws=fresh?{...((db.att[k]||{}).hws||{})}:{};return d};
-window.hwAll=function(){const d=getD(cg+'|'+cd);d.hws=d.hws||{};sts().filter(s=>s.gid===cg&&(d.rec[s.id]==='p'||d.rec[s.id]==='l')&&!d.hws[s.id]).forEach(s=>d.hws[s.id]='d');saveDR();keep();toast('✔ تم تسجيل تسليم الواجب لباقي الحاضرين')};
+window.hwAll=function(){const d=getD(cg+'|'+cd);d.hws=d.hws||{};sts().filter(s=>s.gid===cg&&d.rec[s.id]==='p'&&!d.hws[s.id]).forEach(s=>d.hws[s.id]='d');saveDR();keep();toast('✔ تم تسجيل تسليم الواجب للحاضرين')   /* v142: الحاضر بس — المتأخر والغايب واللي لسه ما اتسجلش مالهمش علاقة */};
 const hwNorm=r=>{const rec=r.rec||{},o=x=>JSON.stringify(Object.keys(x||{}).sort().map(k=>[k,x[k]])),h={};Object.keys(r.hws||{}).forEach(i=>{if(rec[i]==='p'||rec[i]==='l')h[i]=r.hws[i]});return [o(rec),o(r.tm),o(r.sc),String((r.ex||{}).max||''),o(h),o(r.hwi),r.ts||'',r.te||''].join('#')};
 window.hwSum=k=>{const r=db.att[k]||{},v=Object.values(r.hws||{});return v.length?'📚 واجب: ✔'+v.filter(x=>x==='d').length+' ◐'+v.filter(x=>x==='m').length+' ✖'+v.filter(x=>x==='n').length:'—'};
 function sesState(k){const sv=db.att[k];if(!sv)return ['warn','📝 الحصة لسه ما اتحفظتش — اضغط <b>إنهاء الحصة</b> لما تخلص.'];

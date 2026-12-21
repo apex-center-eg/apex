@@ -4285,13 +4285,15 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
  /* v131: تنضيف الرف بيحصل عند الإقلاع كمان، مش بس لما نسخة جديدة تتعمل */
  try{setTimeout(function(){try{pruneSnaps()}catch(e){}},1200)}catch(e){}
  autoSnap();try{snapProbe()}catch(e){}
- try{setTimeout(function(){try{window.freeLocalCopies&&window.freeLocalCopies()}catch(e){}},2500)}catch(e){}})();
+ try{setTimeout(function(){try{window.freeLocalCopies&&window.freeLocalCopies()}catch(e){}},2500)}catch(e){}
+ try{setTimeout(function(){try{window.__dailyBk&&window.__dailyBk()}catch(e){}},7000)}catch(e){}
+ try{document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(function(){try{window.__dailyBk&&window.__dailyBk()}catch(e){}},4000)})}catch(e){}})();
 })();
 
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v132';
+ var BUILD='v133';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -7482,6 +7484,28 @@ function sync(interactive){
       if(again){ again = false; if(signed()) setTimeout(function(){ sync(false) }, 1200) }
     });
 }
+/* v133: نسخة يومية على جوجل درايف — ملف بتاريخ اليوم، مرة واحدة في اليوم.
+   بتشتغل على نفس حساب المزامنة المربوط بالفعل، فمفيش موافقة جديدة.
+   لو فشلت 3 أيام ورا بعض بس بنقول له. */
+window.__dailyBk=function(){
+  try{
+    if(typeof signed==='function'&&!signed())return;
+    if(navigator.onLine===false)return;
+    var day=today(),last='';
+    try{last=localStorage.getItem('cbkDay')||''}catch(e){}
+    if(last===day)return;
+    getToken(false).then(function(){
+      var j=JSON.stringify({app:'apex',at:Date.now(),day:day,n:(db.students||[]).length,data:db});
+      return createFile('apex-backup-'+day+'.json', j);
+    }).then(function(){
+      try{localStorage.setItem('cbkDay',day)}catch(e){}
+      try{localStorage.setItem('cbkFails','0')}catch(e){}
+    }).catch(function(){
+      var f=0;try{f=+(localStorage.getItem('cbkFails')||0)+1;localStorage.setItem('cbkFails',String(f))}catch(e){}
+      if(f>=3){try{toast('\u26a0\ufe0f النسخة اليومية على جوجل وقفت من 3 أيام — اتأكد من النت ومن حساب جوجل','warn')}catch(e){}}
+    });
+  }catch(e){}
+};
 function pushDoc(data){
   var doc = { v:3, rev:(+(LS(K_REV)||0))+1, updatedAt:Date.now(), device:DEV, data:data||db };
   var body = JSON.stringify(doc);

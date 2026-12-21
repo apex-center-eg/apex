@@ -4069,13 +4069,20 @@ function holdLock(steal){if(!__lockOK){try{__lockResolve&&__lockResolve()}catch(
    var _lt=0;try{_lt=+(sessionStorage.getItem('__lockT')||0)}catch(e){}
    if(Date.now()-_lt<20000)return new Promise(function(){});
    try{sessionStorage.setItem('__lockT',String(Date.now()))}catch(e){}
+   /* v147: مفيش ريلود والصفحة ظاهرة. بيفضل قراءة بس ويوري الشريط،
+      والقفل بيترجع فوراً للتاني. الريلود بقى بس لو الصفحة مخفية (مش شايفه). */
+   if(!document.hidden){
+    try{__rlLog('lock-visible(no-reload)')}catch(e){}
+    __writer=false;try{setSy('⚠️ التعديل مقفول هنا')}catch(e){};try{lockBar()}catch(e){}
+    return Promise.resolve()}
+   try{__rlLog('lock-hidden')}catch(e){}
    try{sessionStorage.setItem('__take','1')}catch(e){}
    location.reload();return new Promise(function(){})}
   window.__granted=1;__writer=true;setSy('✓ محفوظ');try{lockBar()}catch(e){};return new Promise(function(){})})
  .catch(function(){try{__lockResolve&&__lockResolve()}catch(e){};__writer=false;setSy('⚠️ التعديل مقفول هنا');try{lockBar()}catch(e){}})}
 window.takeLock=function(){
  const dirty=(function(){try{return __saved&&JSON.stringify(db)!==__saved}catch(e){return false}})();
- const go=function(){try{sessionStorage.setItem('__take','1')}catch(e){};location.reload()};
+ const go=function(){try{__rlLog('user-tap-lock')}catch(e){};try{sessionStorage.setItem('__take','1')}catch(e){};location.reload()};
  if(dirty){window.__takeGo=function(){closeM();go()};
   openM('<h3>⚠️ خد التعديل هنا</h3><p>في تعديلات اتعملت في التاب ده ومش متحفظة، وهتضيع لو خدت التعديل هنا.</p><div class=row><button onclick="__takeGo()">خد التعديل</button><button class=g onclick=closeM()>إلغاء</button></div>')}
  else go()};
@@ -4306,7 +4313,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v146';
+ var BUILD='v147';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة

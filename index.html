@@ -4284,18 +4284,21 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
   if(!lsGet('cmig2')){snap('نسخة أولية قبل تحديث v2');try{localStorage.setItem('cmig2','1')}catch(e){}}}
  try{await Promise.race([window.__lockP||Promise.resolve(),new Promise(function(r){setTimeout(r,400)})])}catch(e){}
  try{__saved=JSON.stringify(db)}catch(e){};window.__booted=1;setSy(__writer?'✓ محفوظ':(__lockOK?'⚠️ التعديل مقفول هنا':'⚠️ الحفظ مش متاح'));
- /* v131: تنضيف الرف بيحصل عند الإقلاع كمان، مش بس لما نسخة جديدة تتعمل */
- try{setTimeout(function(){try{pruneSnaps()}catch(e){}},1200)}catch(e){}
- autoSnap();try{snapProbe()}catch(e){}
- try{setTimeout(function(){try{window.freeLocalCopies&&window.freeLocalCopies()}catch(e){}},2500)}catch(e){}
- try{setTimeout(function(){try{window.__dailyBk&&window.__dailyBk()}catch(e){}},7000)}catch(e){}
+ /* v145: شغل الإقلاع التقيل (تنضيف الرف + النسخة التلقائية + فحص النسخ + فضّي المساحة + نسخة درايف)
+    اتأجل بعد أول رسم واتفرّق واحد ورا التاني. الشغل المتزامن أول ما الصفحة تفتح هو اللي
+    بيخلي نظام الموبايل يرمي الصفحة من الذاكرة ويفتحها من الأول. */
+ try{setTimeout(function(){try{pruneSnaps()}catch(e){}},6000)}catch(e){}
+ try{setTimeout(function(){try{autoSnap()}catch(e){}},9000)}catch(e){}
+ try{setTimeout(function(){try{snapProbe()}catch(e){}},11000)}catch(e){}
+ try{setTimeout(function(){try{window.freeLocalCopies&&window.freeLocalCopies()}catch(e){}},14000)}catch(e){}
+ try{setTimeout(function(){try{window.__dailyBk&&window.__dailyBk()}catch(e){}},18000)}catch(e){}
  try{document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(function(){try{window.__dailyBk&&window.__dailyBk()}catch(e){}},4000)})}catch(e){}})();
 })();
 
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v144';
+ var BUILD='v145';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -7459,6 +7462,18 @@ function setState(s, msg){ state = s; if(msg !== undefined) note = msg; paint() 
 function sync(interactive){
   if(!signed() && !interactive) return Promise.resolve(false);
   if(!writer()){ setState('idle'); return Promise.resolve(false) }
+  /* v145: مفيش مزامنة وشاشة الحصة مفتوحة، أو في خانة بتتكتب، أو في تعديل لسه على الشاشة */
+  if(!interactive){
+    try{
+      var _ae=document.activeElement;
+      if(_ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(_ae.tagName))return Promise.resolve(false);
+      var _DR=(typeof DR!=='undefined'&&DR)?DR:(window.DR||null);
+      if(_DR&&Object.keys(_DR).length)return Promise.resolve(false);
+      var _pg=(typeof page!=='undefined')?page:(window.page||'');
+      var _cg=(typeof cg!=='undefined')?cg:(window.cg||'');
+      if(_pg==='att'&&_cg)return Promise.resolve(false);
+    }catch(e){}
+  }
   if(navigator.onLine === false){ setState('offline'); return Promise.resolve(false) }
   if(busy){ again = true; return Promise.resolve(false) }
   busy = true; setState('syncing');
@@ -7706,7 +7721,7 @@ addEventListener('load', function(){
     var mo = new MutationObserver(function(){ try{ paint() }catch(e){} });
     mo.observe(document.getElementById('v') || document.body, { childList:true });
   }catch(e){}
-  setTimeout(function(){ try{ homeLine(); if(signed()) sync(false) }catch(e){} }, 2000);
+  setTimeout(function(){ try{ homeLine(); if(signed()) sync(false) }catch(e){} }, 12000);   /* v145: المزامنة بعد ما الصفحة ترسم وتستقر */
   setInterval(function(){ if(signed() && writer() && navigator.onLine !== false && document.visibilityState === 'visible') sync(false) }, TICK);
   /* تجديد هادي: كل ٢٠ ثانية بيفكر، وبيحصل بس لو الشروط كلها متحققة */
   setInterval(function(){ try{ if(isStandalone() && signed()) tryRenew() }catch(e){} }, 20000);

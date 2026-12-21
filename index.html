@@ -4015,7 +4015,10 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 /* حفظ فوري متزامن + تحقق + نسخة سابقة + مرآة IndexedDB */
 window.persist=function(){
  if(!__lockOK){setSy('⚠️ الحفظ مش متاح');if(!__warnedLock){__warnedLock=true;try{toast('⚠️ الحفظ مش متاح على المتصفح ده — التصدير شغال','warn')}catch(e){}};return}
- if(!__writer){setSy('⚠️ التعديل مقفول هنا');if(!__warnedLock&&window.__booted){__warnedLock=true;try{toast('⚠️ التعديل مش بيتحفظ في التاب ده — استخدم تاب واحد','warn')}catch(e){}};return}
+ if(!__writer){setSy('⚠️ التعديل مقفول هنا');
+  /* v128: رفض الحفظ مايبقاش صامت — تنبيه واضح كل شوية طول ما هو شغال في تاب مقفول */
+  try{var _lw=window.__lockWarnT||0;if(window.__booted&&Date.now()-_lw>12000){window.__lockWarnT=Date.now();toast('⚠️ التعديل مش بيتحفظ — البرنامج مفتوح في تاب تاني. دوس «خد التعديل هنا»','warn')}}catch(e){}
+  return}
  if(__dbBad&&!window.__rec){setSy('⚠️ جاري استرجاع بياناتك');return}
  const s=JSON.stringify(db);let ok=false,old=null;
  try{const p=JSON.parse(s);if(!valid(p))throw 0;
@@ -4239,7 +4242,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v127';
+ var BUILD='v128';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -10481,6 +10484,23 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
   setTimeout(scanAll,300); setTimeout(scanAll,1200); setTimeout(scanAll,2500);
 })();
 
+</script>
+<script>/* v128: التاب المقفول مكانش بيمنع تسجيل الحضور — كان بيقبله ويضيع عند الحفظ.
+   بقى يرفض ويقول السبب ويدلّه على «خد التعديل هنا». */
+(function(){
+  var _s=window.setSt3;
+  if(typeof _s!=='function')return;
+  window.setSt3=function(){
+    try{
+      if(typeof __writer!=='undefined'&&!__writer){
+        try{toast('⚠️ مش بيتحفظ — البرنامج مفتوح في تاب تاني. دوس «خد التعديل هنا» فوق','warn')}catch(e){}
+        try{lockBar()}catch(e){}
+        return;
+      }
+    }catch(e){}
+    return _s.apply(this,arguments);
+  };
+})();
 </script>
 </body>
 </html>

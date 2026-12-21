@@ -3719,9 +3719,6 @@ let pfLim=30;
 const _shC=new Map();function tl(s){const ev=[],T=(d,t)=>new Date(d+'T'+(t||'12:00')).getTime()||0,sh=d=>{const k=String(d);let v=_shC.get(k);if(v===undefined){v=new Date(d+'T12:00').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short',year:'numeric'});_shC.set(k,v)}return v};
  sRecs(s).forEach(x=>ev.push({ts:T(x.d,x.tm),ic:x.c==='a'?'🔴':x.c==='l'?'🟠':'🟢',t:x.c==='a'?'غياب':x.c==='l'?'حضور متأخر':'حضور',lab:sh(x.d)}));
 
- (s.nlog||[]).forEach(n=>ev.push({ts:n.ts,ic:n.fl?'🚩':'🗒️',t:'ملاحظة'+(n.fl?' (تحتاج متابعة)':''),sub:n.t,lab:fdt(n.ts)}));
- (db.fu||[]).filter(f=>f.sid===s.id).forEach(f=>ev.push({ts:f.ts,ic:f.closed?'✅':'📞',t:f.closed?'تمت المتابعة':'تسجيل متابعة',sub:(f.why?f.why+(f.note?' — ':''):'')+(f.note||''),lab:fdt(f.ts)}));
- try{Object.keys(db.al||{}).forEach(function(k){var r=db.al[k];if(!r||!r.snap||r.snap.sid!==s.id)return;(r.log||[]).forEach(function(e){if(e&&e.act==='auto_resolved')ev.push({ts:e.ts,ic:'✅',t:'إقفال تلقائي للمتابعة',sub:e.note||'',lab:fdt(e.ts)})})})}catch(_e7){}
  return ev.sort((a,b)=>b.ts-a.ts)}
 const cbtn=n=>n?`<a class=ctb href="tel:${esc(n)}">📞</a><a class=ctb href="https://wa.me/${phoneWa(n)}" target=_blank>💬</a>`:'';
 function prof(id,lim){
@@ -4242,7 +4239,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v125';
+ var BUILD='v126';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -8048,7 +8045,7 @@ function hwRow2(id,H,rr){
 var rlg='';  /* group filter for the students list */
 /* v125: الشيبس كانت بتكتب في متغيّر عام بدل متغيّر الفلتر اللي جوه السكوب ده،
    فالدوسة مكانت بتعمل أي حاجة. بقت بتنادي الدالة دي. */
-W.setRlg=function(v){rlg=String(v||'');try{W.list()}catch(e){}};
+W.setRlg=function(v){rlg=String(v||'');try{render()}catch(e){try{W.list()}catch(_){}}};
 
 /* ---------------------------------------------------------- students */
 function initials(n){

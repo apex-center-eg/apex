@@ -4295,7 +4295,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v139';
+ var BUILD='v140';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -5308,7 +5308,7 @@ const lgProt=k=>{const [g,dd]=k.split('|'),r=sesRec(k),c=sesCnt(r);
  return `<div class=ahd><div class=row><button type=button class=bk onclick="cg='';render()">→</button><b style=flex:1>${esc(gname(g))}</b><span class=tag>${fd(dd)}</span></div></div>
  <div class=card><div class="note okk">🔒 هذه الحصة محفوظة ومحمية من التعديل غير المقصود.</div><div class=mini style="margin-top:10px"><div><b style="color:#16a34a">${c.p}</b>حاضر</div><div><b style="color:#d97706">${c.l}</b>متأخر</div><div><b style="color:#e5484d">${c.a}</b>غائب</div></div>
  <div class=ng><button type=button onclick="lgOpen('${k}')">👁️ عرض التفاصيل</button><button type=button class=g onclick="postRep('${k}')">📋 تقريري</button><button type=button class=g onclick="prOpen('${k}')">📢 تقارير الجروب</button><button type=button class=g onclick="lgEditAsk('${k}')">✏️ تعديل الحصة</button><button type=button class=d style="grid-column:1/-1" onclick="lgDelAsk('${k}')">🗑️ حذف الحصة</button></div></div>`};
-const lgBanner=k=>`<div class="note warn" style="margin-bottom:10px"><b>✏️ وضع التعديل</b> — التغييرات لا تُحفظ إلا بعد الضغط على «حفظ التعديلات».<div class=row style="margin-top:8px"><button type=button class=s onclick="endAsk()">💾 حفظ التعديلات</button><button type=button class=g onclick="lgEditCancel('${k}')">✖ إلغاء والعودة</button></div></div>`;
+const lgBanner=k=>`<div class="note warn" style="margin-bottom:10px"><b>✏️ وضع التعديل</b> — كل تعديل بيتحفظ أول بأول. «حفظ التعديلات» بيقفل التعديل ويرجّعك للحصة المحفوظة.<div class=row style="margin-top:8px"><button type=button class=s onclick="endAsk()">💾 حفظ التعديلات</button><button type=button class=g onclick="lgEditCancel('${k}')">✖ إلغاء والعودة</button></div></div>`;
 const _att17=window.att;
 window.att=function(){if(cg){const k=cg+'|'+cd;if(db.att[k]){if(lgEditK===k)return lgBanner(k)+_att17();if(!DR[k])return lgProt(k)}}return _att17()};
 const _fb17=fbarUpd;
@@ -6114,7 +6114,7 @@ function aiAnswer(q){
  const by=st.find(s=>aiN(s.name)===t)||(toks.length?st.find(s=>toks.every(w=>aiN(s.name).includes(w))):null);
  if(by){const a=aiAtt(by),g=aiAvg(by),h=aiHw(by),lg=aiLastG(by);
   return `<div class=card><b style="font-size:17px">${esc(by.name)}</b><div class=mut>${esc(gname(by.gid))}</div>
-  <p style="margin:8px 0;line-height:2">حضر ${a.p+a.l} من ${a.t} حصة${a.pct!=null?' ('+a.pct+'%)':''} · غاب ${a.a}${a.l?' · اتأخر '+a.l+' مرة':''}.<br>${g!=null?'متوسط الدرجات '+g+'%. ':''}${lg?'آخر درجة: '+esc(lg.t)+' '+lg.sc+'/'+lg.max+'.':''}${h.tot?' واجب ناقص '+h.miss+' من '+h.tot+'.':''}</p>
+  <p style="margin:8px 0;line-height:2">حضر ${a.p+a.l} من ${a.t} ${(a.t>=3&&a.t<=10)?'حصص':'حصة'}${a.pct!=null?' ('+a.pct+'%)':''} · غاب ${a.a}${a.l?' · اتأخر '+a.l+(a.l>=3&&a.l<=10?' مرات':' مرة'):''}.<br>${g!=null?'متوسط الدرجات '+g+'%. ':''}${lg?'آخر درجة: '+esc(lg.t)+' '+lg.sc+'/'+lg.max+'.':''}${h.tot?' واجب ناقص '+h.miss+' من '+h.tot+'.':''}</p>
   <div class=row><button type=button class=g onclick="prof('${by.id}')">📂 الملف</button><button type=button class=s onclick="aiDraftFor('${by.id}')">✍️ اكتب تقرير</button></div></div>`}
  if(/غياب|غاب|غيبت|غيابهم/.test(t)){const rows=st.map(s=>({s,a:aiAtt(s)})).filter(x=>x.a.a>0).sort((x,y)=>y.a.a-x.a.a).slice(0,10).map(x=>({id:x.s.id,n:x.s.name,v:x.a.a+' غياب',d:gname(x.s.gid)+(x.a.pct!=null?' · حضور '+x.a.pct+'%':'')}));
   return aiRows(rows,'❌ أكتر الطلاب غيابًا')}
@@ -6153,7 +6153,7 @@ function aiDraftText(s,kind){
  const rec=a.pct!=null&&a.pct<75?'نرجو الاهتمام بالحضور المنتظم لأنه أساس المتابعة.':(g!=null&&g<60?'المستوى محتاج وقفة جدية ومتابعة أكبر من البيت.':(h.miss>0?'نرجو متابعة الواجب وحله كامل في موعده.':'المستوى والحضور منتظمين، وده شيء نفتخر بيه.'));
  return head+'ده ملخص متابعة '+s.name+' في '+gname(s.gid)+':\n\n'+
   '• الحضور: '+(a.p+a.l)+' من '+a.t+' حصة'+(a.pct!=null?' ('+a.pct+'%)':'')+'.\n'+
-  '• الغياب: '+a.a+(a.l?' · التأخر: '+a.l+' مرة':'')+'.\n'+
+  '• الغياب: '+a.a+(a.l?' · التأخر: '+a.l+(a.l>=3&&a.l<=10?' مرات':' مرة'):'')+'.\n'+
   '• الدرجات: '+(g!=null?'متوسط '+g+'%':'لسه مفيش درجات')+(lg?' — آخر درجة '+lg.t+' '+lg.sc+'/'+lg.max:'')+'.\n'+
   '• الواجب: '+(h.tot?(h.miss?h.miss+' ناقص من '+h.tot:'كامل، مفيش واجب ناقص'):'مفيش واجبات مسجلة')+'.\n\n'+rec+sig;
 }
@@ -9205,7 +9205,7 @@ PX.dashCard=function(){try{
  var row=function(x){var ga=PX.groupAvg(x.s.gid);return '<div class=row style="padding:6px 0;border-bottom:1px solid var(--bd)"><b style=flex:1;cursor:pointer onclick="prof(\''+x.s.id+'\')">'+esc(x.s.name)+'</b><span class=mut>'+esc(gname(x.s.gid))+'</span><span class=tag>'+(x.tr.diff>0?'+':'')+x.tr.diff+'%</span>'+(ga!=null?'<span class=mut style="font-size:12px">متوسط مجموعته '+ga+'%</span>':'')+'</div>'};
  return '<div class=card><h3 class=hd>📊 لوحة المؤشرات</h3>'
  +'<div class=s4><div><b>'+st.length+'</b>طالب نشط</div><div><b>'+gr.length+'</b>مجموعة</div><div><b>'+(all.rate==null?'—':all.rate+'%')+'</b>نسبة الحضور</div><div><b style="color:'+(open?'var(--red)':'inherit')+'">'+open+'</b>متابعة مفتوحة</div></div>'
- +'<p class=mut style="margin:6px 0">حصص النهاردة: '+(todayAtt.t?('حاضر '+(todayAtt.p+todayAtt.l)+' · غائب '+todayAtt.a):'لسه مفيش حضور مسجّل النهاردة')+'</p>'
+ +'<p class=mut style="margin:6px 0">حصص النهاردة: '+(todayAtt.t?('حاضر '+(todayAtt.p+todayAtt.l)+' · غائب '+todayAtt.a+' · لسه '+(Math.max(0,todayAtt.t-(todayAtt.p+todayAtt.l+todayAtt.a)))+' من '+todayAtt.t):'لسه مفيش حضور مسجّل النهاردة')+'</p>'
  +'<h4 style="margin:10px 0 2px">الحضور آخر 8 أسابيع</h4>'+PX.bars(PX.weeks(8))
  +'<h4 style="margin:10px 0 2px">الحضور آخر 6 شهور</h4>'+PX.bars(PX.months(6),'var(--ac)')
  +(up.length?'<h4 style="margin:12px 0 2px">📈 الأكثر تحسنًا</h4>'+up.map(row).join(''):'')

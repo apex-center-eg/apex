@@ -4293,7 +4293,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v133';
+ var BUILD='v134';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -8311,6 +8311,12 @@ W.att=function(){
     +'<div class="ng"><button class="g" onclick="prOpen(\''+k+'\',\'weak\')">'+ic('alert')+'المقصرين</button>'
     +'<button class="g" onclick="prOpen(\''+k+'\',\'pdf\')">'+ic('file')+'PDF الحصة</button>'
     +'<button class="g" style="grid-column:1/-1" onclick="endSesWa(\''+k+'\')">'+ic('share')+'رسالة نهاية الحصة</button></div></div>';
+  /* v134: بداية الحصة بتتاخد تلقائي من موعد المجموعة المسجل لو الحصة ملهاش وقت،
+     ولسه يقدر يعدّلها. لو المجموعة ملهاش موعد مسجل تفضل فاضية. */
+  try{
+    if(!rr.ts){var g0=db.groups.filter(function(x){return x.id===cg})[0],m0=gStart(g0);
+      if(m0!=null){rr.ts=String(Math.floor(m0/60)).padStart(2,'0')+':'+String(m0%60).padStart(2,'0');saveDR()}}
+  }catch(e){}
   var tmh='<div class="card" style="padding:10px 12px!important"><div style="display:flex;gap:8px;flex-wrap:wrap">'
     +'<div style="flex:1;min-width:110px"><label style="font-size:11px;color:var(--rl-slate)">🟢 بداية الحصة</label><input type="time" id="tms" value="'+E(rr.ts||'')+'" onchange="setSesT(\'ts\',this.value)"></div>'
     +'<div style="flex:1;min-width:110px"><label style="font-size:11px;color:var(--rl-slate)">🔴 نهاية الحصة</label><input type="time" id="tme" value="'+E(rr.te||'')+'" onchange="setSesT(\'te\',this.value)"></div>'

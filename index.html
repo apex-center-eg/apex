@@ -4133,6 +4133,26 @@ function pruneSnaps(){runM('readonly',o=>o.getAll()).then(a=>{
  if(del.length){runM('readwrite',o=>{del.forEach(k=>o.delete(k))}).catch(()=>{});run('snaps','readwrite',o=>{del.forEach(k=>o.delete(k))}).catch(()=>{})}
 }).catch(()=>{})}
 function autoSnap(){if(!db.students.length||window.__snapFull)return;getSnaps().then(a=>{if(!a[0]||Date.now()-a[0].t>216e5)snap('نسخة تلقائية')})}
+/* v130: نسخ الأمان المكرّرة في localStorage كانت بتاكل من نفس مساحة البيانات
+   الحية (5 ميجا لكل موقع). بنتأكد الأول إن IndexedDB فيه نسخة كاملة بتتقرا،
+   وبعدين بس نشيل المكرّر. لو التحقق فشل، مفيش حاجة بتتمسح. */
+window.freeLocalCopies=async function(){
+ try{
+  var ls=window.localStorage;
+  if(!ls.getItem('csnaps')&&!ls.getItem('cdb_prev'))return {freed:0};
+  var before=(ls.getItem('csnaps')||'').length+(ls.getItem('cdb_prev')||'').length;
+  var ok=false;
+  try{
+   var a=await getSnaps();
+   var x=a&&a[0];
+   if(x){var j=await getSnapJson(x.t);var p=j&&JSON.parse(j);ok=!!(p&&valid(p)&&Array.isArray(p.students)&&p.students.length===x.n)}
+  }catch(e){}
+  if(!ok)return {freed:0,skipped:'no-verified-copy'};
+  try{ls.removeItem('csnaps')}catch(e){}
+  try{ls.removeItem('cdb_prev')}catch(e){}
+  return {freed:before};
+ }catch(e){return {freed:0}}
+};
 window.getSnaps=async function(){let a=[];try{a=await runM('readonly',o=>o.getAll())||[]}catch(e){}
  if(!a.length)try{const f=await run('snaps','readwrite',o=>o.getAll())||[];a=f.map(x=>({t:x.t,why:x.why,n:x.n,g:x.g,bytes:(x.json||'').length}))}catch(e){}
  try{const l=JSON.parse(lsGet('csnaps')||'[]');if(l.length)a=a.concat(l.map(x=>({t:x.t,why:x.why,n:x.n,g:x.g,bytes:(x.json||'').length}))) }catch(e){}
@@ -4242,13 +4262,14 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
  else{db=cur;if(idbOK)try{const c=await run('kv','readonly',o=>o.get('cur'));if(!c)await run('kv','readwrite',o=>o.put(raw,'cur'))}catch(e){}
   if(!lsGet('cmig2')){snap('نسخة أولية قبل تحديث v2');try{localStorage.setItem('cmig2','1')}catch(e){}}}
  try{await Promise.race([window.__lockP||Promise.resolve(),new Promise(function(r){setTimeout(r,400)})])}catch(e){}
- try{__saved=JSON.stringify(db)}catch(e){};window.__booted=1;setSy(__writer?'✓ محفوظ':(__lockOK?'⚠️ التعديل مقفول هنا':'⚠️ الحفظ مش متاح'));autoSnap();try{snapProbe()}catch(e){}})();
+ try{__saved=JSON.stringify(db)}catch(e){};window.__booted=1;setSy(__writer?'✓ محفوظ':(__lockOK?'⚠️ التعديل مقفول هنا':'⚠️ الحفظ مش متاح'));autoSnap();try{snapProbe()}catch(e){}
+ try{setTimeout(function(){try{window.freeLocalCopies&&window.freeLocalCopies()}catch(e){}},2500)}catch(e){}})();
 })();
 
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v129';
+ var BUILD='v130';
  (function(){try{
   if(sessionStorage.getItem('__bv'))return;
   sessionStorage.setItem('__bv','1');
@@ -8244,7 +8265,12 @@ W.att=function(){
     +'<div class="ng"><button class="g" onclick="prOpen(\''+k+'\',\'weak\')">'+ic('alert')+'المقصرين</button>'
     +'<button class="g" onclick="prOpen(\''+k+'\',\'pdf\')">'+ic('file')+'PDF الحصة</button>'
     +'<button class="g" style="grid-column:1/-1" onclick="endSesWa(\''+k+'\')">'+ic('share')+'رسالة نهاية الحصة</button></div></div>';
+  var tmh='<div class="card" style="padding:10px 12px!important"><div style="display:flex;gap:8px;flex-wrap:wrap">'
+    +'<div style="flex:1;min-width:110px"><label style="font-size:11px;color:var(--rl-slate)">🟢 بداية الحصة</label><input type="time" id="tms" value="'+E(rr.ts||'')+'" onchange="setSesT(\'ts\',this.value)"></div>'
+    +'<div style="flex:1;min-width:110px"><label style="font-size:11px;color:var(--rl-slate)">🔴 نهاية الحصة</label><input type="time" id="tme" value="'+E(rr.te||'')+'" onchange="setSesT(\'te\',this.value)"></div>'
+    +'</div></div>';
   return banner
+    +tmh
     +'<div class="rl-sum"><div class="p"><b>'+cnt('p')+'</b><small>حاضر</small></div>'
     +'<div class="l"><b>'+cnt('l')+'</b><small>متأخر</small></div>'
     +'<div class="a"><b>'+cnt('a')+'</b><small>غائب</small></div>'
@@ -8701,6 +8727,8 @@ function nowTs(){return Date.now()}
 function logIt(rec,act,by,note){
   rec.log=rec.log||[];
   rec.log.push({ts:nowTs(),act:act,by:by||'system',note:note||''});
+  /* v130: سجل الحالة بيتقلم على 20 سطر — كان بيكبر مع كل تغيير */
+  if(rec.log.length>20)rec.log=rec.log.slice(-20);
 }
 var ST_LABEL={new:'جديد',read:'تمت قراءته',prog:'قيد المتابعة',contacted:'تم التواصل',done:'تم الحل',snoozed:'مؤجل',archived:'مؤرشف'};
 var LVL=[{n:'عاجل',k:'urgent'},{n:'متوسط',k:'mid'},{n:'معلوماتي',k:'info'}];

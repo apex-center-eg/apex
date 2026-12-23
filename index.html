@@ -4319,7 +4319,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v151';
+ var BUILD='v152';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -5309,7 +5309,7 @@ window.lgWa=function(id,k){const s=S(id);if(!s)return;const dd=sesDate(k),r=sesR
  pfMsg(id,'',k)};
 /* v151: زر «رسالة الغياب على واتساب» رجع في سطر الطالب الغايب في صفحة الحضور.
    بيفتح رسالة ولي الأمر لنفس الحصة، والإرسال بيتسجل في إجراءات الحصة زي تفاصيل الحصة. */
-window.attWaMsg=function(id,k){window.__pmBack='att';pfMsg(id,'',k)};
+window.attWaMsg=function(id,k){pfMsg(id,'',k);window.__pmBack='att'};
 /* v150: رسالة الغياب اللي بتتبعت على واتساب من الحصة بتتسجل إجراء على نفس الحصة
    (db.fu بياخد k و wa — حقول اختيارية، النسخ القديمة بتتقرأ زي ما هي) */
 window.waT=function(ts){const d=new Date(+ts||0),h=d.getHours(),m=d.getMinutes();return ((h%12)||12)+':'+String(m).padStart(2,'0')+' '+(h>=12?'م':'ص')};

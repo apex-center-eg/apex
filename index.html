@@ -3767,7 +3767,8 @@ function pfMsg(id,tx,sk){const s=S(id);if(!s.gphone)return alert('لا يوجد 
 function pmSend(id){const v=$('#pmt').value.trim();if(!v)return;
  var sk=window.__pmSes||'';window.__pmSes='';
  if(sk){try{if(window.lgWaLog)window.lgWaLog(id,sk)}catch(e){}}
- openWa(S(id).gphone,v);try{render()}catch(e){}}
+ openWa(S(id).gphone,v);
+ try{if(sk&&window.lgOpen){closeM();window.lgOpen(sk)}else render()}catch(e){}}
 function pfNote(id){openM(`<div class=row><h3 style="flex:1;margin:0">🗒️ إضافة ملاحظة</h3><button class=g onclick="prof('${id}')">✕</button></div><textarea id=pnt style="height:120px;margin-top:10px" placeholder="اكتب الملاحظة..."></textarea><label style="display:flex;gap:8px;align-items:center;margin:4px 0 12px"><input type=checkbox id=pnf style="width:auto;margin:0"> 🚩 تحتاج متابعة (تُنشئ إشعار متابعة)</label><div class=row><button class=s onclick="pfNoteSave('${id}')">💾 حفظ</button><button class=g onclick="prof('${id}')">إلغاء</button></div>`)}
 function pfNoteSave(id){const t=$('#pnt').value.trim();if(!t)return alert('اكتب الملاحظة');const s=S(id);(s.nlog=s.nlog||[]).unshift({id:uid(),t,ts:Date.now(),fl:$('#pnf').checked?1:0});save();prof(id);render()}
 function pfEx(id){const s=S(id);openM(`<div class=row><h3 style="flex:1;margin:0">➕ إضافة درجة / امتحان</h3><button class=g onclick="prof('${id}')">✕</button></div><div class=fg style="margin-top:10px"><div class=w><label>اسم الامتحان</label><input id=pet value="امتحان ${(s.grades||[]).length+1}"></div><div><label>التاريخ</label><input id=ped type=date value="${today()}"></div><div></div><div><label>الدرجة</label><input id=pes type=number inputmode=decimal></div><div><label>من</label><input id=pem type=number inputmode=decimal></div></div><div class=row><button class=s onclick="pfExSave('${id}')">💾 حفظ</button><button class=g onclick="prof('${id}')">إلغاء</button></div>`)}

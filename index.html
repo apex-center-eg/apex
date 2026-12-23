@@ -3761,9 +3761,13 @@ window.pfMsgText=function(id){
  t+='\nلو محتاج أي توضيح أنا موجودة.\nMs.Samar';
  return t;
 };
-function pfMsg(id,tx){const s=S(id);if(!s.gphone)return alert('لا يوجد رقم ولي أمر');const o=sx(s);
+function pfMsg(id,tx,sk){const s=S(id);if(!s.gphone)return alert('لا يوجد رقم ولي أمر');const o=sx(s);
+ window.__pmSes=sk||'';
  openM(`<div class=row><h3 style="flex:1;margin:0">💬 رسالة لولي الأمر</h3><button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:6px 0">إلى ولي أمر ${esc(s.name)} (${esc(s.gphone)})</p><textarea id=pmt style="height:40vh">${esc(tx||(window.pfMsgText?pfMsgText(id):`السلام عليكم ولي أمر ${o.w} ${s.name}\n`))}</textarea><div class=row><button class=s style=flex:1 onclick="pmSend('${id}')">📲 إرسال على واتساب</button><button class=g onclick="closeM()">إلغاء</button></div>`)}
-function pmSend(id){const v=$('#pmt').value.trim();if(!v)return;openWa(S(id).gphone,v)}
+function pmSend(id){const v=$('#pmt').value.trim();if(!v)return;
+ var sk=window.__pmSes||'';window.__pmSes='';
+ if(sk){try{if(window.lgWaLog)window.lgWaLog(id,sk)}catch(e){}}
+ openWa(S(id).gphone,v);try{render()}catch(e){}}
 function pfNote(id){openM(`<div class=row><h3 style="flex:1;margin:0">🗒️ إضافة ملاحظة</h3><button class=g onclick="prof('${id}')">✕</button></div><textarea id=pnt style="height:120px;margin-top:10px" placeholder="اكتب الملاحظة..."></textarea><label style="display:flex;gap:8px;align-items:center;margin:4px 0 12px"><input type=checkbox id=pnf style="width:auto;margin:0"> 🚩 تحتاج متابعة (تُنشئ إشعار متابعة)</label><div class=row><button class=s onclick="pfNoteSave('${id}')">💾 حفظ</button><button class=g onclick="prof('${id}')">إلغاء</button></div>`)}
 function pfNoteSave(id){const t=$('#pnt').value.trim();if(!t)return alert('اكتب الملاحظة');const s=S(id);(s.nlog=s.nlog||[]).unshift({id:uid(),t,ts:Date.now(),fl:$('#pnf').checked?1:0});save();prof(id);render()}
 function pfEx(id){const s=S(id);openM(`<div class=row><h3 style="flex:1;margin:0">➕ إضافة درجة / امتحان</h3><button class=g onclick="prof('${id}')">✕</button></div><div class=fg style="margin-top:10px"><div class=w><label>اسم الامتحان</label><input id=pet value="امتحان ${(s.grades||[]).length+1}"></div><div><label>التاريخ</label><input id=ped type=date value="${today()}"></div><div></div><div><label>الدرجة</label><input id=pes type=number inputmode=decimal></div><div><label>من</label><input id=pem type=number inputmode=decimal></div></div><div class=row><button class=s onclick="pfExSave('${id}')">💾 حفظ</button><button class=g onclick="prof('${id}')">إلغاء</button></div>`)}
@@ -4313,7 +4317,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v149';
+ var BUILD='v150';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -5286,8 +5290,8 @@ window.lgOpen=function(k){
   const chips=[`<span style="background:${st==='a'?'#e5484d':st==='l'?'#d97706':'#16a34a'};color:#fff;border-color:transparent">${lab}</span>`];
   if(mx>0&&st!=='a')chips.push(`<span>📝 ${sc!==undefined&&sc!==''?esc(sc)+' / '+mx:'لم تُرصد درجة'}</span>`);
   if(st!=='a')chips.push(`<span>📚 ${hwLabel(r,id)}</span>`);
-  const nts=s?(s.nlog||[]).filter(n=>dsLocal(n.ts)===dd):[],fus=(db.fu||[]).filter(x=>x.sid===id&&(dsLocal(x.ts)===dd||(x.why||'').includes(fd(dd))));
-  const extra=nts.map(n=>`<div class=lnt>${n.fl?'🚩':'🗒️'} ${esc(n.t)}</div>`).join('')+fus.map(x=>`<div class=lnt>🎯 ${esc(x.why||'متابعة')}${x.note?' — '+esc(x.note):''}</div>`).join('');
+  const nts=s?(s.nlog||[]).filter(n=>dsLocal(n.ts)===dd):[],fus=(db.fu||[]).filter(x=>x.sid===id&&(x.k===k||dsLocal(x.ts)===dd||(x.why||'').includes(fd(dd))));
+  const extra=nts.map(n=>`<div class=lnt>${n.fl?'🚩':'🗒️'} ${esc(n.t)}</div>`).join('')+fus.map(x=>x.wa?`<div class=lnt>💬 رسالة غياب على واتساب · ${esc(window.waT?window.waT(x.ts):'')}</div>`:`<div class=lnt>🎯 ${esc(x.why||'متابعة')}${x.note?' — '+esc(x.note):''}</div>`).join('');
   const act=s?`<div class=lk style="margin-top:8px"><button type=button class=qa onclick="closeM();prof('${id}')">📂 الملف</button>${s.gphone?`<button type=button class=qa onclick="lgWa('${id}','${k}')">💬 ولي الأمر</button><a class=qa href="tel:${esc(s.gphone)}">📞 اتصال</a>`:''}</div>`:'';
   return `<div class="lsc ${st||''} lgsc" data-n="${esc(lgNm(nm))}"><div class=lh><b style=flex:1>${esc(nm)}</b></div><div class=lk>${chips.join('')}</div>${extra}${act}</div>`}).join('');
  openM(`<div class=row><h3 style="flex:1;margin:0">📖 تفاصيل الحصة</h3><button type=button class=g onclick=closeM()>✕</button></div>
@@ -5299,8 +5303,19 @@ window.lgOpen=function(k){
  <div id=lgl>${cards||'<div class=card>لا توجد بيانات طلاب مسجلة في هذه الحصة</div>'}</div>`)};
 window.lgFind=function(v){const q=lgNm(v),ts=q.split(' ').filter(Boolean);let n=0;document.querySelectorAll('#lgl .lgsc').forEach(el=>{const ok=!ts.length||ts.every(t=>el.dataset.n.includes(t));el.style.display=ok?'':'none';if(ok)n++});const e=$('#lgn');if(e)e.textContent=ts.length?(n?n+' نتيجة':'لا توجد نتائج'):''};
 window.lgWa=function(id,k){const s=S(id);if(!s)return;const dd=sesDate(k),r=sesRec(k);
- if(r.rec[id]==='a'){let n=0;for(const kk in db.att){const x=db.att[kk];if(x&&x.rec&&x.rec[id]==='a'&&(x.d||'')<=dd)n++}return pfMsg(id)}
- pfMsg(id)};
+ if(r.rec[id]==='a'){let n=0;for(const kk in db.att){const x=db.att[kk];if(x&&x.rec&&x.rec[id]==='a'&&(x.d||'')<=dd)n++}return pfMsg(id,'',k)}
+ pfMsg(id,'',k)};
+/* v150: رسالة الغياب اللي بتتبعت على واتساب من الحصة بتتسجل إجراء على نفس الحصة
+   (db.fu بياخد k و wa — حقول اختيارية، النسخ القديمة بتتقرأ زي ما هي) */
+window.waT=function(ts){const d=new Date(+ts||0),h=d.getHours(),m=d.getMinutes();return ((h%12)||12)+':'+String(m).padStart(2,'0')+' '+(h>=12?'م':'ص')};
+window.lgWaLog=function(id,k){
+ let r=null;try{r=sesRec(k)}catch(e){}
+ if(!r||!r.rec||r.rec[id]!=='a')return false;
+ db.fu=db.fu||[];
+ db.fu.unshift({id:uid(),sid:id,ts:Date.now(),note:'',nkey:'',why:'غياب — رسالة واتساب اتبعتت لولي الأمر',closed:false,k:k,wa:1});
+ try{save()}catch(e){}
+ try{nC=null}catch(e){}
+ return true};
 
 /* ---------- وضع التعديل (بعد تأكيد صريح) ---------- */
 window.lgEditAsk=function(k){const [g,dd]=k.split('|');
@@ -8333,6 +8348,10 @@ function acRow(s,i,rr,mx,H){
      +'<button class="g" style="padding:6px 12px" onclick="fuAsk(\'\',\''+s.id+'\',\''+nk+'\',\'att\')">📝 تسجيل متابعة</button>'
      +(nk?'<button class="g" style="padding:6px 12px" onclick="fuAsk(\'done\',\''+s.id+'\',\''+nk+'\',\'att\')">✓ تمت المتابعة</button>':'')
      +'</div>';
+    try{
+     var _wk=cg+'|'+cd,_wl=(db.fu||[]).filter(function(x){return x.sid===s.id&&x.wa&&x.k===_wk});
+     if(_wl.length)quick+='<div class="mut" style="font-size:11.5px;margin-top:6px">💬 رسالة غياب اتبعتت على واتساب · '+window.waT(_wl[0].ts)+'</div>';
+    }catch(e){}
    }
   }catch(e){}
   return '<div class="rl-ac '+cls+'">'

@@ -4423,7 +4423,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v160';
+ var BUILD='v161';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -7552,10 +7552,10 @@ function statusText(){
   return 'متزامن · آخر رفع ' + hhmm(L.okAt);
 }
 function isDash(){
-  try{ var v = document.getElementById('v'); var h = v && v.querySelector('h2.pt'); return !!(h && h.textContent.indexOf('الرئيسية') >= 0) }catch(e){ return false }
+  try{ return page === 'dash' }catch(e){ return false }
 }
 function isSet(){
-  try{ var v = document.getElementById('v'); var h = v && v.querySelector('h2.pt'); return !!(h && h.textContent.indexOf('الإعدادات') >= 0) }catch(e){ return false }
+  try{ return page === 'set' }catch(e){ return false }
 }
 function barHTML(){
   if(!sxLinked()){

@@ -455,6 +455,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 /* v90: إمكانية وصول أساسية */
 :focus-visible{outline:3px solid var(--gold,#e6b052);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.exl{display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:#fdecea;color:#b3261e;border:1px solid #f3c2bd;vertical-align:middle;line-height:1.7}
 </style>
 <style>/* ===== v26: تحسينات عرض فقط ===== */
 .ac{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:8px 12px;margin-bottom:8px}
@@ -3592,7 +3593,7 @@ async function addS(){const n=$('#n').value.trim(),gp=$('#gp').value.trim();if(!
  const nid=uid();db.students.push({id:nid,name:n,sex:$('#sxs').value,gid:$('#g').value,phone:$('#p').value,gphone:gp,school:$('#sc').value,notes:'',grades:[]});if(($('#gpv')||{}).checked&&validPh(gp)){const v=pver();v[nid]=gp;try{localStorage.setItem('pver',JSON.stringify(v))}catch(_e){}}save();rv='list';render();scrollTo(0,0)}
 function list(){const el=$('#ls');if(!el)return;const f=sts().filter(s=>(s.name+s.phone+s.gphone+s.school).includes(q));
  const __dn={};db.students.forEach(function(x){var kk=String(x.name||'').trim();__dn[kk]=(__dn[kk]||0)+1});
- el.innerHTML=gs().map(g=>{const m=f.filter(s=>s.gid===g.id);return m.length?`<h3 class=hd style="margin-top:16px">${esc(g.name)} <span class=tag>${m.length}</span></h3>`+m.map(s=>`<button class="g gc" onclick="prof('${s.id}')"><b class="${alerts(s).length?'warn':''}">${esc(s.name)} ${alerts(s).length?'⚠️':''}</b><br><small>${esc(s.school)}${s.school&&s.phone?' · ':''}${esc(s.phone)}${__dn[String(s.name||'').trim()]>1?' · ولي الأمر '+esc(s.gphone||''):''}</small><br>${pBadge(s)}</button>`).join(''):''}).join('')||'<div class=card>لا يوجد طلاب</div>'}
+ el.innerHTML=gs().map(g=>{const m=f.filter(s=>s.gid===g.id);return m.length?`<h3 class=hd style="margin-top:16px">${esc(g.name)} <span class=tag>${m.length}</span></h3>`+m.map(s=>`<button class="g gc" onclick="prof('${s.id}')"><b class="${alerts(s).length?'warn':''}">${NM(s)} ${alerts(s).length?'⚠️':''}</b><br><small>${esc(s.school)}${s.school&&s.phone?' · ':''}${esc(s.phone)}${__dn[String(s.name||'').trim()]>1?' · ولي الأمر '+esc(s.gphone||''):''}</small><br>${pBadge(s)}</button>`).join(''):''}).join('')||'<div class=card>لا يوجد طلاب</div>'}
 
 let at='att';
 function keep(){const y=scrollY;render();scrollTo(0,y)}
@@ -3628,7 +3629,7 @@ function att(){
 `;
  const pctD=st.length?Math.round(mk/st.length*100):0;
  return head+`<div class=stk><div class=cn><div style="background:#16a34a"><b>${cnt('p')}</b>حاضر</div><div style="background:#d97706"><b>${cnt('l')}</b>متأخر</div><div style="background:#e5484d"><b>${cnt('a')}</b>غائب</div></div><div class=pr><span>تم تسجيل <b>${mk}</b> من ${st.length}</span><div class=bar><i style="width:${pctD}%"></i></div></div></div>
- ${st.map((s,i)=>{const c=rr.rec[s.id],w=alerts(s),tm=rr.tm[s.id],pr=c==='p'||c==='l';return `<div class="arw ${c==='p'?'is-p':c==='l'?'is-l':c==='a'?'is-a':''}"><div class=arh><span class=num>${i+1}</span><div class=nm onclick="prof('${s.id}')">${esc(s.name)}${w.length?` ⚠️<span class=al>${w.join(' · ')}</span>`:''}</div></div><div class=ab2><button class="${c==='l'?'sl':c==='p'?'sp':''}" onclick="setSt('${s.id}','p')">${c==='l'?'⏰ متأخر':'✔ حاضر'}</button><button class="${c==='a'?'sa':''}" onclick="setSt('${s.id}','a')">✖ غائب</button></div>${pr&&(mx||true)?`<div class=ax>${mx?`<div><label>📝 الدرجة (من ${mx})</label><input type=number inputmode=decimal value="${esc(rr.sc[s.id])}" placeholder="—" oninput="setSc('${s.id}',this.value)"></div>`:''}</div>`:''}</div>`}).join('')||`<div class=card><p class=mut style="text-align:center;margin:0">لا يوجد طلاب في المجموعة</p></div>`}
+ ${st.map((s,i)=>{const c=rr.rec[s.id],w=alerts(s),tm=rr.tm[s.id],pr=c==='p'||c==='l';return `<div class="arw ${c==='p'?'is-p':c==='l'?'is-l':c==='a'?'is-a':''}"><div class=arh><span class=num>${i+1}</span><div class=nm onclick="prof('${s.id}')">${NM(s)}${w.length?` ⚠️<span class=al>${w.join(' · ')}</span>`:''}</div></div><div class=ab2><button class="${c==='l'?'sl':c==='p'?'sp':''}" onclick="setSt('${s.id}','p')">${c==='l'?'⏰ متأخر':'✔ حاضر'}</button><button class="${c==='a'?'sa':''}" onclick="setSt('${s.id}','a')">✖ غائب</button></div>${pr&&(mx||true)?`<div class=ax>${mx?`<div><label>📝 الدرجة (من ${mx})</label><input type=number inputmode=decimal value="${esc(rr.sc[s.id])}" placeholder="—" oninput="setSc('${s.id}',this.value)"></div>`:''}</div>`:''}</div>`}).join('')||`<div class=card><p class=mut style="text-align:center;margin:0">لا يوجد طلاب في المجموعة</p></div>`}
   <details class=card style="padding:12px 18px!important;border-radius:16px" ${rr.ex.t||rr.ex.max?'open':''}><summary style="cursor:pointer;font-weight:700">📝 امتحان موحد (اختياري)</summary><div class=fg style="margin-top:8px"><div><label>اسم الامتحان</label><input value="${esc(rr.ex.t)}" onchange="exSet('t',this.value)"></div><div><label>الدرجة النهائية</label><input type=number inputmode=decimal value="${esc(rr.ex.max)}" onchange="exSet('max',this.value)"></div></div>${mx?'':'<div class=mut>اكتب الدرجة النهائية لتظهر خانة الدرجة لكل طالب.</div>'}${(()=>{const q=sesChk(k);return q.bad?'<div class="note warn" style="margin-top:8px">⚠️ في درجة مسجلة ('+q.top+') أعلى من الدرجة النهائية ('+q.mx+'). عدّل الدرجة النهائية أو الدرجات — التقرير مش هيعرض نسب لحد ما يتظبط.</div>':''})()}</details>
  ${fin(k)}`;
 }
@@ -3667,7 +3668,7 @@ function tools(){
  return `<div class=card><h3>🛡️ النسخ الاحتياطي</h3><p>الحفظ التلقائي يعمل باستمرار، ومفيش أي حذف نهائي للبيانات. نزّل نسخة دورياً للاحتياط.</p><div class="row np"><button onclick="bk()">⬇️ تنزيل نسخة</button><label class=btn style="background:var(--ac)">⬆️ استعادة<input type=file accept=.json hidden onchange="rs(this.files[0])"></label><button class=g onclick="print()">🖨️ طباعة الكشوفات</button></div></div>
  <div class=card><h3 class=hd>📲 تقارير الحصص</h3><label>رقم واتساب لاستلام تقرير كل حصة</label><input type=tel value="${esc(db.rn||'')}" placeholder="اكتب رقمك هنا" onchange="db.rn=this.value.trim();save();render()">${db.rn?'':'<div class="note warn" style="margin:8px 0 0">مفيش رقم مسجل. اكتب رقمك هنا عشان يوصلك ملخص الحصة على واتساب.</div>'}</div>
  ${archCard()}${snapCard()}
- <div class=card><h3>كشف الطلاب</h3><div class=tw><table><tr><th>الاسم</th><th>المجموعة</th><th>ولي الأمر</th><th>الغياب</th><th>المتوسط</th></tr>${sts().map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(gname(s.gid))}</td><td>${esc(s.gphone)}</td><td>${absences(s.id).length}</td><td>${avTxt(s)}</td></tr>`).join('')}</table></div></div>`;
+ <div class=card><h3>كشف الطلاب</h3><div class=tw><table><tr><th>الاسم</th><th>المجموعة</th><th>ولي الأمر</th><th>الغياب</th><th>المتوسط</th></tr>${sts().map(s=>`<tr><td>${NM(s)}</td><td>${esc(gname(s.gid))}</td><td>${esc(s.gphone)}</td><td>${absences(s.id).length}</td><td>${avTxt(s)}</td></tr>`).join('')}</table></div></div>`;
 }
 function bk(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='center-backup-'+today()+'.json';a.click()}
 let pf=null;
@@ -3695,7 +3696,7 @@ function archCard(){const ag=db.groups.filter(g=>g.arch),as=db.students.filter(x
  return `<div class=card><h3 class=hd>🗂️ الأرشيف (${ag.length+as.length})</h3><p class=mut>الأرشيف = سلة المحذوفات. اللي بتنقله للأرشيف بيفضل محفوظ بكل سجلاته، وتقدر ترجّعه هنا.</p>${ag.concat(as).length?ag.map(g=>`<div class=row style="margin-bottom:8px"><span style=flex:1>👥 ${esc(g.name)}</span><button class=g onclick="unarch('g','${g.id}')">↩ استعادة</button><button class=d onclick="delAsk('g','${g.id}')">🗑️</button></div>`).join('')+as.map(x=>`<div class=row style="margin-bottom:8px"><span style=flex:1>🧑‍🎓 ${esc(x.name)}</span><button class=g onclick="unarch('s','${x.id}')">↩ استعادة</button><button class=d onclick="delAsk('s','${x.id}')">🗑️</button></div>`).join(''):'<p class=mut>الأرشيف فاضي</p>'}</div>`}
 
 
-async function editS(id){const s=S(id);const v=await askForm('تعديل بيانات الطالب',[['n','الاسم',s.name],['gp','هاتف ولي الأمر',s.gphone||''],['p','هاتف الطالب',s.phone||''],['sc','المدرسة',s.school||''],['sx','النوع',s.sex==='f'?'f':'m',[['m','ذكر'],['f','أنثى']]]]);if(!v)return;s.name=v.n.trim()||s.name;s.gphone=v.gp;s.phone=v.p;{const w=window.gpWarn?gpWarn(s.gphone,s.phone,s.id):[];if(w.length)alert('تنبيه على رقم ولي الأمر:\n'+w.join('\n'))}s.school=v.sc;s.sex=v.sx==='f'?'f':'m';save();prof(id);render()}
+async function editS(id){const s=S(id);const v=await askForm('تعديل بيانات الطالب',[['n','الاسم',s.name],['gp','هاتف ولي الأمر',s.gphone||''],['p','هاتف الطالب',s.phone||''],['sc','المدرسة',s.school||''],['sx','النوع',s.sex==='f'?'f':'m',[['m','ذكر'],['f','أنثى']]],['ex','مستبعد؟',s.ex?'1':'0',[['0','لا'],['1','نعم']]]]);if(!v)return;s.name=v.n.trim()||s.name;s.gphone=v.gp;s.phone=v.p;{const w=window.gpWarn?gpWarn(s.gphone,s.phone,s.id):[];if(w.length)alert('تنبيه على رقم ولي الأمر:\n'+w.join('\n'))}s.school=v.sc;s.sex=v.sx==='f'?'f':'m';s.ex=(v.ex==='1')?1:0;save();prof(id);render()}
 
 /* ================================================================
    Apex v12 — وحدات جديدة (Modular)
@@ -3733,7 +3734,7 @@ function prof(id,lim){
  const s=S(id);if(!s)return;pfLim=lim||30;const y=$('#md').scrollTop;
  const st=sStat(s),sd=stuStatus(s,st),open=nots().filter(n=>!/^abs[n2]$/.test(n.type)&&n.sid===id&&!n.done),ab=st.rs.filter(x=>x.c==='a'),lt=st.rs.filter(x=>x.c==='l'),ev=tl(s),nl=(s.nlog||[]).slice().sort((a,b)=>b.ts-a.ts);
  const rc=st.tot?(st.p+st.l)+'/'+st.tot:'—',colAv=st.av==null?'var(--tx)':st.av>=85?'#16a34a':'#d97706';
- openM(`<div class=phd><div class=row style="flex-wrap:nowrap"><div style=flex:1><h3 style="margin:0;color:#fff">${esc(s.name)}</h3><small>${esc(gname(s.gid))}${s.school?' · '+esc(s.school):''}</small></div><button style="background:rgba(255,255,255,.22)" onclick=closeM()>✕</button></div><div style="margin-top:10px"><span class=stg style="background:${sd.c}">${sd.t}</span>${st.tr?` <span class=stg style="background:${st.tr.c}">${st.tr.i} ${st.tr.t}</span>`:''}</div></div>
+ openM(`<div class=phd><div class=row style="flex-wrap:nowrap"><div style=flex:1><h3 style="margin:0;color:#fff">${NM(s)}</h3><small>${esc(gname(s.gid))}${s.school?' · '+esc(s.school):''}</small></div><button style="background:rgba(255,255,255,.22)" onclick=closeM()>✕</button></div><div style="margin-top:10px"><span class=stg style="background:${sd.c}">${sd.t}</span>${st.tr?` <span class=stg style="background:${st.tr.c}">${st.tr.i} ${st.tr.t}</span>`:''}</div></div>
  <div class=s4><div><b>${rc}</b>الحضور</div><div><b style="color:${colAv}">${avPct(st.g)==null?'—':avPct(st.g)+'%'}</b>متوسط الدرجات</div><div><b class="${st.a>=3?'warn':''}">${st.a}</b>غياب</div><div><b>${st.l}</b>تأخر</div></div>
  <div class=ng style="margin-bottom:12px"><button onclick="repAll('${id}')">📋 تقرير شامل</button><button class=g onclick="pfMsg('${id}')">💬 رسالة مخصصة</button><button class=g onclick="pfLog('${id}','att')">📅 سجل الحضور</button><button class=g onclick="pfLog('${id}','ex')">📊 سجل الدرجات</button><button class=g onclick="pfNote('${id}')">🗒️ إضافة ملاحظة</button><button class=g onclick="pfEx('${id}')">➕ إضافة درجة/امتحان</button><button class=g style="grid-column:1/-1" onclick="fuAsk('log','${id}','','prof')">🎯 تسجيل متابعة للطالب</button></div>
  ${open.length?`<div class=ps style="border-color:var(--red)"><h4 style="color:var(--red)">⚠️ حالات مفتوحة (${open.length})</h4>${open.map(n=>`<div style="margin-bottom:6px">${NP[n.pr].i} ${esc(n.why)}</div>`).join('')}<button class=g onclick="closeM();go('fu')">🎯 فتح مركز المتابعة</button></div>`:''}
@@ -3744,26 +3745,16 @@ function prof(id,lim){
  <div class=row style="margin-top:10px"><button class=g onclick="editS('${id}')">✏️ تعديل</button><button class=d onclick="delAsk('s','${id}')">🗑️ حذف نهائي</button></div>`);
  $('#md').scrollTop=lim?y:0}
 function pfLog(id,ty){const s=S(id),st=sStat(s);
- const top=`<div class=row><button class=g onclick="prof('${id}')">→ رجوع للملف</button><b style=flex:1>${esc(s.name)}</b><button class=g onclick=closeM()>✕</button></div>`;
+ const top=`<div class=row><button class=g onclick="prof('${id}')">→ رجوع للملف</button><b style=flex:1>${NM(s)}</b><button class=g onclick=closeM()>✕</button></div>`;
  let b;
  if(ty==='att')b=`<h3 class=hd style="margin-top:12px">📅 سجل الحضور الكامل</h3><div class=mini><div><b>${st.p}</b>حاضر</div><div><b>${st.l}</b>متأخر</div><div><b>${st.a}</b>غائب</div></div><div class=tw><table><tr><th>التاريخ</th><th>الحالة</th><th>الوصول</th></tr>${st.rs.slice().reverse().map(x=>`<tr><td>${fds(x.d)}</td><td style="color:${CC[x.c]};font-weight:700">${CL[x.c]}</td><td>${x.tm?f12(x.tm):'—'}</td></tr>`).join('')||'<tr><td colspan=3>لا توجد سجلات</td></tr>'}</table></div>`;
  else b=`<h3 class=hd style="margin-top:12px">📊 سجل الدرجات الكامل</h3><div class=row style="margin-bottom:8px"><b style="font-size:26px">${avPct(st.g)==null?'—':avPct(st.g)+'%'}</b><span class=mut style=flex:1>المتوسط · ${avT(st.g)}</span>${st.tr?`<span style="color:${st.tr.c};font-weight:700">${st.tr.i} ${st.tr.t}</span>`:''}</div><div class=tw><table><tr><th>الامتحان</th><th>التاريخ</th><th>الدرجة</th><th>التغيّر</th></tr>${st.g.map((x,i)=>{const p=st.ps[i],d=i?p-st.ps[i-1]:null;return `<tr><td>${esc(x.t)}</td><td>${fds(x.d)}</td><td style="font-weight:700;color:${p>=85?'#16a34a':'#d97706'}">${x.sc}/${x.max}</td><td style="color:${d>0?'#16a34a':d<0?'#e5484d':'inherit'}">${d==null?'—':(d>0?'▲ +':d<0?'▼ ':'● ')+r1(x.sc-st.g[i-1].sc)}</td></tr>`}).reverse().join('')||'<tr><td colspan=4>لا توجد درجات</td></tr>'}</table></div>`;
  openM(top+b)}
 /* v124: رسالة ولي الأمر بتبدأ فاضية كانت بتطلع «السلام عليكم» وبس.
    بنجهّز نفس محتوى تنبيه المتابعة: الغياب، الحضور، آخر درجة، والتوقيع. */
-window.pfMsgText=function(id){
- const s=S(id);if(!s)return '';
- const o=sx(s),f=s.sex==='f';
- let t='ولي أمر '+o.w+' '+s.name+'،\nالسلام عليكم ورحمة الله وبركاته..\n\n';
- try{const cs=nots().filter(n=>n.sid===id&&!n.done);if(cs.length){cs.forEach(n=>{t+='• '+(n.why||n.title||'')+'\n'});t+='\n'}}catch(e){}
- try{const st=sStat(s);if(st&&st.tot){t+='الحضور: '+(st.p+st.l)+' من '+st.tot+' حصة';const ab=st.rs.filter(x=>x.c==='a');if(ab.length)t+=' — الغياب '+ab.length+' مرة، آخِرها '+(fds?fds(ab[ab.length-1].d):ab[ab.length-1].d);t+='\n'}}catch(e){}
- try{const g=(s.grades||[]);if(g.length){const l=g[g.length-1];if(+l.max>0)t+='آخر درجة: '+l.sc+' من '+l.max+(l.d?' ('+l.d+')':'')+'\n'}}catch(e){}
- t+='\nلو محتاج أي توضيح أنا موجودة.\nMs.Samar';
- return t;
-};
 function pfMsg(id,tx,sk){const s=S(id);if(!s.gphone)return alert('لا يوجد رقم ولي أمر');const o=sx(s);
  window.__pmSes=sk||'';window.__pmBack='';
- openM(`<div class=row><h3 style="flex:1;margin:0">💬 رسالة لولي الأمر</h3><button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:6px 0">إلى ولي أمر ${esc(s.name)} (${esc(s.gphone)})</p><textarea id=pmt style="height:40vh">${esc(tx||(window.pfMsgText?pfMsgText(id):`السلام عليكم ولي أمر ${o.w} ${s.name}\n`))}</textarea><div class=row><button class=s style=flex:1 onclick="pmSend('${id}')">📲 إرسال على واتساب</button><button class=g onclick="closeM()">إلغاء</button></div>`)}
+ openM(`<div class=row><h3 style="flex:1;margin:0">💬 رسالة لولي الأمر</h3><button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:6px 0">إلى ولي أمر ${esc(s.name)} (${esc(s.gphone)})</p><textarea id=pmt style="height:40vh">${esc(tx!==undefined&&tx!==null&&tx!==''?tx:(window.__pmStudentText?__pmStudentText(id):''))}</textarea><div class=row><button class=s style=flex:1 onclick="pmSend('${id}')">📲 إرسال على واتساب</button><button class=g onclick="closeM()">إلغاء</button></div>`)}
 function pmSend(id){const v=$('#pmt').value.trim();if(!v)return;
  var sk=window.__pmSes||'';window.__pmSes='';
  var back=window.__pmBack||'';window.__pmBack='';
@@ -3845,15 +3836,11 @@ function nSync(){
 const nGet=key=>nots().find(n=>n.key===key);
 function pend(){return nots().filter(n=>!n.done&&n.pr<2)}
 function bellUpd(){const n=pend().length,b=$('#bc');if(b){b.textContent=n;b.style.display=n?'flex':'none'}const bl=$('#bl');if(bl)bl.classList.toggle('ring',n>0);const on=$('#nav .on');if(on&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
-function nMsg(n){const s=S(n.sid),o=sx(s),f=s.sex==='f',h=`ولي أمر ${o.w} ${s.name}، السلام عليكم ورحمة الله وبركاته..\n`;
- if(n.type==='abs'||n.type==='absn'||n.type==='abs2'){var __c=0,__d='',__seq=0;if(n.type==='abs'){__c=(typeof n.val==='number'?n.val:(n.val&&n.val.n)||0)||0;__d=(n.val&&n.val.d)||''}var __rows=[];for(var __k in db.att){var __x=db.att[__k];if(!__x||!__x.rec||String(__k).split('|')[0]!==s.gid)continue;if(__d&&(__x.d||'')>__d)continue;__rows.push({d:__x.d||'',c:__x.rec[n.sid]});}__rows.sort(function(a,b){return a.d<b.d?-1:(a.d>b.d?1:0)});if(!__c)__c=__rows.filter(function(r){return r.c==='a'}).length;var __run=0;for(var __i=0;__i<__rows.length;__i++){if(__rows[__i].c==='a'){__run++;if(__run>__seq)__seq=__run}else{__run=0}}if(__c>1){var __ar=(typeof ARD==='function')?ARD:function(x){return String(x).replace(/[0-9]/g,function(d){return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[+d]})};var __w=__c===2?'\u062d\u0635\u062a\u064a\u0646':(__c<=10?__c+' \u062d\u0635\u0635':__c+' \u062d\u0635\u0629');if(__seq===__c)__w+=__c===2?' \u0645\u062a\u062a\u0627\u0644\u064a\u062a\u064a\u0646':' \u0645\u062a\u062a\u0627\u0644\u064a\u0629';var __st=f?'\u0627\u0644\u0637\u0627\u0644\u0628\u0629':'\u0627\u0644\u0637\u0627\u0644\u0628';return '\u0648\u0644\u064a \u0627\u0644\u0623\u0645\u0631 \u0627\u0644\u0641\u0627\u0636\u0644\u060c\n\n\u0646\u062d\u064a\u0637 \u062d\u0636\u0631\u0627\u062a\u0643\u0645 \u0639\u0644\u0645\u064b\u0627 \u0628\u0623\u0646 '+__st+' *'+s.name+'* \u0642\u062f '+(f?'\u062a\u063a\u064a\u0628\u062a':'\u062a\u063a\u064a\u0628')+' \u0639\u0646 '+__ar(__w)+'\n\u0648\u0644\u0630\u0644\u0643 \u062a\u0645 \u0627\u0633\u062a\u0628\u0639\u0627\u062f '+__st+' \u0645\u0646 \u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629 \u0646\u0647\u0627\u0626\u064a\u064b\u0627\n\u0646\u0631\u062c\u0648 \u0633\u0631\u0639\u0629 \u0627\u0644\u062a\u0648\u0627\u0635\u0644 \u0648\u062a\u0648\u0636\u064a\u062d \u0645\u0648\u0642\u0641 '+__st+'\n\n*Ms.Samar*'}return h+`نود إبلاغكم بأن ${o.w} تغيّب${f?'ت':''} عن ${n.val} حصص، ونرجو متابعة انتظام${f?'ها':'ه'} في الحضور.\nونحن دائماً في خدمتكم لأي استفسار 🌟`}
- if(n.type==='late')return h+`لاحظنا تكرار تأخر ${o.w} عن موعد الحصة (${n.val} مرات في آخر الحصص)، ونرجو الحرص على الحضور في الموعد. شاكرين لكم حسن المتابعة 🌟`;
- return h+`نود التواصل معكم بخصوص متابعة ${o.w}. شاكرين لكم حسن المتابعة 🌟`}
-function nWa(key){const n=nGet(key);if(n)pfMsg(n.sid,nMsg(n))}
+function nWa(key){window.__pmBell&&window.__pmBell(key)}
 function nCard(n,back){const p=NP[n.pr],s=S(n.sid);
  const __dd=Math.round((Date.now()-(+n.c||Date.now()))/864e5);
  const __ag=__dd<=0?'النهاردة':(__dd===1?'امبارح':(__dd===2?'منذ يومين':'منذ '+ARD(__dd)+' يوم'));
- return `<div class=nt style="border-inline-start:5px solid ${p.c}"><div class=row><b style=flex:1>${esc(s.name)}</b><span class=tag style="background:${p.c}22;color:${p.c}">${p.i} ${p.n}</span></div><div style="font-size:15px;font-weight:800;margin:6px 0 3px;line-height:1.35">${esc(n.title||'')}</div><div class=mut style="margin:0 0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ARD(n.why||''))}</div><div class=mut style="font-size:11.5px;margin-bottom:8px">${esc(gname(s.gid))}</div><div class=ng><button class=g onclick="prof('${n.sid}')">👤 فتح ملف الطالب</button><button class=g onclick="nWa('${n.key}')">📲 إرسال WhatsApp</button><button class=g onclick="fuAsk('log','${n.sid}','${n.key}','${back}')">📞 تسجيل متابعة</button><button class=s onclick="fuAsk('done','${n.sid}','${n.key}','${back}')">✓ تمت المتابعة</button></div></div>`}
+ return `<div class=nt style="border-inline-start:5px solid ${p.c}"><div class=row><b style=flex:1>${NM(s)}</b><span class=tag style="background:${p.c}22;color:${p.c}">${p.i} ${p.n}</span></div><div style="font-size:15px;font-weight:800;margin:6px 0 3px;line-height:1.35">${esc(n.title||'')}</div><div class=mut style="margin:0 0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ARD(n.why||''))}</div><div class=mut style="font-size:11.5px;margin-bottom:8px">${esc(gname(s.gid))}</div><div class=ng><button class=g onclick="prof('${n.sid}')">👤 فتح ملف الطالب</button>${(window.__pmHas&&__pmHas(n))?('<button class=g onclick="nWa(\''+n.key+'\')">📲 إرسال WhatsApp</button>'):''}<button class=g onclick="fuAsk('log','${n.sid}','${n.key}','${back}')">📞 تسجيل متابعة</button><button class=s onclick="fuAsk('done','${n.sid}','${n.key}','${back}')">✓ تمت المتابعة</button></div></div>`}
 
 function fuAsk(mode,sid,key,back){const s=S(sid),n=key?nGet(key):null,d=mode==='done';
  openM(`<div class=row><h3 style="flex:1;margin:0">${d?'✓ تمت المتابعة':'📞 تسجيل متابعة'}</h3><button class=g onclick="fuBack('${back}','${sid}')">✕</button></div><p style="margin:8px 0"><b>${esc(s.name)}</b>${n?`<br><span class=mut>${esc(n.why)}</span>`:''}</p><label>${d?'ملاحظتك عن نتيجة المتابعة':'ملاحظة المتابعة (اتصلت بولي الأمر، كلّمت الطالب...)'}</label><textarea id=fun style="height:110px"></textarea><p class=mut style="font-size:12px">يُسجَّل التاريخ والوقت تلقائياً${d?'، ويُنقل الإشعار إلى سجل المتابعات ولا يُحذف':''}.</p><div class=row><button class=s onclick="fuSave('${mode}','${sid}','${key}','${back}')">${d?'✓ تأكيد':'💾 حفظ المتابعة'}</button><button class=g onclick="fuBack('${back}','${sid}')">إلغاء</button></div>`)}
@@ -3916,7 +3903,7 @@ function fu(){
  const flt=n=>fuf==='all'||(fuf==='abs'?(n.type==='abs'||n.type==='absn'||n.type==='abs2'):n.type===fuf);
  const top=`<div class=s4><div><b>${open.length}</b>إجمالي الحالات</div><div><b style="color:#e5484d">${cnt(0)}</b>🔴 عاجل</div><div><b style="color:#d97706">${cnt(1)}</b>🟠 يحتاج متابعة</div><div><b style="color:#16a34a">${dn}</b>✅ تمت المتابعة</div></div>
  <div class=tabs><button class="${fut==='open'?'on':'g'}" onclick="fut='open';render()">الحالات المفتوحة</button><button class="${fut==='log'?'on':'g'}" onclick="fut='log';render()">سجل المتابعات (${log.length})</button></div>`;
- if(fut==='log')return top+(log.length?log.map(x=>{const s=S(x.sid)||{name:'—',gid:''};return `<div class=nt style="border-inline-start:5px solid ${x.closed?'#16a34a':'#5b5bd6'}"><div class=row><b style=flex:1 onclick="prof('${x.sid}')" style="cursor:pointer">${esc(s.name)}</b><span class=tag>${x.closed?'✅ تمت المتابعة':'📞 متابعة مسجلة'}</span></div><div class=mut>${esc(gname(s.gid))}</div>${x.why?`<div style="margin:6px 0">${esc(x.why)}</div>`:''}<div class=mut style="font-size:12px">🕒 ${fdt(x.ts)}</div>${x.note?`<div style="margin-top:6px;padding:8px;background:var(--card);border-radius:10px">📝 ${esc(x.note)}</div>`:''}</div>`}).join(''):'<div class=card>لا توجد متابعات مسجلة بعد</div>');
+ if(fut==='log')return top+(log.length?log.map(x=>{const s=S(x.sid)||{name:'—',gid:''};return `<div class=nt style="border-inline-start:5px solid ${x.closed?'#16a34a':'#5b5bd6'}"><div class=row><b style=flex:1 onclick="prof('${x.sid}')" style="cursor:pointer">${NM(s)}</b><span class=tag>${x.closed?'✅ تمت المتابعة':'📞 متابعة مسجلة'}</span></div><div class=mut>${esc(gname(s.gid))}</div>${x.why?`<div style="margin:6px 0">${esc(x.why)}</div>`:''}<div class=mut style="font-size:12px">🕒 ${fdt(x.ts)}</div>${x.note?`<div style="margin-top:6px;padding:8px;background:var(--card);border-radius:10px">📝 ${esc(x.note)}</div>`:''}</div>`}).join(''):'<div class=card>لا توجد متابعات مسجلة بعد</div>');
  const chips=`<div class=row style="margin-bottom:12px;overflow-x:auto;flex-wrap:nowrap">${Object.entries(NCAT).map(([k,v])=>`<button class="${fuf===k?'on':'g'}" style="white-space:nowrap" onclick="fuf='${k}';render()">${v}</button>`).join('')}</div>`;
  const sec=p=>{const l=open.filter(n=>n.pr===p&&flt(n));return l.length?`<h3 class=hd style="color:${NP[p].c}">${NP[p].i} ${NP[p].n} (${l.length})</h3>`+l.map(n=>nCard(n,'page')).join(''):''};
  const body=sec(0)+sec(1)+sec(2);
@@ -4319,7 +4306,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v152';
+ var BUILD='v153';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -4498,7 +4485,7 @@ let AIL='',aiTab='all',_R=null;
 const sr2=(t,m,btns,extra)=>`<div class=sr2><div class=t>${t}</div>${m?`<div class=m>${m}</div>`:''}${extra||''}<div class=sra>${btns}</div></div>`;
 const qa=(c,fn,l)=>`<button class="qa ${c||''}" onclick="${fn}">${l}</button>`;
 function stCard(x){const s=x.s,w=alerts(s);
-  return sr2(esc(s.name)+(w.length?'<span class=pill style="background:#e5484d">يحتاج متابعة</span>':''),esc(x.note||stC2(s)),
+  return sr2(NM(s)+(w.length?'<span class=pill style="background:#e5484d">يحتاج متابعة</span>':''),esc(x.note||stC2(s)),
    qa('p',`closeM();prof('${s.id}')`,'📂 الملف')+(s.gphone?qa('',`aiWa('${s.id}')`,'💬 ولي الأمر')+`<a class=qa href="tel:${esc(s.gphone)}">📞 اتصال</a>`:'')+qa('',`fuAsk('log','${s.id}','','ai')`,'🎯 متابعة'))}
 function grCard(g){const n=sts().filter(s=>s.gid===g.id).length,a=gAvg(g),r=gRate(g);
   return sr2(esc(g.name),esc((g.time||'')+' · '+n+' طالب · متوسط الدرجات '+avTxt(sts().filter(s=>s.gid===g.id))+' · الحضور '+attP(sts().filter(s=>s.gid===g.id))),
@@ -4508,7 +4495,7 @@ function seCard(k){const r=db.att[k],se=db.sessions.find(x=>x.k===k)||{},v=Objec
   const body=(ab.length?`<div class=m>❌ ${esc(ab.slice(0,6).join('، '))}${ab.length>6?' …':''}</div>`:'');
   return sr2(esc(gname(gid))+' · '+fd(r.d),'✅ '+c('p')+' · ⏰ '+c('l')+' · ❌ '+c('a')+esc(tmLab(k)),qa('p',`closeM();openSes('${k}')`,'📖 فتح الحصة')+qa('ok',`closeM();prOpen('${k}')`,'📢 تقرير أولياء الأمور'),body)}
 function alCard(n){const p=NP[n.pr],s=S(n.sid);if(!s)return '';
-  return sr2(esc(s.name)+`<span class=pill style="background:${p.c}">${p.i} ${p.n}</span>`,esc(n.why)+' · '+esc(gname(s.gid)),qa('',`closeM();prof('${s.id}')`,'📂 الملف')+qa('',`nWa('${n.key}')`,'📲 واتساب')+qa('ok',`fuAsk('done','${s.id}','${n.key}','ai')`,'✓ تمت المتابعة'))}
+  return sr2(NM(s)+`<span class=pill style="background:${p.c}">${p.i} ${p.n}</span>`,esc(n.why)+' · '+esc(gname(s.gid)),qa('',`closeM();prof('${s.id}')`,'📂 الملف')+qa('',`nWa('${n.key}')`,'📲 واتساب')+qa('ok',`fuAsk('done','${s.id}','${n.key}','ai')`,'✓ تمت المتابعة'))}
 window.aiWa=id=>{closeM();pfMsg(id)};
 window.aiRep=id=>{closeM();rp.g=id;rp.t='group';rp.s='';rp.on=true;go('rep')};
 window.aiQ=q=>{const i=$('#aiq');if(i)i.value=q;aiRun(q)};
@@ -4794,7 +4781,7 @@ window.att=function(){
  const cards=st.map((s,i)=>{const c=rr.rec[s.id],w=alerts(s),tmv=rr.tm[s.id],pr=c==='p'||c==='l';
   const cls=c==='p'?'is-p':c==='l'?'is-l':c==='a'?'is-a':'';
   let sub='';
-  return `<div class="ac ${cls}"><div class=ac-h><span class=ac-n>${i+1}</span><div class=ac-nm onclick="prof('${s.id}')">${esc(s.name)}${w.length?` ⚠️<span class=ac-al>${esc(w.join(' · '))}</span>`:''}${sub?`<span class=ac-sub>${esc(sub)}</span>`:''}</div></div>
+  return `<div class="ac ${cls}"><div class=ac-h><span class=ac-n>${i+1}</span><div class=ac-nm onclick="prof('${s.id}')">${NM(s)}${w.length?` ⚠️<span class=ac-al>${esc(w.join(' · '))}</span>`:''}${sub?`<span class=ac-sub>${esc(sub)}</span>`:''}</div></div>
   <div class=ac-seg><button class="cp${c==='p'?' act':''}" onclick="setSt3('${s.id}','p')">✔ حاضر</button><button class="cl${c==='l'?' act':''}" onclick="setSt3('${s.id}','l')">⏰ متأخر</button><button class="ca${c==='a'?' act':''}" onclick="setSt3('${s.id}','a')">✖ غايب</button></div>
   ${pr?`<div class=ac-x>${mx?`<div><label>📝 الدرجة (من ${mx})</label><input type=number inputmode=decimal value="${esc(rr.sc[s.id])}" placeholder="—" oninput="setSc('${s.id}',this.value)"></div>`:''}</div>`:''}</div>`}).join('')||`<div class=card><p class=mut style="text-align:center;margin:0">لا يوجد طلاب في المجموعة</p></div>`;
  return head+qs+timeCard(k)+exam+cards};
@@ -4879,46 +4866,6 @@ window.dash=function(){
 window.applyBrand=function(){const h=$('#brand');if(h)h.innerHTML='<span class=bp><span class=bb>🎓</span><span class=bn>Ms. Samar</span></span>'};
 
 const TPL_DEF={
-pr:`السلام عليكم ورحمة الله وبركاته 🌷
-
-أهلًا بحضراتكم أولياء أمورنا الكرام{من_أسرة} 🤍
-يسعدنا أن نوافيكم بتفاصيل حصة {مجموعة_نص}يوم {التاريخ}.
-
-{بيانات_الحصة}
-
-✅ الحضور ({عدد_الحضور})
-{قائمة_الحضور}
-
-❌ الغائبون ({عدد_الغياب})
-{قائمة_الغياب}
-
-📝 درجات امتحان النهاردة{الدرجة_النهائية_نص}
-{درجات_الامتحان}
-
-شكرًا لحضراتكم على متابعتكم واهتمامكم الدائم، ونسأل الله لأبنائنا دوام التوفيق والنجاح 🤍
-{توقيع_المعلم}`,
-prP:'• {اسم_الطالب}',
-prL:'• {اسم_الطالب} - تأخير {وقت_التأخير} - حضر الساعة {وقت_الحضور}',
-prG:'• {اسم_الطالب}: {درجة_الامتحان}/{الدرجة_النهائية}',
-ind:`{هوية_المركز}السلام عليكم ولي أمر {صفة_الطالب} {اسم_الطالب}
-*التقرير الشامل للأداء*
-المجموعة: {اسم_المجموعة}
-
-*الحضور*
-حضر {عدد_الحضور} من {عدد_الحصص} حصة{نسبة_الحضور}
-مرات التأخر: {مرات_التأخر}
-مرات الغياب: {مرات_الغياب}
-{أيام_الغياب}
-
-*الدرجات*
-{قائمة_الدرجات}
-{ملخص_المستوى}
-
-{ملاحظات_المدرس}
-
-{التوصية}
-
-شاكرين لكم حسن المتابعة.`,
 tr:`تقرير مجموعة {اسم_المجموعة}
 📅 {التاريخ}
 
@@ -4937,18 +4884,6 @@ const tget=k=>TPL_DEF[k];
 
 /* تقرير أولياء الأمور: المتأخرون مدموجون مع الحضور */
 
-
-/* رسالة ولي الأمر الفردية (التقرير الشامل) */
-function indVars(s){const o=sx(s),t=stt(s),tot=t.p+t.l+t.a,rate=tot?Math.round((t.p+t.l)/tot*100):null,g=(s.grades||[]).slice().sort((a,b)=>(a.d||'').localeCompare(b.d||'')),av=t.av,ab=absences(s.id);
- const lv=av==null?'-':av>=85?'ممتاز':av>=70?'جيد جداً':av>50?'جيد':'مقبول';
- let tr='';if(g.length>1){const a=pct(g[g.length-1].sc,g[g.length-1].max),b=pct(g[g.length-2].sc,g[g.length-2].max);tr=a>b?'في تحسن':a<b?'في انخفاض':'ثابت'}
- const adv=[];if(rate!=null&&rate<75)adv.push('نحتاج لتحسين الالتزام بالحضور');if(!adv.length&&av!=null)adv.push('الأداء مميز، نتمنى دوام التفوق');
- const L=g[g.length-1];
- return {هوية_المركز:ctrHdr(),صفة_الطالب:o.w,اسم_الطالب:s.name,اسم_المجموعة:gname(s.gid),عدد_الحضور:t.p+t.l,عدد_الحصص:tot,نسبة_الحضور:'',مرات_التأخر:t.l,مرات_الغياب:t.a,
-  أيام_الغياب:ab.length?'أيام الغياب: '+ab.slice(0,6).map(d=>fd(d)).join('، '):'',
-  قائمة_الدرجات:g.length?g.slice(-10).map(x=>`- ${x.t}: ${x.sc}/${x.max}`).join('\n'):'لم تُرصد درجات بعد',
-  درجة_الامتحان:L?L.sc+'/'+L.max:'—',ملخص_المستوى:g.length?`المتوسط العام: *${avTxt(s)}* - التقييم: ${lv}`+(tr?`\nمستوى التقدم: ${tr}`:''):'',
-  ملاحظات_المدرس:s.notes&&s.notes.trim()?`*ملاحظات المدرس*\n${s.notes.trim()}`:'',التوصية:adv.length?'*توصية*\n'+adv.map(a=>'- '+a).join('\n'):'',اسم_المعلم:tn()||''}}
 
 /* تقرير المعلم: نفس المحتوى مقسّم لأقسام قابلة لإعادة الترتيب */
 const _repT=window.report;
@@ -5099,7 +5034,7 @@ window.att=function(){
  const exam=`<details class=card style="padding:12px 18px!important;border-radius:18px" ${rr.ex.max?'open':''}><summary style="cursor:pointer;font-weight:700">📝 امتحان النهاردة (اختياري)</summary><div class=fg style="margin-top:8px"><div><label>الدرجة النهائية</label><input type=number inputmode=decimal value="${esc(rr.ex.max)}" onchange="exSet('max',this.value)"></div></div>${mx?'':'<div class=mut>اكتب الدرجة النهائية لتظهر خانة الدرجة لكل طالب.</div>'}${(()=>{const q=sesChk(k);return q.bad?'<div class="note warn" style="margin-top:8px">⚠️ في درجة مسجلة ('+q.top+') أعلى من الدرجة النهائية ('+q.mx+'). عدّل الدرجة النهائية أو الدرجات — التقرير مش هيعرض نسب لحد ما يتظبط.</div>':''})()}</details>`;
  const cards=st.map((s,i)=>{const c=rr.rec[s.id],w=alerts(s),tmv=rr.tm[s.id],pr=c==='p'||c==='l',cls=c==='p'?'is-p':c==='l'?'is-l':c==='a'?'is-a':'';
   let sub='';
-  return `<div class="ac ${cls}"><div class=ac-h><span class=ac-n>${i+1}</span><div class=ac-nm onclick="prof('${s.id}')">${esc(s.name)}${w.length?` ⚠️<span class=ac-al>${esc(w.join(' · '))}</span>`:''}${sub?`<span class=ac-sub>${esc(sub)}</span>`:''}</div></div>
+  return `<div class="ac ${cls}"><div class=ac-h><span class=ac-n>${i+1}</span><div class=ac-nm onclick="prof('${s.id}')">${NM(s)}${w.length?` ⚠️<span class=ac-al>${esc(w.join(' · '))}</span>`:''}${sub?`<span class=ac-sub>${esc(sub)}</span>`:''}</div></div>
   <div class=ac-seg><button class="cp${c==='p'?' act':''}" onclick="setSt3('${s.id}','p')">✔ حاضر</button><button class="cl${c==='l'?' act':''}" onclick="setSt3('${s.id}','l')">⏰ متأخر</button><button class="ca${c==='a'?' act':''}" onclick="setSt3('${s.id}','a')">✖ غايب</button></div>
   ${pr?`<div class=ac-x>${mx?`<div><label>📝 الدرجة (من ${mx})</label><input type=number inputmode=decimal value="${esc(rr.sc[s.id])}" placeholder="—" oninput="setSc('${s.id}',this.value)"></div>`:''}</div>
   ${hwRow(s.id,H,rr)}`:''}</div>`}).join('')||`<div class=card><p class=mut style="text-align:center;margin:0">لا يوجد طلاب في المجموعة</p></div>`;
@@ -5201,70 +5136,6 @@ const stkLst=k=>{const r=db.att[k]||{},rec=r.rec||{};return Object.keys(rec).fil
 /* ---------- v79: الغياب بقى إشعار واحد لكل طالب (شيلنا إشعار لكل حصة) ---------- */
 
 
-/* الرسالة الفردية الشاملة */
-indVars=function(s){
- const {o}=sx15(s),t=stt(s),tot=t.p+t.l+t.a,rate=tot?Math.round((t.p+t.l)/tot*100):null,g=(s.grades||[]).slice().sort((a,b)=>(a.d||'').localeCompare(b.d||'')),av=t.av,ab=absences(s.id);
- const lv=av==null?'-':av>=85?'ممتاز':av>=70?'جيد جدًا':av>50?'جيد':'مقبول';
- let tr='';if(g.length>1){const a=pct(g[g.length-1].sc,g[g.length-1].max),b=pct(g[g.length-2].sc,g[g.length-2].max);tr=a>b?'في تحسّن':a<b?'في تراجع':'مستقر'}
- const adv=[];
- if(t.a>=3)adv.push('الغياب المتكرر يؤثر مباشرةً على المستوى الدراسي، ونؤكد ضرورة الالتزام التام بالحضور');
- else if(rate!=null&&rate<75)adv.push('نحتاج إلى تحسين الالتزام بالحضور');
- 
- if(tr==='في تراجع')adv.push('لاحظنا تراجعًا في آخر امتحان، ونأمل متابعة المذاكرة المنتظمة');if(!adv.length&&av!=null)adv.push(av>=85?'مستوى متميز، نتمنى دوام التفوق والاستمرار على النهج نفسه':'نشجّع على الاستمرار في المذاكرة المنتظمة لتحسين المستوى');
- const L=g[g.length-1];
- return {هوية_المركز:ctrHdr(),صفة_الطالب:o.w,اسم_الطالب:s.name,اسم_المجموعة:gname(s.gid),عدد_الحضور:t.p+t.l,عدد_الحصص:tot,نسبة_الحضور:'',مرات_التأخر:t.l,مرات_الغياب:t.a,
-  أيام_الغياب:ab.length?'تواريخ الغياب: '+ab.slice(0,6).map(d=>fd(d)).join('، '):'',
-  قائمة_الدرجات:g.length?g.slice(-10).map(x=>`• ${x.t}: ${x.sc}/${x.max}`).join('\n'):'لم تُرصد درجات بعد',
-  درجة_الامتحان:L?L.sc+'/'+L.max:'—',ملخص_المستوى:g.length?`المتوسط العام: *${avTxt(s)}* — التقدير: ${lv}`+(tr?`\nاتجاه المستوى: ${tr}`:''):'',
-  ملاحظات_المدرس:s.notes&&s.notes.trim()?`*ملاحظات المعلم*\n${s.notes.trim()}`:'',التوصية:adv.length?'*التوصيات*\n'+adv.map(a=>'• '+a).join('\n'):'',اسم_المعلم:tn()?'أ/ '+tn():''}};
-TPL_DEF.ind=`{هوية_المركز}السلام عليكم ورحمة الله وبركاته،
-
-السيد/ة ولي أمر {صفة_الطالب} {اسم_الطالب}،
-
-يسرّنا أن نضع بين أيديكم التقرير الشامل لمتابعة مستوى {صفة_الطالب} في مجموعة «{اسم_المجموعة}»:
-
-📌 *أولًا: الانتظام في الحضور*
-حضر {عدد_الحضور} حصة من أصل {عدد_الحصص}
-مرات التأخر: {مرات_التأخر}
-مرات الغياب: {مرات_الغياب}
-{أيام_الغياب}
-
-📝 *ثانيًا: المستوى الدراسي*
-{قائمة_الدرجات}
-{ملخص_المستوى}
-
-{ملاحظات_المدرس}
-
-{التوصية}
-
-نشكر لكم حسن تعاونكم ومتابعتكم، ونؤكد أن شراكتكم معنا هي أساس نجاح أبنائنا.
-
-وتفضلوا بقبول فائق الاحترام والتقدير،
-{اسم_المعلم}`;
-TPL_DEF.pr=`السلام عليكم ورحمة الله وبركاته،
-
-السادة أولياء الأمور الكرام{من_أسرة}،
-
-نوافيكم بتقرير حصة {مجموعة_نص}يوم {التاريخ}:
-
-{بيانات_الحصة}
-
-✅ *الحضور ({عدد_الحضور})*
-{قائمة_الحضور}
-
-❌ *الغياب ({عدد_الغياب})*
-{قائمة_الغياب}
-
-📝 *درجات الامتحان*{الدرجة_النهائية_نص}
-{درجات_الامتحان}
-
-نؤكد على أهمية الالتزام التام بالحضور والمذاكرة المنتظمة، ونشكر لكم حسن تعاونكم ومتابعتكم.
-
-وتفضلوا بقبول فائق الاحترام والتقدير،
-{توقيع_المعلم}`;
-TPL_DEF.prL='• {اسم_الطالب} — حضر الساعة {وقت_الحضور} (تأخير {وقت_التأخير})';
-TPL_DEF.prG='• {اسم_الطالب}: {درجة_الامتحان} من {الدرجة_النهائية}';
-
 /* =====================================================================
    v17) سجل آمن + تفاصيل الحصة · بحث الطلاب · الإعدادات · الرئيسية · تقرير المعلم بعد الحصة
    ===================================================================== */
@@ -5309,7 +5180,7 @@ window.lgWa=function(id,k){const s=S(id);if(!s)return;const dd=sesDate(k),r=sesR
  pfMsg(id,'',k)};
 /* v151: زر «رسالة الغياب على واتساب» رجع في سطر الطالب الغايب في صفحة الحضور.
    بيفتح رسالة ولي الأمر لنفس الحصة، والإرسال بيتسجل في إجراءات الحصة زي تفاصيل الحصة. */
-window.attWaMsg=function(id,k){pfMsg(id,'',k);window.__pmBack='att'};
+window.attWaMsg=function(id,k){window.__pmRow&&window.__pmRow(id,k)};
 /* v150: رسالة الغياب اللي بتتبعت على واتساب من الحصة بتتسجل إجراء على نفس الحصة
    (db.fu بياخد k و wa — حقول اختيارية، النسخ القديمة بتتقرأ زي ما هي) */
 window.waT=function(ts){const d=new Date(+ts||0),h=d.getHours(),m=d.getMinutes();return ((h%12)||12)+':'+String(m).padStart(2,'0')+' '+(h>=12?'م':'ص')};
@@ -5402,7 +5273,7 @@ const sFind=q=>{q=lgNm(q);if(!q)return [];const dg=q.replace(/\D/g,''),qt=q.spli
  return out.sort((a,b)=>b.sc-a.sc||a.o.s.name.localeCompare(b.o.s.name,'ar')).slice(0,25)};
 const sRes=res=>{const cnt={};res.forEach(r=>{cnt[r.o.n]=(cnt[r.o.n]||0)+1});
  return `<div class=mut style="margin:6px 2px">👤 ${res.length} طالب</div>`+res.map(r=>{const s=r.o.s,c=stt(s),tot=c.p+c.l+c.a,dup=cnt[r.o.n]>1;
-  return `<div class=sr><div style=flex:1><b>${esc(s.name)}</b>${alerts(s).length?' <span class=tag style="background:#e5484d;color:#fff">يحتاج متابعة</span>':''}<div class=mut>${esc(gname(s.gid))}${s.school?' · '+esc(s.school):''} · ${s.sex==='f'?'أنثى':'ذكر'}</div><div class=mut>ولي الأمر: ${s.gphone?(dup?esc(s.gphone):'…'+esc(String(s.gphone).slice(-4))):'—'} ${pBadge(s)}</div><div class=mut>حضور ${c.p+c.l}/${tot} · غياب ${c.a} · تأخر ${c.l} · متوسط ${avTxt(s)}</div><div class=sra><button type=button class=qa onclick="closeM();prof('${s.id}')">📂 الملف</button>${s.gphone?`<button type=button class=qa onclick="pfMsg('${s.id}')">💬 ولي الأمر</button><a class=qa href="tel:${esc(s.gphone)}">📞 اتصال</a>`:''}</div></div></div>`}).join('')};
+  return `<div class=sr><div style=flex:1><b>${NM(s)}</b>${alerts(s).length?' <span class=tag style="background:#e5484d;color:#fff">يحتاج متابعة</span>':''}<div class=mut>${esc(gname(s.gid))}${s.school?' · '+esc(s.school):''} · ${s.sex==='f'?'أنثى':'ذكر'}</div><div class=mut>ولي الأمر: ${s.gphone?(dup?esc(s.gphone):'…'+esc(String(s.gphone).slice(-4))):'—'} ${pBadge(s)}</div><div class=mut>حضور ${c.p+c.l}/${tot} · غياب ${c.a} · تأخر ${c.l} · متوسط ${avTxt(s)}</div><div class=sra><button type=button class=qa onclick="closeM();prof('${s.id}')">📂 الملف</button>${s.gphone?`<button type=button class=qa onclick="pfMsg('${s.id}')">💬 ولي الأمر</button><a class=qa href="tel:${esc(s.gphone)}">📞 اتصال</a>`:''}</div></div></div>`}).join('')};
 const _oai17=window.openAI;
 window.openAI=function(){_oai17.apply(this,arguments);const i=$('#aiq'),ait=$('#ait'),aib=$('#aib');if(!i||!ait||!aib)return;
  const h=document.createElement('div');h.id='stx';ait.parentNode.insertBefore(h,ait);
@@ -5496,11 +5367,6 @@ window.hwOk=function(){
 const _ha18=window.hwAll;
 window.hwAll=function(){const d=getD(cg+'|'+cd);_ha18.apply(this,arguments);d.hwi=d.hwi||{};Object.keys(d.hws||{}).forEach(i=>{if(d.hws[i]==='d'&&!d.hwi[i])d.hwi[i]={book:1,eval:1}});saveDR()};
 /* الرسائل: تفصيل الناقص (كتاب / تقييمات) */
-const _iv18=indVars;
-indVars=function(s){const v=_iv18(s),f=s.sex==='f',from=new Date(Date.now()-30*864e5).toISOString().slice(0,10),L=[];
- Object.keys(db.att).sort((a,b)=>(db.att[b].d||'').localeCompare(db.att[a].d||'')).forEach(k=>{const r=db.att[k];if(!r||!r.d||r.d<from||k.split('|')[0]!==s.gid)return;if(r.rec&&(r.rec[s.id]==='p'||r.rec[s.id]==='l')){const w=hwWhy(r,s.id,f);if(w)L.push(`• ${fd(r.d)}: ${w}`)}});
- v['الواجبات']=L.length?'*الواجبات*\n'+L.slice(0,5).join('\n'):'';return v};
-TPL_DEF.ind=TPL_DEF.ind.replace('{ملخص_المستوى}','{ملخص_المستوى}\n\n{الواجبات}');
 
 /* =====================================================================
    v19) «تقرير شامل» داخل بروفايل الطالب: تقرير دوري (واتساب نص / PDF احترافي Ms.Samar)
@@ -5871,9 +5737,9 @@ function fuCard19(m,compact){
  const s=m.s,c=lvC19[m.lvl],rs=m.items.slice(0,compact?2:6).map(n=>`<div class=fu19-r>${IC19[n.type]||'•'} ${esc(n.why)}</div>`).join('')+(m.items.length>(compact?2:6)?`<div class=mut style="font-size:12px">+${m.items.length-(compact?2:6)} حالات أخرى</div>`:'');
  const meta=[esc(gname(s.gid)),m.items.length+(m.items.length>2?' حالات':' حالة')].filter(Boolean).join(' · ');
  const lc=m.lc?`<div class=mut style="font-size:12px">📞 آخر تواصل: ${dAgo19(m.lc)===0?'النهارده':'منذ '+dAgo19(m.lc)+' يوم'}${m.recent?' (الأولوية اتخفّضت)':''}</div>`:'';
- return `<div class=nt style="border-inline-start:5px solid ${c}"><div class=row><b style=flex:1 onclick="closeM();prof('${s.id}')" style="cursor:pointer">${esc(s.name)}</b><span class=tag style="background:${c}22;color:${c}">${lvI19[m.lvl]} ${lvN19[m.lvl]}</span></div>
+ return `<div class=nt style="border-inline-start:5px solid ${c}"><div class=row><b style=flex:1 onclick="closeM();prof('${s.id}')" style="cursor:pointer">${NM(s)}</b><span class=tag style="background:${c}22;color:${c}">${lvI19[m.lvl]} ${lvN19[m.lvl]}</span></div>
  <div class=mut style="margin:2px 0 6px">${meta}</div>${rs}${lc}<div class=fu19-sg><b>🎯 الخطوة التالية:</b> ${SUG19[m.top.type]||'سجّل متابعة'}</div>
- <div class=fu19-b>${m.top.type==='norec'?`<button class=g onclick="closeM();cg='${s.gid}';cd='${(m.top.val||{}).d||today()}';at='att';go('att')">📝 سجّل الحضور</button>`:`<button class=g onclick="nWa('${m.top.key}')">📲 واتساب لولي الأمر</button>`}${s.gphone&&m.top.type!=='norec'?`<a class="g" style="border:1px solid var(--bd);color:var(--tx)" href="tel:${esc(s.gphone)}">📞 اتصال</a>`:`<button class=g onclick="closeM();prof('${s.id}')">👤 ملف الطالب</button>`}
+ <div class=fu19-b>${m.top.type==='norec'?`<button class=g onclick="closeM();cg='${s.gid}';cd='${(m.top.val||{}).d||today()}';at='att';go('att')">📝 سجّل الحضور</button>`:`${(window.__pmHasSid&&__pmHasSid(s.id))?('<button class=g onclick="nWa(\''+m.top.key+'\')">📲 واتساب لولي الأمر</button>'):''}`}${s.gphone&&m.top.type!=='norec'?`<a class="g" style="border:1px solid var(--bd);color:var(--tx)" href="tel:${esc(s.gphone)}">📞 اتصال</a>`:`<button class=g onclick="closeM();prof('${s.id}')">👤 ملف الطالب</button>`}
  <button class=g onclick="fuDoneAll('${s.id}')" style="border-color:#16a34a;color:#16a34a">✓ تمت المتابعة</button><button class=g onclick="fuSnz('${s.id}')">⏰ تأجيل</button></div></div>`}
 function fuList19(){
  const {L}=fuModel();let l=L.filter(fuFlt19);if(fuSort==='new')l=l.slice().sort((a,b)=>Math.max(...b.items.map(n=>n.c))-Math.max(...a.items.map(n=>n.c)));if(fuSort==='name')l=l.slice().sort((a,b)=>a.s.name.localeCompare(b.s.name,'ar'));
@@ -6110,7 +5976,7 @@ window.rankTop=function(gid){const g=db.groups.find(x=>x.id===gid)||{},rows=rank
  if(!rows.length)return openM(`<div class=row><h3 style="flex:1;margin:0">🏅 رسائل الترتيب</h3><button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:8px 0">مفيش طلاب عندهم ترتيب في ${esc(g.name||'المجموعة')} لسه — محتاج حضور ودرجات.</p>`);
  openM(`<div class=row><h3 style="flex:1;margin:0">🏅 رسائل الترتيب — ${esc(g.name||'')}</h3><button class=g onclick=closeM()>✕</button></div>
  <p class=mut style="margin:6px 0">أول ${rows.length} في المجموعة. كل زر بيفتح واتساب برسالة جاهزة للطالب أو لولي أمره.</p>
- ${rows.map(r=>{const st=r.s;return `<div class=card style="padding:10px 12px!important;margin-bottom:8px!important"><div class=row><b style=flex:1>${esc(st.name)}</b><span class=tag>${RKW[r.r-1]||''}</span></div><div class=ng style="margin-top:6px"><button type=button class=g ${st.phone?'':'disabled'} onclick="rankSheet('${st.id}','stu','${gid}')">👤 الطالب</button><button type=button class=g onclick="rankSheet('${st.id}','par','${gid}')">👨‍👩‍👦 ولي الأمر</button></div></div>`}).join('')}
+ ${rows.map(r=>{const st=r.s;return `<div class=card style="padding:10px 12px!important;margin-bottom:8px!important"><div class=row><b style=flex:1>${NM(st)}</b><span class=tag>${RKW[r.r-1]||''}</span></div><div class=ng style="margin-top:6px"><button type=button class=g ${st.phone?'':'disabled'} onclick="rankSheet('${st.id}','stu','${gid}')">👤 الطالب</button><button type=button class=g onclick="rankSheet('${st.id}','par','${gid}')">👨‍👩‍👦 ولي الأمر</button></div></div>`}).join('')}
  <button class=g style="width:100%;margin-top:4px" onclick=closeM()>تم</button>`)};
 window.nph=nph;window.validPh=validPh;window.gpWarn=gpWarn;window.pver=pver;
 window.pBadge=function(s){const raw=String(s.gphone||'').trim();
@@ -6178,36 +6044,6 @@ window.aiAsk=function(q){
  const b=document.getElementById('aib2');if(!b)return;
  try{b.innerHTML=aiAnswer(q)}catch(e){b.innerHTML='<div class=card><p class=mut style="margin:0">حصلت مشكلة في السؤال ده، جرّب صيغة تانية.</p></div>'}
 };
-function aiDraftText(s,kind){
- const o=sx(s),f=s.sex==='f',a=aiAtt(s),g=aiAvg(s),h=aiHw(s),lg=aiLastG(s);
- const head='ولي أمر '+o.w+' '+s.name+'،\nالسلام عليكم ورحمة الله وبركاته..\n\n';
- const sig='\n\nشاكرين لكم حسن المتابعة.\nMs.Samar';
- if(kind==='abs'){const ab=absences(s.id);
-  return head+'نود إبلاغكم بأن '+o.w+' تغيّب'+(f?'ت':'')+' عن '+(a.a===1?'حصة واحدة':a.a+' حصص')+(ab[0]?' (آخر غياب '+fd(ab[0])+')':'')+'، ونرجو متابعة انتظام'+(f?'ها':'ه')+' في الحضور.'+sig}
- if(kind==='late'){return head+'لاحظنا تكرار تأخر '+o.w+' عن موعد الحصة ('+a.l+' '+(a.l===1?'مرة':'مرات')+')، مما يُفوّت جزءًا من الشرح. نرجو الحرص على الحضور في الموعد.'+sig}
- if(kind==='grade'){if(!lg)return head+'لسه مفيش درجات مسجّلة لـ'+o.w+'، وهنوافيكم بالنتيجة أول ما تتسجل.'+sig;
-  const p=Math.round((+lg.sc)/(+lg.max)*100);
-  const c=p>=85?'نتيجة ممتازة، بارك الله '+(f?'فيها':'فيه')+'.':p>=70?'نتيجة جيدة، ونرجو الاستمرار على نفس المستوى.':p>=50?'المستوى مقبول ويحتاج مذاكرة أكثر في الفترة الجاية.':'المستوى محتاج وقفة جدية من البيت والمدرسة.';
-  return head+'نفيدكم بأن نتيجة '+o.w+' في '+lg.t+' كانت '+lg.sc+' من '+lg.max+' ('+p+'%)'+(g!=null?'، والمتوسط العام حتى الآن '+g+'%':'')+'.\n'+c+sig}
- if(kind==='praise'){return head+'نبارك لكم تميّز '+o.w+' في الفترة الأخيرة'+(g!=null?' (متوسط '+g+'%)':'')+'، وحضور'+(f?'ها':'ه')+' المنتظم'+(h.tot&&h.miss===0?' وتسليم الواجبات كاملة':'')+'. ده إنجاز نفتخر بيه، ونتمنى '+(f?'لها':'له')+' دوام التوفيق.'+sig}
- const rec=a.pct!=null&&a.pct<75?'نرجو الاهتمام بالحضور المنتظم لأنه أساس المتابعة.':(g!=null&&g<60?'المستوى محتاج وقفة جدية ومتابعة أكبر من البيت.':(h.miss>0?'نرجو متابعة الواجب وحله كامل في موعده.':'المستوى والحضور منتظمين، وده شيء نفتخر بيه.'));
- return head+'ده ملخص متابعة '+s.name+' في '+gname(s.gid)+':\n\n'+
-  '• الحضور: '+(a.p+a.l)+' من '+a.t+' حصة'+(a.pct!=null?' ('+a.pct+'%)':'')+'.\n'+
-  '• الغياب: '+a.a+(a.l?' · التأخر: '+a.l+(a.l>=3&&a.l<=10?' مرات':' مرة'):'')+'.\n'+
-  '• الدرجات: '+(g!=null?'متوسط '+g+'%':'لسه مفيش درجات')+(lg?' — آخر درجة '+lg.t+' '+lg.sc+'/'+lg.max:'')+'.\n'+
-  '• الواجب: '+(h.tot?(h.miss?h.miss+' ناقص من '+h.tot:'كامل، مفيش واجب ناقص'):'مفيش واجبات مسجلة')+'.\n\n'+rec+sig;
-}
-window.aiDraft=function(kind){
- const sel=document.getElementById('ais'),s=sel&&sel.value?S(sel.value):null;
- if(!s)return toast('اختار الطالب الأول','warn');
- window._aik=kind||window._aik||'sum';
- const ta=document.getElementById('aidt'),box=document.getElementById('aidb'),m=document.getElementById('aidm');
- const _at=aiAtt(s);
- if(kind==='abs'&&!_at.a){ta.style.display='none';ta.value='';box.style.display='none';m.textContent='مفيش غياب مسجّل لـ'+s.name+'، فمفيش رسالة غياب تتبعت.';return toast('مفيش غياب مسجّل للطالب ده','info')}
- if(kind==='late'&&!_at.l){ta.style.display='none';ta.value='';box.style.display='none';m.textContent='مفيش تأخر مسجّل لـ'+s.name+'، فمفيش رسالة تأخر تتبعت.';return toast('مفيش تأخر مسجّل للطالب ده','info')}
- ta.style.display='block';ta.value=aiDraftText(s,window._aik);box.style.display='flex';
- m.textContent=s.gphone?('رقم ولي الأمر: '+s.gphone+' — انسخ النص وابعته بنفسك.'):'⚠️ مفيش رقم ولي أمر مسجل — انسخ النص وابعته بنفسك.';
-};
 window.aiDraftFor=function(id){
  const sel=document.getElementById('ais');if(sel)sel.value=id;
  aiDraft('sum');
@@ -6219,7 +6055,7 @@ function aiPage(){
  const chips=AI_Q.map(q=>`<button type=button class=g onclick="aiAsk(this.textContent)">${esc(q)}</button>`).join('');
  const opts=st.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar')).map(s=>`<option value="${s.id}">${esc(s.name)} — ${esc(gname(s.gid))}</option>`).join('');
  const risk=aiRisk();
- const kinds=[['sum','📄 تقرير شامل'],['abs','❌ غياب'],['grade','📝 درجات'],['praise','🏅 شكر وتقدير']].map(([k,l])=>`<button type=button class=g onclick="aiDraft('${k}')">${l}</button>`).join('');
+ const kinds=[['abs','📩 رسالة غياب لولي الأمر']].map(([k,l])=>`<button type=button class=g onclick="aiDraft('${k}')">${l}</button>`).join('');
  return `<div class=card>
   <h3 class=hd>🤖 اسألني عن بياناتك</h3>
   <p class=mut style="margin:0 0 8px">اسأل بأي صيغة، والمساعد يحسب الإجابة من بياناتك جوّه الجهاز. مفيش أي بيانات بتطلع من التطبيق.</p>
@@ -8230,7 +8066,7 @@ function srow(s){
   var fem=(s.sex==='f');
   return '<button class="rl-srow" onclick="prof(\''+s.id+'\')">'
     +'<span class="rl-av'+(fem?' f':'')+'">'+E(initials(s.name))+'</span>'
-    +'<span class="bd"><span class="nm">'+E(s.name)+'</span>'
+    +'<span class="bd"><span class="nm">'+E(s.name)+(window.__exl?__exl(s):'')+'</span>'
     +'<span class="mt">'+E(meta||gname(s.gid))+'</span></span>'
     +'<span class="rt">'+badge+(al.length?'<span class="rl-flag" title="'+E(al.join(' · '))+'"></span>':'')+'</span>'
     +'</button>';
@@ -8362,7 +8198,7 @@ function acRow(s,i,rr,mx,H){
   }catch(e){}
   return '<div class="rl-ac '+cls+'">'
     +'<div class="rl-ac-h"><span class="rl-ac-n">'+(i+1)+'</span>'
-    +'<div class="rl-ac-nm" onclick="prof(\''+s.id+'\')">'+E(s.name)
+    +'<div class="rl-ac-nm" onclick="prof(\''+s.id+'\')">'+E(s.name)+(window.__exl?__exl(s):'')+
     +(w.length?'<span class="rl-ac-al">'+E(w.join(' · '))+'</span>':'')
     +(sub?'<span class="rl-ac-sub">'+E(sub)+'</span>':'')+'</div></div>'
     +'<div class="rl-seg">'
@@ -8503,7 +8339,7 @@ function fuCard(m){
   var last=m.lc?'<div class="mut" style="font-size:11px;margin-top:6px">آخر تواصل: '+(dAgo(m.lc)===0?'النهارده':'منذ '+dAgo(m.lc)+' يوم')+'</div>':'';
   var key=(m.top||{}).key||'';
   return '<div class="rl-fu-card p'+lv+'">'
-    +'<div class="hd"><div class="nm" onclick="prof(\''+s.id+'\')">'+E(s.name)+'</div>'+tag+'</div>'
+    +'<div class="hd"><div class="nm" onclick="prof(\''+s.id+'\')">'+E(s.name)+(window.__exl?__exl(s):'')+'</div>'+tag+'</div>'
     +'<div class="gr">'+E(meta)+'</div>'
     +'<div class="wy">'+items+'</div>'+last
     +'<div class="acts">'
@@ -8542,7 +8378,7 @@ W.fu=function(){
       var s=null;try{s=S(x.sid)}catch(e){}
       if(!s)return '';
       return '<div class="rl-fu-card '+(x.closed?'p2':'p1')+'">'
-        +'<div class="hd"><div class="nm" onclick="prof(\''+s.id+'\')">'+E(s.name)+'</div>'
+        +'<div class="hd"><div class="nm" onclick="prof(\''+s.id+'\')">'+E(s.name)+(window.__exl?__exl(s):'')+'</div>'
         +'<span class="tag '+(x.closed?'ok':'')+'">'+(x.closed?'تمت':'مسجّلة')+'</span></div>'
         +'<div class="gr">'+E(gname(s.gid))+' · '+fdt(x.ts)+'</div>'
         +(x.why?'<div class="wy">'+E(x.why)+'</div>':'')
@@ -8611,7 +8447,7 @@ W.prof=function(id,lim){
       +(ev.length>PF?'<button class="g" style="width:100%;margin-top:8px" onclick="prof(\''+id+'\','+(PF+30)+')">عرض المزيد ('+(ev.length-PF)+')</button>':'')
     :'<small class="mut">لا توجد أحداث بعد</small>';
   var html='<div class="phd"><div style="display:flex;align-items:flex-start;gap:10px;position:relative">'
-    +'<div style="flex:1;min-width:0"><h3 style="margin:0">'+E(s.name)+'</h3>'
+    +'<div style="flex:1;min-width:0"><h3 style="margin:0">'+E(s.name)+(window.__exl?__exl(s):'')+'</h3>'
     +'<small>'+E(gname(s.gid))+(s.school?' · '+E(s.school):'')+'</small></div>'
     +'<button onclick="closeM()" aria-label="إغلاق">'+ic('x')+'</button></div>'
     +'<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">'
@@ -9381,7 +9217,7 @@ PX.fuCard=function(){try{
  var prName=['🔴 عاجل','🟠 يحتاج متابعة','🔹 معلومة'],prCol=['#e5484d','#d97706','#b8924a'];
  var card=function(c){var s=S(c.sid);if(!s)return '';
   return '<div class=nt style="border-inline-start:5px solid '+prCol[c.pr]+';opacity:'+(c.closed?'.65':'1')+'">'
-  +'<div class=row><b style=flex:1;cursor:pointer onclick="prof(\''+c.sid+'\')">'+esc(s.name)+'</b><span class=tag style="background:'+prCol[c.pr]+'22;color:'+prCol[c.pr]+'">'+prName[c.pr]+'</span><span class=tag>'+esc(c.type)+'</span></div>'
+  +'<div class=row><b style=flex:1;cursor:pointer onclick="prof(\''+c.sid+'\')">'+NM(s)+'</b><span class=tag style="background:'+prCol[c.pr]+'22;color:'+prCol[c.pr]+'">'+prName[c.pr]+'</span><span class=tag>'+esc(c.type)+'</span></div>'
   +'<div class=mut style="margin:4px 0">'+esc(gname(s.gid))+' · '+esc(c.why)+'</div>'
   +(c.actions.length?'<div style="font-size:13px;margin:6px 0">'+c.actions.slice(-3).map(function(a){return '<div>• '+esc(a.t)+' <span class=mut>'+new Date(a.ts).toLocaleDateString('ar-EG-u-nu-latn')+'</span></div>'}).join('')+'</div>':'')
   +(c.closed?'<button class=g onclick="PX.fuReopen(\''+c.key+'\')">↩ إعادة فتح</button>'
@@ -9428,7 +9264,7 @@ if(typeof _prof94==='function'){window.prof=function(id){var r=_prof94.apply(thi
 PX.report=function(type,sid){var now=new Date();
  var range=function(days){return PX.attStats(PX.iso(new Date(now.getTime()-(days-1)*864e5)),PX.iso(now))};
  var head=function(t){return '<div class=card><h3 class=hd>'+t+'</h3><p class=mut>'+PX.iso(now)+' · '+sts().length+' طالب · '+gs().length+' مجموعة</p>'};
- var stuRow=function(s,extra){return '<div class=row style="padding:6px 0;border-bottom:1px solid var(--bd)"><b style=flex:1;cursor:pointer onclick="prof(\''+s.id+'\')">'+esc(s.name)+'</b><span class=mut>'+esc(gname(s.gid))+'</span>'+extra+'</div>'};
+ var stuRow=function(s,extra){return '<div class=row style="padding:6px 0;border-bottom:1px solid var(--bd)"><b style=flex:1;cursor:pointer onclick="prof(\''+s.id+'\')">'+NM(s)+'</b><span class=mut>'+esc(gname(s.gid))+'</span>'+extra+'</div>'};
  if(type==='week'||type==='month'){var st=range(type==='week'?7:30);
   return head(type==='week'?'📅 التقرير الأسبوعي':'🗓️ التقرير الشهري')
   +'<div class=s4><div><b>'+(st.rate==null?'—':st.rate+'%')+'</b>نسبة الحضور</div><div><b>'+st.p+'</b>حاضر</div><div><b>'+st.l+'</b>متأخر</div><div><b>'+st.a+'</b>غائب</div></div>'
@@ -9470,7 +9306,7 @@ if(typeof _rep94==='function'){window.rep=function(){return PX.reportsCard()+_re
 var PX=window.PX=window.PX||{};
 /* ---------- المساعد التحليلي ---------- */
 PX.ask=function(q){q=String(q||'');
- var link=function(s,extra){return '<div class=row style="padding:6px 0;border-bottom:1px solid var(--bd)"><b style=flex:1;cursor:pointer;color:var(--pr)" onclick="prof(\''+s.id+'\')">'+esc(s.name)+'</b><span class=mut>'+esc(gname(s.gid))+'</span>'+extra+'</div>'};
+ var link=function(s,extra){return '<div class=row style="padding:6px 0;border-bottom:1px solid var(--bd)"><b style=flex:1;cursor:pointer;color:var(--pr)" onclick="prof(\''+s.id+'\')">'+NM(s)+'</b><span class=mut>'+esc(gname(s.gid))+'</span>'+extra+'</div>'};
  var card=function(t,body){return '<div class=card><h3 class=hd>'+t+'</h3>'+body+'</div>'};
  if(/غياب|غايب|أكثر.*حضور/.test(q)){var rows=sts().map(function(s){var a=0;PX.attKeys().forEach(function(k){var r=db.att[k]||{};if(r.rec&&r.rec[s.id]==='a')a++});return {s:s,a:a}})
    .filter(function(x){return x.a>0}).sort(function(a,b){return b.a-a.a}).slice(0,10);
@@ -9917,14 +9753,14 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
     var meta = [];
     var g = gnameOf(a.gid); if (g) meta.push(E(g));
     return '<div class="fu-card lv' + a.lvl + '" onclick="saOpen(\'' + a.key + '\')">'
-      + '<div class="fu-c1"><span class="fu-nm">' + E(a.sid ? sname(a.sid) : 'حالة على المجموعة') + '</span>'
+      + '<div class="fu-c1"><span class="fu-nm">' + E(a.sid ? sname(a.sid) : 'حالة على المجموعة') + '</span>' + (window.__exlSid&&a.sid?__exlSid(a.sid):'')
       + '<span class="fu-pill" style="color:' + lv.c + ';background:' + lv.bg + '">' + lv.n + '</span></div>'
       + '<div class="fu-ti">' + E(a.title) + '</div>'
       + (a.why ? '<div class="fu-why">' + E(ARD(a.why)) + '</div>' : '')
       + (meta.length ? '<div class="fu-meta">' + meta.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' : '')
       + '<div class="fu-ft"><span class="fu-st" style="color:' + (STCOL[a.state] || 'var(--rl-slate)') + '">' + E(st) + '</span>'
       + '<span class="fu-did">' + (did ? E(did) : 'لسه مفيش إجراء مسجّل') + '</span>'
-      + '<button class="fu-act" style="background:#fff;border:1px solid #e3e5ea;color:#1c2530;border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:800;font-family:inherit" onclick="event.stopPropagation();saOpen(\'' + a.key + '\')">تسجيل متابعة</button></div>'
+      + '<button class="fu-act" style="background:#fff;border:1px solid #e3e5ea;color:#1c2530;border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:800;font-family:inherit" onclick="event.stopPropagation();saOpen(\'' + a.key + '\')">تسجيل متابعة</button>'+ (window.__pmHasSid&&a.sid&&__pmHasSid(a.sid)?'<button class="fu-act" style="background:#fff;border:1px solid #e3e5ea;color:#1c2530;border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:800;font-family:inherit;margin-inline-start:6px" onclick="event.stopPropagation();window.__pmCard(\''+a.sid+'\')">📲 واتساب</button>':'')+ '</div>'
       + '</div>';
   }
 
@@ -10696,5 +10532,87 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
   };
 })();
 </script>
+<script>
+/* ===== v153: رسالتان فقط لولي الأمر + علامة «مستبعد» ===== */
+(function(){
+ var E=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+ window.NM=function(s){ if(!s) return ''; return E(s.name)+(s.ex?'<span class="exl">مستبعد</span>':'') };
+
+ function recs(s){ try{ var r=sRecs(s)||[]; return r.filter(function(x){return x&&x.c}).sort(function(a,b){return String(a.d||'').localeCompare(String(b.d||''))||String(a.k||'').localeCompare(String(b.k||''))}) }catch(e){ return [] } }
+
+ /* الحالة: آخر حصة غياب؟ وكام ورا بعض؟ */
+ function absCase(s,k){
+   var rs=recs(s), list=rs;
+   if(k){ var i=-1; for(var j=0;j<rs.length;j++) if(rs[j].k===k){i=j;break} if(i>=0) list=rs.slice(0,i+1); else return null }
+   if(!list.length) return null;
+   var last=list[list.length-1];
+   if(last.c!=='a') return null;
+   var run=0; for(var q=list.length-1;q>=0&&list[q].c==='a';q--) run++;
+   return {k:run>=2?'abs2':'abs1', run:run};
+ }
+
+ function msgAbs(s,c){
+   var f=s.sex==='f', ST=f?'الطالبة':'الطالب', pro=f?'ها':'ه', N='*'+s.name+'*';
+   var head='ولي الأمر الفاضل\n\n';
+   if(c.k==='abs2') return head+'نحيط حضراتكم علمًا بأن '+ST+' '+N+' قد تغيّب'+(f?'ت':'')+' عن حصتين متتاليتين، ولذلك تم استبعاد '+ST+' من المجموعة نهائياً\nنرجو سرعة التواصل وتوضيح موقف '+ST+'\n*Ms.Samar*';
+   return head+'نود إحاطتكم علماً بغياب '+ST+' '+N+' عن حصة اليوم، برجاء التواصل مع الميس للأهمية القصوى، ونرجو منكم الاهتمام بانتظام'+pro+' في الحضور\n*Ms.Samar*';
+ }
+
+ /* هل فيه رسالة لهذا الطالب؟ (آخر حصة غياب) */
+ window.__pmCase=function(s){ return absCase(s,null) };
+ window.__exl=function(s){ return (s&&s.ex)?'<span class="exl">مستبعد</span>':'' };
+ window.__exlSid=function(sid){ try{ return window.__exl(S(sid)) }catch(e){ return '' } };
+ window.__pmCard=function(sid){ try{ var s=S(sid); if(!s) return; var c=absCase(s,null); if(!c) return; pfMsg(sid,msgAbs(s,c)) }catch(e){} };
+ window.__pmHasSid=function(sid){ try{ var s=S(sid); return !!(s&&absCase(s,null)) }catch(e){ return false } };
+ window.__pmHas=function(n){ try{ if(!n) return false; if(String(n.type||'').indexOf('abs')!==0) return false; var s=S(n.sid); return !!(s&&absCase(s,null)) }catch(e){ return false } };
+
+ /* الجراب */
+ window.__pmBell=function(key){
+   try{ var n=nGet(key); if(!n) return; var s=S(n.sid); if(!s) return; var c=absCase(s,null); if(!c) return; pfMsg(n.sid,msgAbs(s,c)) }catch(e){}
+ };
+ /* سطر الطالب الغايب في الحصة */
+ window.__pmRow=function(id,k){
+   try{ var s=S(id); if(!s) return; var c=absCase(s,k)||{k:'abs1'}; pfMsg(id,msgAbs(s,c),k); window.__pmBack='att' }catch(e){}
+ };
+ /* ملف الطالب */
+ window.__pmStudentText=function(id){ try{ var s=S(id); if(!s) return ''; var c=absCase(s,null); return c?msgAbs(s,c):'' }catch(e){ return '' } };
+ /* اسألني */
+ window.__pmDraft=function(){
+   try{
+     var sel=document.getElementById('ais'), s=sel&&sel.value?S(sel.value):null;
+     if(!s) return toast('اختار الطالب الأول','warn');
+     var ta=document.getElementById('aidt'),box=document.getElementById('aidb'),m=document.getElementById('aidm');
+     var c=absCase(s,null);
+     if(!c){ if(ta){ta.style.display='none';ta.value=''} if(box)box.style.display='none'; if(m)m.textContent='مفيش غياب مسجّل لـ'+s.name+' في آخر حصة، فمفيش رسالة غياب تتبعت.'; return toast('مفيش غياب مسجّل للطالب ده','info') }
+     if(ta){ta.style.display='block';ta.value=msgAbs(s,c)} if(box)box.style.display='flex';
+     if(m)m.textContent=s.gphone?('رقم ولي الأمر: '+s.gphone+' — انسخ النص وابعته بنفسك.'):'⚠️ مفيش رقم ولي أمر مسجل — انسخ النص وابعته بنفسك.';
+   }catch(e){}
+ };
+
+ /* واجهة اسألني: زر واحد بس */
+ window.aiDraft=function(){ window.__pmDraft() };
+ window.aiDraftFor=function(id){ var sel=document.getElementById('ais'); if(sel) sel.value=id; window.__pmDraft(); };
+
+ /* علامة مستبعد: تتحط لوحدها لما يكون فيه حصتين ورا بعض، وتتشال يدوي من تعديل الطالب */
+ var _saveGuard=false;
+ try{
+   var _n=window.nots;
+   if(typeof _n==='function'){
+     window.nots=function(){
+       var out=[]; try{ out=_n()||[] }catch(e){ out=[] }
+       try{
+         var ch=false;
+         (typeof sts==='function'?sts():[]).forEach(function(s){
+           try{ var c=absCase(s,null); if(c&&c.k==='abs2'&&!s.ex){ s.ex=1; ch=true } }catch(e){}
+         });
+         if(ch&&!_saveGuard){ _saveGuard=true; try{ save() }catch(e){} _saveGuard=false }
+       }catch(e){}
+       return out;
+     };
+   }
+ }catch(e){}
+})();
+</script>
+
 </body>
 </html>

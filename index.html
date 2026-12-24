@@ -3919,23 +3919,7 @@ function nots(){
    }
    add(s,'abs',__pr,s.id+'|abs|'+n+'|'+last,__wy,n,__t,'اتصل بولي الأمر واعرف سبب الغياب، وسجّل النتيجة');
   }
-  let __hb=0,__he=0,__lb='';
-  for(const hk in db.att){const hr=db.att[hk];if(!hr||!hr.rec||hk.split('|')[0]!==s.gid)continue;
-   if(hr.rec[s.id]==='a')continue;if(!hr.d||hr.d<from)continue;
-   const hwv=(hr.hwi||{})[s.id],bkv=(hr.hws||{})[s.id];
-   const noBook=(hwv&&typeof hwv==='object')?(hwv.book===0):(bkv==='no');
-   const noEval=(hwv&&typeof hwv==='object')?(hwv.eval===0):false;
-   if(!noBook&&!noEval)continue;
-   if(noBook)__hb++; if(noEval)__he++; if(hr.d>__lb)__lb=hr.d;
-  }
-  if(__hb||__he){
-   const __hwN=Math.max(__hb,__he),__miss=(f?'ماسلّمتش':'ماسلّمش'),__in=(__hwN===1?'حصة واحدة':PL(__hwN));
-   let __ht,__hwy;
-   if(__hb&&__he){__ht='واجب الكتاب والتقييم مش مسلّم';__hwy=__miss+' الاتنين في '+__in;}
-   else if(__hb){__ht='واجب الكتاب مش مسلّم';__hwy=__miss+' واجب الكتاب في '+__in;}
-   else {__ht='واجب التقييم مش مسلّم';__hwy=__miss+' واجب التقييم في '+__in;}
-   add(s,'hw',__hwN>=2?0:1,s.id+'|hw|'+__hb+'|'+__he+'|'+__lb,__hwy,{n:__hwN,d:__lb},__ht,'كلّم ولي الأمر واتفق على خطة تسليم، وسجّل النتيجة');
-  }
+  /* v171: التنبيهات للغياب فقط — حالات الواجب اتشالت من المحرك */
  });
  /* v79: حالة واحدة لكل (طالب + نوع) — الغياب والتأخير والحضور غير المسجّل، الأحدث والأخطر بس */
  const seen={},ded=[];
@@ -4425,7 +4409,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v170';
+ var BUILD='v171';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -5179,9 +5163,7 @@ window.endSes=function(){closeM();const k=cg+'|'+cd,d=getD(k),m=+d.ex.max,oa=db.
 /* تنبيهات الواجب الناقص / غير المُسلَّم */
 const _nots=window.nots;
 window.nots=function(){if(nC)return nC;const out=_nots.call(this),nf=db.nf||{},from=dsLocal(Date.now()-14*864e5),ss=sts();
- for(const k in db.att){const r=db.att[k];if(!r||!r.hws||!r.d||r.d<from)continue;
-  for(const id in r.hws){const v=r.hws[id];if(v!=='m'&&v!=='n')continue;const s=ss.find(x=>x.id===id);if(!s||s.gid!==k.split('|')[0]||(r.rec[id]!=='p'&&r.rec[id]!=='l'))continue;
-   const key=s.id+'|hw|'+k,e=nf[key]||{};out.push({key,sid:s.id,type:'hw',pr:1,why:(hwWhy(r,id,s.sex==='f')||(v==='n'?(s.sex==='f'?'لم تُسلّم الواجب':'لم يُسلّم الواجب'):'واجب ناقص'))+' — حصة '+fd(r.d),val:{st:v,d:r.d,k},c:e.c||Date.now(),done:e.done||0})}}
+ /* v171: مفيش حالات واجب من علامات الحصة */
  out.sort((a,b)=>a.pr-b.pr||b.c-a.c);
  /* v84: حالة واجب واحدة للطالب (آخر حصة) بدل تكرار لكل حصة */
  const hwSeen={},ded=out.filter(function(n){if(n.type!=='hw')return true;const p=hwSeen[n.sid];if(p){if(String((n.val||{}).d||'')>String((p.val||{}).d||'')){p.why=n.why;p.val=n.val;p.key=n.key}return false}hwSeen[n.sid]=n;return true});

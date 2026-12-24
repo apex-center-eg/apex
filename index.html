@@ -4306,7 +4306,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v153';
+ var BUILD='v154';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -8186,7 +8186,7 @@ function acRow(s,i,rr,mx,H){
     var ph=String(s.gphone||'').replace(/[^0-9+]/g,'');
     quick='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
      +(ph?'<a class="g" style="padding:6px 12px;text-decoration:none" href="tel:'+ph+'">📞 اتصل بولي الأمر</a>':'')
-     +(ph?'<button class="g" style="padding:6px 12px" onclick="attWaMsg(\''+s.id+'\',\''+cg+'|'+cd+'\')">💬 رسالة الغياب على واتساب</button>':'')
+     +(ph&&(window.__pmHasRow&&__pmHasRow(s.id,cg+'|'+cd))?'<button class="g" style="padding:6px 12px" onclick="attWaMsg(\''+s.id+'\',\''+cg+'|'+cd+'\')">💬 رسالة الغياب على واتساب</button>':'')
      +'<button class="g" style="padding:6px 12px" onclick="fuAsk(\'\',\''+s.id+'\',\''+nk+'\',\'att\')">📝 تسجيل متابعة</button>'
      +(nk?'<button class="g" style="padding:6px 12px" onclick="fuAsk(\'done\',\''+s.id+'\',\''+nk+'\',\'att\')">✓ تمت المتابعة</button>':'')
      +'</div>';
@@ -10548,7 +10548,10 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
    var last=list[list.length-1];
    if(last.c!=='a') return null;
    var run=0; for(var q=list.length-1;q>=0&&list[q].c==='a';q--) run++;
-   return {k:run>=2?'abs2':'abs1', run:run};
+   var nabs=0; for(var w=0;w<list.length;w++) if(list[w].c==='a') nabs++;
+   if(run>=2) return {k:'abs2', run:run, n:nabs};
+   if(nabs===1) return {k:'abs1', run:1, n:1};
+   return null;
  }
 
  function msgAbs(s,c){
@@ -10572,8 +10575,9 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
  };
  /* سطر الطالب الغايب في الحصة */
  window.__pmRow=function(id,k){
-   try{ var s=S(id); if(!s) return; var c=absCase(s,k)||{k:'abs1'}; pfMsg(id,msgAbs(s,c),k); window.__pmBack='att' }catch(e){}
+   try{ var s=S(id); if(!s) return; var c=absCase(s,k); if(!c) return; pfMsg(id,msgAbs(s,c),k); window.__pmBack='att' }catch(e){}
  };
+ window.__pmHasRow=function(sid,k){ try{ var s=S(sid); return !!(s&&absCase(s,k)) }catch(e){ return false } };
  /* ملف الطالب */
  window.__pmStudentText=function(id){ try{ var s=S(id); if(!s) return ''; var c=absCase(s,null); return c?msgAbs(s,c):'' }catch(e){ return '' } };
  /* اسألني */

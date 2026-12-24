@@ -3754,7 +3754,7 @@ function pfLog(id,ty){const s=S(id),st=sStat(s);
    بنجهّز نفس محتوى تنبيه المتابعة: الغياب، الحضور، آخر درجة، والتوقيع. */
 function pfMsg(id,tx,sk){const s=S(id);if(!s.gphone)return alert('لا يوجد رقم ولي أمر');const o=sx(s);
  window.__pmSes=sk||'';window.__pmBack='';
- openM(`<div class=row><h3 style="flex:1;margin:0">💬 رسالة لولي الأمر</h3><button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:6px 0">إلى ولي أمر ${esc(s.name)} (${esc(s.gphone)})</p><textarea id=pmt style="height:40vh">${esc(tx!==undefined&&tx!==null&&tx!==''?tx:(window.__pmStudentText?__pmStudentText(id):''))}</textarea><div class=row><button class=s style=flex:1 onclick="pmSend('${id}')">📲 إرسال على واتساب</button><button class=g onclick="closeM()">إلغاء</button></div>`)}
+ openM(`<div class=row><h3 style="flex:1;margin:0">💬 رسالة لولي الأمر</h3><button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:6px 0">إلى ولي أمر ${esc(s.name)} (${esc(s.gphone)})</p><textarea id=pmt style="height:40vh">${esc(tx!==undefined&&tx!==null&&tx!==''?tx:(window.__pmStudentText?__pmStudentText(id):''))}</textarea><div class=row><button class=s style=flex:1 onclick="pmSend('${id}')">إرسال على واتساب</button><button class=g onclick="closeM()">إلغاء</button></div>`)}
 function pmSend(id){const v=$('#pmt').value.trim();if(!v)return;
  var sk=window.__pmSes||'';window.__pmSes='';
  var back=window.__pmBack||'';window.__pmBack='';
@@ -4306,7 +4306,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v154';
+ var BUILD='v155';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -5967,7 +5967,7 @@ function rankDraw(){const s=S(rkS.id);if(!s)return;const me=rankOf(rkS.id);if(!m
  <div class=row style="margin-bottom:6px"><button type=button class="${par?'g':'on'}" onclick="rankSheet('${s.id}','stu','${rkS.from}')">👤 للطالب</button><button type=button class="${par?'on':'g'}" onclick="rankSheet('${s.id}','par','${rkS.from}')">👨‍👩‍👦 لولي الأمر</button></div>
  <p class=mut style="margin:4px 0">${tg?'هتتبعت على '+esc(tg):'<span class=warn>لا يوجد رقم مسجّل لهذا الاختيار</span>'}</p>
  <textarea id=rkt style="height:38vh">${esc(tx)}</textarea>
- <div class=row"><button class=s style=flex:1 ${tg?'':'disabled'} onclick="rankSend()">📲 إرسال على واتساب</button><button class=g onclick=closeM()>إلغاء</button></div>
+ <div class=row"><button class=s style=flex:1 ${tg?'':'disabled'} onclick="rankSend()">إرسال على واتساب</button><button class=g onclick=closeM()>إلغاء</button></div>
  ${rkS.from?`<button class=g style="width:100%;margin-top:8px" onclick="rankTop('${rkS.from}')">→ رجوع لقائمة أول 5</button>`:''}`)}
 window.rankSend=function(){const v=($('#rkt')||{}).value||'';if(!v.trim())return;const s=S(rkS.id);if(!s)return;
  const tg=rankNum(s)[rkS.kind];if(!tg)return alert('لا يوجد رقم مسجّل لهذا الاختيار');closeM();openWa(tg,v)};
@@ -10555,7 +10555,9 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
  }
 
  function msgAbs(s,c){
-   var f=s.sex==='f', ST=f?'الطالبة':'الطالب', pro=f?'ها':'ه', N='*'+s.name+'*';
+   var f=s.sex==='f', ST=f?'الطالبة':'الطالب', pro=f?'ها':'ه';
+   var nm=String(s.name==null?'':s.name).replace(/\*/g,'').replace(/\s+/g,' ').trim();
+   var N='*'+nm+'*';
    var head='ولي الأمر الفاضل\n\n';
    if(c.k==='abs2') return head+'نحيط حضراتكم علمًا بأن '+ST+' '+N+' قد تغيّب'+(f?'ت':'')+' عن حصتين متتاليتين، ولذلك تم استبعاد '+ST+' من المجموعة نهائياً\nنرجو سرعة التواصل وتوضيح موقف '+ST+'\n*Ms.Samar*';
    return head+'نود إحاطتكم علماً بغياب '+ST+' '+N+' عن حصة اليوم، برجاء التواصل مع الميس للأهمية القصوى، ونرجو منكم الاهتمام بانتظام'+pro+' في الحضور\n*Ms.Samar*';

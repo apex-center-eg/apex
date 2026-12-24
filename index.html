@@ -4423,7 +4423,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v161';
+ var BUILD='v162';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -7541,13 +7541,14 @@ function fail(e){
 }
 
 /* ---------- سطر الحالة ---------- */
-var justUp = 0, forced = false;
+var justUp = 0, forced = false, dlMode = false, justDl = 0, dlTxt = '';
 function statusText(){
-  if(state === 'syncing') return forced ? 'جارٍ الرفع…' : 'جارٍ المزامنة…';
+  if(state === 'syncing') return dlMode ? 'جارٍ التنزيل…' : (forced ? 'جارٍ الرفع…' : 'جارٍ المزامنة…');
   if(state === 'offline') return 'مفيش نت — التعديلات محفوظة وهترفع أول ما النت يرجع';
   if(state === 'error'){ var c = shortErr(); return 'مش قادر يزامن دلوقتي' + (c ? (' (' + c + ')') : '') + ' — بياناتك على الجهاز زي ما هي' }
   if(!sxLinked()) return 'محتاج تربط الجهاز التاني';
   if(justUp && Date.now() - justUp < 15000) return 'مرفوع · ' + hhmm(justUp);
+  if(justDl && Date.now() - justDl < 15000) return 'نزّلت · ' + hhmm(justDl) + ' · ' + (dlTxt || 'مفيش جديد');
   if(dirtyQ()) return 'فيه تعديلات مستنية ترفع';
   var L = lastInfo();
   if(!L.okAt) return 'لسه مرفعتش — دوس زامن دلوقتي';
@@ -7566,7 +7567,8 @@ function barHTML(){
       '<span role="button" tabindex="0" onclick="sxJoinAsk()" style="font-size:12px;color:inherit;opacity:.75;text-decoration:underline;cursor:pointer">عندي كود</span>';
   }
   var st = statusText();
-  var up = '<button class="btn s" onclick="sxForce()" style="flex:none;padding:6px 16px !important;font-size:12.5px !important;border-radius:9px !important">رفع</button>';
+  var up = '<button class="btn s" onclick="sxForce()" style="flex:none;padding:6px 14px !important;font-size:12.5px !important;border-radius:9px !important">رفع</button>' +
+    '<button class="btn g" onclick="sxFetch()" style="flex:none;padding:6px 14px !important;font-size:12.5px !important;border-radius:9px !important">نزّل</button>';
   var sec = '<span role="button" tabindex="0" onclick="sxShowCode()" style="font-size:11.5px;color:inherit;opacity:.7;text-decoration:underline;cursor:pointer;flex:none">كود جهاز تاني</span>';
   return '<span style="flex:1 1 auto;min-width:0">☁️ ' + E(st) + '</span>' + up + sec;
 }
@@ -7594,6 +7596,59 @@ window.sxForce = function(){
     return true;
   }).catch(function(e){
     done = true; clearTimeout(wd); busy = false; forced = false; fail(e); return false;
+  });
+};
+/* ---------- v162: زر «نزّل» — سحب فوري ودمج، وتقرير بما وصل ---------- */
+function arN(n, one, two, many){
+  if(n === 1) return one;
+  if(n === 2) return two;
+  return n + ' ' + many;
+}
+function dlDiff(remote){
+  var r = remote || {}, out = { ses:0, stu:0, mod:0 };
+  var ls = {}; (db.sessions||[]).forEach(function(x){ ls[x.k] = JSON.stringify(x) });
+  (r.sessions||[]).forEach(function(x){
+    if(ls[x.k] === undefined) out.ses++;
+    else if(ls[x.k] !== JSON.stringify(x)) out.mod++;
+  });
+  var lt = {}; (db.students||[]).forEach(function(x){ lt[x.id] = JSON.stringify(x) });
+  (r.students||[]).forEach(function(x){
+    if(lt[x.id] === undefined) out.stu++;
+    else if(lt[x.id] !== JSON.stringify(x)) out.mod++;
+  });
+  var la = db.att||{}, ra = r.att||{};
+  Object.keys(ra).forEach(function(k){ if(JSON.stringify(la[k]) !== JSON.stringify(ra[k])) out.mod++ });
+  return out;
+}
+function dlMsg(d){
+  var parts = [];
+  if(d.ses) parts.push(arN(d.ses, 'حصة جديدة', 'حصتين جداد', 'حصص جداد'));
+  if(d.stu) parts.push(arN(d.stu, 'طالب جديد', 'طالبين جداد', 'طلاب جداد'));
+  if(d.mod) parts.push(arN(d.mod, 'تعديل', 'تعديلين', 'تعديلات'));
+  return parts.length ? parts.join(' · ') : 'مفيش جديد';
+}
+window.sxFetch = function(){
+  if(!sxLinked()){ try{ window.sxStart() }catch(e){} return Promise.resolve(false) }
+  if(busy){ again = true; return Promise.resolve(false) }
+  busy = true; dlMode = true; forced = false; justDl = 0; state = 'syncing'; note = '';
+  try{ paint() }catch(e){}
+  var done = false;
+  var wd = setTimeout(function(){ try{ if(!done){ busy = false; dlMode = false; fail(new Error('timeout 18000')) } }catch(e){} }, 18500);
+  return sxPull().then(function(remote){
+    if(!remote) return { msg:'مفيش جديد', changed:false };
+    var d = dlDiff(remote.data);
+    var merged = mergeDb(db, remote.data);
+    if(!validData(merged)) throw new Error('bad_data');
+    if(sameData(merged, db)) return { msg:'مفيش جديد', changed:false };
+    return applyLocal(merged, 'قبل التنزيل اليدوي').then(function(){ return { msg: dlMsg(d), changed:true } });
+  }).then(function(res){
+    done = true; clearTimeout(wd); busy = false; dlMode = false;
+    justDl = Date.now(); dlTxt = res.msg;
+    try{ paint() }catch(e){}
+    try{ toast('✓ نزّلت · ' + hhmm(justDl) + ' — ' + (res.msg || 'مفيش جديد')) }catch(e){}
+    return true;
+  }).catch(function(e){
+    done = true; clearTimeout(wd); busy = false; dlMode = false; fail(e); return false;
   });
 };
 var pollT = null, pollDelay = 5000, pollBusy = false;
@@ -7642,7 +7697,7 @@ function syncPanel(){
       ['آخر سبب', (function(){ var e = errInfo(); return e.m ? (shortErr() + ' · ' + String(e.m).slice(0,80)) : 'مفيش' })()]
     ];
     var btns = sxLinked()
-      ? '<button class="g" style="font-size:12px" onclick="sxForce()">رفع</button><button class="g" style="font-size:12px" onclick="sxShowCode()">كود جهاز تاني</button><button class="g" style="font-size:12px" onclick="sxUnlinkAsk()">فصل</button>'
+      ? '<button class="g" style="font-size:12px" onclick="sxForce()">رفع</button><button class="g" style="font-size:12px" onclick="sxFetch()">نزّل</button><button class="g" style="font-size:12px" onclick="sxShowCode()">كود جهاز تاني</button><button class="g" style="font-size:12px" onclick="sxUnlinkAsk()">فصل</button>'
       : '<button class="g" style="font-size:12px" onclick="sxStart()">إنشاء غرفة</button><button class="g" style="font-size:12px" onclick="sxJoinAsk()">عندي كود</button>';
     var html = '<div id="syncpanel" style="margin:14px 2px 4px;padding:14px 14px 10px;border-radius:16px;background:rgba(255,255,255,.72);border:1px solid rgba(20,20,40,.08)">' +
       '<div class="row" style="align-items:center;gap:8px;margin:0 0 6px"><b style="flex:1;font-size:14px">☁️ حالة المزامنة</b></div>' +

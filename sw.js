@@ -6,8 +6,8 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL
 const SK='sched.json';
 async function load(){try{const c=await caches.open('apex-sched'),r=await c.match(SK);return r?await r.json():{items:[],shown:{}}}catch(e){return{items:[],shown:{}}}}
 async function save(o){const c=await caches.open('apex-sched');await c.put(SK,new Response(JSON.stringify(o)))}
-/* v84: Ø§ÙÙØ§ÙØ°Ø© Ø§ØªÙØ³ÙØ¹Øª. ÙØ¨Ù ÙØ¯Ù ÙØ§Ù ÙØ§Ø²Ù Ø§ÙÙØªØµÙØ­ ÙØµØ­ÙÙ Ø§ÙÙSW Ø¬ÙÙ ÙØ§ÙØ°Ø© Ø¶ÙÙØ© (ÙÙ ÙÙØª Ø§ÙØªÙØ¨ÙÙ ÙÙ10 Ø¯ÙØ§ÙÙ ÙÙ Ø§ÙØ­ØµØ©)
-   ÙØ¥ÙØ§ Ø§ÙØªÙØ¨ÙÙ ÙØ¶ÙØ¹. Ø¯ÙÙÙØªÙ Ø£Ù ØªÙØ¨ÙÙ ÙØ§Øª Ø¨ÙØªÙØ§Ù Ø¨ØµÙØºØ© Â«ÙØ§Øª/Ø¨Ø¯Ø£ØªÂ» ÙØºØ§ÙØ© expØ ÙÙØ§Ø¨ÙØªÙØ±Ø±Ø´ ÙÙÙØ³ Ø§ÙØ­ØµØ©. */
+/* v84: النافذة اتوسّعت. قبل كده كان لازم المتصفح يصحّى الـSW جوه نافذة ضيقة (من وقت التنبيه لـ10 دقايق من الحصة)
+   وإلا التنبيه يضيع. دلوقتي أي تنبيه فات بيتقال بصيغة «فات/بدأت» لغاية exp، ومابيتكررش لنفس الحصة. */
 async function due(){
  const o=await load(),now=Date.now();let ch=false;
  for(const it of o.items){

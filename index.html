@@ -4423,7 +4423,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v158';
+ var BUILD='v159';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -7102,7 +7102,12 @@ function absorbExtras(ids){
   }, Promise.resolve());
 }
 function prepare(){
-  return ensureFolder().then(listFolder).then(function(files){
+  return ensureFolder().then(listFolder).catch(function(e){
+    var m = String((e && e.message) || e);
+    if(!/drive (403|404)/.test(m)) throw e;
+    folderId = null; LS(K_FOLDER, null); fileId = null; LS(K_FID, null);
+    return ensureFolder().then(listFolder);
+  }).then(function(files){
     var c = pickFile(files);
     if(c.id){ fileId = c.id; LS(K_FID, fileId); if(!c.extra.length) return null; return absorbExtras(c.extra) }
     fileId = null; LS(K_FID, null); return null;
@@ -7607,7 +7612,7 @@ function cycle(){
   var p = fileId
     ? download(fileId).then(function(doc){ return doc }).catch(function(e){
         var m = String((e && e.message) || e);
-        if(/404|not found|drive 404/i.test(m)){ fileId = null; LS(K_FID, null); return null }
+        if(/drive (403|404)|not found/i.test(m)){ fileId = null; LS(K_FID, null); return null }
         throw e;
       })
     : Promise.resolve(null);
@@ -7729,6 +7734,20 @@ function setQ(on){
 }
 function bumpTries(){ try{ var o = JSON.parse(localStorage.getItem('csync_q')||'null')||{d:1,at:Date.now()}; o.tries = (+o.tries||0)+1; o.at2 = Date.now(); localStorage.setItem('csync_q', JSON.stringify(o)) }catch(e){} }
 function lastInfo(){ try{ return JSON.parse(localStorage.getItem('csync_last')||'{}')||{} }catch(e){ return {} } }
+function errInfo(){ try{ return JSON.parse(localStorage.getItem('csync_err')||'{}')||{} }catch(e){ return {} } }
+function saveErr(m){ try{ localStorage.setItem('csync_err', JSON.stringify({ at:Date.now(), m:String(m||'').slice(0,200) })) }catch(e){} }
+function clearErr(){ try{ localStorage.removeItem('csync_err') }catch(e){} }
+function shortErr(){
+  var e = errInfo(), m = String(e.m||'');
+  if(!m) return '';
+  var n = m.match(/\b(40[0-9]|429|50[0-9])\b/);
+  if(n) return n[1];
+  if(m.indexOf('verify_') === 0) return 'تحقق';
+  if(m === 'bad_data') return 'بيانات';
+  if(m === 'empty_guard') return 'حماية';
+  if(/Failed to fetch|network|NetworkError/i.test(m)) return 'شبكة';
+  return m.slice(0, 18);
+}
 function hashData(d){
   var s = cjson(d), h = 5381;
   for(var i=0;i<s.length;i++) h = (((h*33) ^ s.charCodeAt(i)) >>> 0);
@@ -7741,6 +7760,7 @@ function markOk(counts, rev){
     localStorage.setItem('csync_last', JSON.stringify({ okAt:Date.now(), rev:rev||0, counts:counts||docCounts(db), mail: mail || LS(K_MAIL) || '', dev:DEV }));
   }catch(e){}
   setQ(false);
+  clearErr();
   state = 'ok'; note = '';
   try{ paint() }catch(e){}
 }
@@ -7749,7 +7769,12 @@ function pushDoc(data){
   var doc = { v:4, rev:(+(LS(K_REV)||0))+1, at:Date.now(), dev:DEV, hash:hashData(d), counts:docCounts(d), data:d };
   var body = JSON.stringify(doc);
   function write(){
-    if(fileId) return updateFile(fileId, body).then(function(){ return fileId });
+    if(fileId) return updateFile(fileId, body).then(function(){ return fileId }).catch(function(e){
+      var m = String((e && e.message) || e);
+      if(!/drive (403|404)/.test(m)) throw e;
+      fileId = null; LS(K_FID, null);
+      return createFile(FNAME, body).then(function(id){ fileId = id; LS(K_FID, id); return id });
+    });
     return createFile(FNAME, body).then(function(id){
       return listFolder().then(function(files){
         var c = pickFile(files);
@@ -7781,9 +7806,10 @@ function pushDoc(data){
 function fail(e){
   var m = String((e && e.message) || e);
   if(/access_denied|interaction_required|no_token|login_required|prompt_required|invalid_grant|popup|standalone_silent|popup_timeout/i.test(m)){ setState('needs_auth'); return }
-  if(m === 'gis_missing'){ setState('offline'); return }
+  if(m === 'gis_missing'){ setState('offline'); saveErr(m); return }
   if(m === 'readonly_tab'){ setState('idle'); return }
   bumpTries();
+  saveErr(m);
   setState('error', m);
 }
 
@@ -7792,7 +7818,7 @@ function statusText(){
   if(state === 'syncing') return 'جارٍ المزامنة…';
   if(state === 'needs_auth') return 'محتاج تأكيد منك';
   if(state === 'offline') return 'مفيش نت — التعديلات محفوظة وهترفع أول ما النت يرجع';
-  if(state === 'error') return 'مش قادر يزامن دلوقتي — بياناتك على الجهاز زي ما هي';
+  if(state === 'error'){ var c = shortErr(); return 'مش قادر يزامن دلوقتي' + (c ? (' (' + c + ')') : '') + ' — بياناتك على الجهاز زي ما هي' }
   if(dirtyQ()) return 'فيه تعديلات مستنية ترفع';
   var L = lastInfo();
   if(!L.okAt) return 'لسه مرفعتش — دوس زامن دلوقتي';
@@ -7830,7 +7856,8 @@ function syncPanel(){
       ['الجهاز', DEV],
       ['آخر رفع', L.okAt ? dtm(L.okAt) : 'لسه مرفعتش'],
       ['مستني يرفع', (q && q.d) ? ('أيوه' + (q.at ? (' — من ' + dtm(q.at)) : '')) : 'مفيش'],
-      ['على السحابة', L.counts ? (L.counts.s + ' طالب · ' + L.counts.k + ' حصة · ' + L.counts.a + ' سجل حضور · ' + L.counts.f + ' متابعة') : '—']
+      ['على السحابة', L.counts ? (L.counts.s + ' طالب · ' + L.counts.k + ' حصة · ' + L.counts.a + ' سجل حضور · ' + L.counts.f + ' متابعة') : '—'],
+      ['آخر سبب', (function(){ var e = errInfo(); return e.m ? (shortErr() + ' · ' + String(e.m).slice(0,90)) : 'مفيش' })()]
     ];
     var html = '<div id="syncpanel" style="margin:14px 2px 4px;padding:14px 14px 10px;border-radius:16px;background:rgba(255,255,255,.72);border:1px solid rgba(20,20,40,.08)">' +
       '<div class="row" style="align-items:center;gap:8px;margin:0 0 6px"><b style="flex:1;font-size:14px">☁️ حالة المزامنة</b>' +

@@ -3497,6 +3497,12 @@ body.hb3-on{background:#F4E8D8 !important}
 #v .hb3-tool{background:rgba(255,255,255,.10) !important;border:1px solid rgba(230,206,139,.35) !important;color:#E6CE8B !important;border-radius:11px !important;width:33px !important;height:33px !important;min-height:0 !important;padding:0 !important;display:flex !important;align-items:center !important;justify-content:center !important;box-shadow:none !important}
 #v .hb3-tool::after{display:none !important;content:none !important}
 
+/* medal colour follows the real rank, not the podium slot */
+#v .hb3-pod .hb3-medal.m1{background:linear-gradient(180deg,#F6DE96,#C9A227) !important;color:#4A3606 !important}
+#v .hb3-pod .hb3-medal.m2{background:linear-gradient(180deg,#F4F6FA,#BAC1CF) !important;color:#3B4256 !important}
+#v .hb3-pod .hb3-medal.m3{background:linear-gradient(180deg,#F0CBA6,#B9743E) !important;color:#4A2410 !important}
+#v .hb3-pod .hb3-medal.m4{background:#F1F3F8 !important;color:#7A8299 !important}
+
 </style>
 </style>
 </head>
@@ -4417,7 +4423,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v156';
+ var BUILD='v157';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -10826,12 +10832,15 @@ function pick(list,kind){
   });
   return best;
 }
-function pod(x,place){
+function pod(x,place,opts){
   if(!x) return '';
+  opts=opts||{};
+  var rk = x.r || place;
+  var mcls = rk===1?'m1':(rk===2?'m2':(rk===3?'m3':'m4'));
   var cls='p'+place;
-  var medal='<div class="hb3-medal">'+place+'</div>';
-  var crown = place===1 ? '<span class="hb3-crown">'+IC.crown.replace('<svg','<svg width="30" height="20"')+'</span>' : '';
-  var first = place===1 ? '<div class="hb3-pfirst">الأول في المجموعة</div>' : '';
+  var medal='<div class="hb3-medal '+mcls+'">'+rk+'</div>';
+  var crown = (place===1 && opts.uniqueFirst) ? '<span class="hb3-crown">'+IC.crown.replace('<svg','<svg width="30" height="20"')+'</span>' : '';
+  var first = place===1 ? '<div class="hb3-pfirst">'+(opts.uniqueFirst?'الأول في المجموعة':'من الأوائل في المجموعة')+'</div>' : '';
   var sub = 'التزام '+x.p+'/'+x.t+' · واجبات '+x.d+'/'+x.a;
   return '<button class="hb3-pod '+cls+'" onclick="prof(\''+x.s.id+'\')">'+crown+medal
     +'<div class="hb3-pnm">'+E(x.s.name)+'</div>'
@@ -10893,9 +10902,10 @@ window.hb3Render=function(){
   var pods='';
   if(n){
     var p1=L[0],p2=L[1],p3=L[2];
-    if(n===1){ pods='<div class="hb3-podium" style="grid-template-columns:minmax(0,1fr);max-width:230px;margin-left:auto;margin-right:auto">'+pod(p1,1)+'</div>' }
-    else if(n===2){ pods='<div class="hb3-podium" style="grid-template-columns:1fr 1.26fr">'+pod(p2,2)+pod(p1,1)+'</div>' }
-    else { pods='<div class="hb3-podium">'+pod(p3,3)+pod(p1,1)+pod(p2,2)+'</div>' }
+    var opt={uniqueFirst:(L.filter(function(x){return x.r===1}).length===1)};
+    if(n===1){ pods='<div class="hb3-podium" style="grid-template-columns:minmax(0,1fr);max-width:230px;margin-left:auto;margin-right:auto">'+pod(p1,1,opt)+'</div>' }
+    else if(n===2){ pods='<div class="hb3-podium" style="grid-template-columns:1fr 1.26fr">'+pod(p2,2,opt)+pod(p1,1,opt)+'</div>' }
+    else { pods='<div class="hb3-podium">'+pod(p3,3,opt)+pod(p1,1,opt)+pod(p2,2,opt)+'</div>' }
   }
   var hw=pick(L,'hw'), at=pick(L,'att'), gr=pick(L,'grade');
   var hl='<div class="hb3-hl">'

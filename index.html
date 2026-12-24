@@ -4364,7 +4364,7 @@ window.tools=function(){const le=db._lastExp,old=!le||Date.now()-le>7*864e5;
  <div id=snlast class="note ${old?'warn':'okk'}" style="display:${window.__snapBroken?'none':''}">${old?'⚠️ '+(le?'آخر نسخة خارجية: '+dt(le):'لم تُصدّر نسخة خارجية بعد')+'. أفضل حماية ضد ضياع الموبايل أو الفورمات هي تصدير نسخة خارج الجهاز (واتساب لنفسك / فلاشة / أي مكان آمن).':'✓ آخر نسخة خارجية: '+dt(le)}</div>
  <div id=snfull class="note warn" style="display:${window.__snapFull?'':'none'}">⚠️ النسخ التلقائية متوقفة — مساحة النسخ وصلت الحد. النسخ اليدوية والتصدير شغالين عادي.</div>
  <div id=snbrk class="note warn" style="display:${window.__snapBroken?'':'none'}">⚠️ النسخ التلقائية مش متاحة على الجهاز ده (التخزين مقفول أو المساحة مش كفاية)، فمفيش نسخة أمان ولا استرجاع، والعمليات الخطيرة (استيراد / محو / استرجاع) متقفلة. صدّر نسخة واحفظها بره الجهاز.</div>
- <div class="row np" style="margin-top:12px"><button onclick="bk()">⬇️ تصدير نسخة</button><button class=g onclick="bkNow()">➕ نسخة الآن</button><button class=g onclick="driveBks()">☁️ نسخ درايف</button><label class=btn style="background:var(--ac)">⬆️ استيراد<input type=file accept=.json hidden onchange="rs(this.files[0]);this.value=''"></label></div>
+ <div class="row np" style="margin-top:12px"><button onclick="bk()">⬇️ تصدير نسخة</button><button class=g onclick="bkNow()">➕ نسخة الآن</button><button class=g onclick="sxNow()">☁️ مزامنة دلوقتي</button><label class=btn style="background:var(--ac)">⬆️ استيراد<input type=file accept=.json hidden onchange="rs(this.files[0]);this.value=''"></label></div>
  <p class=mut style="font-size:12px">التخزين الأساسي محلي على هذا الجهاز، ومفيش أي حساب أو مزامنة سحابية. لنقل البيانات لجهاز تاني: صدّر نسخة من هنا واستوردها على الجهاز الجديد.</p></div>
  <div class=card><h3 class=hd>🕘 النسخ المحفوظة على الجهاز</h3>${snapCard()}</div>`;
  getSnaps().then(a=>{const e=$('#snc');if(e){const h=a.filter(x=>x&&x.n===0).length;e.textContent=a.length+(h?' ('+h+' مخفية)':'')}});
@@ -4423,7 +4423,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v159';
+ var BUILD='v160';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -6918,31 +6918,21 @@ if(typeof _prof==='function'){
 </script>
 
 <script>
-/* ===== Apex v92: مزامنة جوجل بين الأجهزة =====
-   البيانات بتتحفظ في فولدر «Apex Center» جوه Google Drive بتاعك، وكل الأجهزة
-   المربوطة بنفس الحساب بتشوف نفس البيانات.
-   - الدمج بالـID: مفيش جهاز بيغطي على التاني، والحذف بيتسجل فمش بيرجع.
-   - موافقة جوجل مرة واحدة على كل جهاز. بعد كده المزامنة صامتة تمامًا:
-     مفيش أي نافذة بتفتح لوحدها، ومفيش أي طلب موافقة تاني.
+/* ===== v160: التزامن بين الأجهزة — سيرفر خاص، من غير أي حساب =====
+   البيانات بتتحفظ في غرفة على سيرفر Cloudflare بتاع صاحب البرنامج.
+   الجهاز الأول بيعمل غرفة وبيطلع كود قصير، والجهاز التاني بيكتب الكود مرة واحدة.
+   - الدمج بالـID والحقل: مفيش جهاز بيغطي على التاني، والحذف بيتسجل فمش بيرجع.
    - التطبيق شغال عادي من غير نت. لو المزامنة فشلت، الشغل اليومي مابيتأثرش
-     خالص — بيظهر سطر حالة صغير بس.
-   - الواجهة: سطر واحد على الرئيسية (الحالة + الحساب)، أو زرار ربط واحد
-     قبل الربط. مفيش شاشة إعدادات ومفيش نوافذ. */
+     خالص — بيظهر سطر حالة صغير بس، وبيرفع أول ما النت يرجع. */
 (function(){
 'use strict';
-var CLIENT_ID = '688423580019-9udjnlsdfjdks0c09d7nar0h4auof8ut.apps.googleusercontent.com';
-var SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.file';
-var FNAME = 'apex-sync-v2.json';   /* اسم جديد: ملف v81 القديم (apex-data.json) مابنلمسوش ومابنقراهوش */
-var FOLDER = 'Apex Center';
+/* ===== v160: التزامن بين الأجهزة على سيرفر خاص — من غير أي حساب ===== */
+var WORKER = 'https://apex-sync.goo2182009.workers.dev';
+var K_ROOM = 'csx_room', K_TOK = 'csx_tok', K_REV = 'csx_rev', K_AT = 'csx_at';
 var DEBOUNCE = 4000, TICK = 150000;
-var K_ON = 'gsy2_on', K_LAST = 'gsy2_last', K_REV = 'gsy2_rev', K_FID = 'gsy2_fid',
-    K_FOLDER = 'gsy2_folder', K_MAIL = 'gsy2_mail', K_RT = 'gsy2_rt';
-/* وسيط صغير على حساب جوجل بتاعه: بيحوّل الكود لتوكن وبيجدّد التوكن.
-   مابيعملش أي حاجة تانية، ومابيشوفش أي بيانات طلبة. */
-var BROKER = 'https://script.google.com/macros/s/AKfycbzQWPAPHqHkWJkhXwTULCGQtV8SaigXQTpzE8J-XLFXgaez9VIPmoxhtK-H7X-iXgipYQ/exec';
-var DEV = (function(){ try{ var d = localStorage.getItem('gsy2_dev'); if(!d){ d = Math.random().toString(36).slice(2,8); localStorage.setItem('gsy2_dev', d) } return d }catch(e){ return 'x' } })();
-var tok = null, tokExp = 0, fileId = null, folderId = null;
+var DEV = (function(){ try{ var d = localStorage.getItem('csx_dev'); if(!d){ d = Math.random().toString(36).slice(2,8); localStorage.setItem('csx_dev', d) } return d }catch(e){ return 'x' } })();
 var busy = false, again = false, tmr = null, state = 'idle', note = '';
+var applying = false, lastOk = 0;
 var applying = false, lastOk = 0, mail = null;
 
 function LS(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) }catch(e){ return null } }
@@ -7040,254 +7030,82 @@ function stampEdits(){
   if(changed){ try{ setQ(true) }catch(e){} }
 }
 function resetSnap(){ try{ prevSnap = recSnap(); prevObj = objSnap() }catch(e){} }
-/* ---------- Drive ---------- */
-function driveFetch(url, opt){
+/* ---------- النقل: Cloudflare Worker + KV ---------- */
+function sxRoom(){ return LS(K_ROOM) || '' }
+function sxTok(){ return LS(K_TOK) || '' }
+function sxLinked(){ return !!(sxRoom() && sxTok()) }
+function signed(){ return sxLinked() }
+function sxCall(path, opt){
   opt = opt || {};
-  opt.headers = Object.assign({}, opt.headers||{}, { Authorization: 'Bearer ' + tok });
-  return fetch(url, opt).then(function(r){
-    if(!r.ok) return r.text().then(function(t){ throw new Error('drive ' + r.status + ' ' + t.slice(0,120)) });
-    return r;
-  });
-}
-function api(path, opt){ return driveFetch('https://www.googleapis.com/drive/v3/' + path, opt) }
-function jget(path){ return api(path).then(function(r){ return r.json() }) }
-function download(id){ return api('files/' + id + '?alt=media').then(function(r){ return r.text() }).then(function(t){ return JSON.parse(t) }) }
-function createFile(name, body){
-  return driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method:'POST',
-    headers:{ 'Content-Type':'multipart/related; boundary=apex' },
-    body:'--apex\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
-         JSON.stringify({ name:name, parents:[folderId], appProperties:{ apex:'sync2' } }) +
-         '\r\n--apex\r\nContent-Type: application/json\r\n\r\n' + body + '\r\n--apex--'
-  }).then(function(r){ return r.json() }).then(function(j){ return j.id });
-}
-function updateFile(id, body){ return driveFetch('https://www.googleapis.com/upload/drive/v3/files/' + id + '?uploadType=media', { method:'PATCH', headers:{ 'Content-Type':'application/json' }, body:body }) }
-function removeFile(id){ return api('files/' + id, { method:'DELETE' }) }
-function fileMeta(){ return fileId ? api('files/' + fileId + '?fields=id,version').then(function(r){ return r.json() }) : Promise.resolve(null) }
-function listFolders(){
-  var q = "mimeType='application/vnd.google-apps.folder' and name='" + FOLDER + "' and trashed=false";
-  return jget('files?spaces=drive&q=' + encodeURIComponent(q) + '&fields=files(id,name)&pageSize=10')
-    .then(function(j){ var ids = ((j&&j.files)||[]).map(function(f){ return f.id }).sort(); return ids[0]||null });
-}
-function ensureFolder(){
-  if(folderId) return Promise.resolve(folderId);
-  return listFolders().then(function(id){
-    if(id){ folderId = id; LS(K_FOLDER, id); return id }
-    return driveFetch('https://www.googleapis.com/drive/v3/files?fields=id', { method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ name:FOLDER, mimeType:'application/vnd.google-apps.folder', appProperties:{ apex:'folder' } }) })
-      .then(function(r){ return r.json() }).then(function(j){
-        return listFolders().then(function(after){ folderId = after || j.id; LS(K_FOLDER, folderId); return folderId });
+  var h = Object.assign({ 'Content-Type': 'application/json' }, opt.headers || {});
+  if(sxTok()) h['Authorization'] = 'Bearer ' + sxTok();
+  return fetch(WORKER + path, { method: opt.method || 'GET', headers: h, body: opt.body, cache: 'no-store' })
+    .then(function(r){
+      return r.text().then(function(t){
+        var j = null; try{ j = t ? JSON.parse(t) : null }catch(e){}
+        if(!r.ok){
+          var err = new Error('sync ' + r.status + (t ? (' ' + t.slice(0, 100)) : ''));
+          err.status = r.status; err.body = j; throw err;
+        }
+        return { j: j, rev: +(r.headers.get('X-Rev') || 0) };
       });
-  });
-}
-function listFolder(){
-  if(!folderId) return Promise.resolve([]);
-  var q = "'" + folderId + "' in parents and trashed=false";
-  return jget('files?spaces=drive&q=' + encodeURIComponent(q) + '&fields=files(id,name)&pageSize=100')
-    .then(function(j){ return (j&&j.files)||[] });
-}
-function pickFile(files){
-  var ids = (files||[]).filter(function(f){ return f.name === FNAME }).map(function(f){ return f.id }).sort();
-  return { id: ids[0]||null, extra: ids.slice(1) };
-}
-function absorbExtras(ids){
-  return (ids||[]).reduce(function(p, id){
-    return p.then(function(){
-      return download(id).then(function(doc){
-        var d = doc && doc.data;
-        if(!validData(d)) return;
-        var m = mergeDb(db, d);
-        if(!sameData(m, db)) return applyLocal(m, 'قبل دمج نسخة مكررة من جوجل');
-      }).then(function(){ return removeFile(id).catch(function(){}) }).catch(function(){});
     });
-  }, Promise.resolve());
 }
-function prepare(){
-  return ensureFolder().then(listFolder).catch(function(e){
-    var m = String((e && e.message) || e);
-    if(!/drive (403|404)/.test(m)) throw e;
-    folderId = null; LS(K_FOLDER, null); fileId = null; LS(K_FID, null);
-    return ensureFolder().then(listFolder);
-  }).then(function(files){
-    var c = pickFile(files);
-    if(c.id){ fileId = c.id; LS(K_FID, fileId); if(!c.extra.length) return null; return absorbExtras(c.extra) }
-    fileId = null; LS(K_FID, null); return null;
+function sxNewRoom(){
+  return sxCall('/room', { method: 'POST', body: '{}' }).then(function(o){
+    LS(K_ROOM, o.j.room); LS(K_TOK, o.j.token); LS(K_REV, '0'); LS(K_AT, null);
+    return o.j;
   });
 }
-
-/* ---------- التوكن: موافقة مرة واحدة، وبعدها صامت ---------- */
-function loadGis(){
-  return new Promise(function(res, rej){
-    if(window.google && google.accounts && google.accounts.oauth2) return res();
-    var s = document.getElementById('gisjs');
-    if(s){ if(s.dataset && s.dataset.ok === '1') return res();
-      s.addEventListener('load', function(){ try{ s.dataset.ok='1' }catch(e){} res() });
-      s.addEventListener('error', function(){ rej(new Error('gis_missing')) }); return }
-    s = document.createElement('script'); s.id = 'gisjs'; s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
-    s.addEventListener('load', function(){ try{ s.dataset.ok='1' }catch(e){} res() });
-    s.addEventListener('error', function(){ rej(new Error('gis_missing')) });
-    document.head.appendChild(s);
-  });
+function sxPairCode(){
+  return sxCall('/pair', { method: 'POST', body: JSON.stringify({ room: sxRoom() }) }).then(function(o){ return o.j.code });
 }
-/* ---------- وضع التطبيق المثبّت (PWA) ---------- */
-/* جوه تطبيق مثبّت على أندرويد، نافذة جوجل المنبثقة بتفتح كـCustom Tab وبترجع
-   Error 400 لأن الطلب بيفقد سياق الصفحة. في الحالة دي بنستخدم التحويل الكامل:
-   نفس الصفحة بتروح لجوجل وترجع بالتوكن في آخر العنوان، من غير أي نافذة. */
-function isStandalone(){
-  try{ if(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true }catch(e){}
-  try{ if(window.matchMedia && window.matchMedia('(display-mode: minimal-ui)').matches) return true }catch(e){}
-  try{ if(navigator.standalone === true) return true }catch(e){}
-  return false;
-}
-var K_TOK = 'gsy2_tok', K_RED = 'gsy2_red';
-function tokSave(t, exp){ try{ sessionStorage.setItem(K_TOK, JSON.stringify({t:t, e:exp})) }catch(e){} }
-function tokLoad(){
-  try{ var o = JSON.parse(sessionStorage.getItem(K_TOK)||'null'); if(o && o.t && o.e > Date.now()) return o }catch(e){}
-  return null;
-}
-function redirectUri(){ return location.origin + location.pathname }
-function b64u(buf){
-  var b = ''; var a = new Uint8Array(buf);
-  for(var i=0;i<a.length;i++) b += String.fromCharCode(a[i]);
-  return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-}
-function randVerifier(){
-  var a = new Uint8Array(32); crypto.getRandomValues(a);
-  return b64u(a.buffer);
-}
-function sha256(str){
-  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(b64u);
-}
-function authUrl(){
-  /* كود + PKCE: الكود بيتبدّل عند الوسيط اللي عنده السر، وبيرجع توكن طويل
-     الأجل، فمفيش أي نافذة ولا تحويل بعد كده. */
-  var v = randVerifier();
-  try{ sessionStorage.setItem('gsy2_cv', v) }catch(e){}
-  return sha256(v).then(function(ch){
-    var p = new URLSearchParams();
-    p.set('client_id', CLIENT_ID);
-    p.set('redirect_uri', redirectUri());
-    p.set('response_type', 'code');
-    p.set('scope', SCOPE);
-    p.set('access_type', 'offline');
-    p.set('prompt', 'consent');
-    p.set('include_granted_scopes', 'true');
-    p.set('code_challenge', ch);
-    p.set('code_challenge_method', 'S256');
-    var st = b64u(crypto.getRandomValues(new Uint8Array(16)).buffer); try{ sessionStorage.setItem('gsy2_state', st) }catch(e){} p.set('state', st);
-    return 'https://accounts.google.com/o/oauth2/v2/auth?' + p.toString();
-  });
-}
-function curPage(){
-  try{
-    var b = document.querySelector('#nav button.on');
-    var m = b && String(b.getAttribute('onclick')||'').match(/go\('([^']+)'\)/);
-    if(m) return m[1];
-  }catch(e){}
-  return null;
-}
-function canRedirect(){
-  if(modalOpen()) return false;
-  return isDash();
-}
-function startRedirect(){
-  try{
-    var p = curPage();
-    if(p) sessionStorage.setItem('gsy2_ret', JSON.stringify({ p:p, t:Date.now() }));
-    sessionStorage.setItem(K_RED, String(Date.now()));
-  }catch(e){}
-  authUrl().then(function(u){ location.assign(u) }).catch(function(){ setState('error') });
-}
-function restorePage(){
-  try{
-    var o = JSON.parse(sessionStorage.getItem('gsy2_ret')||'null');
-    sessionStorage.removeItem('gsy2_ret');
-    if(o && o.p && Date.now() - o.t < 300000 && typeof window.go === 'function') window.go(o.p);
-  }catch(e){}
-}
-/* الوسيط: عمليتين بس */
-function broker(params){
-  var q = new URLSearchParams(params);
-  return fetch(BROKER + '?' + q.toString(), { method:'GET', mode:'cors', cache:'no-store' })
-    .then(function(r){ return r.json() })
+function sxJoin(code){
+  return fetch(WORKER + '/pair/' + encodeURIComponent(String(code || '').toUpperCase().trim()), { cache: 'no-store' })
+    .then(function(r){
+      return r.text().then(function(t){
+        var j = null; try{ j = JSON.parse(t) }catch(e){}
+        if(!r.ok){ var e = new Error('sync ' + r.status + ' ' + (t || '').slice(0, 80)); e.status = r.status; throw e }
+        return j;
+      });
+    })
     .then(function(j){
-      if(j && j.ok && j.access_token){
-        tok = j.access_token;
-        tokExp = Date.now() + (+j.expires_in || 3600) * 1000;
-        tokSave(tok, tokExp);
-        if(j.refresh_token){ try{ LS(K_RT, j.refresh_token) }catch(e){} }
-        return tok;
-      }
-      throw new Error((j && (j.error || j.description)) || 'broker_failed');
+      if(!j || !j.room || !j.token) throw new Error('sync bad_pair');
+      LS(K_ROOM, j.room); LS(K_TOK, j.token); LS(K_REV, '0'); LS(K_AT, null);
+      return true;
     });
 }
-function refreshToken(){ return LS(K_RT) }
-function brokerRefresh(){
-  var rt = refreshToken();
-  if(!rt) return Promise.reject(new Error('no_refresh_token'));
-  return broker({ op:'refresh', refresh_token:rt });
-}
-/* رجوع من تحويل جوجل: الكود في العنوان، بنبدّله عند الوسيط */
-function takeRedirectToken(){
-  var qs = new URLSearchParams(String(location.search||''));
-  var code = qs.get('code'), err = qs.get('error'), st = qs.get('state');
-  if(!code && !err) return false;
-  try{ history.replaceState(null, '', location.pathname) }catch(e){}
-  var want = null; try{ want = sessionStorage.getItem('gsy2_state'); sessionStorage.removeItem('gsy2_state') }catch(e){} if(!want || st !== want) return false;
-  if(err){ try{ LS('gsy2_rnf', String(Date.now())) }catch(e){} ; return false }
-  var v = null; try{ v = sessionStorage.getItem('gsy2_cv') }catch(e){}
-  var body = { op:'code', code:code, redirect_uri:redirectUri() };
-  if(v) body.code_verifier = v;
-  window.__gsy2pending = broker(body).then(function(){ try{ sessionStorage.removeItem('gsy2_cv'); sessionStorage.removeItem(K_RED) }catch(e){}; return true })
-    .catch(function(e){ try{ LS('gsy2_rnf', String(Date.now())) }catch(x){}; return false });
-  return true;
-}
-
-/* interactive=true بس من زرار المستخدم. أي محاولة تلقائية بتبقى prompt:'none'
-   يعني جوجل يا بتدي توكن من غير أي نافذة، يا بترجع خطأ — ومفيش أي نافذة بتفتح لوحدها. */
-function getToken(interactive){
-  return new Promise(function(res, rej){
-    if(tok && Date.now() < tokExp - 90000) return res(tok);
-    var cached = tokLoad();
-    if(cached){ tok = cached.t; tokExp = cached.e; return res(tok) }
-    if(interactive && isStandalone()){ startRedirect(); return }  /* الصفحة هتتنقل، مفيش رد هنا */
-    /* جوه التطبيق المثبّت مانلمسش جوجل خالص: بنجدّد من الوسيط بتوكن طويل الأجل،
-       من غير أي نافذة ومن غير أي تحويل. */
-    if(!interactive && isStandalone()){
-      return brokerRefresh().then(res).catch(function(e){ rej(e) });
-    }
-    loadGis().then(function(){
-      if(!window.google || !google.accounts || !google.accounts.oauth2) return rej(new Error('gis_missing'));
-      var done = false;
-      var c = google.accounts.oauth2.initTokenClient({
-        client_id: CLIENT_ID, scope: SCOPE,
-        callback: function(r){
-          if(done) return; done = true;
-          if(r && r.access_token){ tok = r.access_token; tokExp = Date.now() + (+r.expires_in||3600)*1000; res(tok) }
-          else rej(new Error((r && r.error) || 'no_token'));
-        },
-        error_callback: function(e){ if(done) return; done = true; rej(new Error((e && e.type) || 'no_token')) }
-      });
-      /* أول ربط: بنخليه يختار الحساب بنفسه (مش الحساب اللي في المتصفح بالضرورة).
-         بعد كده: '' يعني صامت لو الموافقة موجودة، و'none' في الخلفية يعني مفيش أي نافذة. */
-      var pr = interactive ? (LS(K_ON) === '1' ? '' : 'select_account') : 'none';
-      /* لو النافذة فتحت في سياق تاني (تطبيق مثبّت) الرد ممكن مايوصلش أبدًا،
-         فبنقفل المحاولة بعد ٤٥ ثانية بدل ما الزرار يفضل معلّق. */
-      if(interactive) setTimeout(function(){ if(!done){ done = true; rej(new Error('popup_timeout')) } }, 45000);
-      try{ c.requestAccessToken({ prompt: pr }) }catch(e){ if(!done){ done = true; rej(e) } }
-    }).catch(function(e){ rej(e) });
+function sxUnlink(){ LS(K_ROOM, null); LS(K_TOK, null); LS(K_REV, null); LS(K_AT, null) }
+function sxPull(){
+  if(!sxLinked()) return Promise.resolve(null);
+  var tries = 0;
+  function one(){
+    return sxCall('/d/' + sxRoom()).then(function(o){
+      var known = +(LS(K_REV) || 0), rev = +(o.rev || (o.j && o.j.rev) || 0);
+      /* قراءة قديمة من الشبكة: بنستنى لحظة وبنعيد قبل ما نبني عليها قرار */
+      if(rev < known && tries < 3){ tries++; return new Promise(function(res){ setTimeout(function(){ res(one()) }, 600) }) }
+      LS(K_REV, String(rev));
+      return (o.j && o.j.data && validData(o.j.data)) ? o.j : null;
+    });
+  }
+  return one().catch(function(e){
+    if(e.status === 404){ LS(K_REV, '0'); return null }
+    throw e;
   });
 }
-/* اسم/إيميل الحساب المربوط — بيتقرأ مرة وبيتخزن محليًا للعرض بس */
-function fetchMail(){
-  if(mail) return Promise.resolve(mail);
-  var cached = LS(K_MAIL);
-  return driveFetch('https://www.googleapis.com/oauth2/v3/userinfo').then(function(r){ return r.json() }).then(function(j){
-    var m = (j && (j.email || j.name)) || '';
-    if(m){ mail = m; try{ LS(K_MAIL, m) }catch(e){} }
-    return mail || cached || '';
-  }).catch(function(){ return cached || '' });
+function sxPush(data){
+  var d = data || db;
+  var body = JSON.stringify({ dev: DEV, hash: hashData(d), counts: docCounts(d), data: d });
+  var rev = +(LS(K_REV) || 0);
+  return sxCall('/d/' + sxRoom(), { method: 'PUT', headers: { 'If-Rev': String(rev) }, body: body })
+    .then(function(o){
+      LS(K_REV, String(o.rev || ((o.j && o.j.rev) || rev + 1)));
+      LS(K_AT, String(Date.now()));
+      lastOk = Date.now();
+      markOk(docCounts(d), +(LS(K_REV) || 0));
+      return true;
+    });
 }
-
 /* ---------- الدمج ---------- */
 function mergeBy(a, b, keyOf, one){
   var out = (a||[]).map(cp), idx = {};
@@ -7359,7 +7177,6 @@ function pickField(m, l, r, f){
 function mergeFields(l, r, skip){
   var m = cp(l);
   fieldsOf(l, r, skip).forEach(function(f){
-    keepLose(m, l, r, f);
     var v = pickField(m, l, r, f);
     if(v !== undefined) m[f] = cp(v);
   });
@@ -7593,13 +7410,12 @@ function applyLocal(n, why){
   });
 }
 
-/* ---------- v158: دورة المزامنة ---------- */
+/* ---------- v160: دورة المزامنة ---------- */
 function setState(s, msg){ state = s; if(msg !== undefined) note = msg; paint() }
 function seedOnce(){
   try{
     if(LS('csync_seed') === '1') return;
-    /* نقطة استرجاع على الجهاز قبل أي حاجة — البيانات نفسها مش بتتلمس هنا */
-    try{ window.snap('قبل أول مزامنة على v158') }catch(e){}
+    try{ window.snap('قبل أول مزامنة على النسخة الجديدة') }catch(e){}
     LS('csync_seed', '1');
   }catch(e){}
 }
@@ -7607,41 +7423,45 @@ function pushGuard(remote){
   var c = docCounts(db), rc = remote ? docCounts(remote) : null;
   if(rc && (rc.s > 0 || rc.a > 0) && c.s === 0 && c.a === 0 && !db._wipe && !db.wipeAt) throw new Error('empty_guard');
 }
-function cycle(){
-  var remote = null;
-  var p = fileId
-    ? download(fileId).then(function(doc){ return doc }).catch(function(e){
-        var m = String((e && e.message) || e);
-        if(/drive (403|404)|not found/i.test(m)){ fileId = null; LS(K_FID, null); return null }
-        throw e;
-      })
-    : Promise.resolve(null);
-  return p.then(function(doc){
-    if(doc && doc.data && validData(doc.data)) remote = doc.data;
-    if(remote){
-      var merged = mergeDb(db, remote);
+function sxPushRetry(){
+  return sxPush(db).catch(function(e){
+    if(e.status !== 409) throw e;
+    return sxPull().then(function(remote){
+      if(!remote) return sxPush(db);
+      var merged = mergeDb(db, remote.data);
       if(!validData(merged)) throw new Error('bad_data');
-      var chLocal = !sameData(merged, db), chRemote = !sameData(merged, remote);
+      return applyLocal(merged, 'قبل دمج بعد تعارض').then(function(){ return sxPush(db) });
+    });
+  });
+}
+function cycle(){
+  return sxPull().then(function(remote){
+    try{ window.__lastCycle = { rev: remote ? (remote.rev||0) : null, at: Date.now() } }catch(e){}
+    if(remote){
+      pushGuard(remote.data);
+      var merged = mergeDb(db, remote.data);
+      if(!validData(merged)) throw new Error('bad_data');
+      var chLocal = !sameData(merged, db), chRemote = !sameData(merged, remote.data);
+      try{ window.__lastCycle.chLocal = chLocal; window.__lastCycle.chRemote = chRemote; window.__lastCycle.remoteCount = (remote.data.students||[]).length }catch(e){}
       if(chLocal){
         if(modalOpen() && !dirtyQ()){ setState('idle'); return false }
         return applyLocal(merged, 'قبل دمج بيانات المزامنة').then(function(){
-          if(chRemote || dirtyQ()){ pushGuard(remote); return pushDoc(db) }
-          markOk(doc.counts || docCounts(remote), doc.rev);
+          if(chRemote || dirtyQ()) return sxPushRetry();
+          markOk(docCounts(remote.data), remote.rev || 0);
           return true;
         });
       }
-      if(chRemote || dirtyQ()){ pushGuard(remote); return pushDoc(db) }
-      markOk(doc.counts || docCounts(remote), doc.rev);
+      if(chRemote || dirtyQ()) return sxPushRetry();
+      markOk(docCounts(remote.data), remote.rev || 0);
       return true;
     }
-    /* مفيش بيانات على السحابة: بنرفع اللي عندنا كأول نسخة — ومابنرفعش فراغ */
     var c = docCounts(db);
-    if(!c.s && !c.g && !c.a) { setState('idle'); return false }
-    return pushDoc(db);
+    if(!c.s && !c.g && !c.a){ setState('idle'); return false }
+    return sxPushRetry();
   });
 }
 function sync(interactive){
-  if(!signed() && !interactive) return Promise.resolve(false);
+  if(!sxLinked()){ setState('idle'); return Promise.resolve(false) }
   if(!writer()){ setState('idle'); return Promise.resolve(false) }
   if(!interactive){
     try{
@@ -7657,70 +7477,22 @@ function sync(interactive){
   if(navigator.onLine === false){ setState('offline'); return Promise.resolve(false) }
   if(busy){ again = true; return Promise.resolve(false) }
   busy = true; setState('syncing');
+  var t0 = Date.now();
+  setTimeout(function(){
+    try{ if(busy && Date.now() - t0 > 18000){ busy = false; again = false; fail(new Error('timeout 18000')) } }catch(e){}
+  }, 18500);
   return Promise.resolve()
     .then(function(){ seedOnce() })
-    .then(function(){ return getToken(!!interactive) })
-    .then(function(){ return mail ? null : fetchMail() })
-    .then(prepare)
     .then(cycle)
     .catch(function(e){ fail(e) })
     .then(function(){
       busy = false;
-      if(again){ again = false; if(signed()) setTimeout(function(){ try{ sync(false) }catch(e){} }, 1200) }
+      if(again){ again = false; if(sxLinked()) setTimeout(function(){ try{ sync(false) }catch(e){} }, 1200) }
       try{ paint() }catch(e){}
       return state === 'ok';
     });
 }
-/* v133: نسخة يومية على جوجل درايف — ملف بتاريخ اليوم، مرة واحدة في اليوم.
-   بتشتغل على نفس حساب المزامنة المربوط بالفعل، فمفيش موافقة جديدة.
-   لو فشلت 3 أيام ورا بعض بس بنقول له. */
-window.__dailyBk=function(){
-  try{
-    if(typeof signed==='function'&&!signed())return;
-    if(navigator.onLine===false)return;
-    var day=today(),last='';
-    try{last=localStorage.getItem('cbkDay')||''}catch(e){}
-    if(last===day)return;
-    getToken(false).then(function(){
-      var j=JSON.stringify({app:'apex',at:Date.now(),day:day,n:(db.students||[]).length,data:db});
-      return createFile('apex-backup-'+day+'.json', j);
-    }).then(function(){
-      try{localStorage.setItem('cbkDay',day)}catch(e){}
-      try{localStorage.setItem('cbkFails','0')}catch(e){}
-    }).catch(function(){
-      var f=0;try{f=+(localStorage.getItem('cbkFails')||0)+1;localStorage.setItem('cbkFails',String(f))}catch(e){}
-      if(f>=3){try{toast('\u26a0\ufe0f النسخة اليومية على جوجل وقفت من 3 أيام — اتأكد من النت ومن حساب جوجل','warn')}catch(e){}}
-    });
-  }catch(e){}
-};
-/* v143: نسخ جوجل درايف اليومية — قايمة للاسترجاع. النسخة اليومية ملف باسم التاريخ
-   ومش بتتمسح، فالتاريخ بيفضل على درايف مهما طال الوقت. */
-window.driveBks=function(){
-  try{
-    if(typeof signed==='function'&&!signed()){toast('اربط حساب جوجل الأول من الإعدادات');return}
-    openM('<h3>☁️ نسخ جوجل درايف</h3><p class=mut style="margin:8px 0">جاري التحميل…</p>');
-    getToken(false).then(function(){return listFolder()}).then(function(files){
-      var b=(files||[]).filter(function(f){return /^apex-backup-\d{4}-\d{2}-\d{2}\.json$/.test(f.name||'')}).sort(function(x,y){return x.name<y.name?1:-1});
-      var rows=b.map(function(f){return '<div class="ar row" style="flex-wrap:nowrap"><div style=flex:1><b>'+esc(String(f.name).replace(/^apex-backup-/,'').replace(/\.json$/,''))+'</b></div><button class=g onclick="driveBkGo(\''+f.id+'\')">↩ استعادة</button></div>'}).join('')
-        ||'<div class=empty>مفيش نسخ على درايف لسه — النسخة اليومية بتتحفظ أول ما تفتح البرنامج كل يوم.</div>';
-      openM('<div class=row><h3 style="flex:1;margin:0">☁️ نسخ جوجل درايف</h3><button class=g onclick=closeM()>✕</button></div><p class=mut style="margin:6px 0 10px">نسخة كل يوم باسم التاريخ، وبتفضل على درايف. الاستعادة بتاخد نسخة أمان من بياناتك الحالية الأول.</p>'+rows);
-    }).catch(function(){openM('<h3>☁️ نسخ جوجل درايف</h3><p style="margin:8px 0">مقدرناش نجيب القايمة. اتأكد من النت ومن ربط حساب جوجل.</p><div class=row><button class=g onclick=closeM()>تمام</button></div>')});
-  }catch(e){}
-};
-window.driveBkGo=function(id){
-  try{
-    if(typeof canWrite==='function'&&!canWrite()){toast('⚠️ التعديل مقفول هنا — اعمل التعديل من التاب الشغال','warn');return}
-    getToken(false).then(function(){return download(id)}).then(function(o){
-      var n=(o&&o.data)||o;
-      if(!n||typeof n!=='object'||!valid(n))throw new Error('bad');
-      return applyDb(n,'قبل استرجاع نسخة من درايف').then(function(){closeM();render();toast('✓ تم الاسترجاع من درايف')});
-    }).catch(function(e){
-      if(String((e&&e.message)||e)==='safety-copy-failed'){errBox('مقدرناش ناخد نسخة أمان','الاسترجاع اتوقف قبل أي تغيير، وبياناتك زي ما هي.','فضّي مساحة على الجهاز وبعدها جرّب تاني.');return}
-      errBox('تعذّر استرجاع نسخة درايف','الملف مش مقروء أو ناقص. بياناتك الحالية زي ما هي ومتغيّرتش.','جرّب نسخة تانية من القايمة.');
-    });
-  }catch(e){}
-};
-/* ---------- v158: الرفع بإثبات — مفيش «متزامن» غير بعد ما نقرأ الملف ونلاقيه ---------- */
+/* ---------- v160: الرفع بإثبات — مفيش «متزامن» غير بعد ما السيرفر يرجّع نفس النسخة ---------- */
 function hhmm(t){ try{ return new Date(t).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } }
 function dirtyQ(){ try{ var o = JSON.parse(localStorage.getItem('csync_q')||'null'); return !!(o && o.d) }catch(e){ return false } }
 function setQ(on){
@@ -7745,7 +7517,7 @@ function shortErr(){
   if(m.indexOf('verify_') === 0) return 'تحقق';
   if(m === 'bad_data') return 'بيانات';
   if(m === 'empty_guard') return 'حماية';
-  if(/Failed to fetch|network|NetworkError/i.test(m)) return 'شبكة';
+  if(/Failed to fetch|network|NetworkError|load failed/i.test(m)) return 'شبكة';
   return m.slice(0, 18);
 }
 function hashData(d){
@@ -7754,71 +7526,26 @@ function hashData(d){
   return s.length.toString(36) + '-' + h.toString(36);
 }
 function docCounts(d){ d = d||{}; return { s:(d.students||[]).length, g:(d.groups||[]).length, k:(d.sessions||[]).length, a:Object.keys(d.att||{}).length, f:(d.fu||[]).length } }
-function sameCounts(a, b){ a = a||{}; b = b||{}; return ['s','g','k','a','f'].every(function(k){ return (+a[k]||0) === (+b[k]||0) }) }
 function markOk(counts, rev){
-  try{
-    localStorage.setItem('csync_last', JSON.stringify({ okAt:Date.now(), rev:rev||0, counts:counts||docCounts(db), mail: mail || LS(K_MAIL) || '', dev:DEV }));
-  }catch(e){}
-  setQ(false);
-  clearErr();
+  try{ localStorage.setItem('csync_last', JSON.stringify({ okAt:Date.now(), rev:rev||0, counts:counts||docCounts(db), dev:DEV })) }catch(e){}
+  setQ(false); clearErr();
   state = 'ok'; note = '';
   try{ paint() }catch(e){}
 }
-function pushDoc(data){
-  var d = data || db;
-  var doc = { v:4, rev:(+(LS(K_REV)||0))+1, at:Date.now(), dev:DEV, hash:hashData(d), counts:docCounts(d), data:d };
-  var body = JSON.stringify(doc);
-  function write(){
-    if(fileId) return updateFile(fileId, body).then(function(){ return fileId }).catch(function(e){
-      var m = String((e && e.message) || e);
-      if(!/drive (403|404)/.test(m)) throw e;
-      fileId = null; LS(K_FID, null);
-      return createFile(FNAME, body).then(function(id){ fileId = id; LS(K_FID, id); return id });
-    });
-    return createFile(FNAME, body).then(function(id){
-      return listFolder().then(function(files){
-        var c = pickFile(files);
-        fileId = c.id || id; LS(K_FID, fileId);
-        if(!c.extra.length) return fileId;
-        return absorbExtras(c.extra).then(function(){ return fileId });
-      });
-    });
-  }
-  function verify(){
-    return download(fileId).then(function(got){
-      got = got || {};
-      if(+got.rev !== doc.rev) throw new Error('verify_rev');
-      if(got.hash !== doc.hash) throw new Error('verify_hash');
-      if(!sameCounts(got.counts, doc.counts)) throw new Error('verify_counts');
-      LS(K_REV, String(doc.rev));
-      LS(K_LAST, String(Date.now()));
-      lastOk = Date.now();
-      markOk(doc.counts, doc.rev);
-      return true;
-    });
-  }
-  return write().then(verify).catch(function(e){
-    var m = String((e && e.message) || e);
-    if(m.indexOf('verify_') !== 0) throw e;
-    return write().then(verify);
-  });
-}
 function fail(e){
   var m = String((e && e.message) || e);
-  if(/access_denied|interaction_required|no_token|login_required|prompt_required|invalid_grant|popup|standalone_silent|popup_timeout/i.test(m)){ setState('needs_auth'); return }
-  if(m === 'gis_missing'){ setState('offline'); saveErr(m); return }
-  if(m === 'readonly_tab'){ setState('idle'); return }
-  bumpTries();
-  saveErr(m);
-  setState('error', m);
+  if(e && e.status === 401){ saveErr('sync 401'); bumpTries(); setState('error', 'sync 401'); return }
+  if(/Failed to fetch|NetworkError|load failed|network/i.test(m)){ setState('offline'); saveErr(m); return }
+  if(m === 'bad_data'){ saveErr(m); setState('error', m); return }
+  bumpTries(); saveErr(m); setState('error', m);
 }
 
-/* ---------- سطر الحالة: مابنقولش «متزامن» غير لما يكون اترفع واتقرأ فعلًا ---------- */
+/* ---------- سطر الحالة ---------- */
 function statusText(){
   if(state === 'syncing') return 'جارٍ المزامنة…';
-  if(state === 'needs_auth') return 'محتاج تأكيد منك';
   if(state === 'offline') return 'مفيش نت — التعديلات محفوظة وهترفع أول ما النت يرجع';
   if(state === 'error'){ var c = shortErr(); return 'مش قادر يزامن دلوقتي' + (c ? (' (' + c + ')') : '') + ' — بياناتك على الجهاز زي ما هي' }
+  if(!sxLinked()) return 'محتاج تربط الجهاز التاني';
   if(dirtyQ()) return 'فيه تعديلات مستنية ترفع';
   var L = lastInfo();
   if(!L.okAt) return 'لسه مرفعتش — دوس زامن دلوقتي';
@@ -7831,17 +7558,15 @@ function isSet(){
   try{ var v = document.getElementById('v'); var h = v && v.querySelector('h2.pt'); return !!(h && h.textContent.indexOf('الإعدادات') >= 0) }catch(e){ return false }
 }
 function barHTML(){
-  if(!signed()){
-    return '<span>☁️ بياناتك مش بتتزامن بين الأجهزة</span>' +
-      '<span role="button" tabindex="0" onclick="gsy2On()" style="font-size:12px;font-weight:600;color:inherit;text-decoration:underline;cursor:pointer">ربط حساب جوجل</span>';
+  if(!sxLinked()){
+    return '<span>☁️ التزامن مش مفعّل</span>' +
+      '<span role="button" tabindex="0" onclick="sxStart()" style="font-size:12px;font-weight:600;color:inherit;text-decoration:underline;cursor:pointer">إنشاء غرفة</span>' +
+      '<span role="button" tabindex="0" onclick="sxJoinAsk()" style="font-size:12px;color:inherit;opacity:.75;text-decoration:underline;cursor:pointer">عندي كود</span>';
   }
-  var m = mail || LS(K_MAIL) || '';
-  var st = statusText();
-  var extra = '';
-  if(state === 'needs_auth') extra = '<span role="button" tabindex="0" onclick="gsy2Reauth()" style="font-size:11.5px;color:inherit;text-decoration:underline;cursor:pointer;font-weight:600">تأكيد</span>';
-  else if(dirtyQ() || state === 'error') extra = '<span role="button" tabindex="0" onclick="gsy2Now()" style="font-size:11.5px;color:inherit;text-decoration:underline;cursor:pointer;font-weight:600">زامن دلوقتي</span>';
-  else extra = '<span role="button" tabindex="0" onclick="gsy2Switch()" style="font-size:11.5px;color:inherit;opacity:.65;text-decoration:underline;cursor:pointer">تغيير</span>';
-  return '<span>☁️ ' + E(st) + (m ? ' · ' + E(m) : '') + '</span>' + extra;
+  var st = statusText(), extra = '';
+  if(dirtyQ() || state === 'error') extra = '<span role="button" tabindex="0" onclick="sxNow()" style="font-size:11.5px;color:inherit;text-decoration:underline;cursor:pointer;font-weight:600">زامن دلوقتي</span>';
+  else extra = '<span role="button" tabindex="0" onclick="sxShowCode()" style="font-size:11.5px;color:inherit;opacity:.7;text-decoration:underline;cursor:pointer">كود جهاز تاني</span>';
+  return '<span>☁️ ' + E(st) + '</span>' + extra;
 }
 function syncPanel(){
   try{
@@ -7850,35 +7575,31 @@ function syncPanel(){
     if(!isSet()){ if(ex && ex.parentNode) ex.parentNode.removeChild(ex); return }
     var L = lastInfo(), q = null;
     try{ q = JSON.parse(localStorage.getItem('csync_q')||'null') }catch(e){}
-    var m = mail || LS(K_MAIL) || '';
     var rows = [
-      ['الحساب', m || 'مش مربوط'],
-      ['الجهاز', DEV],
+      ['الحالة', statusText()],
+      ['الغرفة', sxLinked() ? (sxRoom().slice(0,6) + '…') : 'مش مربوطة'],
       ['آخر رفع', L.okAt ? dtm(L.okAt) : 'لسه مرفعتش'],
       ['مستني يرفع', (q && q.d) ? ('أيوه' + (q.at ? (' — من ' + dtm(q.at)) : '')) : 'مفيش'],
-      ['على السحابة', L.counts ? (L.counts.s + ' طالب · ' + L.counts.k + ' حصة · ' + L.counts.a + ' سجل حضور · ' + L.counts.f + ' متابعة') : '—'],
-      ['آخر سبب', (function(){ var e = errInfo(); return e.m ? (shortErr() + ' · ' + String(e.m).slice(0,90)) : 'مفيش' })()]
+      ['على السيرفر', L.counts ? (L.counts.s + ' طالب · ' + L.counts.k + ' حصة · ' + L.counts.a + ' سجل حضور · ' + L.counts.f + ' متابعة') : '—'],
+      ['آخر سبب', (function(){ var e = errInfo(); return e.m ? (shortErr() + ' · ' + String(e.m).slice(0,80)) : 'مفيش' })()]
     ];
+    var btns = sxLinked()
+      ? '<button class="g" style="font-size:12px" onclick="sxNow()">زامن دلوقتي</button><button class="g" style="font-size:12px" onclick="sxShowCode()">كود جهاز تاني</button><button class="g" style="font-size:12px" onclick="sxUnlinkAsk()">فصل</button>'
+      : '<button class="g" style="font-size:12px" onclick="sxStart()">إنشاء غرفة</button><button class="g" style="font-size:12px" onclick="sxJoinAsk()">عندي كود</button>';
     var html = '<div id="syncpanel" style="margin:14px 2px 4px;padding:14px 14px 10px;border-radius:16px;background:rgba(255,255,255,.72);border:1px solid rgba(20,20,40,.08)">' +
-      '<div class="row" style="align-items:center;gap:8px;margin:0 0 6px"><b style="flex:1;font-size:14px">☁️ حالة المزامنة</b>' +
-      '<button class="g" style="font-size:12px" onclick="gsy2Now()">زامن دلوقتي</button></div>' +
+      '<div class="row" style="align-items:center;gap:8px;margin:0 0 6px"><b style="flex:1;font-size:14px">☁️ حالة المزامنة</b></div>' +
+      '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:4px">' + btns + '</div>' +
       rows.map(function(r){ return '<div class="row" style="justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgba(20,20,40,.06);font-size:12.5px"><span class="mut">' + E(r[0]) + '</span><b style="font-weight:600;text-align:left">' + E(r[1]) + '</b></div>' }).join('') +
-      '<p class="mut" style="margin:9px 0 0;font-size:12px">' + E(statusText()) + '</p></div>';
+      '</div>';
     if(ex){ if(ex.innerHTML !== html) ex.innerHTML = html; return }
     var box = document.createElement('div'); box.innerHTML = html;
-    var node = box.firstChild;
-    var anchor = null;
-    try{ var kids = v.children; for(var i=0;i<kids.length;i++){ if(kids[i].tagName === 'BUTTON' || (kids[i].className||'').indexOf('btn') >= 0) { anchor = kids[i]; break } } }catch(e){}
-    if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(node, anchor); else v.appendChild(node);
+    v.appendChild(box.firstChild);
   }catch(e){}
 }
 function paint(){
   try{
     var el = document.getElementById('gsy2bar');
-    if(el && isDash()){
-      var h = barHTML();
-      if(el.innerHTML !== h) el.innerHTML = h;
-    }
+    if(el && isDash()){ var h = barHTML(); if(el.innerHTML !== h) el.innerHTML = h }
     try{ homeLine() }catch(e){}
     try{ syncPanel() }catch(e){}
   }catch(e){}
@@ -7897,26 +7618,45 @@ function homeLine(){
     el.innerHTML = barHTML();
   }
 }
-window.gsy2On = function(){
-  if(isStandalone()){
-    if(!canRedirect()){ setState('needs_auth'); return Promise.resolve() }
-    startRedirect(); return Promise.resolve();
-  }
-  return sync(true).then(function(){
-    if(state === 'ok'){ LS(K_ON, '1'); LS(K_LAST, String(Date.now())) }
-    paint();
-  });
+/* ---------- v160: واجهة الربط بكود قصير ---------- */
+window.sxStart = function(){
+  sxNewRoom().then(function(){
+    setQ(true);
+    toast('✓ اتفتحت غرفة التزامن');
+    return window.sxShowCode();
+  }).catch(function(){ errBox('تعذّر إنشاء الغرفة','مفيش اتصال بالسيرفر دلوقتي.','جرّب تاني بعد شوية — بياناتك على الجهاز زي ما هي.') });
 };
-window.gsy2Reauth = function(){
-  if(isStandalone()){
-    if(!canRedirect()){ setState('needs_auth'); return Promise.resolve() }
-    startRedirect(); return Promise.resolve();
-  }
-  tok = null; tokExp = 0; return sync(true).then(paint);
+window.sxShowCode = function(){
+  if(!sxLinked()){ window.sxStart(); return }
+  sxPairCode().then(function(code){
+    openM('<h3>كود الجهاز التاني</h3>' +
+      '<p class="mut" style="margin:6px 0 10px">افتح البرنامج على الجهاز التاني، دوس «عندي كود»، واكتب الكود ده. صالح ١٠ دقايق ولمرة واحدة.</p>' +
+      '<div style="font-size:34px;letter-spacing:8px;font-weight:700;text-align:center;padding:14px 0">' + E(code) + '</div>' +
+      '<div class="row"><button class="g" onclick="closeM()">تمام</button></div>');
+  }).catch(function(){ errBox('تعذّر توليد الكود','مفيش اتصال بالسيرفر دلوقتي.','جرّب تاني.') });
 };
-window.gsy2Switch = function(){ var rt = LS(K_RT); if(rt){ try{ fetch('https://oauth2.googleapis.com/revoke', { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body:'token=' + encodeURIComponent(rt) }).catch(function(){}) }catch(e){} } LS(K_ON, null); LS(K_MAIL, null); LS(K_RT, null); mail = null; tok = null; tokExp = 0; fileId = null; folderId = null; try{ sessionStorage.removeItem('gsy2_tok') }catch(e){}; setState('idle'); paint(); return sync(true).then(paint) };
+window.sxJoinAsk = function(){
+  openM('<h3>عندي كود</h3>' +
+    '<p class="mut" style="margin:6px 0 10px">اكتب الكود اللي ظهر على الجهاز الأول.</p>' +
+    '<input id="sxcode" inputmode="latin" autocapitalize="characters" placeholder="ABC123" style="width:100%;text-align:center;font-size:24px;letter-spacing:6px;padding:12px;border-radius:12px;border:1px solid rgba(20,20,40,.15)">' +
+    '<div class="row" style="margin-top:10px"><button class="g" onclick="sxJoinGo()">ربط</button><button class="g" onclick="closeM()">إلغاء</button></div>');
+};
+window.sxJoinGo = function(){
+  var el = document.getElementById('sxcode');
+  var code = el ? String(el.value || '').trim() : '';
+  if(code.length < 4){ toast('الكود ناقص','warn'); return }
+  sxJoin(code).then(function(){
+    closeM(); toast('✓ الجهاز اتوصل'); setQ(true); return sync(true);
+  }).catch(function(){ errBox('الكود مش مقبول','يا إما انتهت صلاحيته يا إما اتكتب غلط.','اطلب كود جديد من الجهاز التاني وجرّب تاني.') });
+};
+window.sxUnlinkAsk = function(){
+  openM('<h3>فصل التزامن</h3><p class="mut" style="margin:8px 0">البيانات على الجهاز مش هتتغير. بس الجهاز ده مش هيشوف تعديلات الجهاز التاني.</p>' +
+    '<div class="row"><button class="g" onclick="sxUnlinkGo()">افصل</button><button class="g" onclick="closeM()">إلغاء</button></div>');
+};
+window.sxUnlinkGo = function(){ sxUnlink(); closeM(); paint(); };
+window.sxNow = function(){ setQ(true); return sync(true).then(function(){ paint() }) };
 
-/* ---------- التوقيت ---------- */
+/* ---------- التوقيت والربط ---------- */
 var _persist = window.persist;
 window.persist = function(){
   try{ stampEdits() }catch(e){}
@@ -7925,7 +7665,7 @@ window.persist = function(){
   return r;
 };
 function dirty(){
-  if(applying || !signed() || !writer()) return;
+  if(applying || !sxLinked() || !writer()) return;
   clearTimeout(tmr);
   tmr = setTimeout(function(){ if(navigator.onLine !== false) sync(false) }, DEBOUNCE);
 }
@@ -7933,63 +7673,28 @@ var _render = window.render;
 if(typeof _render === 'function') window.render = function(){ var r = _render.apply(this, arguments); try{ homeLine(); paint() }catch(e){} return r };
 
 document.addEventListener('visibilitychange', function(){
-  if(document.hidden){ clearTimeout(tmr); if(signed() && writer() && navigator.onLine !== false) sync(false) }
-  else if(signed() && writer()) sync(false);
+  if(document.hidden){ clearTimeout(tmr); if(sxLinked() && writer() && navigator.onLine !== false) sync(false) }
+  else if(sxLinked() && writer()) sync(false);
 });
-addEventListener('online', function(){ if(signed() && writer()) sync(false) });
-addEventListener('offline', function(){ if(signed()) setState('offline') });
-/* ---------- تجديد صامت في التطبيق المثبّت ---------- */
-/* جوجل مابتقدمش تجديد من غير نافذة (حتى prompt=none بيفتح نافذة)، والنافذة
-   دي بتفشل جوه التطبيق المثبّت. فالتجديد هنا تحويل كامل بنفس الصفحة، وبيحصل
-   بس وهو واقف على الرئيسية ومن غير أي نافذة مفتوحة ومن غير أي تعديل جاري —
-   يعني مش بيقاطعه في نص شغل. */
-var lastAct = Date.now();
-['pointerdown','keydown','touchstart','wheel'].forEach(function(ev){
-  try{ document.addEventListener(ev, function(){ lastAct = Date.now() }, { passive:true }) }catch(e){}
-});
-function idleFor(){ return Date.now() - lastAct }
-function renewAllowed(){
-  if(!signed() || tok) return false;
-  if(navigator.onLine === false) return false;
-  if(document.visibilityState !== 'visible') return false;
-  if(!canRedirect()) return false;
-  if(idleFor() < 2500) return false;
-  var f = 0; try{ f = +(LS('gsy2_rnf')||0) }catch(e){}
-  if(f && Date.now() - f < 30*60000) return false;
-  var r = 0; try{ r = +(sessionStorage.getItem(K_RED)||0) }catch(e){}
-  if(r && Date.now() - r < 120000) return false;
-  return true;
-}
-function tryRenew(){
-  if(!renewAllowed()) return;
-  brokerRefresh().then(function(){ setState('ok'); paint(); try{ sync(false) }catch(e){} })
-    .catch(function(e){ setState('needs_auth') });
-}
-/* رجوع من تحويل جوجل (التطبيق المثبّت على أندرويد) */
-var cameBack = false;
-try{ cameBack = takeRedirectToken() }catch(e){}
-if(cameBack){
-  setState('syncing');
-  (window.__gsy2pending || Promise.resolve(false)).then(function(ok){
-    if(ok){
-      LS(K_ON, '1'); LS(K_LAST, String(Date.now())); setState('ok');
-      setTimeout(function(){ try{ restorePage() }catch(e){} }, 800);
-      try{ sync(false) }catch(e){}
-    } else { setState('needs_auth') }
-  });
-}
+addEventListener('online', function(){ if(sxLinked() && writer()){ setState('syncing'); sync(false) } });
+addEventListener('offline', function(){ if(sxLinked()) setState('offline') });
 addEventListener('load', function(){
   resetSnap();
-  try{
-    var mo = new MutationObserver(function(){ try{ paint() }catch(e){} });
-    mo.observe(document.getElementById('v') || document.body, { childList:true });
-  }catch(e){}
-  setTimeout(function(){ try{ homeLine(); if(signed()) sync(false) }catch(e){} }, 12000);   /* v145: المزامنة بعد ما الصفحة ترسم وتستقر */
-  setInterval(function(){ if(signed() && writer() && navigator.onLine !== false && document.visibilityState === 'visible') sync(false) }, TICK);
-  /* تجديد هادي: كل ٢٠ ثانية بيفكر، وبيحصل بس لو الشروط كلها متحققة */
-  setInterval(function(){ try{ if(isStandalone() && signed()) tryRenew() }catch(e){} }, 20000);
+  try{ var mo = new MutationObserver(function(){ try{ paint() }catch(e){} }); mo.observe(document.getElementById('v') || document.body, { childList:true }) }catch(e){}
+  setTimeout(function(){ try{ homeLine(); if(sxLinked()) sync(false) }catch(e){} }, 9000);
+  setInterval(function(){ if(sxLinked() && writer() && navigator.onLine !== false && document.visibilityState === 'visible') sync(false) }, TICK);
+  setInterval(function(){
+    try{
+      if(!dirtyQ() || !sxLinked() || !writer() || busy) return;
+      if(navigator.onLine === false || document.visibilityState !== 'visible') return;
+      var q = null; try{ q = JSON.parse(localStorage.getItem('csync_q')||'null') }catch(e){}
+      var tries = (q && q.tries) || 0;
+      var wait = Math.min(300000, 30000 * Math.pow(2, Math.min(tries, 3)));
+      if(q && q.at2 && Date.now() - q.at2 < wait) return;
+      sync(false);
+    }catch(e){}
+  }, 30000);
 });
-/* تصحيح السطر اللي بيقول إن مفيش مزامنة سحابية في صفحة النسخ */
 (function(){
   var _tools = window.tools;
   if(typeof _tools !== 'function') return;
@@ -7997,36 +7702,17 @@ addEventListener('load', function(){
     var h = _tools.apply(this, arguments);
     try{
       h = String(h).replace(
-        'التخزين الأساسي محلي على هذا الجهاز، ومفيش أي حساب أو مزامنة سحابية. لنقل البيانات لجهاز تاني: صدّر نسخة من هنا واستوردها على الجهاز الجديد.',
-        'التخزين الأساسي محلي على هذا الجهاز، وبيتزامن بين أجهزتك لما تربط حساب جوجل من الرئيسية. التصدير والاستيراد شغالين كنسخة احتياطية إضافية.');
+        'التخزين الأساسي محلي على هذا الجهاز، ومفيش أي حساب أو مزامنة سحابية. لنقل البيانات لجهاز تاني: صدّر نسخة',
+        'التخزين الأساسي محلي على هذا الجهاز، وبيتزامن بين أجهزتك على سيرفر خاص بيك من غير أي حساب. لنقل البيانات لجهاز تاني: صدّر نسخة');
     }catch(e){}
     return h;
   };
 })();
-/* أول رسم: السطر يظهر فورًا من غير ما نستنى أي مؤقت */
 try{ homeLine(); paint() }catch(e){}
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ try{ homeLine(); paint() }catch(e){} });
 setTimeout(function(){ try{ homeLine(); paint() }catch(e){} }, 400);
 
-/* للاختبار الآلي فقط */
-/* v158: زرار «زامن دلوقتي» + إعادة محاولة للسكة اللي مستنية */
-window.gsy2Now = function(){
-  try{ setQ(true) }catch(e){}
-  return sync(true).then(function(ok){ try{ paint() }catch(e){} return ok });
-};
-setInterval(function(){
-  try{
-    if(!dirtyQ() || !signed() || !writer() || busy) return;
-    if(navigator.onLine === false) return;
-    if(document.visibilityState !== 'visible') return;
-    var q = null; try{ q = JSON.parse(localStorage.getItem('csync_q')||'null') }catch(e){}
-    var tries = (q && q.tries) || 0;
-    var wait = Math.min(300000, 30000 * Math.pow(2, Math.min(tries, 3)));
-    if(q && q.at2 && Date.now() - q.at2 < wait) return;
-    sync(false);
-  }catch(e){}
-}, 30000);
-window.__gsy2 = { ver:'v158', err:function(){ return state }, sync:sync, merge:mergeDb, state:function(){ return state }, mail:function(){ return mail || LS(K_MAIL) }, last:lastInfo, q:dirtyQ, panel:syncPanel, hash:hashData, counts:docCounts };
+window.__gsy2 = { ver:'v160', err:function(){ return state }, sync:sync, merge:mergeDb, state:function(){ return state }, linked:sxLinked, room:sxRoom, last:lastInfo, q:dirtyQ, panel:syncPanel, hash:hashData, counts:docCounts, pair:sxPairCode, join:sxJoin, newroom:sxNewRoom };
 })();
 
 </script>

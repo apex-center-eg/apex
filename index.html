@@ -4423,7 +4423,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v157';
+ var BUILD='v158';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -6958,8 +6958,8 @@ function writer(){
 }
 function modalOpen(){ try{ var m = document.getElementById('md'); return !!(m && m.classList.contains('show')) }catch(e){ return false } }
 
-/* ---------- وقت تعديل لكل سجل (بيتسجل وقت التعديل نفسه) ---------- */
-var prevSnap = null, suppressStamp = false;
+/* ---------- v158: ختم لكل سجل + ختم لكل حقل ---------- */
+var prevSnap = null, prevObj = null, suppressStamp = false;
 function recSnap(){
   var o = { s:{}, g:{}, k:{}, a:{}, f:{} };
   (db.students||[]).forEach(function(x){ if(x && x.id) o.s[x.id] = JSON.stringify(x) });
@@ -6969,29 +6969,77 @@ function recSnap(){
   (db.fu||[]).forEach(function(x){ if(x && x.id) o.f[x.id] = JSON.stringify(x) });
   return o;
 }
+function objSnap(){
+  var o = { s:{}, g:{}, k:{}, a:{}, f:{} };
+  (db.students||[]).forEach(function(x){ if(x && x.id) o.s[x.id] = cp(x) });
+  (db.groups||[]).forEach(function(x){ if(x && x.id) o.g[x.id] = cp(x) });
+  (db.sessions||[]).forEach(function(x){ if(x && x.k) o.k[x.k] = cp(x) });
+  Object.keys(db.att||{}).forEach(function(k){ o.a[k] = cp(db.att[k]) });
+  (db.fu||[]).forEach(function(x){ if(x && x.id) o.f[x.id] = cp(x) });
+  return o;
+}
+function setF(x, f, t){ try{ x._f = x._f || {}; x._f[f] = t }catch(e){} }
+function setDel(x, f, id, t){ try{ x._del = x._del || {}; x._del[f] = x._del[f] || {}; x._del[f][id] = t }catch(e){} }
 function stampEdits(){
   if(suppressStamp) return;
-  var now = Date.now(), cur = recSnap(), changed = false;
-  if(!prevSnap){ prevSnap = cur; return }
-  function scan(list, key, sig, old){
+  var now = Date.now(), changed = false;
+  if(!prevSnap){ prevSnap = recSnap(); prevObj = objSnap(); return }
+  var cur = recSnap();
+  var skip = ['grades','nlog'];
+  function scan(list, key, sig, oldSig, oldObj, skip2){
     (list||[]).forEach(function(x){
       var id = x && x[key]; if(!id) return;
-      if(old[id] === undefined || sig[id] !== old[id]){ x._u = now; x._d = DEV; changed = true }
+      if(oldSig[id] === undefined){
+        x._u = now; x._d = DEV; x._v = 1;
+        Object.keys(x).forEach(function(f){ if(f.charAt(0)!=='_' && skip2.indexOf(f)<0) setF(x, f, now) });
+        changed = true; return;
+      }
+      if(sig[id] === oldSig[id]) return;
+      var b = (oldObj||{})[id] || {};
+      var seen = {};
+      [b, x].forEach(function(o){ Object.keys(o||{}).forEach(function(f){ if(f.charAt(0)==='_' || skip2.indexOf(f)>=0) return; seen[f]=1 }) });
+      Object.keys(seen).forEach(function(f){ if(JSON.stringify(b[f]) !== JSON.stringify(x[f])) setF(x, f, now) });
+      x._u = now; x._d = DEV; x._v = 1; changed = true;
     });
   }
   try{
-    scan(db.students,'id',cur.s,prevSnap.s);
-    scan(db.groups,'id',cur.g,prevSnap.g);
-    scan(db.sessions,'k',cur.k,prevSnap.k);
-    scan(db.fu,'id',cur.f,prevSnap.f);
+    scan(db.students,'id',cur.s,prevSnap.s,prevObj.s,skip);
+    scan(db.groups,'id',cur.g,prevSnap.g,prevObj.g,skip);
+    scan(db.sessions,'k',cur.k,prevSnap.k,prevObj.k,skip);
+    scan(db.fu,'id',cur.f,prevSnap.f,prevObj.f,skip);
     Object.keys(db.att||{}).forEach(function(k){
-      if(prevSnap.a[k] === undefined || cur.a[k] !== prevSnap.a[k]){ var r = db.att[k]; if(r && typeof r === 'object'){ r._u = now; r._d = DEV; changed = true } }
+      if(prevSnap.a[k] === cur.a[k]) return;
+      var r = db.att[k]; if(!r || typeof r !== 'object') return;
+      var before = (prevObj.a && prevObj.a[k]) || {};
+      var nf = 0;
+      ['d','ts','te','sv'].forEach(function(f){
+        if(JSON.stringify(before[f]) !== JSON.stringify(r[f])){ setF(r, f, now); nf++ }
+      });
+      ['rec','tm','sc','hws','hwi'].forEach(function(f){
+        var a = before[f] || {}, b = r[f] || {};
+        Object.keys(b).forEach(function(sid){
+          if(JSON.stringify(a[sid]) !== JSON.stringify(b[sid])){ setF(r, f+'|'+sid, now); nf++ }
+        });
+        Object.keys(a).forEach(function(sid){
+          if(!(sid in b)){ setDel(r, f, sid, now); setF(r, f+'|'+sid, now); nf++ }
+        });
+      });
+      if(nf){ r._u = now; r._d = DEV; r._v = 1; changed = true }
+    });
+    (db.students||[]).forEach(function(s){
+      var b = (prevObj.s||{})[s.id]; if(!b) return;
+      ['grades','nlog'].forEach(function(f){
+        var a = b[f] || [], n = s[f] || [];
+        var live = {}; n.forEach(function(x){ if(x && x.id) live[x.id] = 1 });
+        a.forEach(function(x){ if(x && x.id && !live[x.id]) setDel(s, f, x.id, now) });
+      });
     });
   }catch(e){}
-  prevSnap = changed ? recSnap() : cur;
+  prevSnap = recSnap();
+  prevObj = objSnap();
+  if(changed){ try{ setQ(true) }catch(e){} }
 }
-function resetSnap(){ try{ prevSnap = recSnap() }catch(e){} }
-
+function resetSnap(){ try{ prevSnap = recSnap(); prevObj = objSnap() }catch(e){} }
 /* ---------- Drive ---------- */
 function driveFetch(url, opt){
   opt = opt || {};
@@ -7249,8 +7297,6 @@ function mergeBy(a, b, keyOf, one){
   });
   return out;
 }
-/* مين أحدث: وقت تعديل السجل، ولو متساوي بنفس اللحظة، الاسم الأكبر للجهاز —
-   كده الاتنين بيختاروا نفس الفايز مش كل واحد يختار نفسه. */
 function newer(l, r){
   var a = +((l||{})._u||0), b = +((r||{})._u||0);
   if(b !== a) return b > a;
@@ -7260,75 +7306,150 @@ function newer(l, r){
 function keepStamp(m, l, r){
   var w = newer(l, r) ? r : l;
   if(w && w._u){ m._u = w._u; if(w._d) m._d = w._d }
+  if((l && l._v) || (r && r._v)) m._v = 1;
+  if(l && l._f && r && r._f){ var f = {}; Object.keys(l._f).forEach(function(k){ f[k]=l._f[k] }); Object.keys(r._f).forEach(function(k){ if(!f[k] || r._f[k] > f[k]) f[k]=r._f[k] }); m._f = f }
+  else if(l && l._f) m._f = cp(l._f);
+  else if(r && r._f) m._f = cp(r._f);
   return m;
 }
+function fstamp(o, f){ try{ var x = o && o._f && o._f[f]; return x ? +x : 0 }catch(e){ return 0 } }
+function stampOf(o, f){ var s = fstamp(o, f); if(s) return s; return (o && o._v) ? 0 : +((o && o._u) || 0) }
+function fieldsOf(a, b, skip){
+  var out = [], seen = {};
+  [a, b].forEach(function(o){
+    Object.keys(o||{}).forEach(function(f){
+      if(f.charAt(0) === '_' || (skip||[]).indexOf(f) >= 0 || seen[f]) return;
+      seen[f] = 1; out.push(f);
+    });
+  });
+  return out;
+}
+function keepLose(m, l, r, f){
+  try{
+    var lv = l ? l[f] : undefined, rv = r ? r[f] : undefined;
+    if(lv === undefined || rv === undefined || lv === '' || rv === '') return;
+    if(JSON.stringify(lv) === JSON.stringify(rv)) return;
+    var lt = stampOf(l, f), rt = stampOf(r, f);
+    if(rt === lt) return;
+    var loser = rt > lt ? lv : rv, at = rt > lt ? lt : rt;
+    m._x = m._x || {};
+    m._x[f] = { v: cp(loser), t: at };
+    var ks = Object.keys(m._x);
+    if(ks.length > 8){ ks.sort(function(a,b){ return (m._x[a].t||0)-(m._x[b].t||0) }); delete m._x[ks[0]] }
+  }catch(e){}
+}
+function pickField(m, l, r, f){
+  var lv = l ? l[f] : undefined, rv = r ? r[f] : undefined;
+  var le = (lv === undefined || lv === null || lv === ''), re = (rv === undefined || rv === null || rv === '');
+  if(re && !le) return lv;
+  if(le && !re) return rv;
+  var lt = stampOf(l, f), rt = stampOf(r, f);
+  if(rt !== lt) return rt > lt ? rv : lv;
+  if(!lt) return lv !== undefined ? lv : rv;
+  var rWins = String((r && r._d) || '') > String((l && l._d) || '');
+  if(rWins && !re) return rv;
+  if(!rWins && !le) return lv;
+  return rv;
+}
+function mergeFields(l, r, skip){
+  var m = cp(l);
+  fieldsOf(l, r, skip).forEach(function(f){
+    keepLose(m, l, r, f);
+    var v = pickField(m, l, r, f);
+    if(v !== undefined) m[f] = cp(v);
+  });
+  return keepStamp(m, l, r);
+}
 function gradeKey(g){ return g ? (g.k ? ('k:'+g.k) : (g.id ? ('i:'+g.id) : ('t:'+(g.t||'')+'|'+(g.d||'')))) : null }
-function mergeGrades(a, b){
-  return mergeBy(a, b, gradeKey, function(l, r){
-    if(String(l.sc) === String(r.sc) && String(l.max) === String(r.max)){ if(r.id && !l.id) l.id = r.id; return l }
-    return newer(l, r) ? r : l;
-  }).sort(function(x,y){ return String(x.d||'').localeCompare(String(y.d||'')) });
+function mergeGrades(a, b, del){
+  var out = mergeBy(a, b, gradeKey, function(l, r){
+    var m = mergeFields(l, r, []);
+    if(!m.id && r && r.id) m.id = r.id;
+    return m;
+  });
+  if(del) out = out.filter(function(g){ var d = del[gradeKey(g)] || 0; return !d || (+(g._u||0) > d) });
+  return out.sort(function(x,y){ return String(x.d||'').localeCompare(String(y.d||'')) });
 }
 function mergeStudent(l, r){
-  var m = cp(l), rW = newer(l, r);
-  ['name','gid','sex','phone','gphone','school'].forEach(function(f){
-    if((m[f] === undefined || m[f] === '' || m[f] === null) && r[f] !== undefined && r[f] !== ''){ m[f] = r[f]; return }
-    if(rW && r[f] !== undefined && r[f] !== '' && r[f] !== m[f]) m[f] = r[f];
+  var m = mergeFields(l, r, ['grades','nlog']);
+  var del = { grades:{}, nlog:{} };
+  [l && l._del, r && r._del].forEach(function(d){
+    if(!d) return;
+    ['grades','nlog'].forEach(function(f){
+      var o = d[f] || {};
+      Object.keys(o).forEach(function(k){ if(!del[f][k] || o[k] > del[f][k]) del[f][k] = o[k] });
+    });
   });
-  if(!(m.notes||'') && (r.notes||'')) m.notes = r.notes;
-  if(r.arch && (!m.arch || r.arch > m.arch)) m.arch = r.arch;
-  m.grades = mergeGrades(m.grades, r.grades);
-  m.nlog = mergeBy(m.nlog, r.nlog, function(x){ return x && x.id }, function(a){ return a });
-  return keepStamp(m, l, r);
+  m.grades = mergeGrades(l && l.grades, r && r.grades, del.grades);
+  var nl = mergeBy(l && l.nlog, r && r.nlog, function(x){ return x && x.id }, function(a){ return a });
+  m.nlog = nl.filter(function(x){ var d = del.nlog[x && x.id] || 0; return !d || (+(x._u||0) > d) });
+  if(Object.keys(del.grades).length || Object.keys(del.nlog).length) m._del = del;
+  return m;
 }
 function mergeGroup(l, r){
-  var m = cp(l), rW = newer(l, r);
-  ['name','time','t24','e24'].forEach(function(f){
-    if((m[f] === undefined || m[f] === '') && r[f] !== undefined && r[f] !== ''){ m[f] = r[f]; return }
-    if(rW && r[f] !== undefined && r[f] !== '' && r[f] !== m[f]) m[f] = r[f];
-  });
-  if(Array.isArray(r.days) && (!Array.isArray(m.days) || !m.days.length)) m.days = r.days.slice();
-  else if(rW && Array.isArray(r.days)) m.days = r.days.slice();
-  if(r.arch && (!m.arch || r.arch > m.arch)) m.arch = r.arch;
-  return keepStamp(m, l, r);
+  var m = mergeFields(l, r, ['days']);
+  if(Array.isArray(r && r.days) && !(m.days && m.days.length)) m.days = r.days.slice();
+  return m;
 }
 function mergeAtt(la, ra){
   var out = {};
   Object.keys(la||{}).forEach(function(k){ out[k] = cp(la[k]) });
   Object.keys(ra||{}).forEach(function(k){
-    var R = ra[k]; if(!R || typeof R !== 'object'){ if(!out[k]) out[k] = cp(R); return }
-    var L = out[k];
+    var R = ra[k], L = out[k];
     if(!L){ out[k] = cp(R); return }
-    var M = cp(L), rW = newer(L, R);
-    ['d','ts','te'].forEach(function(f){ if(!M[f] && R[f]) M[f] = R[f]; else if(rW && R[f] && R[f] !== M[f]) M[f] = R[f] });
-    if(R.sv && (!M.sv || R.sv > M.sv)) M.sv = R.sv;
-    var exl = L.ex||{}, exr = R.ex||{};
-    M.ex = { t:(exl.t||exr.t||''), max:(exl.max||exr.max||'') };
-    if(exl.t && exr.t && exl.t !== exr.t) M.ex.t = rW ? exr.t : exl.t;
-    if(exl.max && exr.max && String(exl.max) !== String(exr.max)) M.ex.max = rW ? exr.max : exl.max;
+    if(!R || typeof R !== 'object') return;
+    var M = cp(L);
+    ['d','ts','te','sv'].forEach(function(f){
+      var lv = L[f], rv = R[f];
+      if(rv === undefined || rv === '') return;
+      if(lv === undefined || lv === '') { M[f] = rv; return }
+      if(fstamp(R, f) > fstamp(L, f) || (!fstamp(L, f) && !fstamp(R, f) && !L._v && newer(L, R))) M[f] = rv;
+    });
     ['rec','tm','sc','hws','hwi'].forEach(function(f){
-      var a = L[f]||{}, b = R[f]||{}, mm = Object.assign({}, a);
-      Object.keys(b).forEach(function(id){
-        if(!(id in mm) || mm[id] === undefined || mm[id] === ''){ mm[id] = b[id]; return }
-        if(String(mm[id]) === String(b[id])) return;
-        if(rW) mm[id] = b[id];
+      var a = L[f] || {}, b = R[f] || {}, mm = Object.assign({}, a);
+      Object.keys(b).forEach(function(sid){
+        var lv = a[sid], rv = b[sid];
+        if(!(sid in mm)){ mm[sid] = rv; return }
+        if(JSON.stringify(lv) === JSON.stringify(rv)) return;
+        var lt = fstamp(L, f+'|'+sid) || ((L._v) ? 0 : +((L._u)||0)), rt = fstamp(R, f+'|'+sid) || ((R._v) ? 0 : +((R._u)||0));
+        if(rt > lt) mm[sid] = rv;
+      });
+      var dels = {};
+      [L._del, R._del].forEach(function(d){ var o = (d && d[f]) || {}; Object.keys(o).forEach(function(sid){ if(!dels[sid] || o[sid] > dels[sid]) dels[sid] = o[sid] }) });
+      Object.keys(dels).forEach(function(sid){
+        var t = dels[sid];
+        var other = (fstamp(L, f+'|'+sid) || 0) > t || (fstamp(R, f+'|'+sid) || 0) > t;
+        if(!other) delete mm[sid];
       });
       M[f] = mm;
     });
+    var dl = {};
+    ['rec','tm','sc','hws','hwi'].forEach(function(f){
+      var o1 = (L._del && L._del[f]) || {}, o2 = (R._del && R._del[f]) || {};
+      if(Object.keys(o1).length || Object.keys(o2).length){
+        dl[f] = {};
+        Object.keys(o1).forEach(function(s){ dl[f][s] = o1[s] });
+        Object.keys(o2).forEach(function(s){ if(!dl[f][s] || o2[s] > dl[f][s]) dl[f][s] = o2[s] });
+      }
+    });
+    if(Object.keys(dl).length) M._del = dl;
     out[k] = keepStamp(M, L, R);
   });
   return out;
 }
 function mergeNf(la, ra){
   var out = Object.assign({}, la||{});
-  Object.keys(ra||{}).forEach(function(k){
-    var a = out[k], b = ra[k];
+  var ks = {}; Object.keys(la||{}).forEach(function(k){ ks[k]=1 }); Object.keys(ra||{}).forEach(function(k){ ks[k]=1 });
+  Object.keys(ks).forEach(function(k){
+    var a = out[k], b = (ra||{})[k];
     if(!a){ out[k] = cp(b); return }
-    var m = Object.assign({}, a);
-    if(b.c && (!m.c || b.c < m.c)) m.c = b.c;
-    if(b.done && (!m.done || b.done < m.done)) m.done = b.done;
-    if(b.snz && (!m.snz || b.snz > m.snz)) m.snz = b.snz;
-    if(b.mig && !m.mig) m.mig = b.mig;
+    if(!b) return;
+    var m = mergeFields(a, b, []);
+    /* حتمي: الأقدم للإنشاء والإغلاق، والأحدث للتنبيه */
+    function mn(f){ var xs = [a[f], b[f]].filter(function(x){ return x }); if(xs.length) m[f] = Math.min.apply(null, xs.map(Number)) }
+    function mx(f){ var xs = [a[f], b[f]].filter(function(x){ return x }); if(xs.length) m[f] = Math.max.apply(null, xs.map(Number)) }
+    mn('c'); mn('done'); mx('snz');
+    if(a.mig || b.mig) m.mig = 1;
     out[k] = m;
   });
   return out;
@@ -7338,22 +7459,44 @@ function mergeDb(local, remote){
   M.groups = mergeBy(L.groups, R.groups, function(g){ return g && g.id }, mergeGroup);
   M.students = mergeBy(L.students, R.students, function(s){ return s && s.id }, mergeStudent);
   M.att = mergeAtt(L.att, R.att);
-  M.sessions = mergeBy(L.sessions, R.sessions, function(s){ return s && s.k }, function(a, b){
-    var rW = newer(a, b);
-    ['topic','note','hw'].forEach(function(f){
-      if(!a[f] && b[f]) a[f] = b[f]; else if(rW && b[f] !== undefined && b[f] !== '' && b[f] !== a[f]) a[f] = b[f];
-    });
-    return keepStamp(a, a, b);
-  });
-  M.fu = mergeBy(L.fu, R.fu, function(x){ return x && x.id }, function(a){ return a });
+  M.sessions = mergeBy(L.sessions, R.sessions, function(s){ return s && s.k }, function(a,b){ return mergeFields(a, b, []) });
+  M.fu = mergeBy(L.fu, R.fu, function(x){ return x && x.id }, function(a,b){ return mergeFields(a, b, []) });
   M.nf = mergeNf(L.nf, R.nf);
-  ['lt','rn','honor','exam','dis','_lastExp','nfv','nfx'].forEach(function(f){
+  /* v158: أي مجموعة تانية على المستوى الأعلى بتتدمج بشكل حتمي — الجهازين لازم يوصلوا لنفس النتيجة */
+  function pickObj(l, r){
+    if(l === undefined) return cp(r);
+    if(r === undefined) return cp(l);
+    if(typeof l === 'number' && typeof r === 'number') return Math.max(l, r);
+    if(Array.isArray(l) || Array.isArray(r)){
+      var a = Array.isArray(l)?l:[], b = Array.isArray(r)?r:[];
+      var out = a.map(cp);
+      b.forEach(function(x){ if(!out.some(function(y){ return cjson(y)===cjson(x) })) out.push(cp(x)) });
+      return out;
+    }
+    if(l && r && typeof l === 'object' && typeof r === 'object'){
+      var lt = +(l.last||l.ts||l.at||0), rt = +(r.last||r.ts||r.at||0);
+      if(rt !== lt) return cp(rt > lt ? r : l);
+      if(l.log && r.log && (l.log.length !== r.log.length)) return cp(l.log.length > r.log.length ? l : r);
+      return cp(cjson(l) >= cjson(r) ? l : r);
+    }
+    return cp(cjson(l) >= cjson(r) ? l : r);
+  }
+  var KNOWN = { groups:1, students:1, att:1, sessions:1, fu:1, nf:1, tomb:1, _t:1, wipeAt:1, restoreAt:1 };
+  var allKeys = {};
+  [L, R].forEach(function(o){ Object.keys(o||{}).forEach(function(k){ allKeys[k] = 1 }) });
+  Object.keys(allKeys).forEach(function(k){
+    if(KNOWN[k]) return;
+    if(k === '_wipe'){ if(L[k]) M[k] = L[k]; return }
+    M[k] = pickObj(L[k], R[k]);
+  });
+  ['lt','rn','honor','exam','dis','_lastExp','nfv','nfx','_wipe'].forEach(function(f){
     if(M[f] === undefined && R[f] !== undefined){ M[f] = cp(R[f]); return }
     if(newer(L, R) && R[f] !== undefined) M[f] = cp(R[f]);
   });
   function mergeTomb(a, b){ var out = Object.assign({}, a||{}); Object.keys(b||{}).forEach(function(k){ var x = out[k], y = b[k]; if(!x || y > x) out[k] = y }); return out }
   function dayT(d){ var t = Date.parse(String(d||'') + 'T23:59:59'); return isNaN(t) ? 0 : t }
   function idT(id){ return parseInt(String(id||'').slice(0,8), 36) || 0 }
+  function alive(t, rec){ return !(t && (+(rec && rec._u || 0) <= t)) }
   var lw = +(L.wipeAt||0), rw = +(R.wipeAt||0), lr = +(L.restoreAt||0), rr = +(R.restoreAt||0);
   var restore = Math.max(lr, rr), cancelled = {}, W = 0;
   [lw, rw].forEach(function(w){ if(w > 0 && restore > w) cancelled[w] = 1 });
@@ -7365,20 +7508,20 @@ function mergeDb(local, remote){
   var TB = mergeTomb(L.tomb, R.tomb), T = {};
   Object.keys(TB).forEach(function(k){ var v = TB[k]; if(cancelled[v]) return; if(restore && v <= restore && aliveR[k]) return; T[k] = v });
   M.tomb = T; M.wipeAt = W || undefined; M.restoreAt = restore || undefined;
-  M.students = (M.students||[]).filter(function(s){ return !T['s:'+s.id] && !(W && idT(s.id) < W) });
-  M.groups = (M.groups||[]).filter(function(g){ return !T['g:'+g.id] && !(W && idT(g.id) < W) });
+  M.students = (M.students||[]).filter(function(s){ return alive(T['s:'+s.id], s) && !(W && idT(s.id) < W) });
+  M.groups = (M.groups||[]).filter(function(g){ return alive(T['g:'+g.id], g) && !(W && idT(g.id) < W) });
   var aliveG = {}, aliveS = {};
   M.groups.forEach(function(g){ aliveG[g.id] = 1 });
   M.students.forEach(function(s){ aliveS[s.id] = 1 });
-  M.sessions = (M.sessions||[]).filter(function(x){ var g = String(x.k||'').split('|')[0]; return !!aliveG[g] && !T['k:'+x.k] && !(W && dayT(String(x.k||'').split('|')[1]) < W) });
-  M.fu = (M.fu||[]).filter(function(x){ return !T['f:'+x.id] && (!x.sid || !!aliveS[x.sid]) });
+  M.sessions = (M.sessions||[]).filter(function(x){ var g = String(x.k||'').split('|')[0]; return !!aliveG[g] && alive(T['k:'+x.k], x) && !(W && dayT(String(x.k||'').split('|')[1]) < W) });
+  M.fu = (M.fu||[]).filter(function(x){ return alive(T['f:'+x.id], x) && (!x.sid || !!aliveS[x.sid]) });
   Object.keys(M.att||{}).forEach(function(k){
     var r = M.att[k]||{}, sv = +(r.sv||0), g = String(k).split('|')[0], d = String(k).split('|')[1];
-    if(!aliveG[g] || T['a:'+k]){ delete M.att[k]; return }
+    if(!aliveG[g] || !alive(T['a:'+k], r)){ delete M.att[k]; return }
     if(W && (sv ? sv < W : dayT(d) < W)){ delete M.att[k]; return }
     ['rec','tm','sc','hws','hwi'].forEach(function(f){ var o = r[f]; if(o && typeof o === 'object') Object.keys(o).forEach(function(sid){ if(!aliveS[sid]) delete o[sid] }) });
   });
-  M.students.forEach(function(s){ s.nlog = (s.nlog||[]).filter(function(x){ return !T['n:'+x.id] }) });
+  M.students.forEach(function(s){ s.nlog = (s.nlog||[]).filter(function(x){ return alive(T['n:'+x.id], x) }) });
   M._t = Math.max(+(L._t||0), +(R._t||0));
   if(L._wipe) M._wipe = L._wipe;
   return normOrder(M);
@@ -7445,61 +7588,82 @@ function applyLocal(n, why){
   });
 }
 
-/* ---------- المزامنة ---------- */
+/* ---------- v158: دورة المزامنة ---------- */
 function setState(s, msg){ state = s; if(msg !== undefined) note = msg; paint() }
+function seedOnce(){
+  try{
+    if(LS('csync_seed') === '1') return;
+    /* نقطة استرجاع على الجهاز قبل أي حاجة — البيانات نفسها مش بتتلمس هنا */
+    try{ window.snap('قبل أول مزامنة على v158') }catch(e){}
+    LS('csync_seed', '1');
+  }catch(e){}
+}
+function pushGuard(remote){
+  var c = docCounts(db), rc = remote ? docCounts(remote) : null;
+  if(rc && (rc.s > 0 || rc.a > 0) && c.s === 0 && c.a === 0 && !db._wipe && !db.wipeAt) throw new Error('empty_guard');
+}
+function cycle(){
+  var remote = null;
+  var p = fileId
+    ? download(fileId).then(function(doc){ return doc }).catch(function(e){
+        var m = String((e && e.message) || e);
+        if(/404|not found|drive 404/i.test(m)){ fileId = null; LS(K_FID, null); return null }
+        throw e;
+      })
+    : Promise.resolve(null);
+  return p.then(function(doc){
+    if(doc && doc.data && validData(doc.data)) remote = doc.data;
+    if(remote){
+      var merged = mergeDb(db, remote);
+      if(!validData(merged)) throw new Error('bad_data');
+      var chLocal = !sameData(merged, db), chRemote = !sameData(merged, remote);
+      if(chLocal){
+        if(modalOpen() && !dirtyQ()){ setState('idle'); return false }
+        return applyLocal(merged, 'قبل دمج بيانات المزامنة').then(function(){
+          if(chRemote || dirtyQ()){ pushGuard(remote); return pushDoc(db) }
+          markOk(doc.counts || docCounts(remote), doc.rev);
+          return true;
+        });
+      }
+      if(chRemote || dirtyQ()){ pushGuard(remote); return pushDoc(db) }
+      markOk(doc.counts || docCounts(remote), doc.rev);
+      return true;
+    }
+    /* مفيش بيانات على السحابة: بنرفع اللي عندنا كأول نسخة — ومابنرفعش فراغ */
+    var c = docCounts(db);
+    if(!c.s && !c.g && !c.a) { setState('idle'); return false }
+    return pushDoc(db);
+  });
+}
 function sync(interactive){
   if(!signed() && !interactive) return Promise.resolve(false);
   if(!writer()){ setState('idle'); return Promise.resolve(false) }
-  /* v145: مفيش مزامنة وشاشة الحصة مفتوحة، أو في خانة بتتكتب، أو في تعديل لسه على الشاشة */
   if(!interactive){
     try{
-      var _ae=document.activeElement;
-      if(_ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(_ae.tagName))return Promise.resolve(false);
-      var _DR=(typeof DR!=='undefined'&&DR)?DR:(window.DR||null);
-      if(_DR&&Object.keys(_DR).length)return Promise.resolve(false);
-      var _pg=(typeof page!=='undefined')?page:(window.page||'');
-      var _cg=(typeof cg!=='undefined')?cg:(window.cg||'');
-      if(_pg==='att'&&_cg)return Promise.resolve(false);
+      var _ae = document.activeElement;
+      if(_ae && /^(INPUT|TEXTAREA|SELECT)$/.test(_ae.tagName)) return Promise.resolve(false);
+      var _DR = (typeof DR !== 'undefined' && DR) ? DR : (window.DR || null);
+      if(_DR && Object.keys(_DR).length) return Promise.resolve(false);
+      var _pg = (typeof page !== 'undefined') ? page : (window.page || '');
+      var _cg = (typeof cg !== 'undefined') ? cg : (window.cg || '');
+      if(_pg === 'att' && _cg) return Promise.resolve(false);
     }catch(e){}
   }
   if(navigator.onLine === false){ setState('offline'); return Promise.resolve(false) }
   if(busy){ again = true; return Promise.resolve(false) }
   busy = true; setState('syncing');
-  return getToken(!!interactive)
-    .then(function(t){ if(!mail) return fetchMail(); return null })
+  return Promise.resolve()
+    .then(function(){ seedOnce() })
+    .then(function(){ return getToken(!!interactive) })
+    .then(function(){ return mail ? null : fetchMail() })
     .then(prepare)
-    .then(function(){
-      if(!fileId) return pushDoc(db);
-      return download(fileId).then(function(doc){
-        var remote = (doc && doc.data && Array.isArray(doc.data.students)) ? doc.data : null;
-        if(!remote) return pushDoc(db);
-        var localT = +(db._t||0), remoteT = +(doc.updatedAt||0);
-        var lw = +(db._wipe||0), rw = +(remote._wipe||0), lr = +(db.restoreAt||0);
-        /* المحو المتعمد («محو جميع البيانات») هو الحاجة الوحيدة اللي بتستبدل بدل ما تدمج */
-        if(lw && lw >= remoteT && lw >= rw) return pushDoc(db);
-        if(rw && rw > localT && rw > lw && !(lr > rw)){
-          applying = true;
-          return applyLocal(remote, 'قبل تطبيق مسح من جهاز تاني').then(function(){ setState('ok') }).finally(function(){ applying = false });
-        }
-        var merged = neverLess(mergeDb(db, remote), remote);
-        var chLocal = !sameData(merged, db), chRemote = !sameData(merged, remote);
-        if(chLocal){
-          if(modalOpen()){ setState('idle'); return false }
-          applying = true;
-          return applyLocal(merged, 'قبل دمج بيانات المزامنة').finally(function(){ applying = false }).then(function(){
-            if(chRemote) return pushDoc(db);
-            setState('ok');
-          });
-        }
-        if(chRemote) return pushDoc(db);
-        setState('ok');
-      });
-    })
-    .then(function(){ lastOk = Date.now(); LS(K_LAST, String(Date.now())) })
+    .then(cycle)
     .catch(function(e){ fail(e) })
     .then(function(){
       busy = false;
-      if(again){ again = false; if(signed()) setTimeout(function(){ sync(false) }, 1200) }
+      if(again){ again = false; if(signed()) setTimeout(function(){ try{ sync(false) }catch(e){} }, 1200) }
+      try{ paint() }catch(e){}
+      return state === 'ok';
     });
 }
 /* v133: نسخة يومية على جوجل درايف — ملف بتاريخ اليوم، مرة واحدة في اليوم.
@@ -7551,40 +7715,94 @@ window.driveBkGo=function(id){
     });
   }catch(e){}
 };
+/* ---------- v158: الرفع بإثبات — مفيش «متزامن» غير بعد ما نقرأ الملف ونلاقيه ---------- */
+function hhmm(t){ try{ return new Date(t).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } }
+function dirtyQ(){ try{ var o = JSON.parse(localStorage.getItem('csync_q')||'null'); return !!(o && o.d) }catch(e){ return false } }
+function setQ(on){
+  try{
+    if(on){
+      var p = null; try{ p = JSON.parse(localStorage.getItem('csync_q')||'null') }catch(e){}
+      var o = { d:1, at:(p && p.at) || Date.now(), tries:(p && p.tries) || 0 };
+      localStorage.setItem('csync_q', JSON.stringify(o));
+    } else localStorage.removeItem('csync_q');
+  }catch(e){}
+}
+function bumpTries(){ try{ var o = JSON.parse(localStorage.getItem('csync_q')||'null')||{d:1,at:Date.now()}; o.tries = (+o.tries||0)+1; o.at2 = Date.now(); localStorage.setItem('csync_q', JSON.stringify(o)) }catch(e){} }
+function lastInfo(){ try{ return JSON.parse(localStorage.getItem('csync_last')||'{}')||{} }catch(e){ return {} } }
+function hashData(d){
+  var s = cjson(d), h = 5381;
+  for(var i=0;i<s.length;i++) h = (((h*33) ^ s.charCodeAt(i)) >>> 0);
+  return s.length.toString(36) + '-' + h.toString(36);
+}
+function docCounts(d){ d = d||{}; return { s:(d.students||[]).length, g:(d.groups||[]).length, k:(d.sessions||[]).length, a:Object.keys(d.att||{}).length, f:(d.fu||[]).length } }
+function sameCounts(a, b){ a = a||{}; b = b||{}; return ['s','g','k','a','f'].every(function(k){ return (+a[k]||0) === (+b[k]||0) }) }
+function markOk(counts, rev){
+  try{
+    localStorage.setItem('csync_last', JSON.stringify({ okAt:Date.now(), rev:rev||0, counts:counts||docCounts(db), mail: mail || LS(K_MAIL) || '', dev:DEV }));
+  }catch(e){}
+  setQ(false);
+  state = 'ok'; note = '';
+  try{ paint() }catch(e){}
+}
 function pushDoc(data){
-  var doc = { v:3, rev:(+(LS(K_REV)||0))+1, updatedAt:Date.now(), device:DEV, data:data||db };
+  var d = data || db;
+  var doc = { v:4, rev:(+(LS(K_REV)||0))+1, at:Date.now(), dev:DEV, hash:hashData(d), counts:docCounts(d), data:d };
   var body = JSON.stringify(doc);
-  function done(){ LS(K_REV, String(doc.rev)); LS(K_LAST, String(Date.now())); setState('ok') }
-  if(fileId) return fileMeta().then(function(){ return updateFile(fileId, body) }).then(done);
-  return createFile(FNAME, body).then(function(id){
-    return listFolder().then(function(files){
-      var c = pickFile(files);
-      fileId = c.id || id; LS(K_FID, fileId);
-      if(!c.extra.length) return;
-      return absorbExtras(c.extra);
+  function write(){
+    if(fileId) return updateFile(fileId, body).then(function(){ return fileId });
+    return createFile(FNAME, body).then(function(id){
+      return listFolder().then(function(files){
+        var c = pickFile(files);
+        fileId = c.id || id; LS(K_FID, fileId);
+        if(!c.extra.length) return fileId;
+        return absorbExtras(c.extra).then(function(){ return fileId });
+      });
     });
-  }).then(done);
+  }
+  function verify(){
+    return download(fileId).then(function(got){
+      got = got || {};
+      if(+got.rev !== doc.rev) throw new Error('verify_rev');
+      if(got.hash !== doc.hash) throw new Error('verify_hash');
+      if(!sameCounts(got.counts, doc.counts)) throw new Error('verify_counts');
+      LS(K_REV, String(doc.rev));
+      LS(K_LAST, String(Date.now()));
+      lastOk = Date.now();
+      markOk(doc.counts, doc.rev);
+      return true;
+    });
+  }
+  return write().then(verify).catch(function(e){
+    var m = String((e && e.message) || e);
+    if(m.indexOf('verify_') !== 0) throw e;
+    return write().then(verify);
+  });
 }
 function fail(e){
   var m = String((e && e.message) || e);
-  if(/access_denied|interaction_required|no_token|login_required|prompt_required|invalid_grant|popup|standalone_silent/i.test(m)){ setState('needs_auth'); return }
+  if(/access_denied|interaction_required|no_token|login_required|prompt_required|invalid_grant|popup|standalone_silent|popup_timeout/i.test(m)){ setState('needs_auth'); return }
   if(m === 'gis_missing'){ setState('offline'); return }
   if(m === 'readonly_tab'){ setState('idle'); return }
-  if(m === 'write_fail' || m === 'bad_data'){ setState('error'); return }
-  setState('error');
+  bumpTries();
+  setState('error', m);
 }
 
-/* ---------- سطر الحالة: سطر واحد هادي على الرئيسية ---------- */
+/* ---------- سطر الحالة: مابنقولش «متزامن» غير لما يكون اترفع واتقرأ فعلًا ---------- */
 function statusText(){
   if(state === 'syncing') return 'جارٍ المزامنة…';
   if(state === 'needs_auth') return 'محتاج تأكيد منك';
-  if(state === 'offline') return 'مفيش نت — هيكمل لوحده';
+  if(state === 'offline') return 'مفيش نت — التعديلات محفوظة وهترفع أول ما النت يرجع';
   if(state === 'error') return 'مش قادر يزامن دلوقتي — بياناتك على الجهاز زي ما هي';
-  if(state === 'idle') return 'مستني';
-  return 'متزامن';
+  if(dirtyQ()) return 'فيه تعديلات مستنية ترفع';
+  var L = lastInfo();
+  if(!L.okAt) return 'لسه مرفعتش — دوس زامن دلوقتي';
+  return 'متزامن · آخر رفع ' + hhmm(L.okAt);
 }
 function isDash(){
   try{ var v = document.getElementById('v'); var h = v && v.querySelector('h2.pt'); return !!(h && h.textContent.indexOf('الرئيسية') >= 0) }catch(e){ return false }
+}
+function isSet(){
+  try{ var v = document.getElementById('v'); var h = v && v.querySelector('h2.pt'); return !!(h && h.textContent.indexOf('الإعدادات') >= 0) }catch(e){ return false }
 }
 function barHTML(){
   if(!signed()){
@@ -7595,8 +7813,37 @@ function barHTML(){
   var st = statusText();
   var extra = '';
   if(state === 'needs_auth') extra = '<span role="button" tabindex="0" onclick="gsy2Reauth()" style="font-size:11.5px;color:inherit;text-decoration:underline;cursor:pointer;font-weight:600">تأكيد</span>';
+  else if(dirtyQ() || state === 'error') extra = '<span role="button" tabindex="0" onclick="gsy2Now()" style="font-size:11.5px;color:inherit;text-decoration:underline;cursor:pointer;font-weight:600">زامن دلوقتي</span>';
   else extra = '<span role="button" tabindex="0" onclick="gsy2Switch()" style="font-size:11.5px;color:inherit;opacity:.65;text-decoration:underline;cursor:pointer">تغيير</span>';
   return '<span>☁️ ' + E(st) + (m ? ' · ' + E(m) : '') + '</span>' + extra;
+}
+function syncPanel(){
+  try{
+    var v = document.getElementById('v'); if(!v) return;
+    var ex = document.getElementById('syncpanel');
+    if(!isSet()){ if(ex && ex.parentNode) ex.parentNode.removeChild(ex); return }
+    var L = lastInfo(), q = null;
+    try{ q = JSON.parse(localStorage.getItem('csync_q')||'null') }catch(e){}
+    var m = mail || LS(K_MAIL) || '';
+    var rows = [
+      ['الحساب', m || 'مش مربوط'],
+      ['الجهاز', DEV],
+      ['آخر رفع', L.okAt ? dtm(L.okAt) : 'لسه مرفعتش'],
+      ['مستني يرفع', (q && q.d) ? ('أيوه' + (q.at ? (' — من ' + dtm(q.at)) : '')) : 'مفيش'],
+      ['على السحابة', L.counts ? (L.counts.s + ' طالب · ' + L.counts.k + ' حصة · ' + L.counts.a + ' سجل حضور · ' + L.counts.f + ' متابعة') : '—']
+    ];
+    var html = '<div id="syncpanel" style="margin:14px 2px 4px;padding:14px 14px 10px;border-radius:16px;background:rgba(255,255,255,.72);border:1px solid rgba(20,20,40,.08)">' +
+      '<div class="row" style="align-items:center;gap:8px;margin:0 0 6px"><b style="flex:1;font-size:14px">☁️ حالة المزامنة</b>' +
+      '<button class="g" style="font-size:12px" onclick="gsy2Now()">زامن دلوقتي</button></div>' +
+      rows.map(function(r){ return '<div class="row" style="justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgba(20,20,40,.06);font-size:12.5px"><span class="mut">' + E(r[0]) + '</span><b style="font-weight:600;text-align:left">' + E(r[1]) + '</b></div>' }).join('') +
+      '<p class="mut" style="margin:9px 0 0;font-size:12px">' + E(statusText()) + '</p></div>';
+    if(ex){ if(ex.innerHTML !== html) ex.innerHTML = html; return }
+    var box = document.createElement('div'); box.innerHTML = html;
+    var node = box.firstChild;
+    var anchor = null;
+    try{ var kids = v.children; for(var i=0;i<kids.length;i++){ if(kids[i].tagName === 'BUTTON' || (kids[i].className||'').indexOf('btn') >= 0) { anchor = kids[i]; break } } }catch(e){}
+    if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(node, anchor); else v.appendChild(node);
+  }catch(e){}
 }
 function paint(){
   try{
@@ -7606,6 +7853,7 @@ function paint(){
       if(el.innerHTML !== h) el.innerHTML = h;
     }
     try{ homeLine() }catch(e){}
+    try{ syncPanel() }catch(e){}
   }catch(e){}
 }
 function homeLine(){
@@ -7734,7 +7982,24 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 setTimeout(function(){ try{ homeLine(); paint() }catch(e){} }, 400);
 
 /* للاختبار الآلي فقط */
-window.__gsy2 = { err:function(){ return state }, sync:sync, merge:mergeDb, state:function(){ return state }, mail:function(){ return mail || LS(K_MAIL) } };
+/* v158: زرار «زامن دلوقتي» + إعادة محاولة للسكة اللي مستنية */
+window.gsy2Now = function(){
+  try{ setQ(true) }catch(e){}
+  return sync(true).then(function(ok){ try{ paint() }catch(e){} return ok });
+};
+setInterval(function(){
+  try{
+    if(!dirtyQ() || !signed() || !writer() || busy) return;
+    if(navigator.onLine === false) return;
+    if(document.visibilityState !== 'visible') return;
+    var q = null; try{ q = JSON.parse(localStorage.getItem('csync_q')||'null') }catch(e){}
+    var tries = (q && q.tries) || 0;
+    var wait = Math.min(300000, 30000 * Math.pow(2, Math.min(tries, 3)));
+    if(q && q.at2 && Date.now() - q.at2 < wait) return;
+    sync(false);
+  }catch(e){}
+}, 30000);
+window.__gsy2 = { ver:'v158', err:function(){ return state }, sync:sync, merge:mergeDb, state:function(){ return state }, mail:function(){ return mail || LS(K_MAIL) }, last:lastInfo, q:dirtyQ, panel:syncPanel, hash:hashData, counts:docCounts };
 })();
 
 </script>

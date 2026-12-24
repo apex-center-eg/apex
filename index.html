@@ -3813,7 +3813,9 @@ function archCard(){const ag=db.groups.filter(g=>g.arch),as=db.students.filter(x
  return `<div class=card><h3 class=hd>🗂️ الأرشيف (${ag.length+as.length})</h3><p class=mut>الأرشيف = سلة المحذوفات. اللي بتنقله للأرشيف بيفضل محفوظ بكل سجلاته، وتقدر ترجّعه هنا.</p>${ag.concat(as).length?ag.map(g=>`<div class=row style="margin-bottom:8px"><span style=flex:1>👥 ${esc(g.name)}</span><button class=g onclick="unarch('g','${g.id}')">↩ استعادة</button><button class=d onclick="delAsk('g','${g.id}')">🗑️</button></div>`).join('')+as.map(x=>`<div class=row style="margin-bottom:8px"><span style=flex:1>🧑‍🎓 ${esc(x.name)}</span><button class=g onclick="unarch('s','${x.id}')">↩ استعادة</button><button class=d onclick="delAsk('s','${x.id}')">🗑️</button></div>`).join(''):'<p class=mut>الأرشيف فاضي</p>'}</div>`}
 
 
-async function editS(id){const s=S(id);const v=await askForm('تعديل بيانات الطالب',[['n','الاسم',s.name],['gp','هاتف ولي الأمر',s.gphone||''],['p','هاتف الطالب',s.phone||''],['sc','المدرسة',s.school||''],['sx','النوع',s.sex==='f'?'f':'m',[['m','ذكر'],['f','أنثى']]],['ex','مستبعد؟',s.ex?'1':'0',[['0','لا'],['1','نعم']]]]);if(!v)return;s.name=v.n.trim()||s.name;s.gphone=v.gp;s.phone=v.p;{const w=window.gpWarn?gpWarn(s.gphone,s.phone,s.id):[];if(w.length)alert('تنبيه على رقم ولي الأمر:\n'+w.join('\n'))}s.school=v.sc;s.sex=v.sx==='f'?'f':'m';s.ex=(v.ex==='1')?1:0;save();prof(id);render()}
+async function editS(id){const s=S(id);const v=await askForm('تعديل بيانات الطالب',[['n','الاسم',s.name],['gp','هاتف ولي الأمر',s.gphone||''],['p','هاتف الطالب',s.phone||''],['sc','المدرسة',s.school||''],['sx','النوع',s.sex==='f'?'f':'m',[['m','ذكر'],['f','أنثى']]],['ex','مستبعد؟',(window.__exShown&&window.__exShown(s))?'1':'0',[['0','لا'],['1','نعم']]]]);if(!v)return;s.name=v.n.trim()||s.name;s.gphone=v.gp;s.phone=v.p;{const w=window.gpWarn?gpWarn(s.gphone,s.phone,s.id):[];if(w.length)alert('تنبيه على رقم ولي الأمر:\n'+w.join('\n'))}s.school=v.sc;s.sex=v.sx==='f'?'f':'m';if(v.ex==='1'){ s.ex=1; try{ delete s.exOff }catch(e){} }
+  else { s.ex=0; try{ s.exOff=window.__lastAbsKey(s) }catch(e){ s.exOff='' } }
+  save();prof(id);render()}
 
 /* ================================================================
    Apex v12 — وحدات جديدة (Modular)
@@ -4423,7 +4425,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v167';
+ var BUILD='v168';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -10821,7 +10823,22 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
 /* ===== v153: رسالتان فقط لولي الأمر + علامة «مستبعد» ===== */
 (function(){
  var E=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
- window.NM=function(s){ if(!s) return ''; return E(s.name)+(s.ex?'<span class="exl">مستبعد</span>':'') };
+ window.__exShown=function(s){
+    try{
+      if(!s) return false;
+      if(s.ex) return true;
+      var c=null; try{ c=absCase(s,null) }catch(e){}
+      var auto=!!(c && c.run>=2);
+      if(!auto) return false;
+      try{ if(s.exOff && String(s.exOff)===String(window.__lastAbsKey(s))) return false }catch(e){}
+      return true;
+    }catch(e){ return !!(s && s.ex) }
+  };
+  window.__lastAbsKey=function(s){
+    try{ var rs=recs(s)||[]; for(var i=rs.length-1;i>=0;i--){ if(rs[i].c==='a') return String(rs[i].k||rs[i].d||'') } }catch(e){}
+    return '';
+  };
+  window.NM=function(s){ if(!s) return ''; return E(s.name)+(window.__exShown(s)?'<span class="exl">مستبعد</span>':'') };
 
  function recs(s){ try{ var r=sRecs(s)||[]; return r.filter(function(x){return x&&x.c}).sort(function(a,b){return String(a.d||'').localeCompare(String(b.d||''))||String(a.k||'').localeCompare(String(b.k||''))}) }catch(e){ return [] } }
 
@@ -10850,7 +10867,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
 
  /* هل فيه رسالة لهذا الطالب؟ (آخر حصة غياب) */
  window.__pmCase=function(s){ return absCase(s,null) };
- window.__exl=function(s){ return (s&&s.ex)?'<span class="exl">مستبعد</span>':'' };
+ window.__exl=function(s){ return (s&&window.__exShown(s))?'<span class="exl">مستبعد</span>':'' };
  window.__exlSid=function(sid){ try{ return window.__exl(S(sid)) }catch(e){ return '' } };
  window.__pmCard=function(sid){ try{ var s=S(sid); if(!s) return; var c=absCase(s,null); if(!c) return; pfMsg(sid,msgAbs(s,c)) }catch(e){} };
  window.__pmHasSid=function(sid){ try{ var s=S(sid); return !!(s&&absCase(s,null)) }catch(e){ return false } };
@@ -10894,7 +10911,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
        try{
          var ch=false;
          (typeof sts==='function'?sts():[]).forEach(function(s){
-           try{ var c=absCase(s,null); if(c&&c.k==='abs2'&&!s.ex){ s.ex=1; ch=true } }catch(e){}
+           try{ /* v168: العلامة بقت محسوبة تلقائيًا — مفيش كتابة على الطالب هنا */ }catch(e){}
          });
          if(ch&&!_saveGuard){ _saveGuard=true; try{ save() }catch(e){} _saveGuard=false }
        }catch(e){}

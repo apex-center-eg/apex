@@ -4423,7 +4423,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v166';
+ var BUILD='v167';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -7515,9 +7515,16 @@ function sync(interactive){
   if(navigator.onLine === false){ setState('offline'); return Promise.resolve(false) }
   if(busy){ again = true; return Promise.resolve(false) }
   busy = true; setState('syncing');
-  var t0 = Date.now();
-  setTimeout(function(){
-    try{ if(busy && Date.now() - t0 > 18000){ busy = false; again = false; fail(new Error('timeout 18000')) } }catch(e){}
+  var t0 = Date.now(), _wd = 0;
+  _wd = setTimeout(function(){
+    try{
+      if(busy && Date.now() - t0 > 18000){
+        busy = false; again = false;
+        var _L0 = lastInfo();
+        if(_L0 && _L0.okAt && (Date.now() - _L0.okAt) < 90000){ state = 'ok'; note = ''; try{ paint() }catch(e){} }
+        else fail(new Error('timeout 18000'));
+      }
+    }catch(e){}
   }, 18500);
   return Promise.resolve()
     .then(function(){ seedOnce() })
@@ -7534,6 +7541,7 @@ function sync(interactive){
     })
     .catch(function(e){ fail(e) })
     .then(function(){
+      try{ clearTimeout(_wd) }catch(e){}
       busy = false;
       if(pendingManual){ var _m = pendingManual; pendingManual = null; setTimeout(function(){ try{ if(_m === 'push') window.sxForce(); else window.sxFetch() }catch(e){} }, 500) }
       else if(again){ again = false; if(sxLinked()) setTimeout(function(){ try{ sync(false) }catch(e){} }, 1200) }

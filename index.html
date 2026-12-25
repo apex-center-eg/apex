@@ -4409,7 +4409,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v172';
+ var BUILD='v173';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -5069,7 +5069,7 @@ const HG=[
  {i:'🏁',t:'إنهاء الحصة',w:'الزرار اللي بيحفظ الحصة نهائيًا في السجلات وملفات الطلاب.',h:['لما تخلص دوس <b>✓ إنهاء الحصة</b> في الشريط اللي تحت.','لو فيه طلاب ما اتسجلوش هيسألك تأكيد قبل الحفظ.','بعد الحفظ بيظهر إشعار صغير ✅ من غير ما يفتح أي نافذة أو واتساب.','لو الحصة محفوظة قبل كده، الزرار بيبقى <b>🔄 تحديث الحصة</b> والشريط فوق بيقولك فيه تعديلات لسه ما اتحفظتش.'],p:'تقدر ترجع لأي حصة قديمة من تبويب السجل وتعدّلها وتحدّثها.'}]},
 {c:'📨 الرسائل والتقارير',k:'#0891b2',s:[
  {i:'📢',t:'تقرير أولياء الأمور (الرسالة الجماعية)',w:'رسالة واحدة لجروب أولياء الأمور فيها تفاصيل الحصة.',h:['المتأخرين بيتدمجوا في قائمة الحضور وجنب كل واحد وقت وصوله ومدة تأخيره.'],p:'زرار التقرير اتشال من صفحة الحضور.'},
- {i:'💬',t:'رسالة لولي أمر طالب لوحده',w:'تقرير شامل عن طالب بعينه، أو رسالة تكتبها بنفسك.',h:['افتح ملف الطالب.','دوس <b>📋 تقرير لولي الأمر</b> لتقرير شامل: الحضور، التأخر، الغياب، الدرجات، المتوسط، ملاحظاتك، وتوصية.','أو دوس <b>'+ic("msg")+'رسالة مخصصة</b> واكتب اللي عايزه وابعتها.','الواتساب بيفتح على رقم ولي الأمر على طول.'],p:'لو مفيش رقم ولي أمر مسجّل، التطبيق هيقولك.'},
+ {i:'💬',t:'رسالة لولي أمر طالب لوحده',w:'تقرير شامل عن طالب بعينه، أو رسالة تكتبها بنفسك.',h:['افتح ملف الطالب.','دوس <b>📋 تقرير لولي الأمر</b> لتقرير شامل: الحضور، التأخر، الغياب، الدرجات، المتوسط، ملاحظاتك، وتوصية.','أو دوس <b>💬 رسالة مخصصة</b> واكتب اللي عايزه وابعتها.','الواتساب بيفتح على رقم ولي الأمر على طول.'],p:'لو مفيش رقم ولي أمر مسجّل، التطبيق هيقولك.'},
  {i:'📑',t:'التقارير والتصدير (PDF / طباعة)',w:'تقارير جاهزة للطباعة والمشاركة حسب المجموعة والطالب والفترة.',h:['افتح <b>📑 التقارير</b> واختار النوع (فيه 10 أنواع).','حدد المجموعة أو الطالب والفترة.','شوف المعاينة، وبعدين اطبع أو احفظ PDF من شاشة الطباعة أو شارك.'],p:'التقارير شغالة من غير إنترنت.'}]},
 {c:'🎯 المتابعة',k:'#ea580c',s:[
  {i:'🔔',t:'الإشعارات',w:'التطبيق بيراقب الطلاب عنك وينبّهك لوحده.',h:['اضغط على <b>🔔</b> فوق، والجرس بيرن لما فيه جديد.','الإشعارات: غياب متكرر، تأخر متكرر، واجب ناقص أو لم يُسلّم، نزول عن الامتحان اللي قبله، ملاحظة محتاجة متابعة، وطالب لسه ما اتسجّلش حضوره.','مرتبين: 🔴 عاجل، 🟠 محتاج متابعة، 🔵 معلومة.','نفس الحالة مش بتتكرر، بيظهر إشعار جديد بس لو الوضع اتغيّر.'],p:'من الإشعار نفسه تقدر تتصل أو تبعت واتساب لولي الأمر.'},
@@ -8468,7 +8468,7 @@ function acRow(s,i,rr,mx,H){
   return '<div class="rl-ac '+cls+'">'
     +'<div class="rl-ac-h"><span class="rl-ac-n">'+(i+1)+'</span>'
     +'<div class="rl-ac-nm" onclick="prof(\''+s.id+'\')">'+E(s.name)+(window.__exl?__exl(s):'')+
-    +(w.length?'<span class="rl-ac-al">'+E(w.join(' · '))+'</span>':'')
+    (w.length?'<span class="rl-ac-al">'+E(w.join(' · '))+'</span>':'')
     +(sub?'<span class="rl-ac-sub">'+E(sub)+'</span>':'')+'</div></div>'
     +'<div class="rl-seg">'
     +'<button class="p'+(c==='p'?' act':'')+'" onclick="setSt3(\''+s.id+'\',\'p\')">'+ic('check')+'حاضر</button>'
@@ -8528,7 +8528,7 @@ W.att=function(){
      ولسه يقدر يعدّلها. لو المجموعة ملهاش موعد مسجل تفضل فاضية. */
   try{
     if(!rr.ts){var g0=db.groups.filter(function(x){return x.id===cg})[0],m0=gStart(g0);
-      if(m0!=null){rr.ts=String(Math.floor(m0/60)).padStart(2,'0')+':'+String(m0%60).padStart(2,'0');saveDR()}}
+      if(m0!=null){rr.ts=String(Math.floor(m0/60)).padStart(2,'0')+':'+String(m0%60).padStart(2,'0')}}
   }catch(e){}
   var tmh='<div class="card" style="padding:10px 12px!important"><div style="display:flex;gap:8px;flex-wrap:wrap">'
     +'<div style="flex:1;min-width:110px"><label style="font-size:11px;color:var(--rl-slate)">🟢 بداية الحصة</label><input type="time" id="tms" value="'+E(rr.ts||'')+'" onchange="setSesT(\'ts\',this.value)"></div>'
@@ -9313,8 +9313,15 @@ W.saSetQ=function(v){fQ=v;if(qt)clearTimeout(qt);qt=setTimeout(function(){render
 
 /* bell badge follows the smart-alerts open count (kept in sync with the centre) */
 try{
+  /* v173: the bell badge must not wrap itself twice, and re-entering it must stop
+     (the two wrappers below called each other and blew the stack once the
+     notification layer started running again). */
+  if(!window.__buSmartW){
+  window.__buSmartW=1;
   var _buSmart=window.bellUpd;
   window.bellUpd=function(){
+    if(window.__buBusy)return;window.__buBusy=1;
+    try{
     if(_buSmart)try{_buSmart.apply(this,arguments)}catch(e){}
     try{
       var n=W.SmartAlerts.counts().open;
@@ -9323,7 +9330,9 @@ try{
       var bl=document.querySelector('#bl');
       if(bl)bl.classList.toggle('ring',n>0);
     }catch(e){}
+    }finally{window.__buBusy=0}
   };
+  }
 }catch(e){}
 
 /* no wording about grades going up or down (owner's decision, 18 Dec) */
@@ -10235,8 +10244,12 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
 
   /* the badge everywhere means the same number as the drawer and the centre */
   try {
+    if (!window.__prevBellW) {
+    window.__prevBellW = 1;
     var _prevBell = W.bellUpd;
     W.bellUpd = function () {
+      if (window.__buBusy) return; window.__buBusy = 1;
+      try {
       if (_prevBell) { try { _prevBell.apply(this, arguments); } catch (e) {} }
       try {
         var n = W.apexNeed().length;
@@ -10246,7 +10259,9 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
         if (bl) bl.classList.toggle('ring', n > 0);
         if (navigator.setAppBadge) { n ? navigator.setAppBadge(n) : (navigator.clearAppBadge && navigator.clearAppBadge()); }
       } catch (e) {}
+      } finally { window.__buBusy = 0; }
     };
+    }
   } catch (e) {}
 })();
 
@@ -10843,7 +10858,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
    var nm=String(s.name==null?'':s.name).replace(/\*/g,'').replace(/\s+/g,' ').trim();
    var N='*'+nm+'*';
    var head='ولي الأمر الفاضل\n\n';
-   if(c.k==='abs2') return head+'نحيط حضراتكم علمًا بأن '+ST+' '+N+' قد تغيّب'+(f?'ت':'')+' عن حصتين متتاليتين، ولذلك تم استبعاد '+ST+' من المجموعة نهائياً\nنرجو سرعة التواصل وتوضيح موقف '+ST+'\n*Ms.Samar*';
+   if(c.k==='abs2') return head+'نحيط حضراتكم علمًا بأن '+ST+' '+N+' قد تغيّب'+(f?'ت':'')+' عن حصتين متتاليتين، وبالتالي تم استبعاد'+pro+' من المجموعة.\nنرجو سرعة التواصل وتوضيح موقف '+ST+'\n*Ms.Samar*';
    return head+'نود إحاطتكم علماً بغياب '+ST+' '+N+' عن حصة اليوم، برجاء التواصل مع الميس للأهمية القصوى، ونرجو منكم الاهتمام بانتظام'+pro+' في الحضور\n*Ms.Samar*';
  }
 

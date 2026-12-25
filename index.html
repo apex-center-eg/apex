@@ -3529,7 +3529,7 @@ try{const r=localStorage.getItem('cdb');if(r){const p=JSON.parse(r);if(p&&Array.
 function tmSet(t,id){try{if(!db.tomb||typeof db.tomb!=='object')db.tomb={};db.tomb[t+':'+id]=Date.now()}catch(e){}}
 function tmDel(t,id){try{if(db.tomb)delete db.tomb[t+':'+id]}catch(e){}}
 function tmPrune(T){var lim=Date.now()-365*864e5;try{Object.keys(T||{}).forEach(function(k){if(!(T[k]>lim))delete T[k]})}catch(e){}return T}
-const save=()=>{nC=null;try{db._t=Date.now();if(db.tomb)tmPrune(db.tomb);persist()}catch(e){}};
+const save=()=>{nC=null;try{db._t=Date.now();if(db.tomb)tmPrune(db.tomb);persist()}catch(e){};try{window.refreshCounts&&window.refreshCounts()}catch(e){}};/* v172: رقم واحد لكل العدادات — الجرس والهيدر والشرائح والرئيسية يتحدثوا مع أي كتابة */window.refreshCounts=function(){try{nC=null}catch(e){}try{if(typeof bellUpd==='function')bellUpd()}catch(e){}clearTimeout(window.__rcT);window.__rcT=setTimeout(function(){try{var md=document.getElementById('md');var mo=md&&getComputedStyle(md).display!=='none';if(!mo&&(page==='fu'||page==='dash')){go(page)}}catch(e){}},320)};
 let nC=null;function setSy(x){const e=$('#sy');if(e)e.textContent=x}
 let page='dash',cg='',cd=today(),q='',lg='';
 const gs=()=>db.groups.filter(g=>!g.arch),sts=()=>db.students.filter(s=>!s.arch&&!(db.groups.find(g=>g.id===s.gid)||{}).arch);
@@ -4409,7 +4409,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v171';
+ var BUILD='v172';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة

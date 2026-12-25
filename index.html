@@ -4301,7 +4301,11 @@ async function applyDb(n,why){if(!valid(n))throw 0;
    (db.sessions||[]).forEach(x=>{alive['k:'+x.k]=1});Object.keys(db.att||{}).forEach(k=>{alive['a:'+k]=1});
    Object.keys(T).forEach(k=>{if(alive[k])delete T[k]});if(!Object.keys(T).length)delete db.tomb}
  }catch(e){}
- try{save();if(JSON.stringify(JSON.parse(lsGet('cdb')))!==JSON.stringify(db))throw 0}catch(e){db=keep;save();throw 0}}
+ /* v174: الحفظ بيرجع يضيف مفاتيح مش في الملف المستورد (زي al) بعد الكتابة، فكان التحقق
+    بيرجّع «تعذّر الاستيراد» غلط لنسخة سليمة. بنعيد الحفظ مرة ونقارن تاني. */
+ try{save();var _sv1=JSON.stringify(JSON.parse(lsGet('cdb'))),_sv2=JSON.stringify(db);
+  if(_sv1!==_sv2){save();_sv1=JSON.stringify(JSON.parse(lsGet('cdb')));_sv2=JSON.stringify(db);if(_sv1!==_sv2)throw 0}
+ }catch(e){db=keep;save();throw 0}}
 window.__applyDb=applyDb;
 window.snapAsk=i=>{getSnaps().then(function(a){const x=a[i]||{};openM('<h3>↩ استرجاع نسخة</h3><p>النسخة دي فيها: الطلاب <b>'+(x.n!=null?x.n:'؟')+'</b> · المجموعات <b>'+(x.g!=null?x.g:'؟')+'</b> · من '+dt(x.t)+'</p><p>لو كمّلت: بياناتك الحالية (الطلاب <b>'+db.students.length+'</b> · المجموعات <b>'+db.groups.length+'</b>) هتتشال، وتتحط مكانها النسخة دي.</p><p class=mut style="margin:6px 0 0">هيتاخد نسخة أمان من بياناتك الحالية الأول.</p><div class=row><button onclick="snapGo('+i+')">متابعة الاسترجاع</button><button class=g onclick=closeM()>إلغاء</button></div>')}).catch(function(){})};
 window.snapGo=async function(i){if(!canWrite()){closeM();toast('⚠️ التعديل مقفول هنا — اعمل التعديل من التاب الشغال','warn');return}try{const a=await getSnaps();const j=await getSnapJson(a[i].t);if(!j)throw 0;await applyDb(JSON.parse(j),'قبل استرجاع نسخة');closeM();render();toast('✓ تم الاسترجاع')}catch(e){if(String(e&&e.message||e)==='safety-copy-failed'){errBox('مقدرناش ناخد نسخة أمان','الاسترجاع اتوقف قبل أي تغيير، وبياناتك زي ما هي.','فضّي مساحة على الجهاز أو صدّر نسخة احتياطية، وبعدها جرّب الاسترجاع تاني.');return}errBox('تعذّر استرجاع النسخة','النسخة دي تالفة أو مش متاحة. بياناتك الحالية سليمة ومتغيّرتش.','اختار نسخة تانية من القائمة وجرّب تاني.',()=>snapGo(i))}};
@@ -4409,7 +4413,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v173';
+ var BUILD='v174';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -8404,7 +8408,9 @@ W.groups=function(){
       +'<button class="g" style="min-height:38px;font-size:12px" onclick="openAtt(\''+g.id+'\')">'+ic('checkc')+'تسجيل الحضور</button>'
       +'<button class="g" style="min-height:38px;font-size:12px" onclick="editG(\''+g.id+'\')">'+ic('edit')+'تعديل</button>'
       +'<button class="g" style="min-height:38px;font-size:12px;padding:0 10px" onclick="archAsk(\'g\',\''+g.id+'\')" title="أرشفة المجموعة" aria-label="أرشفة المجموعة">'+ic('folder')+'</button>'
-      +'</div></div>';
+      +'</div>'
+      +'<button class="g" style="width:100%;margin-top:7px;min-height:38px;font-size:12px" onclick="openDays(\''+g.id+'\')">'+ic('cal')+'أيام الحصة</button>'
+      +'</div>';
   }).join('');
   return '<div class="card"><details'+(G.length?'':' open')+'>'
     +'<summary style="cursor:pointer;font-weight:700;display:flex;align-items:center;gap:7px">'+ic('plus')+'إضافة مجموعة جديدة</summary>'

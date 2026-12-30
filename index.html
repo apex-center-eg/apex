@@ -4053,10 +4053,11 @@ function rBuild(){
    {h:'المتابعات',head:['التاريخ والوقت','النوع','التفاصيل'],rows:frows}
   ],[['المدرسة',s.school||'—'],['هاتف الطالب',s.phone||'—'],['هاتف ولي الأمر',s.gphone||'—']].map(x=>x).concat([['المجموعة',gname(s.gid)]]).filter((x,i,a)=>!(x[0]==='المجموعة'&&gr)))}
  if(t==='group'){if(!gr)return {err:'اختر المجموعة لعرض تقريرها الكامل'};
-  const L=sts().filter(x=>x.gid===gr.id),rows=rowsOf(L),ses=SES(),sorted=rows.filter(r=>r.st.av!=null).sort((a,b)=>b.st.av-a.st.av),need=rows.filter(r=>alerts(r.s).length);
+  const L=sts().filter(x=>x.gid===gr.id),rows=rowsOf(L),ses=SES(),need=rows.filter(r=>alerts(r.s).length);
+  const rkG=(window.apexRank?window.apexRank(f||''):[]).filter(r=>r.s&&r.s.gid===gr.id);
   return mk('تقرير المجموعة الكامل',[['عدد الطلاب',L.length],['عدد الحصص',ses.length],['إجمالي الحضور',rows.reduce((a,r)=>a+r.st.p+r.st.l,0)+' من '+rows.reduce((a,r)=>a+r.st.tot,0)],['متوسط الدرجات',avTxt(rows.flatMap(r=>r.st.g))],['إجمالي الغياب',rows.reduce((a,r)=>a+r.st.a,0)],['إجمالي التأخير',rows.reduce((a,r)=>a+r.st.l,0)]],[
    {h:'الطلاب',head:sHead,rows:rows.map(r=>sRow(r.s,r.st))},sesBlock(ses,0),{h:'الامتحانات',head:exHead,rows:exRows(exAgg(L,f,e))},
-   {h:'الأعلى أداءً',note:sorted.slice(0,3).map((r,i)=>`${i+1}. ${r.s.name} — ${avTxt(r.st.g)}`).join('\n')||'لا توجد درجات'},
+   {h:'الأعلى أداءً',note:rkG.slice(0,3).map(r=>`${r.r}. ${r.s.name} — ${r.sc}`).join('\n')||'لا توجد درجات'},
    {h:'يحتاجون متابعة',note:need.map(r=>r.s.name).join('، ')||'لا يوجد'}])}
  if(t==='att'){const rows=rowsOf(SS()),ses=SES();
   const bl=[{h:'ملخص الحضور لكل طالب',head:['الطالب','المجموعة','حاضر','متأخر','غائب','إجمالي الحصص'],rows:rows.map(r=>[r.s.name,gname(r.s.gid),r.st.p,r.st.l,r.st.a,r.st.tot])},
@@ -4420,7 +4421,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v179';
+ var BUILD='v180';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -6045,7 +6046,7 @@ const rankPerLab=()=>{const m=rangeM();if(!m)return 'من بداية العام'
 window.rankPerLab=rankPerLab;
 const lvlP=g=>g>=90?'ممتاز':g>=80?'جيد جداً':g>=70?'جيد':g>=60?'مقبول':'يحتاج دعم';
 function startDate(){const m=rangeM();if(!m)return '';const d=new Date();d.setMonth(d.getMonth()-m);return dsLocal(d.getTime())}
-function viewOf(s){const st=startDate(),ok=d=>!st||!d||d>=st,gr=(db.groups||[]).find(g=>g.id===s.gid);
+function viewOf(s,fromD){const st=(fromD===undefined?startDate():fromD),ok=d=>!st||!d||d>=st,gr=(db.groups||[]).find(g=>g.id===s.gid);
  const recs=sRecs(s).filter(x=>ok(x.d));
  const sessions=recs.map(x=>({date:x.d,title:'حصة',status:x.c==='a'?'absent':x.c==='l'?'late':'present',...(x.tm?{time:x.tm}:{})}));
  const homework=[];recs.forEach(x=>{if(x.c==='a')return;const r=db.att[x.k]||{},h=(r.hws||{})[s.id];if(h)homework.push({title:'واجب',date:x.d,status:h==='d'?'done':h==='m'?'partial':'missing'})});
@@ -6056,13 +6057,20 @@ function viewOf(s){const st=startDate(),ok=d=>!st||!d||d>=st,gr=(db.groups||[]).
  return {name:s.name,grade:'',group:gr?gr.name:'',summary:{attendancePct:sessions.length?Math.round(pres/sessions.length*100):null,avg,hwDone:homework.filter(h=>h.status==='done').length,hwTotal:homework.length,level:avg==null?'':lvlP(avg),best:best?Math.round(best.max?best.score/best.max*100:best.score):null,bestTest:best?best.test:''},sessions,grades,homework,notes,next:null}}
 const archOf=s=>!!(s.arch||(((db.groups||[]).find(g=>g.id===s.gid))||{}).arch);
 const schOf=s=>{const g=(db.groups||[]).find(x=>x.id===s.gid);if(!g)return [];const t=gStart(g),d=gDays(g);if(t==null||!d.length)return [];const e=g.e24&&/^\d{1,2}:\d{2}$/.test(g.e24)?tmin(g.e24):0;return [{d,t,e:e>t?e:0}]};
-const rankScore=su=>{su=su||{};const c=[];const ok=x=>x!=null&&isFinite(x);
- if(ok(su.attendancePct))c.push([.4,Math.max(0,Math.min(100,su.attendancePct))]);
- if(ok(su.avg))c.push([.4,Math.max(0,Math.min(100,su.avg))]);
- if(su.hwTotal>0&&ok(su.hwDone))c.push([.2,Math.max(0,Math.min(100,su.hwDone/su.hwTotal*100))]);
- if(c.length<2)return null;let w=0,s=0;c.forEach(([x,y])=>{w+=x;s+=x*y});return Math.round(s/w*10)/10};
-window.apexRank=function(){const rows=(db.students||[]).filter(s=>s.id&&s.name&&!archOf(s)).map(s=>{const v=viewOf(s);return{s,v,sc:rankScore(v.summary)}}).filter(x=>x.sc!=null);
- rows.forEach(x=>{const g=rows.filter(y=>y.s.gid===x.s.gid);x.r=1+g.filter(y=>y.sc>x.sc).length;x.n=g.length});rows.sort((a,b)=>b.sc-a.sc);return rows};
+/* v180: معادلة واحدة للترتيب — درجات ٥٠٪ + حضور ٢٥٪ + واجبات ٢٥٪.
+   الطالب اللي ملوش أي درجة في الفترة مايتصنفش خالص (مش بياخد ١٠٠ زي الأول).
+   أي مكوّن ملوش سجلات بيتشال ووزنه بيتوزع على الباقي، والدرجات دايمًا موجودة فالمجموع مش بيتضخم. */
+const RANK_W={gr:.5,at:.25,hw:.25};
+window.rankWeights=()=>RANK_W;
+const rankScore=su=>{su=su||{};const ok=x=>x!=null&&isFinite(x);
+ if(!ok(su.avg))return null;
+ const cl=x=>Math.max(0,Math.min(100,x)),c=[[RANK_W.gr,cl(su.avg)]];
+ if(ok(su.attendancePct))c.push([RANK_W.at,cl(su.attendancePct)]);
+ if(su.hwTotal>0&&ok(su.hwDone))c.push([RANK_W.hw,cl(su.hwDone/su.hwTotal*100)]);
+ let w=0,s=0;c.forEach(([x,y])=>{w+=x;s+=x*y});return Math.round(s/w*10)/10};
+window.rankFrom=()=>startDate();
+window.apexRank=function(fromD){const rows=(db.students||[]).filter(s=>s.id&&s.name&&!archOf(s)).map(s=>{const v=viewOf(s,fromD);return{s,v,sc:rankScore(v.summary)}}).filter(x=>x.sc!=null);
+ rows.forEach(x=>{const g=rows.filter(y=>y.s.gid===x.s.gid);x.r=1+g.filter(y=>y.sc>x.sc).length;x.n=g.length});rows.sort((a,b)=>b.sc-a.sc||String(a.s.name||'').localeCompare(String(b.s.name||''),'ar'));return rows};
 /* ---------- v52: رسائل الترتيب (أول 5 مراكز في المجموعة) ---------- */
 const RKW=['الأول 🥇','الثاني 🥈','الثالث 🥉','الرابع','الخامس'];
 function rankOf(id){let rows=[];try{rows=window.apexRank?window.apexRank():[]}catch(e){}
@@ -6082,7 +6090,7 @@ window.rankSheet=function(id,kind,from){const s=S(id);if(!s)return;const me=rank
 function rankDraw(){const s=S(rkS.id);if(!s)return;const me=rankOf(rkS.id);if(!me)return;
  const par=rkS.kind==='par',tx=par?msgRankPar(s,me):msgRankStu(s,me),tg=rankNum(s)[rkS.kind];
  openM(`<div class=row><h3 style="flex:1;margin:0">🏅 رسالة الترتيب</h3><button class=g onclick=closeM()>✕</button></div>
- <p class=mut style="margin:6px 0">${esc(s.name)} — المركز ${me.r} من ${me.n}</p>
+ <p class=mut style="margin:6px 0">${esc(s.name)} — المركز ${me.r} من ${me.n}${(window.rankMissed&&window.rankMissed(s.id))?(' · غايب عن '+window.rankMissed(s.id)+' امتحان'):''}</p>
  <div class=row style="margin-bottom:6px"><button type=button class="${par?'g':'on'}" onclick="rankSheet('${s.id}','stu','${rkS.from}')">👤 للطالب</button><button type=button class="${par?'on':'g'}" onclick="rankSheet('${s.id}','par','${rkS.from}')">👨‍👩‍👦 لولي الأمر</button></div>
  <p class=mut style="margin:4px 0">${tg?'هتتبعت على '+esc(tg):'<span class=warn>لا يوجد رقم مسجّل لهذا الاختيار</span>'}</p>
  <textarea id=rkt style="height:38vh">${esc(tx)}</textarea>
@@ -10995,6 +11003,19 @@ function info(r){
   var hd=0; for(var j=0;j<hh.length;j++){ if(hh[j] && hh[j].status==='done') hd++ }
   return {p:att,t:ss.length,d:hd,a:hh.length};
 }
+function missedExams(s){
+  try{
+    var st=(window.rankFrom?window.rankFrom():''), keys={}, mine={};
+    (db.students||[]).forEach(function(x){
+      if(x.gid!==s.gid) return;
+      (x.grades||[]).forEach(function(g){ if(!g.k) return; if(st&&g.d&&g.d<st) return; keys[g.k]=1 });
+    });
+    (s.grades||[]).forEach(function(g){ if(!g.k) return; if(st&&g.d&&g.d<st) return; mine[g.k]=1 });
+    var n=0; for(var k in keys) if(!mine[k]) n++;
+    return n;
+  }catch(e){ return 0 }
+}
+window.rankMissed=function(id){ try{ var s=S(id); return s?missedExams(s):0 }catch(e){ return 0 } };
 function board(){
   var all=roster(), rk=rmap();
   var groups=(db.groups||[]).filter(function(g){ return !g.arch });
@@ -11006,21 +11027,15 @@ function board(){
   if(!vis.some(function(g){ return g.id===cur })) cur=vis[0].id;
   window.hb3g=cur;
   var list=(byG[cur]||[]).map(function(s){
-    var r=rk[s.id]||{}, av=avg1(s), f=info(r);
-    return {s:s, avg:av, p:f.p, t:f.t, d:f.d, a:f.a};
+    var r=rk[s.id]||null, av=avg1(s), f=info(r);
+    return {s:s, avg:av, p:f.p, t:f.t, d:f.d, a:f.a, sc:r?r.sc:null, r:r?r.r:null, n:r?r.n:0, ranked:!!r, missed:missedExams(s)};
   });
-  var sorted=list.slice().sort(function(x,y){
-    var ax=(x.avg==null?-1:x.avg), ay=(y.avg==null?-1:y.avg);
-    if(ay!==ax) return ay-ax;
+  var sorted=list.filter(function(x){ return x.ranked }).sort(function(x,y){
+    if(y.sc!==x.sc) return y.sc-x.sc;
     return String(x.s.name||'').localeCompare(String(y.s.name||''),'ar');
   });
-  var rank={}, prev=null, rn=0;
-  sorted.forEach(function(x){
-    var key = x.avg==null ? 'null' : x.avg.toFixed(1);
-    if(key!==prev){ rn++; prev=key }
-    x.r=rn;
-  });
-  return {groups:vis, cur:cur, list:list, sorted:sorted};
+  var unranked=list.filter(function(x){ return !x.ranked });
+  return {groups:vis, cur:cur, list:list, sorted:sorted, unranked:unranked};
 }
 function ratio(x,kind){
   if(kind==='hw') return x.a>0 ? x.d/x.a : -1;
@@ -11049,10 +11064,10 @@ function pod(x,place,opts){
   var medal='<div class="hb3-medal '+mcls+'">'+rk+'</div>';
   var crown = (place===1 && opts.uniqueFirst) ? '<span class="hb3-crown">'+IC.crown.replace('<svg','<svg width="30" height="20"')+'</span>' : '';
   var first = place===1 ? '<div class="hb3-pfirst">'+(opts.uniqueFirst?'الأول في المجموعة':'من الأوائل في المجموعة')+'</div>' : '';
-  var sub = 'التزام '+x.p+'/'+x.t+' · واجبات '+x.d+'/'+x.a;
+  var sub = 'درجات '+fmt(x.avg)+' · التزام '+x.p+'/'+x.t+' · واجبات '+x.d+'/'+x.a;
   return '<button class="hb3-pod '+cls+'" onclick="prof(\''+x.s.id+'\')">'+crown+medal
     +'<div class="hb3-pnm">'+E(x.s.name)+'</div>'
-    +'<div class="hb3-pgr">'+fmt(x.avg)+'</div>'
+    +'<div class="hb3-pgr">'+fmt(x.sc)+'</div>'
     +'<div class="hb3-pmt">'+sub+'</div>'+first+'</button>';
 }
 function hrow(kind,label,x,sub){
@@ -11064,11 +11079,11 @@ function hrow(kind,label,x,sub){
     +'<span class="hb3-hchev">'+IC.chev+'</span></button>';
 }
 function prow(x){
-  var w=Math.max(6,Math.min(100,x.avg==null?0:x.avg));
-  var sub='درجات '+fmt(x.avg)+' · التزام '+x.p+'/'+x.t+' · واجبات '+x.d+'/'+x.a;
+  var w=Math.max(6,Math.min(100,x.sc==null?0:x.sc));
+  var sub='درجات '+fmt(x.avg)+' · التزام '+x.p+'/'+x.t+' · واجبات '+x.d+'/'+x.a+(x.missed?(' · غايب عن '+x.missed+' امتحان'):'');
   return '<div class="hb3-prow" onclick="prof(\''+x.s.id+'\')">'
     +'<span class="hb3-rk'+(x.r<=3?' r'+x.r:'')+'">'+x.r+'</span>'
-    +'<span class="hb3-pmain"><span class="hb3-ptop"><span class="hb3-pnm2">'+E(x.s.name)+'</span><span class="hb3-pgr2">'+fmt(x.avg)+'</span></span>'
+    +'<span class="hb3-pmain"><span class="hb3-ptop"><span class="hb3-pnm2">'+E(x.s.name)+'</span><span class="hb3-pgr2">'+fmt(x.sc)+'</span></span>'
     +'<span class="hb3-bar"><i style="width:'+w+'%"></i></span>'
     +'<span class="hb3-psub">'+sub+'</span></span></div>';
 }
@@ -11125,7 +11140,9 @@ window.hb3Render=function(){
   var rows=L.slice(0,showAll).map(prow).join('');
   var panel='<div class="hb3-panel">'+rows+'</div>';
   var btn = (L.length>10 && !window.hb3All) ? ('<div class="hb3-allwrap"><button class="hb3-all" onclick="window.hb3All=1;render()">عرض كل الطلاب ('+nf(L.length)+')</button></div>') : '';
-  return '<div class="hb3"><div class="hb3-room"></div>'+arc+'<div class="hb3-content">'+head+chips+stats+pods+hl+panel+btn+'</div>'+tabs()+'</div>';
+  var un=(d.unranked||[]).length;
+  var unote = un ? ('<div class="hb3-allwrap" style="padding:10px 2px 0;font-size:12px;color:#8a8fa8">'+nf(un)+' طالب من غير درجات في الفترة — مش داخل الترتيب</div>') : '';
+  return '<div class="hb3"><div class="hb3-room"></div>'+arc+'<div class="hb3-content">'+head+chips+stats+pods+hl+panel+btn+unote+'</div>'+tabs()+'</div>';
 };
 /* الكلاس على body بيخفي هيدر التطبيق وشريط التابات القديم على لوحة الشرف بس */
 function hb3Apply(){

@@ -3554,7 +3554,8 @@ function lastG(s){const g=(s.grades||[]).slice().sort((x,y)=>(x.d||'').localeCom
 /* غياب نشط: بيتصفّر لما الطالب يلتزم بحصتين ورا بعض */
 function activeAbs(s){const rs=[];for(const k in db.att){const r=db.att[k];if(r&&r.rec&&r.rec[s.id])rs.push([r.d||k.split('|')[1]||'',r.rec[s.id]])}
  rs.sort((x,y)=>x[0].localeCompare(y[0]));let n=0,st=0;for(const [,c] of rs){if(c==='e')continue;if(c==='a'){n++;st=0}else{st++;if(st>=2)n=0}}return n}
-function alerts(s){const o=[],a=activeAbs(s),l=lastG(s);if(a>=3)o.push(a+' غياب');return o}
+function absRun(s){try{const rs=sRecs(s)||[];let n=0;for(let i=rs.length-1;i>=0;i--){if(rs[i].c==='e')continue;if(rs[i].c!=='a')break;n++}return n}catch(e){return 0}}
+function alerts(s){const o=[];if(absRun(s)>=2)o.push('غياب متكرر');return o}
 const S=id=>db.students.find(x=>x.id===id);
 
 function themeResolve(m){if(m==='dark')return 'dark';if(m==='light')return 'light';try{return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){return 'light'}}
@@ -3860,7 +3861,7 @@ function prof(id,lim){
  <div class=ng style="margin-bottom:12px"><button onclick="repAll('${id}')">'+ic("file")+'تقرير شامل</button><button class=g onclick="pfMsg('${id}')">'+ic("msg")+'رسالة مخصصة</button><button class=g onclick="pfShort('${id}')">📩 رسالة التقصير</button><button class=g onclick="pfLog('${id}','att')">'+ic("cal")+'سجل الحضور</button><button class=g onclick="pfLog('${id}','ex')">'+ic("chart")+'سجل الدرجات</button><button class=g onclick="pfNote('${id}')">'+ic("edit")+'إضافة ملاحظة</button><button class=g onclick="pfEx('${id}')">➕ إضافة درجة/امتحان</button><button class=g style="grid-column:1/-1" onclick="fuAsk('log','${id}','','prof')">🎯 تسجيل متابعة للطالب</button></div>
  ${open.length?`<div class=ps style="border-color:var(--red)"><h4 style="color:var(--red)">⚠️ حالات مفتوحة (${open.length})</h4>${open.map(n=>`<div style="margin-bottom:6px">${NP[n.pr].i} ${esc(n.why)}</div>`).join('')}<button class=g onclick="closeM();go('fu')">🎯 فتح مركز المتابعة</button></div>`:''}
  <div class=ps><h4>📇 البيانات الأساسية</h4><div class=kv><span>المجموعة</span><b>${esc(gname(s.gid))}</b><span>المدرسة</span><b>${esc(s.school)||'—'}</b><span>النوع</span><b>${s.sex==='f'?'أنثى':'ذكر'}</b><span>هاتف الطالب</span><b>${esc(s.phone)||'—'} ${cbtn(s.phone)}</b><span>ولي الأمر</span><b>${esc(s.gphone)||'—'} ${cbtn(s.gphone)}</b><span>تأكيد الرقم</span><b>${pBadge(s)}</b></div></div>
- <div class=ps><h4>✅ الحضور</h4><div class=mini><div><b style="color:#16a34a">${st.p}</b>حاضر</div><div><b style="color:#d97706">${st.l}</b>متأخر</div><div><b style="color:#e5484d">${st.a}</b>غائب</div></div><div class=bar><i style="width:${st.rate||0}%"></i></div><div class=mut style="margin-bottom:8px">حضر ${st.p+st.l} من ${st.tot} حصة</div>${activeAbs(s)>=3?'<p class=warn style="margin:4px 0">⚠️ إنذار: غياب متكرر</p>':''}<div style="margin-bottom:6px"><b>تواريخ الغياب:</b><br>${ab.length?ab.slice().reverse().map(x=>`<span class=tag>${fds(x.d)}</span>`).join(' '):'<small class=mut>لا توجد غيابات</small>'}</div><div><b>تواريخ التأخير:</b><br>${lt.length?lt.slice().reverse().map(x=>`<span class=tag>${fds(x.d)}${x.tm?' · '+f12(x.tm):''}</span>`).join(' '):'<small class=mut>لا يوجد تأخير</small>'}</div></div>
+ <div class=ps><h4>✅ الحضور</h4><div class=mini><div><b style="color:#16a34a">${st.p}</b>حاضر</div><div><b style="color:#d97706">${st.l}</b>متأخر</div><div><b style="color:#e5484d">${st.a}</b>غائب</div></div><div class=bar><i style="width:${st.rate||0}%"></i></div><div class=mut style="margin-bottom:8px">حضر ${st.p+st.l} من ${st.tot} حصة</div>${absRun(s)>=2?'<p class=warn style="margin:4px 0">⚠️ إنذار: غياب متكرر</p>':''}<div style="margin-bottom:6px"><b>تواريخ الغياب:</b><br>${ab.length?ab.slice().reverse().map(x=>`<span class=tag>${fds(x.d)}</span>`).join(' '):'<small class=mut>لا توجد غيابات</small>'}</div><div><b>تواريخ التأخير:</b><br>${lt.length?lt.slice().reverse().map(x=>`<span class=tag>${fds(x.d)}${x.tm?' · '+f12(x.tm):''}</span>`).join(' '):'<small class=mut>لا يوجد تأخير</small>'}</div></div>
  <div class=ps><h4>🗒️ الملاحظات</h4><label>ملاحظة ثابتة (تظهر في تقارير ولي الأمر)</label><textarea placeholder="ملاحظات سريعة..." oninput="S('${id}').notes=this.value;save()">${esc(s.notes)}</textarea>${nl.length?nl.map(n=>`<div class=nt style="border-inline-start:4px solid ${n.fl?'#d97706':'var(--bd)'}"><div class=mut style="font-size:12px">${fdt(n.ts)}${n.fl?' · 🚩 تحتاج متابعة':''}</div><div>${esc(n.t)}</div></div>`).join(''):'<small class=mut>لا توجد ملاحظات مؤرخة بعد</small>'}</div>
  <div class=ps><h4>🕒 السجل الزمني</h4>${ev.length?`<div class=tlw>${ev.slice(0,pfLim).map(x=>`<div class=tle><b>${x.ic} ${esc(x.t)}</b><span class=mut style="font-size:12px">${esc(x.lab||'')}</span>${x.sub?`<div class=mut style="font-size:13px">${esc(x.sub)}</div>`:''}</div>`).join('')}</div>${ev.length>pfLim?`<button class=g style="width:100%" onclick="prof('${id}',${pfLim+30})">عرض المزيد (${ev.length-pfLim})</button>`:''}`:'<small class=mut>لا توجد أحداث بعد</small>'}</div>
  <div class=row style="margin-top:10px"><button class=g onclick="editS('${id}')">✏️ تعديل</button><button class=d onclick="delAsk('s','${id}')">🗑️ حذف نهائي</button></div>`);
@@ -3913,16 +3914,9 @@ function nots(){
     __t='غياب متكرر';
     __wy=(f?'غابت':'غاب')+' '+PL(__stk)+' ورا بعض'+(n>__stk?'، وإجمالي الغياب '+PL(n):'');
     __pr=0;
-   } else if(n>=3){
-    __t='غياب متكرر';
-    __wy=(f?'غابت':'غاب')+' '+PL(n);
-    __pr=0;
-   } else if(n>=2){
-    __t='غياب متكرر';
-    __wy=(f?'غابت':'غاب')+' '+PL(n);
    } else {
-    __t='غياب عن حصة';
-    __wy=(f?'غابت':'غاب')+' حصة';
+    __t='غياب';
+    __wy=(f?'غابت':'غاب')+' '+(n===1?'حصة':PL(n));
    }
    add(s,'abs',__pr,s.id+'|abs|'+n+'|'+last,__wy,n,__t,'اتصل بولي الأمر واعرف سبب الغياب، وسجّل النتيجة');
   }
@@ -4421,7 +4415,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v183';
+ var BUILD='v184';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -10860,7 +10854,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       if(!s) return false;
       if(s.ex) return true;
       var c=null; try{ c=absCase(s,null) }catch(e){}
-      var auto=!!(c && c.run>=2);
+      var auto=!!(c && c.run>=2 && c.live);
       if(!auto) return false;
       try{ if(s.exOff && String(s.exOff)===String(window.__lastAbsKey(s))) return false }catch(e){}
       return true;
@@ -10876,15 +10870,13 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
 
  /* الحالة: آخر حصة غياب؟ وكام ورا بعض؟ */
  function absCase(s,k){
-   var rs=recs(s), list=rs;
-   if(k){ var i=-1; for(var j=0;j<rs.length;j++) if(rs[j].k===k){i=j;break} if(i>=0) list=rs.slice(0,i+1); else return null }
-   if(!list.length) return null;
-   var last=list[list.length-1];
-   if(last.c!=='a') return null;
-   var run=0; for(var q=list.length-1;q>=0&&list[q].c==='a';q--) run++;
-   var nabs=0; for(var w=0;w<list.length;w++) if(list[w].c==='a') nabs++;
-   if(run>=2) return {k:'abs2', run:run, n:nabs};
-   return {k:'abs1', run:run, n:nabs};
+   var rs=recs(s), idx=-1;
+   if(k){ var i=-1; for(var j=0;j<rs.length;j++) if(rs[j].k===k){i=j;break} if(i<0) return null; if(rs[i].c!=='a') return null; idx=i; }
+   else { for(var j=rs.length-1;j>=0;j--){ if(rs[j].c==='a'){idx=j;break} } if(idx<0) return null; }
+   var run=0; for(var q=idx;q>=0;q--){ if(rs[q].c==='e') continue; if(rs[q].c!=='a') break; run++ }
+   var nabs=0; for(var w=0;w<=idx;w++) if(rs[w].c==='a') nabs++;
+   return {k:(run>=2?'abs2':'abs1'), run:run, n:nabs, d:(rs[idx].d||''), live:(idx===rs.length-1)};
+
  }
 
  function msgAbs(s,c){
@@ -10893,7 +10885,10 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
    var N='*'+nm+'*';
    var head='ولي الأمر الفاضل\n\n';
    if(c&&c.k==='abs2') return head+'نحيط حضراتكم علماً بأن '+ST+' '+N+' قد تغيب'+(f?'ت':'')+' عن حصتين متتاليتين أو (عدد الحصص أكبر من حصتين)، ولذلك تم استبعاد '+ST+' من المجموعة نهائياً\nنرجو سرعة التواصل وتوضيح موقف '+ST+'\n\n*Ms.Samar*';
-   return head+'نود إحاطتكم علماً بغياب '+ST+' '+N+' عن حصة اليوم، برجاء التواصل مع الميس للأهمية القصوى\nشكراً لحضراتكم على حسن تعاونكم\n\n*Ms.Samar*';
+   var when='حصة اليوم';
+   try{ if(c&&c.d&&c.d!==today()) when='حصة يوم '+fds(c.d) }catch(e){}
+   return head+'نود إحاطتكم علماً بغياب '+ST+' '+N+' عن '+when+'، برجاء التواصل مع الميس للأهمية القصوى\nشكراً لحضراتكم على حسن تعاونكم\n\n*Ms.Samar*';
+
  }
 
  /* هل فيه رسالة لهذا الطالب؟ (آخر حصة غياب) */

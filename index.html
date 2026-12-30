@@ -4421,7 +4421,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v182';
+ var BUILD='v183';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -8766,7 +8766,7 @@ W.prof=function(id,lim){
     +'<button class="g" style="width:100%;margin-bottom:12px" onclick="fuAsk(\'log\',\''+id+'\',\'\',\'prof\')">'+ic('target')+'تسجيل متابعة للطالب</button>'
     +openBox
     +'<div class="s4" style="grid-template-columns:repeat(5,1fr)"><div><b>'+rc+'</b>الحضور</div><div><b style="color:'+colAv+'">'+(avp==null?'—':avp+'%')+'</b>المتوسط</div>'
-    +'<div><b class="'+(st.a>=3?'warn':'')+'">'+st.a+'</b>غياب</div><div><b>'+st.l+'</b>تأخر</div>'+(function(){try{var r=(window.rankOf?window.rankOf(id):null);return '<div><b style="color:'+(r?(r.r===1?'#16a34a':(r.r<=3?'#b45309':'#334155')):'#8a8fa8')+'">'+(r?(r.r+' / '+r.n):'—')+'</b>'+(r?'الترتيب':'غير مصنّف')+'</div>'}catch(e){return '<div><b style="color:#8a8fa8">—</b>غير مصنّف</div>'}})()+'</div>'
+    +'<div><b class="'+(st.a>=3?'warn':'')+'">'+st.a+'</b>غياب</div><div><b>'+st.l+'</b>تأخر</div>'+(function(){try{var r=(window.rankOf?window.rankOf(id):null);return '<div><b style="color:'+(r?(r.r===1?'#16a34a':(r.r<=3?'#b45309':'#334155')):'#8a8fa8')+'">'+(r?(r.r+' من '+r.n):'—')+'</b>'+(r?'الترتيب':'غير مصنّف')+'</div>'}catch(e){return '<div><b style="color:#8a8fa8">—</b>غير مصنّف</div>'}})()+'</div>'
     +'<div class="ps"><h4>البيانات الأساسية</h4><div class="kv">'
     +'<span>المجموعة</span><b>'+E(gname(s.gid))+'</b>'
     +'<span>المدرسة</span><b>'+E(s.school||'—')+'</b>'

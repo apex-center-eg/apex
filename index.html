@@ -4420,7 +4420,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v178';
+ var BUILD='v179';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -10876,17 +10876,16 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
    var run=0; for(var q=list.length-1;q>=0&&list[q].c==='a';q--) run++;
    var nabs=0; for(var w=0;w<list.length;w++) if(list[w].c==='a') nabs++;
    if(run>=2) return {k:'abs2', run:run, n:nabs};
-   if(nabs===1) return {k:'abs1', run:1, n:1};
-   return null;
+   return {k:'abs1', run:run, n:nabs};
  }
 
  function msgAbs(s,c){
-   var f=s.sex==='f', ST=f?'الطالبة':'الطالب', pro=f?'ها':'ه';
+   var f=s.sex==='f', ST=f?'الطالبة':'الطالب';
    var nm=String(s.name==null?'':s.name).replace(/\*/g,'').replace(/\s+/g,' ').trim();
    var N='*'+nm+'*';
    var head='ولي الأمر الفاضل\n\n';
-   if(c.k==='abs2') return head+'نحيط حضراتكم علمًا بأن '+ST+' '+N+' قد تغيّب'+(f?'ت':'')+' عن حصتين متتاليتين، وبالتالي تم استبعاد'+pro+' من المجموعة.\nنرجو سرعة التواصل وتوضيح موقف '+ST+'\n*Ms.Samar*';
-   return head+'نود إحاطتكم علماً بغياب '+ST+' '+N+' عن حصة اليوم، برجاء التواصل مع الميس للأهمية القصوى، ونرجو منكم الاهتمام بانتظام'+pro+' في الحضور\n*Ms.Samar*';
+   if(c&&c.k==='abs2') return head+'نحيط حضراتكم علماً بأن '+ST+' '+N+' قد تغيب'+(f?'ت':'')+' عن حصتين متتاليتين أو (عدد الحصص أكبر من حصتين)، ولذلك تم استبعاد '+ST+' من المجموعة نهائياً\nنرجو سرعة التواصل وتوضيح موقف '+ST+'\n\n*Ms.Samar*';
+   return head+'نود إحاطتكم علماً بغياب '+ST+' '+N+' عن حصة اليوم، برجاء التواصل مع الميس للأهمية القصوى\nشكراً لحضراتكم على حسن تعاونكم\n\n*Ms.Samar*';
  }
 
  /* هل فيه رسالة لهذا الطالب؟ (آخر حصة غياب) */

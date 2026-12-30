@@ -4422,7 +4422,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v176';
+ var BUILD='v177';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -8751,6 +8751,7 @@ W.prof=function(id,lim){
     +'<div class="ng">'
     +'<button onclick="repAll(\''+id+'\')">'+ic('file')+'تقرير شامل</button>'
     +'<button class="g" onclick="pfMsg(\''+id+'\')">'+ic('msg')+'رسالة لولي الأمر</button>'
+    +'<button class="g" onclick="pfShort(\''+id+'\')">'+ic('alert')+'رسالة التقصير</button>'
     +'<button class="g" onclick="pfLog(\''+id+'\',\'att\')">'+ic('cal')+'سجل الحضور</button>'
     +'<button class="g" onclick="pfLog(\''+id+'\',\'ex\')">'+ic('chart')+'سجل الدرجات</button>'
     +'<button class="g" onclick="pfEx(\''+id+'\')">'+ic('plus')+'إضافة درجة</button>'

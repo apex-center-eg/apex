@@ -3883,12 +3883,10 @@ function pmSend(id){const v=$('#pmt').value.trim();if(!v)return;
  openWa(S(id).gphone,v);
  try{if(sk&&back==='att'){closeM();render()}else if(sk&&window.lgOpen){closeM();window.lgOpen(sk)}else render()}catch(e){}}
 /* v176: رسالة التقصير — قالب جاهز لولي الأمر: تختار الطالب وتختار الناقص، والنص يطلع كامل جاهز للإرسال */
-const SHORTV=['لم يقم بعمل الواجب المطلوب','لم يقم بأداء التقييم المطلوب','لم يحضر الكتاب المقرر','لم يقم بعمل الواجب ولا أداء التقييم','لم يحضر الكتاب ولم يقم بعمل الواجب','لم يحضر الكتاب ولم يقم بعمل الواجب ولا أداء التقييم'];
-function shortTxt(id,cl){const s=S(id)||{};const nm=String(s.name==null?'':s.name).replace(/\*/g,'').replace(/\s+/g,' ').trim();
- return 'ولي الأمر الفاضل،\n\nنحيط حضرتك علمًا بأن الطالب '+nm+' '+cl+'.\n\nنرجو متابعة الطالب والالتزام باستكمال الواجبات المطلوبة، وعدم تكرار هذا التقصير.\n\nMs.Samar'}
-function pfShort(id){const s=S(id);if(!s)return;if(!s.gphone)return alert('لا يوجد رقم ولي أمر');
- openM(`<div class=row><h3 style="flex:1;margin:0">📩 رسالة التقصير</h3><button type=button class=g onclick="prof('${id}')">✕</button></div><p class=mut style="margin:6px 0">إلى ولي أمر ${esc(s.name)} — اختار الناقص:</p><div class=ng>${SHORTV.map((c,i)=>`<button type=button class=g style="text-align:start" onclick="pfShortGo('${id}',${i})">${esc(c)}</button>`).join('')}</div>`)}
-function pfShortGo(id,i){pfMsg(id,shortTxt(id,SHORTV[i]||SHORTV[0]))}
+const SHORTV=['لم يقم بعمل الواجب المطلوب','لم يقم بأداء التقييم المطلوب','لم يحضر الكتاب المقرر','لم يقم بعمل الواجب ولا أداء التقييم','لم يحضر الكتاب ولم يقم بعمل الواجب','لم يحضر الكتاب ولم يقم بعمل الواجب ولا أداء التقييم'];/* v178: نفس الحالات بصيغة المؤنث للطالبات — الرسالة كانت بتطلع «الطالب نادين» */const SHORTVF=['لم تقم بعمل الواجب المطلوب','لم تقم بأداء التقييم المطلوب','لم تحضر الكتاب المقرر','لم تقم بعمل الواجب ولا أداء التقييم','لم تحضر الكتاب ولم تقم بعمل الواجب','لم تحضر الكتاب ولم تقم بعمل الواجب ولا أداء التقييم'];function shortList(s){return (s&&s.sex==='f')?SHORTVF:SHORTV}
+function shortTxt(id,cl){const s=S(id)||{};const f=s.sex==='f';const ST=f?'الطالبة':'الطالب';const nm=String(s.name==null?'':s.name).replace(/\*/g,'').replace(/\s+/g,' ').trim();return 'ولي الأمر الفاضل،\n\nنحيط حضرتك علمًا بأن '+ST+' '+nm+' '+cl+'.\n\nنرجو متابعة '+ST+' والالتزام باستكمال الواجبات المطلوبة، وعدم تكرار هذا التقصير.\n\nMs.Samar'} function pfShort(id){const s=S(id);if(!s)return;if(!s.gphone)return alert('لا يوجد رقم ولي أمر');
+ openM(`<div class=row><h3 style="flex:1;margin:0">📩 رسالة التقصير</h3><button type=button class=g onclick="prof('${id}')">✕</button></div><p class=mut style="margin:6px 0">إلى ولي أمر ${esc(s.name)} — اختار الناقص:</p><div class=ng>${shortList(s).map((c,i)=>`<button type=button class=g style="text-align:start" onclick="pfShortGo('${id}',${i})">${esc(c)}</button>`).join('')}</div>`)}
+function pfShortGo(id,i){const L=shortList(S(id));pfMsg(id,shortTxt(id,L[i]||L[0]))}
 function pfNote(id){openM(`<div class=row><h3 style="flex:1;margin:0">'+ic("edit")+'إضافة ملاحظة</h3><button class=g onclick="prof('${id}')">✕</button></div><textarea id=pnt style="height:120px;margin-top:10px" placeholder="اكتب الملاحظة..."></textarea><label style="display:flex;gap:8px;align-items:center;margin:4px 0 12px"><input type=checkbox id=pnf style="width:auto;margin:0"> 🚩 تحتاج متابعة (تُنشئ إشعار متابعة)</label><div class=row><button class=s onclick="pfNoteSave('${id}')">💾 حفظ</button><button class=g onclick="prof('${id}')">إلغاء</button></div>`)}
 function pfNoteSave(id){const t=$('#pnt').value.trim();if(!t)return alert('اكتب الملاحظة');const s=S(id);(s.nlog=s.nlog||[]).unshift({id:uid(),t,ts:Date.now(),fl:$('#pnf').checked?1:0});save();prof(id);render()}
 function pfEx(id){const s=S(id);openM(`<div class=row><h3 style="flex:1;margin:0">➕ إضافة درجة / امتحان</h3><button class=g onclick="prof('${id}')">✕</button></div><div class=fg style="margin-top:10px"><div class=w><label>اسم الامتحان</label><input id=pet value="امتحان ${(s.grades||[]).length+1}"></div><div><label>التاريخ</label><input id=ped type=date value="${today()}"></div><div></div><div><label>الدرجة</label><input id=pes type=number inputmode=decimal></div><div><label>من</label><input id=pem type=number inputmode=decimal></div></div><div class=row><button class=s onclick="pfExSave('${id}')">💾 حفظ</button><button class=g onclick="prof('${id}')">إلغاء</button></div>`)}
@@ -4422,7 +4420,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v177';
+ var BUILD='v178';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة

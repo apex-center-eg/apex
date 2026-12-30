@@ -4415,7 +4415,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v184';
+ var BUILD='v185';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -10875,7 +10875,8 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
    else { for(var j=rs.length-1;j>=0;j--){ if(rs[j].c==='a'){idx=j;break} } if(idx<0) return null; }
    var run=0; for(var q=idx;q>=0;q--){ if(rs[q].c==='e') continue; if(rs[q].c!=='a') break; run++ }
    var nabs=0; for(var w=0;w<=idx;w++) if(rs[w].c==='a') nabs++;
-   return {k:(run>=2?'abs2':'abs1'), run:run, n:nabs, d:(rs[idx].d||''), live:(idx===rs.length-1)};
+   var live=(idx===rs.length-1);
+   return {k:((run>=2&&live)?'abs2':'abs1'), run:run, n:nabs, d:(rs[idx].d||''), live:live};
 
  }
 

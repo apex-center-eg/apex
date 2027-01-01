@@ -5548,7 +5548,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v226';
+ var BUILD='v227';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -13356,7 +13356,11 @@ try{
   'use strict';
   var W = window, D = document;
   function E(x) { try { return esc(x) } catch (e) { return String(x == null ? '' : x) } }
-  function recs(s) { try { return recsOf(s) || [] } catch (e) { return [] } }
+  function recs(s) {
+    try { var a = sRecs(s); if (a && a.length) return a } catch (e) {}
+    try { var b = recsOf(s); if (b && b.length) return b } catch (e) {}
+    return [];
+  }
   function gnameOf(g) { try { return gname(g) || '' } catch (e) { return '' } }
   function num(n) { try { return ar(n) } catch (e) { return String(n) } }
 
@@ -13440,7 +13444,7 @@ try{
           + (W.g3Av ? W.g3Av(r.id) : '')
           + '<div style="flex:1;min-width:0">'
           + '<div style="display:flex;align-items:center;gap:6px"><b style="font-size:13.5px">' + E(r.name) + '</b>'
-          + '<span style="font-size:11px;font-weight:800;color:' + r.tone + ';background:' + r.tone + '1f;padding:1px 7px;border-radius:99px">' + r.level + ' ' + num(r.risk) + '</span></div>'
+          + '<span style="white-space:nowrap;font-size:11px;font-weight:800;color:' + r.tone + ';background:' + r.tone + '1f;padding:1px 7px;border-radius:99px">' + r.level + ' ' + num(r.risk) + '</span></div>'
           + '<div style="font-size:11.5px;color:var(--mut);margin-top:2px">' + E(r.drivers.slice(0, 3).join(' · ') || 'مفيش إشارات قوية') + '</div>'
           + '<div style="font-size:11.5px;margin-top:3px">➜ ' + E(r.kind) + ' <span style="color:var(--mut)">(' + E(r.when) + ')</span></div>'
           + '</div>'

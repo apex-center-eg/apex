@@ -4842,7 +4842,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v217';
+ var BUILD='v219';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -12398,8 +12398,10 @@ button:active,.fu-card:active,.fu-rowchips button:active{transform:scale(.98)}
   function summary(s) {
     try {
       var st = sStat(s), rate = st.rate, av = st.av;
-      var rank = '', rk = (W.apexRank ? W.apexRank() : []);
-      for (var i = 0; i < rk.length; i++) { if (rk[i] && rk[i].s && rk[i].s.id === s.id) { rank = (i + 1); break } }
+      /* نفس نطاق الترتيب اللي الكارت تحته بيستخدمه: داخل المجموعة */
+      var rk = null;
+      try { rk = (W.rankOf ? W.rankOf(s.id) : null) } catch (e) { rk = null }
+      var rank = rk && rk.r ? (rk.r + ' من ' + rk.n) : '';
       var lastG = '';
       try {
         var gs2 = gradeRows(s).slice().sort(function (a, b) { return String(a.d || '').localeCompare(String(b.d || '')) });
@@ -12414,7 +12416,7 @@ button:active,.fu-card:active,.fu-rowchips button:active{transform:scale(.98)}
       return '<div class="pf-sum" style="display:flex;gap:4px;align-items:stretch;background:var(--card);border:1px solid var(--bd);border-radius:14px;margin:0 0 10px;padding:4px 2px">'
         + cell('الحضور', rate == null ? '—' : ARD(rate) + '%', rate == null ? '' : rate >= 85 ? 'var(--c-ok)' : rate >= 70 ? 'var(--c-warn)' : 'var(--c-bad)')
         + '<div style="width:1px;background:var(--bd)"></div>'
-        + cell('الترتيب', rank ? '#' + ARD(rank) : '—')
+        + cell('الترتيب في المجموعة', rank ? '#' + rank : '—')
         + '<div style="width:1px;background:var(--bd)"></div>'
         + cell('آخر درجة', lastG || '—')
         + '</div>';
@@ -12439,6 +12441,9 @@ button:active,.fu-card:active,.fu-rowchips button:active{transform:scale(.98)}
   }
 })();
 </script>
+
+
+
 
 </body>
 </html>

@@ -3577,7 +3577,15 @@ const avSum=x=>{const g=Array.isArray(x)?x:((x&&x.grades)||[]);let a=0,b=0;g.for
 const avPct=x=>{const s=avSum(x);return s.b>0?Math.round(s.a/s.b*100):null};
 const avTxt=x=>{const s=avSum(x);return s.b>0?avPct(x)+'% ('+r1(s.a)+' من '+r1(s.b)+')':'—'};
 const attP=pool=>{let p=0,t=0;pool.forEach(s=>{const c=stt(s);p+=c.p+c.l;t+=c.p+c.l+c.a});return t?p+' من '+t:'—'};
-function phoneWa(p){p=String(p).replace(/\D/g,'');if(p.startsWith('0'))p='20'+p.slice(1);return p}
+function phoneWa(p){
+ var d=String(p==null?'':p)
+  .replace(/[\u0660-\u0669]/g,function(c){return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(c))})
+  .replace(/[\u06F0-\u06F9]/g,function(c){return String('\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9'.indexOf(c))})
+  .replace(/\D/g,'');
+ if(d.indexOf('00')===0)d=d.slice(2);
+ if(d.charAt(0)==='0')d='20'+d.slice(1);
+ else if(d.length===10&&d.charAt(0)==='1')d='20'+d;
+ return d}
 function stt(s){const c={p:0,a:0,l:0,e:0};for(const k in db.att){const v=db.att[k].rec[s.id];if(v&&c[v]!==undefined)c[v]++}return {...c,av:avg(s)}}
 function waSig(t){if(!t||typeof t!=='string')return t;return t.split('*').join('').replace(/\u0001([^\u0001]*)\u0001/g,'*$1*').replace(/Ms\.\s*Samar/g,'*Ms.Samar*')}
 function copyPar(t,ok){t=waSig(t||'');const d=()=>toast(ok||'✓ اتنسخ — افتح واتساب والصقه');try{navigator.clipboard.writeText(t).then(d,()=>askText('انسخ النص',t))}catch(e){askText('انسخ النص',t)}}
@@ -3742,8 +3750,15 @@ function setSt(id,c){const d=getD(cg+'|'+cd),cur=d.rec[id];
  if((c==='a'&&cur==='a')||(c==='p'&&(cur==='p'||cur==='l'))){delete d.rec[id];saveDR();return keep()}
  d.rec[id]=c;saveDR();keep()}
 
+function numN(v){ /* v188: ١٢ / 12,5 / 12.5 كلها تتحول لرقم */
+ if(v==null)return NaN;
+ var t=String(v).replace(/[\u0660-\u0669]/g,function(c){return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(c))})
+  .replace(/[\u06F0-\u06F9]/g,function(c){return String('\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9'.indexOf(c))})
+  .replace(/[\u060C,]/g,'.').replace(/\s/g,'').trim();
+ if(t==='')return NaN;
+ var n=Number(t);return isNaN(n)?NaN:n}
 function setSc(id,v){const d=getD(cg+'|'+cd),mx=+(d.ex||{}).max||0;
- if(v!==''&&v!=null){const n=+v;
+ if(v!==''&&v!=null){const n=numN(v);
   if(isNaN(n)||n<0||(mx&&n>mx)){toast('راجع البيانات: الدرجة لازم تكون من 0 إلى الدرجة النهائية','warn');
    const el=document.activeElement;if(el&&el.tagName==='INPUT')el.value=d.sc[id]||'';return}}
  d.sc[id]=v;saveDR()}
@@ -3813,7 +3828,7 @@ function aiDraw(){const b=$('#aib');if(!b)return;
  b.innerHTML=aiMsgs.length?aiMsgs.map(m=>`<div class="${m.role==='user'?'bu':'ba'}">${esc(m.content)}</div>`).join(''):`<div class=mut style="text-align:center;padding:10px 0">اسألني عن الغياب أو الدرجات أو اكتب اسم طالب.</div>`+AIQ.map((q,i)=>`<button class=g style="text-align:right" onclick="aiSend(AIQ[${i}])">${q}</button>`).join('');
  b.scrollTop=b.scrollHeight}
 function openAI(){openM(`<div class=row><h3 style="flex:1;margin:0">🔎 البحث السريع</h3><button class=g onclick="aiMsgs=[];aiDraw()">مسح</button><button class=g onclick=closeM()>✕</button></div><div id=aib class=aib></div><div class=row style="margin-top:10px;flex-wrap:nowrap"><input id=aiq placeholder="اكتب سؤالك أو اسم طالب..." style="margin:0;flex:1" onkeydown="if(event.key==='Enter')aiSend()"><button onclick="aiSend()">بحث</button></div><small class=mut>الإجابات من بيانات المنصة نفسها، وبتشتغل بدون إنترنت.</small>`);aiDraw()}
-let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
+let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;try{window.__dip=e}catch(_){}});
 function archCard(){const ag=db.groups.filter(g=>g.arch),as=db.students.filter(x=>x.arch);
  return `<div class=card><h3 class=hd>🗂️ الأرشيف (${ag.length+as.length})</h3><p class=mut>الأرشيف = سلة المحذوفات. اللي بتنقله للأرشيف بيفضل محفوظ بكل سجلاته، وتقدر ترجّعه هنا.</p>${ag.concat(as).length?ag.map(g=>`<div class=row style="margin-bottom:8px"><span style=flex:1>👥 ${esc(g.name)}</span><button class=g onclick="unarch('g','${g.id}')">↩ استعادة</button><button class=d onclick="delAsk('g','${g.id}')">🗑️</button></div>`).join('')+as.map(x=>`<div class=row style="margin-bottom:8px"><span style=flex:1>🧑‍🎓 ${esc(x.name)}</span><button class=g onclick="unarch('s','${x.id}')">↩ استعادة</button><button class=d onclick="delAsk('s','${x.id}')">🗑️</button></div>`).join(''):'<p class=mut>الأرشيف فاضي</p>'}</div>`}
 
@@ -3882,8 +3897,9 @@ function pfMsg(id,tx,sk){const s=S(id);if(!s.gphone)return alert('لا يوجد 
 function pmSend(id){const v=$('#pmt').value.trim();if(!v)return;
  var sk=window.__pmSes||'';window.__pmSes='';
  var back=window.__pmBack||'';window.__pmBack='';
- if(sk){try{if(window.lgWaLog)window.lgWaLog(id,sk)}catch(e){}}
  openWa(S(id).gphone,v);
+ /* v188: بنسجّل إن واتساب اتفتح — الإرسال نفسه بيتم بإيد المستخدم جوه واتساب */
+ if(sk){try{if(window.lgWaLog)window.lgWaLog(id,sk)}catch(e){}}
  try{if(sk&&back==='att'){closeM();render()}else if(sk&&window.lgOpen){closeM();window.lgOpen(sk)}else render()}catch(e){}}
 /* v176: رسالة التقصير — قالب جاهز لولي الأمر: تختار الطالب وتختار الناقص، والنص يطلع كامل جاهز للإرسال */
 const SHORTV=['لم يقم بعمل الواجب المطلوب','لم يقم بأداء التقييم المطلوب','لم يحضر الكتاب المقرر','لم يقم بعمل الواجب ولا أداء التقييم','لم يحضر الكتاب ولم يقم بعمل الواجب','لم يحضر الكتاب ولم يقم بعمل الواجب ولا أداء التقييم'];/* v178: نفس الحالات بصيغة المؤنث للطالبات — الرسالة كانت بتطلع «الطالب نادين» */const SHORTVF=['لم تقم بعمل الواجب المطلوب','لم تقم بأداء التقييم المطلوب','لم تحضر الكتاب المقرر','لم تقم بعمل الواجب ولا أداء التقييم','لم تحضر الكتاب ولم تقم بعمل الواجب','لم تحضر الكتاب ولم تقم بعمل الواجب ولا أداء التقييم'];function shortList(s){return (s&&s.sex==='f')?SHORTVF:SHORTV}
@@ -3893,7 +3909,7 @@ function pfShortGo(id,i){const L=shortList(S(id));pfMsg(id,shortTxt(id,L[i]||L[0
 function pfNote(id){openM(`<div class=row><h3 style="flex:1;margin:0">'+ic("edit")+'إضافة ملاحظة</h3><button class=g onclick="prof('${id}')">✕</button></div><textarea id=pnt style="height:120px;margin-top:10px" placeholder="اكتب الملاحظة..."></textarea><label style="display:flex;gap:8px;align-items:center;margin:4px 0 12px"><input type=checkbox id=pnf style="width:auto;margin:0"> 🚩 تحتاج متابعة (تُنشئ إشعار متابعة)</label><div class=row><button class=s onclick="pfNoteSave('${id}')">💾 حفظ</button><button class=g onclick="prof('${id}')">إلغاء</button></div>`)}
 function pfNoteSave(id){const t=$('#pnt').value.trim();if(!t)return alert('اكتب الملاحظة');const s=S(id);(s.nlog=s.nlog||[]).unshift({id:uid(),t,ts:Date.now(),fl:$('#pnf').checked?1:0});save();prof(id);render()}
 function pfEx(id){const s=S(id);openM(`<div class=row><h3 style="flex:1;margin:0">➕ إضافة درجة / امتحان</h3><button class=g onclick="prof('${id}')">✕</button></div><div class=fg style="margin-top:10px"><div class=w><label>اسم الامتحان</label><input id=pet value="امتحان ${(s.grades||[]).length+1}"></div><div><label>التاريخ</label><input id=ped type=date value="${today()}"></div><div></div><div><label>الدرجة</label><input id=pes type=number inputmode=decimal></div><div><label>من</label><input id=pem type=number inputmode=decimal></div></div><div class=row><button class=s onclick="pfExSave('${id}')">💾 حفظ</button><button class=g onclick="prof('${id}')">إلغاء</button></div>`)}
-function pfExSave(id){const t=$('#pet').value.trim(),d=$('#ped').value,sc=parseFloat($('#pes').value),mx=parseFloat($('#pem').value);if(!t||!d||isNaN(sc)||!(mx>0)||sc<0||sc>mx)return alert('راجع البيانات: الدرجة لازم تكون من 0 إلى الدرجة النهائية');const s=S(id);s.grades=s.grades||[];s.grades.push({id:uid(),t,sc,max:mx,d,man:1});s.grades.sort((a,b)=>(a.d||'').localeCompare(b.d||''));save();prof(id);render()}
+function pfExSave(id){const t=$('#pet').value.trim(),d=$('#ped').value,sc=numN($('#pes').value),mx=numN($('#pem').value);if(!t||!d||isNaN(sc)||!(mx>0)||sc<0||sc>mx)return alert('راجع البيانات: الدرجة لازم تكون من 0 إلى الدرجة النهائية');const s=S(id);s.grades=s.grades||[];s.grades.push({id:uid(),t,sc,max:mx,d,man:1});s.grades.sort((a,b)=>(a.d||'').localeCompare(b.d||''));save();prof(id);render()}
 
 /* ---------- 3) الإشعارات ومركز المتابعة ---------- */
 const NP=[{n:'عاجل',i:'🔴',c:'#e5484d'},{n:'يحتاج متابعة',i:'🟠',c:'#d97706'},{n:'معلومة',i:'🔹',c:'#b8924a'}];
@@ -4016,7 +4032,7 @@ function fu(){
  return top+chips+(body||`<div class=card style="text-align:center"><div style="font-size:40px">✨</div><b>لا توجد حالات${fuf==='all'?' تحتاج متابعة':' في هذا التصنيف'}</b></div>`)}
 
 /* ---------- 4) مركز التقارير والتصدير ---------- */
-const RT=[['student','1 · تقرير طالب كامل'],['group','2 · تقرير مجموعة كاملة'],['att','3 · الحضور والغياب'],['exam','5 · الامتحانات والدرجات'],['prog','6 · تطور مستوى الطلاب'],['need','7 · الطلاب الذين يحتاجون متابعة'],['month','8 · تقرير شهري'],['term','9 · ترم / فترة محددة']];
+const RT=[['student','1 · تقرير طالب كامل'],['group','2 · تقرير مجموعة كاملة'],['att','3 · الحضور والغياب'],['late','4 · التأخير والانتظام'],['exam','5 · الامتحانات والدرجات'],['prog','6 · تطور مستوى الطلاب'],['need','7 · الطلاب الذين يحتاجون متابعة'],['month','8 · تقرير شهري'],['term','9 · ترم / فترة محددة']];
 let rp={t:'student',g:'',s:'',f:'',e:'',m:today().slice(0,7),on:false},rpR=null;
 const C=(t,c)=>({t,c}),cT=x=>x&&typeof x==='object'?x.t:x;
 const useS=t=>['student','att','late','exam','prog','month','term'].includes(t);
@@ -4047,7 +4063,7 @@ function rBuild(){
    {h:'تواريخ الغياب والتأخير'+ab.length+'): '+(ab.map(x=>fds(x.d)).join('، ')||'لا يوجد')+'\nالتأخير ('+lt.length+'): '+(lt.map(x=>fds(x.d)+(x.tm?' '+f12(x.tm):'')).join('، ')||'لا يوجد')},
    {h:'الملاحظات',head:['التاريخ','الملاحظة','تحتاج متابعة'],rows:nrows},
    {h:'المتابعات',head:['التاريخ والوقت','النوع','التفاصيل'],rows:frows}
-  ],[['المدرسة',s.school||'—'],['هاتف الطالب',s.phone||'—'],['هاتف ولي الأمر',s.gphone||'—']].map(x=>x).concat([['المجموعة',gname(s.gid)]]).filter((x,i,a)=>!(x[0]==='المجموعة'&&gr)))}
+  ],[['المدرسة',s.school||'—'],['هاتف الطالب',s.phone||'—'],['هاتف ولي الأمر',s.gphone||'—']].filter(function(x){return x[0]!=='هاتف الطالب'&&x[0]!=='هاتف ولي الأمر'}).map(x=>x).concat([['المجموعة',gname(s.gid)]]).filter((x,i,a)=>!(x[0]==='المجموعة'&&gr)))}
  if(t==='group'){if(!gr)return {err:'اختر المجموعة لعرض تقريرها الكامل'};
   const L=sts().filter(x=>x.gid===gr.id),rows=rowsOf(L),ses=SES(),need=rows.filter(r=>alerts(r.s).length);
   const rkG=(window.apexRank?window.apexRank(f||''):[]).filter(r=>r.s&&r.s.gid===gr.id);
@@ -4360,7 +4376,7 @@ window.tools=function(){const le=db._lastExp,old=!le||Date.now()-le>7*864e5;
  <div id=snfull class="note warn" style="display:${window.__snapFull?'':'none'}">⚠️ النسخ التلقائية متوقفة — مساحة النسخ وصلت الحد. النسخ اليدوية والتصدير شغالين عادي.</div>
  <div id=snbrk class="note warn" style="display:${window.__snapBroken?'':'none'}">⚠️ النسخ التلقائية مش متاحة على الجهاز ده (التخزين مقفول أو المساحة مش كفاية)، فمفيش نسخة أمان ولا استرجاع، والعمليات الخطيرة (استيراد / محو / استرجاع) متقفلة. صدّر نسخة واحفظها بره الجهاز.</div>
  <div class="row np" style="margin-top:12px"><button onclick="bk()">⬇️ تصدير نسخة</button><button class=g onclick="bkNow()">➕ نسخة الآن</button><button class=g onclick="sxNow()">☁️ مزامنة دلوقتي</button><label class=btn style="background:var(--ac)">⬆️ استيراد<input type=file accept=.json hidden onchange="rs(this.files[0]);this.value=''"></label></div>
- <p class=mut style="font-size:12px">التخزين الأساسي محلي على هذا الجهاز، ومفيش أي حساب أو مزامنة سحابية. لنقل البيانات لجهاز تاني: صدّر نسخة من هنا واستوردها على الجهاز الجديد.</p></div>
+ <p class=mut style="font-size:12px">التخزين الأساسي محلي على هذا الجهاز، وبيتزامن بين أجهزتك على سيرفر خاص بيك من غير أي حساب. لنقل البيانات لجهاز تاني: صدّر نسخة من هنا واستوردها على الجهاز الجديد.</p></div>
  <div class=card><h3 class=hd>🕘 النسخ المحفوظة على الجهاز</h3>${snapCard()}</div>`;
  getSnaps().then(a=>{const e=$('#snc');if(e){const h=a.filter(x=>x&&x.n===0).length;e.textContent=a.length+(h?' ('+h+' مخفية)':'')}});
  let rest=_tools().replace('<div id=snl class=mut>جاري التحميل…</div>','');rest=rest.replace(/<div class=card><h3>🛡️ النسخ الاحتياطي<\/h3>.*?<\/div><\/div>/s,'').replace(/<div class=card><h3 class=hd>🕘 النسخ التلقائية.*?<\/div>(?=<div class=card><h3>كشف)/s,'');
@@ -4418,7 +4434,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v187';
+ var BUILD='v188';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -5305,7 +5321,7 @@ window.lgWaLog=function(id,k){
  let r=null;try{r=sesRec(k)}catch(e){}
  if(!r||!r.rec||r.rec[id]!=='a')return false;
  db.fu=db.fu||[];
- db.fu.unshift({id:uid(),sid:id,ts:Date.now(),note:'',nkey:'',why:'غياب — رسالة واتساب اتبعتت لولي الأمر',closed:false,k:k,wa:1});
+ db.fu.unshift({id:uid(),sid:id,ts:Date.now(),note:'',nkey:'',why:'غياب — اتفتح واتساب لولي الأمر (الإرسال بإيد المستخدم)',closed:false,k:k,wa:1});
  try{save()}catch(e){}
  try{nC=null}catch(e){}
  return true};
@@ -6007,10 +6023,29 @@ window.attAllAsk=function(){const d=getD(cg+'|'+cd),u=sts().filter(s=>s.gid===cg
  if(!u){toast('كل الطلاب متسجّلين بالفعل');return}
  openM(`<h3>✔ تحضير الباقي</h3><p>هيتسجّل <b>${u}</b> طالب لسه ماتسجّلوش «حاضر».</p><p class=mut>اللي سجّلتهم قبل كده (حاضر / متأخر / غايب) مش هيتغيروا، وتقدر تغيّر أي طالب بضغطة. كل دوسة بتتحفظ فورًا على الجهاز، و«إنهاء الحصة» بيقفل الحصة ويولّد تقرير المعلم.</p><div class=row><button class=s onclick="attAllGo()">تأكيد</button><button class=g onclick="closeM()">رجوع</button></div>`)};
 window.attAllGo=function(){closeM();const d=getD(cg+'|'+cd);let n=0;sts().filter(s=>s.gid===cg&&!d.rec[s.id]).forEach(s=>{d.rec[s.id]='p';n++});saveDR();keep();toast('✔ اتسجّل '+n+' طالب حاضر')};
-window.attFind=function(v){const q=lgNm(v),ts=q.split(' ').filter(Boolean);let n=0;
+window.attFind=function(v){window.__attQ=String(v==null?'':v);const q=lgNm(v),ts=q.split(' ').filter(Boolean);let n=0;
  document.querySelectorAll('.ac').forEach(el=>{const nm=el.querySelector('.ac-nm');const t=lgNm(nm?nm.firstChild&&nm.firstChild.textContent||nm.textContent:'');const ok=!ts.length||ts.every(w=>t.includes(w));el.style.display=ok?'':'none';if(ok)n++});
  const e=document.getElementById('atn');if(e)e.textContent=ts.length?(n?n+' طالب':'لا توجد نتائج'):''};
-window.attDate=function(v){if(v){cd=v;render()}};
+/* v188: ع٧ — نص البحث بيفضل بعد إعادة الرسم (لو الخانة موجودة) */
+(function(){
+ var _r=window.render;
+ if(typeof _r!=='function')return;
+ window.render=function(){
+  var o=_r.apply(this,arguments);
+  try{
+   if(typeof page!=='undefined'&&page==='att'&&typeof cg!=='undefined'&&cg){
+    var q=window.__attQ||'';
+    var inp=document.getElementById('atq');
+    if(inp&&q){ inp.value=q; try{window.attFind(q)}catch(e){} }
+   }else{ window.__attQ=''; }
+  }catch(e){}
+  return o;
+ };
+})();
+window.attDate=function(v){
+ if(!v)return;
+ try{ if(String(v)>String(today())){ if(!confirm('التاريخ اللي اخترته بعد النهاردة ('+v+'). متأكد إنك عايز تسجّل حصة بتاريخ مستقبلي؟')){ render(); return } } }catch(e){}
+ cd=v;render()};
 window.att=function(){
  if(!cg){
   const t0=cd,dow=pd(t0).getDay(),G=gs(),anyD=G.some(g=>gDays(g).length);
@@ -6121,7 +6156,7 @@ window.stoCard=function(){const i=stoInfo(),le=db._lastExp,warn=i.used>4*1048576
  <div class="note ${warn?'warn':'okk'}">${warn?'⚠️ حجم البيانات كبر. الأفضل تصدّري نسخة.':'✅ الحجم مريح.'}<br><small>حجم ملف البيانات: ${stoMb(i.used)} (تقديري — الحد الأقصى بيختلف من متصفح للتاني).</small></div>
  <p class=mut style="font-size:12px;margin:0 0 10px">آخر تصدير لملف: ${le?stoDt(le):'لسه معملتش تصدير'}.</p>
  <div class=row><button class=g onclick=bk()>⬇️ تصدير نسخة الآن</button></div></div>`};
-window.stoAuto=function(){try{if(window._stoBz||!db.students.length)return;if(stoInfo().used<4*1048576)return;if(Date.now()-(db._lastExp||0)<6048e5)return;window._stoBz=1;bk();toast('⚠️ المساحة بتزيد — نزّلنا نسخة احتياطية');setTimeout(()=>{window._stoBz=0},4000)}catch(e){window._stoBz=0}};
+window.stoAuto=function(){try{if(window._stoBz||!db.students.length)return;if(stoInfo().used<4*1048576)return;if(Date.now()-(db._lastExp||0)<6048e5)return;window._stoBz=1;toast('⚠️ مساحة الجهاز بتزيد — نزّل نسخة احتياطية من «النسخ والاسترجاع»','warn');setTimeout(()=>{window._stoBz=0},4000)}catch(e){window._stoBz=0}};
 const _pst=window.persist;window.persist=function(){_pst.apply(this,arguments);const n=Date.now();if(!window._stoT||n-window._stoT>60000){window._stoT=n;setTimeout(()=>{try{stoAuto()}catch(e){}},1500)}};
 const _t6=window.tools;window.tools=function(){return _t6()+stoCard()};
 })();
@@ -7952,9 +7987,7 @@ addEventListener('load', function(){
   window.tools = function(){
     var h = _tools.apply(this, arguments);
     try{
-      h = String(h).replace(
-        'التخزين الأساسي محلي على هذا الجهاز، ومفيش أي حساب أو مزامنة سحابية. لنقل البيانات لجهاز تاني: صدّر نسخة',
-        'التخزين الأساسي محلي على هذا الجهاز، وبيتزامن بين أجهزتك على سيرفر خاص بيك من غير أي حساب. لنقل البيانات لجهاز تاني: صدّر نسخة');
+      /* v188: النص اتصلح في السورس، فمفيش replace هنا */
     }catch(e){}
     return h;
   };
@@ -9729,18 +9762,38 @@ PX.pinSet=function(){var a=document.getElementById('pxpin1'),b=document.getEleme
  if(b&&v!==b.value.trim())return toast('الـPIN مش متطابق','warn');
  try{localStorage.setItem('apex_pin',PX.pinHash(v))}catch(e){}
  toast('✓ اتفعّل قفل PIN');render()};
-PX.pinOff=function(){try{localStorage.removeItem('apex_pin')}catch(e){}toast('اتلغى قفل PIN');render()};
+PX.installApp=function(){
+ try{
+  var e=window.__dip;
+  if(!e||typeof e.prompt!=='function'){ toast('التثبيت مش متاح من المتصفح ده — من قائمة كروم اختار «إضافة إلى الشاشة الرئيسية»','warn'); return }
+  e.prompt();
+  if(e.userChoice&&e.userChoice.then){ e.userChoice.then(function(r){ try{ if(r&&r.outcome==='accepted')toast('✓ التطبيق اتثبت'); else toast('التثبيت اتلغى') }catch(_){} }); }
+  window.__dip=null;
+ }catch(err){}
+};
+PX.pinOff=function(){
+ var h=null;try{h=localStorage.getItem('apex_pin')}catch(e){}
+ if(h){var v=prompt('اكتب الـPIN الحالي عشان تقفل الحماية');if(v==null)return;if(PX.pinHash(String(v).trim())!==h){toast('PIN غلط','warn');return}}
+ try{localStorage.removeItem('apex_pin')}catch(e){}toast('اتلغى قفل PIN');render()};
 PX.lockNow=function(){var h=null;try{h=localStorage.getItem('apex_pin')}catch(e){}if(!h)return;
  var d=document.createElement('div');d.id='pxlock';
  d.style.cssText='position:fixed;inset:0;z-index:999;background:var(--bg,#f4f5fb);display:flex;align-items:center;justify-content:center;padding:20px';
  d.innerHTML='<div class=card style="max-width:340px;width:100%;text-align:center"><div style="font-size:44px">🔒</div><h3 class=hd>Apex Center مقفول</h3>'
- +'<input id=pxpinIn type=password inputmode=numeric placeholder="الـPIN" style="text-align:center;font-size:22px;letter-spacing:6px;width:100%;margin:10px 0">'
+ +'<input id=pxpinIn type=password inputmode=numeric placeholder="الـPIN" onkeydown="if(event.key===\'Enter\')PX.unlock()" style="text-align:center;font-size:22px;letter-spacing:6px;width:100%;margin:10px 0">'
  +'<button style="width:100%;padding:13px" onclick="PX.unlock()">فتح</button>'
  +'<p class=mut style="font-size:12px;margin-top:10px">نسيت الـPIN؟ البيانات نفسها مش مشفرة ومش هتضيع — امسح بيانات الموقع من المتصفح أو كلّمنا ونرجعها من النسخة الاحتياطية/المزامنة.</p></div>';
  document.body.appendChild(d);var i=document.getElementById('pxpinIn');if(i)i.focus()};
 PX.unlock=function(){var i=document.getElementById('pxpinIn'),h=null;try{h=localStorage.getItem('apex_pin')}catch(e){}
- if(i&&PX.pinHash(i.value.trim())===h){var d=document.getElementById('pxlock');if(d)d.remove();PX._idleReset()}
- else toast('PIN غلط','warn')};
+ if(i&&PX.pinHash(i.value.trim())===h){try{localStorage.removeItem('apex_pinTry')}catch(e){}
+  var d=document.getElementById('pxlock');if(d)d.remove();PX._idleReset()}
+ else{
+  /* v188: حد لمحاولات الفتح — بعد 5 محاولات انتظار 30 ثانية */
+  var n=0;try{n=+(localStorage.getItem('apex_pinTry')||0)+1;localStorage.setItem('apex_pinTry',String(n))}catch(e){}
+  if(n>=5){toast('محاولات كتير — استنى 30 ثانية وجرّب تاني','warn');
+   try{localStorage.setItem('apex_pinTry','0')}catch(e){}
+   var btn=document.querySelector('#pxlock button');if(btn){btn.disabled=true;btn.style.opacity=.5;setTimeout(function(){btn.disabled=false;btn.style.opacity=1},30000)}
+   return}
+  toast('PIN غلط','warn')}};
 PX._idleMin=function(){try{return +localStorage.getItem('apex_idle')||0}catch(e){return 0}};
 PX._idleReset=function(){clearTimeout(PX._idleT);var m=PX._idleMin();if(m>0)PX._idleT=setTimeout(function(){PX.lockNow()},m*60000)};
 PX.idleSet=function(v){try{localStorage.setItem('apex_idle',String(+v||0))}catch(e){}PX._idleReset();toast('✓ اتحفظ')};
@@ -9760,6 +9813,7 @@ PX.protectCard=function(){var has=false;try{has=!!localStorage.getItem('apex_pin
  +'<div class=row style="gap:6px;margin-top:10px;align-items:center"><span style=flex:1>قفل تلقائي بعد خمول</span><select onchange="PX.idleSet(this.value)">'
  +[0,5,10,15,30].map(function(m){return '<option value="'+m+'"'+(PX._idleMin()===m?' selected':'')+'>'+(m?m+' دقيقة':'معطّل')+'</option>'}).join('')+'</select></div>'
  +'<div class=row style="gap:6px;margin-top:10px"><button class=g onclick="PX.verifyBackup()">✓ التحقق من النسخة الاحتياطية</button></div><div id=pxbk></div>'
+ +(window.__dip?'<div class="row" style="margin-top:10px"><button class="g" style="width:100%" onclick="PX.installApp()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-left:6px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>ثبّت التطبيق على الشاشة</button></div>':'')
  +(log.length?'<h4 style="margin:12px 0 4px">سجل التعديلات</h4>'+log.map(function(x){return '<div class=row style="padding:4px 0;border-bottom:1px solid var(--bd)"><span style=flex:1>'+esc(x.t)+'</span><span class=mut style="font-size:12px">'+new Date(x.ts).toLocaleString('ar-EG-u-nu-latn')+'</span></div>'}).join(''):'')
  +'</div>'};
 PX.verifyBackup=function(){var el=document.getElementById('pxbk');var msgs=[];
@@ -10724,7 +10778,11 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
         window.__axSnap = {
           k: String(k),
           att: (db.att && db.att[k]) ? JSON.parse(JSON.stringify(db.att[k])) : null,
-          ses: ((db.sessions || []).filter(function (x) { return x.k === k })[0]) || null
+          ses: ((db.sessions || []).filter(function (x) { return x.k === k })[0]) || null,
+          /* v188: صورة درجات الطلاب كمان — عشان «إلغاء» يرجّعها */
+          grades: (db.students || []).map(function (st) {
+            return { id: st.id, g: JSON.parse(JSON.stringify((st.grades || []).filter(function (x) { return x && x.k === k }))) };
+          })
         };
       } catch (e) { window.__axSnap = null }
       return goEdit.apply(this, arguments);
@@ -10744,6 +10802,16 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       var has = (db.sessions || []).some(function (x) { return x.k === k });
       if (sn.ses) { if (!has) db.sessions.push(sn.ses) }
       else if (has) { db.sessions = (db.sessions || []).filter(function (x) { return x.k !== k }) }
+      /* v188: رجّع درجات الطلاب اللي اتغيرت في وضع التعديل */
+      try {
+        (sn.grades || []).forEach(function (row) {
+          var st = (db.students || []).filter(function (x) { return x.id === row.id })[0];
+          if (!st) return;
+          st.grades = (st.grades || []).filter(function (x) { return !(x && x.k === k) })
+            .concat(JSON.parse(JSON.stringify(row.g || [])));
+          st.grades.sort(function (a, b) { return String(a.d || '').localeCompare(String(b.d || '')) });
+        });
+      } catch (e) {}
       window.__axSnap = null;
       try { save() } catch (e) {}
       return true;

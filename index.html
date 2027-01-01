@@ -5548,7 +5548,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v224';
+ var BUILD='v225';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -13267,6 +13267,82 @@ try{
       return h;
     };
   }
+})();
+</script>
+
+
+<script>
+/* ============================================================================
+   v225 — بند 25: استبدال الإيموجي في العناوين والأزرار بأيقونات موحدة.
+   بيشتغل وقت الرسم، وبيستبدل الإيموجي اللي في أول النص بس (المستخدم كأيقونة).
+   ============================================================================ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  var MAP = {
+    '🛡': 'shield', '✅': 'checkc', '✔': 'checkc', '✓': 'checkc', '⚠': 'alert', '🗑': 'trash',
+    '📞': 'msg', '💬': 'msg', '📅': 'cal', '📝': 'edit', '✍': 'edit', '📋': 'file', '📄': 'file',
+    '🎯': 'target', '📚': 'book', '🏆': 'award', '⚙': 'gear', '🔍': 'search', '➕': 'plus',
+    '📂': 'folder', '🔔': 'bell', '📊': 'chart', '📈': 'chart', '👥': 'users', '👤': 'users',
+    '⏰': 'clock', '🕐': 'clock', '❌': 'alert', '✖': 'alert', '⭐': 'award', '📌': 'target',
+    '🔎': 'search', '📲': 'msg', '🧾': 'file', '🗂': 'folder', '💾': 'shield', '🧠': 'spark',
+    '🔒': 'shield', '🧨': 'alert', '☀': 'checkc', '🌙': 'clock', '🔠': 'edit', '☁': 'shield',
+    '🙈': 'search', '👁': 'search', '📎': 'file', '🔗': 'file', '🏁': 'target', '🟢': 'checkc',
+    '🔴': 'alert', '📥': 'folder', '📤': 'folder', '🧮': 'chart', '📐': 'chart', '🎓': 'award'
+  };
+  var RE = /^([\u2600-\u27BF\u2B00-\u2BFF\uD83C-\uDBFF\uDC00-\uDFFF\uFE0F\u200D]+)\s*/;
+  /* العناوين والأزرار بس: الجمل الطويلة (الفقرات والملاحظات) بنسيبها بنصها */
+  var HOSTS = { H3: 1, H4: 1, SUMMARY: 1, BUTTON: 1 };
+  function iconFor(ch) {
+    for (var k in MAP) { if (ch.indexOf(k) >= 0) return MAP[k] }
+    return null;
+  }
+  function svg(name) {
+    try { if (typeof W.apexIcon === 'function') { var h = W.apexIcon(name); if (h) return h } } catch (e) {}
+    try { if (typeof ic === 'function') { var h2 = ic(name); if (h2) return h2 } } catch (e) {}
+    return '';
+  }
+  function walk(root) {
+    if (!root) return;
+    var it = D.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var todo = [], n;
+    while ((n = it.nextNode())) {
+      var t = n.nodeValue || '';
+      if (!t.trim()) continue;
+      var host = n.parentElement; if (!host) continue;
+      if (!HOSTS[host.tagName]) continue;
+      if (host.querySelector('svg')) continue;
+      var m = t.match(RE); if (!m) continue;
+      if (t.length - m[0].length > 42) continue;   /* جملة مش أيقونة */
+      var ic0 = iconFor(m[1]); if (!ic0) continue;
+      todo.push([n, t.slice(m[0].length), ic0]);
+    }
+    todo.forEach(function (x) {
+      var s = svg(x[2]);
+      if (!s) return;
+      var span = D.createElement('span');
+      span.className = 'ui-ico';
+      span.style.cssText = 'display:inline-flex;align-items:center;vertical-align:-2px;margin-inline-end:6px;color:inherit';
+      span.innerHTML = s;
+      var node = x[0];
+      node.nodeValue = x[1];
+      node.parentNode.insertBefore(span, node);
+    });
+  }
+  var pending = 0;
+  function run() {
+    if (pending) return; pending = 1;
+    setTimeout(function () {
+      pending = 0;
+      try { walk(D.getElementById('v')); } catch (e) {}
+      try { walk(D.getElementById('mc')); } catch (e) {}
+    }, 60);
+  }
+  var _r = W.render;
+  if (typeof _r === 'function') {
+    W.render = function () { var x = _r.apply(this, arguments); try { run() } catch (e) {} return x };
+  }
+  try { setTimeout(run, 1000) } catch (e) {}
 })();
 </script>
 

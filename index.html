@@ -4810,7 +4810,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v208';
+ var BUILD='v209';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -8946,8 +8946,16 @@ W.list=function(){
   });
   var G=gs().filter(function(g){return !rlg||g.id===rlg});
   var html=G.map(function(g){
-    var m=pool.filter(function(s){return s.gid===g.id})
-      .sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''),'ar')});
+    var o=lstOpt();
+    var m=pool.filter(function(s){return s.gid===g.id}).filter(function(s){
+      if(o.f==='abs')return absences(s.id).length>0;
+      if(o.f==='nophone')return !s.gphone;
+      if(o.f==='weak'){var av=avg(s);return av!=null&&av<60}
+      return true});
+    if(o.s==='abs')m.sort(function(a,b){return absences(b.id).length-absences(a.id).length||String(a.name||'').localeCompare(String(b.name||''),'ar')});
+    else if(o.s==='avg')m.sort(function(a,b){var x=avg(a),y=avg(b);if(x==null)return 1;if(y==null)return -1;return x-y});
+    else if(o.s==='last')m.sort(function(a,b){var la=lastG(a),lb=lastG(b);var da=la?(la.d||''):'',db2=lb?(lb.d||''):'';return db2.localeCompare(da)});
+    else m.sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''),'ar')});
     if(!m.length) return '';
     return '<div class="rl-grp-h">'+E(g.name)+'<span class="cnt">'+m.length+'</span></div>'+m.map(srow).join('');
   }).join('');
@@ -8984,6 +8992,10 @@ W.reg=function(){
   return '<div class="rl-search">'+ic('search')
     +'<input id="rlq" type="search" autocomplete="off" placeholder="ابحث بالاسم أو الهاتف أو المدرسة" value="'+E(q||'')+'"'
     +' oninput="q=this.value;window.list()"></div>'+chips
+    +'<div class="row" style="gap:6px;flex-wrap:wrap;margin:2px 0 8px">'
+    +['name','abs','avg','last'].map(function(k){var o=lstOpt();return '<button class="g" style="padding:7px 10px;font-size:11.5px'+(o.s===k?';border-color:var(--c-accent);color:var(--c-accent)':'')+'" onclick="lstSet(\'s\',\''+k+'\')">'+({name:'الاسم',abs:'الأكتر غياب',avg:'الأقل متوسط',last:'آخر نشاط'})[k]+'</button>'}).join('')
+    +['all','abs','weak','nophone'].map(function(k){var o=lstOpt();return '<button class="g" style="padding:7px 10px;font-size:11.5px'+(o.f===k?';border-color:var(--c-accent);color:var(--c-accent)':'')+'" onclick="lstSet(\'f\',\''+k+'\')">'+({all:'الكل',abs:'عندهم غياب',weak:'متوسط أقل من 60',nophone:'مفيش رقم ولي أمر'})[k]+'</button>'}).join('')
+    +'</div>'
     +'<button class="g" style="width:100%;margin:2px 0 10px;min-height:42px" onclick="g2BulkAsk()">'+ic('plus')+'إضافة عدة طلاب بلصق قائمة</button>'
     +'<div id="ls"></div>';
 };
@@ -9404,6 +9416,7 @@ W.prof=function(id,lim){
     +(ab.length?ab.slice().reverse().map(function(x){return '<span class="tag">'+fds(x.d)+'</span>'}).join(' '):'<small class="mut">لا يوجد</small>')+'</div>'
     +'<div style="font-size:12px"><b style="color:var(--rl-slate)">التأخير:</b> '
     +(lt.length?lt.slice().reverse().map(function(x){return '<span class="tag">'+fds(x.d)+(x.tm?' · '+f12(x.tm):'')+'</span>'}).join(' '):'<small class="mut">لا يوجد</small>')+'</div></div>'
+    +'<div class="ps"><h4>📞 سجل التواصل</h4>'+(window.g2ContactLog?g2ContactLog(id):'')+'</div>'
     +'<div class="ps"><h4>الملاحظات</h4><textarea placeholder="ملاحظات سريعة تظهر في تقارير ولي الأمر..." oninput="S(\''+id+'\').notes=this.value;save()">'+E(s.notes)+'</textarea>'+notes+'</div>'
     +'<div class="ps"><h4>السجل الزمني</h4>'+timeline+'</div>'
     +'<div class="ng" style="margin-top:4px"><button class="g" onclick="editS(\''+id+'\')">'+ic('edit')+'تعديل البيانات</button>'
@@ -9498,7 +9511,8 @@ W.rep=function(){
        +'<button class="g" style="flex:1;min-width:96px;padding:8px 6px;font-size:12px" onclick="rpPreset(\'term\')">من بداية الترم</button>'
        +'</div>')
     +(t==='group'&&!rp.g?'<div class="mut" style="font-size:11.5px;margin:-2px 0 8px;color:var(--rl-warn) !important">اختار مجموعة عشان تقرير المجموعة يطلع كامل.</div>':'')
-    +'<button class="s" style="width:100%;height:48px;margin-top:6px" onclick="rp.on=true;render();rpScroll()">'+ic('search')+'عرض معاينة التقرير</button></div>';
+    +'<button class="s" style="width:100%;height:48px;margin-top:6px" onclick="rp.on=true;render();rpScroll()">'+ic('search')+'عرض معاينة التقرير</button></div>'
+    +(window.g2Compare?g2Compare():'');
   rpR=null;try{W.rpSave&&W.rpSave()}catch(e){}
   if(!rp.on) return ui+'<div class="card" style="text-align:center;padding:24px 16px !important">'
     +'<div style="color:var(--rl-gold);margin-bottom:8px">'+ic('chart')+'</div>'
@@ -12976,6 +12990,7 @@ bdi{unicode-bidi:isolate}
     openM('<h3>🛠️ أدوات الحصة</h3><p class=mut style="margin-top:0">' + esc(gname(cg)) + ' · ' + esc(fd(cd, 1)) + ' · ' + badge + '</p>' +
       '<button class=g style="width:100%;margin-bottom:8px;text-align:start" onclick="g2ColAsk()">📋 لصق عمود درجات</button>' +
       '<button class=g style="width:100%;margin-bottom:8px;text-align:start" onclick="g2SesAsk()">🚫 حالة الحصة (ملغاة / إجازة)</button>' +
+      '<button class=g style="width:100%;margin-bottom:8px;text-align:start" onclick="g2AbsQueue()">💬 رسائل الغياب (واحدة واحدة)</button>' +
       '<button class=g style="width:100%;margin-bottom:8px;text-align:start" onclick="g2Checklist()">📝 مراجعة قبل إنهاء الحصة</button>' +
       '<button class=g style="width:100%" onclick=closeM()>إغلاق</button>');
   };
@@ -13147,6 +13162,139 @@ bdi{unicode-bidi:isolate}
     var _rpSaved = JSON.parse(localStorage.getItem('crp') || '{}') || {};
     if (typeof rp !== 'undefined' && rp) ['t', 'g', 's', 'f', 'e', 'm'].forEach(function (k) { if (_rpSaved[k] !== undefined) rp[k] = _rpSaved[k]; });
   } catch (e) {}
+
+
+  /* ------------------------------------------------------------------
+     17) سجل تواصل موحد في ملف الطالب: رسائل + متابعات + تقارير
+     ------------------------------------------------------------------ */
+  W.g2ContactLog = function (id) {
+    try {
+      var ev = [];
+      (db.fu || []).forEach(function (x) {
+        if (x.sid !== id) return;
+        var kind = x.wa ? 'رسالة واتساب' : (x.closed ? 'متابعة تمت' : 'متابعة');
+        var txt = String(x.note || '').trim() || String(x.why || '').trim();
+        ev.push({ ts: +x.ts || 0, ic: x.wa ? '💬' : (x.closed ? '✅' : '🎯'), t: kind, s: txt });
+      });
+      ((S(id) || {}).nlog || []).forEach(function (n) {
+        ev.push({ ts: +n.ts || 0, ic: n.fl ? '⚠️' : '📝', t: n.fl ? 'ملاحظة تحتاج متابعة' : 'ملاحظة', s: String(n.text || n.note || '') });
+      });
+      ev.sort(function (a, b) { return b.ts - a.ts; });
+      if (!ev.length) return '<div class=mut style="font-size:12.5px">مفيش تواصل مسجّل لسه. أول ما تبعت رسالة أو تسجّل متابعة هيظهر هنا.</div>';
+      var shown = ev.slice(0, 12);
+      return shown.map(function (x) {
+        return '<div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd)">' +
+          '<span style="flex:none">' + x.ic + '</span>' +
+          '<div style="flex:1;min-width:0"><b style="font-size:12.5px">' + esc(x.t) + '</b>' +
+          '<div class="mut" style="font-size:12px">' + esc(fdt(x.ts)) + (x.s ? ' · ' + esc(x.s.slice(0, 90)) : '') + '</div></div></div>';
+      }).join('') + (ev.length > 12 ? '<div class=mut style="font-size:12px;margin-top:6px">و' + (ev.length - 12) + ' قبل كده</div>' : '');
+    } catch (e) { return ''; }
+  };
+
+  /* ------------------------------------------------------------------
+     16) طابور رسائل الغياب: واحدة واحدة مع عدّاد تقدّم
+     ------------------------------------------------------------------ */
+  W.g2AbsQueue = function () {
+    if (!cg) return toast('اختار المجموعة الأول', 'warn');
+    var k = cg + '|' + cd, d = getD(k);
+    var list = sts().filter(function (s) { return s.gid === cg && d.rec[s.id] === 'a'; });
+    if (!list.length) return toast('مفيش غياب في الحصة دي', 'warn');
+    W.__aq = { k: k, ids: list.map(function (s) { return s.id; }), done: {}, i: 0 };
+    g2AqDraw();
+  };
+  function g2AqDraw() {
+    var q = W.__aq; if (!q) return;
+    var rows = q.ids.map(function (sid) {
+      var s = S(sid) || { name: '?' }, done = q.done[sid];
+      return '<div style="display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)">' +
+        '<div style="flex:1;min-width:0"><b style="font-size:13px">' + esc(s.name) + '</b>' +
+        '<div class="mut" style="font-size:11.5px">' + (s.gphone ? esc(s.gphone) : 'مفيش رقم') + '</div></div>' +
+        (done ? '<span class=tag style="background:var(--c-okfill);color:#fff">اتبعتت ✓</span>'
+          : (s.gphone ? '<button class=s style="padding:7px 12px" onclick="g2AqSend(\'' + sid + '\')">💬 ابعت</button>' : '<span class=mut style="font-size:11.5px">مفيش رقم</span>') +
+            '<button class=g style="padding:7px 10px" onclick="g2AqSkip(\'' + sid + '\')">تخطي</button>') +
+        '</div>';
+    }).join('');
+    var doneN = Object.keys(q.done).length;
+    openM('<h3>💬 رسائل الغياب</h3><p class=mut style="margin-top:0">' + esc(gname(cg)) + ' · ' + esc(fd(cd, 1)) + '</p>' +
+      '<div class=bar style="margin-bottom:8px"><i style="width:' + Math.round(doneN / q.ids.length * 100) + '%"></i></div>' +
+      '<div class=mut style="font-size:12px;margin-bottom:8px">اتبعت ' + doneN + ' من ' + q.ids.length + '</div>' +
+      rows + '<button class=g style="width:100%;margin-top:10px" onclick="closeM();W.__aq=null">إغلاق</button>');
+  }
+  W.g2AqSend = function (sid) {
+    var q = W.__aq; if (!q) return;
+    var s = S(sid) || {};
+    if (!s.gphone) return toast('مفيش رقم ولي أمر', 'warn');
+    var msg = 'السلام عليكم ' + (sx(s).k ? 'ولي أمر ' : '') + (s.name || '') + '\n' +
+      'نحيطكم علمًا إن ' + (s.sex === 'f' ? 'الطالبة' : 'الطالب') + ' ما حضرتش حصة ' + gname(cg) + ' بتاريخ ' + fd(cd, 1) + '.\n' +
+      'نرجو المتابعة، ولو فيه عذر ياريت تعرفونا.\n\nMs.Samar';
+    try { openWa(s.gphone, msg); } catch (e) {}
+    q.done[sid] = Date.now();
+    try {
+      (db.fu = db.fu || []).unshift({ id: uid(), sid: sid, ts: Date.now(), note: '', nkey: '', why: 'غياب — رسالة واتساب لولي الأمر من طابور الغياب', closed: false, k: q.k, wa: 1, wac: 0 });
+      save();
+    } catch (e) {}
+    g2AqDraw();
+  };
+  W.g2AqSkip = function (sid) { var q = W.__aq; if (!q) return; q.done[sid] = 0; g2AqDraw(); };
+
+
+  /* ------------------------------------------------------------------
+     20) مقارنة الفترة الحالية بالفترة اللي قبلها في التقارير
+     ------------------------------------------------------------------ */
+  W.g2Compare = function () {
+    try {
+      if (typeof rp === 'undefined' || !rp || !rp.f || !rp.e) return '';
+      var f = rp.f, e = rp.e;
+      var d1 = new Date(f + 'T12:00'), d2 = new Date(e + 'T12:00');
+      var len = Math.round((d2 - d1) / 864e5) + 1;
+      if (!(len > 0) || len > 400) return '';
+      var pEnd = new Date(d1.getTime() - 864e5), pStart = new Date(pEnd.getTime() - (len - 1) * 864e5);
+      var iso = function (x) { return new Date(x.getTime() - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) };
+      function agg(from, to) {
+        var p = 0, l = 0, a = 0, sum = 0, cnt = 0, ses = 0;
+        Object.keys(db.att || {}).forEach(function (k) {
+          var r = db.att[k]; if (!r || r.st === 'cancel' || r.st === 'holiday') return;
+          if (rp.g && k.indexOf(rp.g + '|') !== 0) return;
+          var d = r.d || k.split('|')[1]; if (!d || d < from || d > to) return;
+          ses++;
+          Object.keys(r.rec || {}).forEach(function (sid) {
+            if (rp.s && sid !== rp.s) return;
+            var c = r.rec[sid]; if (c === 'p') p++; else if (c === 'l') l++; else if (c === 'a') a++;
+          });
+          var mx = +((r.ex || {}).max);
+          if (mx > 0) Object.keys(r.sc || {}).forEach(function (sid) {
+            if (rp.s && sid !== rp.s) return;
+            var v = +r.sc[sid]; if (!isNaN(v)) { sum += v / mx * 100; cnt++; }
+          });
+        });
+        var tot = p + l + a;
+        return { rate: tot ? Math.round((p + l) / tot * 100) : null, av: cnt ? Math.round(sum / cnt) : null, ses: ses };
+      }
+      var A = agg(f, e), B = agg(iso(pStart), iso(pEnd));
+      if (A.ses === 0 && B.ses === 0) return '';
+      function cell(label, cur, prev, unit) {
+        if (cur == null && prev == null) return '';
+        var d = (cur != null && prev != null) ? cur - prev : null;
+        var col = d == null ? 'var(--mut)' : (d > 0 ? 'var(--c-ok)' : d < 0 ? 'var(--c-bad)' : 'var(--mut)');
+        var ico = d == null ? '' : (d > 0 ? '▲' : d < 0 ? '▼' : '●');
+        return '<div style="flex:1;min-width:96px;text-align:center"><div class="mut" style="font-size:11px">' + label + '</div>' +
+          '<b style="font-size:17px">' + (cur == null ? '—' : cur + (unit || '')) + '</b>' +
+          (d == null ? '' : '<div style="color:' + col + ';font-size:11.5px;font-weight:700">' + ico + ' ' + (d > 0 ? '+' : '') + d + (unit || '') + '</div>') +
+          '<div class="mut" style="font-size:10.5px">قبل: ' + (prev == null ? '—' : prev + (unit || '')) + '</div></div>';
+      }
+      var body = cell('نسبة الحضور', A.rate, B.rate, '%') + cell('متوسط الدرجات', A.av, B.av, '%');
+      if (!body) return '';
+      return '<div class="card" style="margin-top:10px"><h3 class="hd" style="margin-top:0!important">📊 مقارنة بالفترة اللي قبلها</h3>' +
+        '<div class="mut" style="font-size:11.5px;margin-bottom:6px">' + iso(pStart) + ' ← ' + iso(pEnd) + ' مقابل ' + f + ' ← ' + e + '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' + body + '</div></div>';
+    } catch (e) { return ''; }
+  };
+
+
+  /* 25) ترتيب وفلاتر قائمة الطلاب */
+  function lstOpt() { try { var o = JSON.parse(localStorage.getItem('clst') || '{}') || {}; return { s: o.s || 'name', f: o.f || 'all' }; } catch (e) { return { s: 'name', f: 'all' }; } }
+  W.lstOpt = lstOpt;
+  W.lstSet = function (k, v) { var o = lstOpt(); o[k] = v; try { localStorage.setItem('clst', JSON.stringify(o)); } catch (e) {} try { window.list(); } catch (e) { render(); } };
 
   W.__g2 = { counts: counts };
 })();

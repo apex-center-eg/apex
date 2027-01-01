@@ -5548,7 +5548,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v234';
+ var BUILD='v235';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -15072,5 +15072,173 @@ try{
     PENDING = null;
     _ask(q);
   };
+})();
+</script>
+
+<script>
+/* ============================================================================
+   v235 — بند 7: مؤشر صحة لكل مجموعة + مقارنة عادلة بعد ضبط أثر حجم المجموعة
+   وعدد الحصص المسجلة (نسب لكل حصة، وترجيح ناحية متوسط كل المجموعات لما البيانات قليلة).
+   كل الحساب محلي.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  function N(x) { return String(x == null ? 0 : x) }
+  function E(x) {
+    try { return esc(x) } catch (e) {
+      return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+  }
+  function avg(a) { return a.length ? a.reduce(function (x, y) { return x + y }, 0) / a.length : null }
+  function avgPct(s) {
+    try {
+      var g = (s.grades || []).filter(function (x) { return x && +x.max > 0 && !x.ab });
+      if (!g.length) return null;
+      return g.reduce(function (a, x) { return a + (+x.sc) / (+x.max) * 100 }, 0) / g.length;
+    } catch (e) { return null }
+  }
+
+  function raw() {
+    var out = [];
+    try {
+      var risk = {};
+      try {
+        (W.g6Risk && W.g6Risk.ranking ? W.g6Risk.ranking() : []).forEach(function (r) { risk[r.id] = r.risk });
+      } catch (e) {}
+      (db.groups || []).forEach(function (g) {
+        var ss = (db.students || []).filter(function (s) { return s.gid === g.id });
+        var attRates = [], hwRates = [], grades = [], atRisk = 0;
+        Object.keys(db.att || {}).forEach(function (k) {
+          var r = db.att[k];
+          if (!r || String(r.gid) !== String(g.id)) return;
+          if (r.st === 'cancel' || r.st === 'holiday') return;
+          var rec = r.rec || {}, p = 0, l = 0, a = 0, seen = 0;
+          Object.keys(rec).forEach(function (sid) {
+            var c = rec[sid];
+            if (c === 'e') return;               /* استئذان مش غياب */
+            seen++;
+            if (c === 'a') a++; else if (c === 'l') l++; else p++;
+          });
+          if (seen) attRates.push((p + l) / seen * 100);
+          var hw = r.hws || {}, hd = 0, ht = 0;
+          Object.keys(hw).forEach(function (sid) {
+            if (String((db.students || []).filter(function (s) { return s.id === sid })[0] ? (db.students.filter(function (s) { return s.id === sid })[0].gid) : '') !== String(g.id)) return;
+            ht++; if (hw[sid] === 'd') hd++;
+          });
+          if (ht) hwRates.push(hd / ht * 100);
+        });
+        ss.forEach(function (s) {
+          var p = avgPct(s); if (p != null) grades.push(p);
+          if ((risk[s.id] || 0) >= 50) atRisk++;
+        });
+        out.push({
+          id: g.id, name: g.name, n: ss.length,
+          sessions: attRates.length,
+          att: avg(attRates), hw: avg(hwRates), gr: avg(grades),
+          riskShare: ss.length ? atRisk / ss.length * 100 : null,
+          atRisk: atRisk
+        });
+      });
+    } catch (e) {}
+    return out;
+  }
+
+  function compute() {
+    var rows = raw(), K = 4; /* معامل الترجيح: يعادل ٤ حصص من متوسط كل المجموعات */
+    var mean = function (f) { var v = rows.map(f).filter(function (x) { return x != null }); return avg(v) };
+    var mA = mean(function (r) { return r.att }), mH = mean(function (r) { return r.hw });
+    rows.forEach(function (r) {
+      var parts = [], w = 0;
+      var push = function (v, weight) { if (v != null) { parts.push(v * weight); w += weight } };
+      push(r.att, 0.45); push(r.hw, 0.25); push(r.gr, 0.20);
+      push(r.riskShare == null ? null : (100 - r.riskShare), 0.10);
+      r.raw = w ? parts.reduce(function (x, y) { return x + y }, 0) / w : null;
+      r.low = r.sessions < 3 || r.n < 3;
+    });
+    /* المتوسط بيتحسب من المجموعات اللي بياناتها كافية بس، عشان مجموعة صغيرة
+       أو حصصها قليلة ما تسحبش المتوسط وتشوّه المقارنة */
+    var conf0 = function (r) { return Math.min(r.n, 8) / 8 * Math.min(r.sessions, 8) / 8 };
+    var solid = rows.filter(function (r) { return r.raw != null && conf0(r) >= 0.5 }).map(function (r) { return r.raw });
+    var all = solid.length ? solid : rows.map(function (r) { return r.raw }).filter(function (x) { return x != null });
+    var avgScore = all.length ? Math.round(avg(all)) : null;
+    rows.forEach(function (r) {
+      /* الثقة في المجموعة = حجمها وعدد حصصها. المجموعة الصغيرة أو اللي حصصها قليلة
+         بتتقرب من متوسط كل المجموعات، لحد ما بياناتها تكفي تتحكم بنتيجتها. */
+      var conf = Math.min(r.n, 8) / 8 * Math.min(r.sessions, 8) / 8;
+      r.conf = Math.round(conf * 100) / 100;
+      r.score = (r.raw == null || avgScore == null) ? null : Math.round(conf * r.raw + (1 - conf) * avgScore);
+      r.diff = (r.score != null && avgScore != null) ? r.score - avgScore : null;
+    });
+    rows.sort(function (a, b) { return (b.score == null ? -1 : b.score) - (a.score == null ? -1 : a.score) });
+    return { rows: rows, avg: avgScore };
+  }
+
+  function tone(s) { return s == null ? 'var(--mut)' : (s >= 75 ? '#2E7D5B' : s >= 55 ? '#C6A45B' : '#C0392B') }
+
+  function card() {
+    var C = compute(); if (!C.rows.length) return '';
+    var rows = C.rows.map(function (r) {
+      var d = r.diff == null ? '' : (r.diff > 0 ? '+' + r.diff + ' فوق المتوسط' : r.diff < 0 ? r.diff + ' تحت المتوسط' : 'زي المتوسط');
+      return '<div class="g7-row" style="padding:9px 0;border-bottom:1px solid var(--rl-line)">'
+        + '<div style="display:flex;align-items:center;gap:8px">'
+        + '<b style="flex:1;font-size:13.5px">' + E(r.name) + '</b>'
+        + (r.low ? '<span class="tag" style="font-size:10.5px">بيانات قليلة</span>' : '')
+        + '<span style="font-size:12px;font-weight:800;color:' + tone(r.score) + ';background:' + tone(r.score) + '1f;padding:1px 8px;border-radius:99px">' + (r.score == null ? '—' : N(r.score)) + '</span></div>'
+        + '<div style="font-size:11.5px;color:var(--mut);margin-top:2px">حضور ' + (r.att == null ? '—' : Math.round(r.att) + '%')
+        + ' · واجب ' + (r.hw == null ? '—' : Math.round(r.hw) + '%')
+        + ' · درجات ' + (r.gr == null ? '—' : Math.round(r.gr) + '%')
+        + ' · ' + N(r.sessions) + ' حصة مسجّلة' + (r.atRisk ? ' · ' + N(r.atRisk) + ' محتاج متابعة' : '') + '</div>'
+        + (d ? '<div style="font-size:11.5px;margin-top:1px;color:var(--mut)">' + E(d) + '</div>' : '')
+        + '</div>';
+    }).join('');
+    return '<div class="card g7-health" style="padding:14px 16px!important">'
+      + '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:14.5px">صحة المجموعات</b>'
+      + '<span class="tag" style="font-size:11.5px">متوسط ' + (C.avg == null ? '—' : N(C.avg)) + '</span></div>'
+      + rows
+      + '<div style="font-size:11px;color:var(--mut);margin-top:8px">المقارنة عادلة: كل نسبة بتتحسب لكل حصة على حدة، والمجموعة اللي حصصها المسجلة أقل من ٣ بتتقرب من متوسط كل المجموعات لحد ما بياناتها تكفي — فمجموعة صغيرة أو حصصها قليلة مش بتطلع الأولى لمجرد إن أرقامها قليلة.</div>'
+      + '</div>';
+  }
+
+  W.g7Health = { compute: compute, card: card };
+
+  function headEl() {
+    try {
+      var v = D.getElementById('v'); if (!v) return null;
+      var kids = [].slice.call(v.children);
+      for (var i = 0; i < kids.length; i++) {
+        var c = String(kids[i].className || '');
+        if (c.indexOf('rl-ph') === 0 || c.indexOf('pt') === 0) {
+          if (String(kids[i].innerText || '').indexOf('المجموعات') === 0) return kids[i];
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function isGroups() { return !!headEl() }
+  function mount() {
+    try {
+      var v = D.getElementById('v'); if (!v || !isGroups()) return;
+      if (v.querySelector('.g7-health')) return;
+      var pt = headEl();
+      var d = D.createElement('div'); d.innerHTML = card();
+      var node = d.firstChild; if (!node) return;
+      if (pt && pt.nextSibling) v.insertBefore(node, pt.nextSibling);
+      else if (pt) v.appendChild(node);
+      else v.insertBefore(node, v.firstChild);
+    } catch (e) {}
+  }
+  try {
+    var v0 = D.getElementById('v');
+    if (v0) {
+      var tm = null;
+      var mo = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(mount, 80) });
+      mo.observe(v0, { childList: true });
+    }
+    setTimeout(mount, 500);
+    setTimeout(mount, 1400);
+  } catch (e) {}
 })();
 </script>

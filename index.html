@@ -4837,7 +4837,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v211';
+ var BUILD='v212';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -8917,7 +8917,7 @@ W.dash=function(){
   var tt=''; try{tt=week()}catch(e){}
   var nxt='';try{nxt=(W.g2NextLine?W.g2NextLine():'')}catch(e){}
   var rpd='';try{rpd=(W.g2RepCard?W.g2RepCard():'')}catch(e){}
-  return hero(st)+nxt+rpd+body+attention()+(W.PX&&W.PX.dashCard?W.PX.dashCard():'')+kpis(st)+activity()+quick()+tt;
+  return hero(st)+nxt+rpd+body+attention()+(W.g2Kpi?W.g2Kpi():'')+(W.PX&&W.PX.dashCard?W.PX.dashCard():'')+kpis(st)+activity()+quick()+tt;
 };
 })();
 
@@ -9448,6 +9448,7 @@ W.prof=function(id,lim){
     +'<div style="font-size:12px"><b style="color:var(--rl-slate)">التأخير:</b> '
     +(lt.length?lt.slice().reverse().map(function(x){return '<span class="tag">'+fds(x.d)+(x.tm?' · '+f12(x.tm):'')+'</span>'}).join(' '):'<small class="mut">لا يوجد</small>')+'</div></div>'
     +'<div class="ps"><h4>📞 سجل التواصل</h4>'+(window.g2ContactLog?g2ContactLog(id):'')+'</div>'
+    +'<div class="ps"><h4>🕓 آخر التغييرات على الملف</h4>'+(window.g2ChgCard?g2ChgCard(id):'')+'</div>'
     +'<div class="ps"><h4>الملاحظات</h4><textarea placeholder="ملاحظات سريعة تظهر في تقارير ولي الأمر..." oninput="S(\''+id+'\').notes=this.value;save()">'+E(s.notes)+'</textarea>'+notes+'</div>'
     +'<div class="ps"><h4>السجل الزمني</h4>'+timeline+'</div>'
     +'<div class="ng" style="margin-top:4px"><button class="g" onclick="editS(\''+id+'\')">'+ic('edit')+'تعديل البيانات</button>'
@@ -12638,6 +12639,28 @@ h1,h2,h3,h4,h5,h6,.pt,.hd,.sec,.rl-ph,.rl-ph h1,.rl-ph .rl-sub,.rl-eyebrow,.hb3{
 bdi{unicode-bidi:isolate}
 .rl-ph h1{font-weight:700 !important;line-height:1.5 !important}
 .rl-ph .rl-sub{line-height:1.8 !important}
+
+/* ===== v212: تخطيط عريض حقيقي للتابلت والكمبيوتر بدل تمديد واجهة الموبايل ===== */
+@media (min-width:900px){
+  main{max-width:1120px;margin-inline:auto;padding-inline:20px}
+  .s4{grid-template-columns:repeat(4,1fr)}
+  .mini{grid-template-columns:repeat(4,1fr)}
+  .ng{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rl-rgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rl-chips{flex-wrap:wrap}
+  .tw{overflow-x:auto}
+  .fg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #fbar{width:min(820px,calc(100% - 260px))}
+}
+@media (min-width:1280px){
+  main{max-width:1240px}
+  .fg{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ac{max-width:none}
+  .rl-srow{font-size:14.5px}
+}
+@media (min-width:1600px){
+  main{max-width:1400px}
+}
 </style>
 
 <script>
@@ -13450,6 +13473,100 @@ bdi{unicode-bidi:isolate}
             '<button class=g style="padding:6px 10px;font-size:11.5px" onclick="prOpen(\'' + x.k + '\')">افتح</button>' +
             '<button class=g style="padding:6px 10px;font-size:11.5px" onclick="g2RepMarkSent(\'' + x.k + '\')">تم</button></div>';
         }).join('') + '</div>';
+    } catch (e) { return '' }
+  };
+
+
+  /* ------------------------------------------------------------------
+     30) سجل تغييرات مربوط بالطالب أو الحصة: مين غيّر إيه وامتى والقيمة قبل وبعد
+     ------------------------------------------------------------------ */
+  function chgAdd(o) {
+    try {
+      db.chg = db.chg || [];
+      db.chg.unshift({ id: uid(), at: Date.now(), by: (function () { try { return String(db.cn || '') || 'المدرس' } catch (e) { return 'المدرس' } })(), k: o.k || '', sid: o.sid || '', what: o.what || '', before: o.before, after: o.after });
+      if (db.chg.length > 300) db.chg.length = 300;
+    } catch (e) {}
+  }
+  W.g2Chg = chgAdd;
+  W.g2ChgFor = function (sid, key) {
+    try {
+      return (db.chg || []).filter(function (x) { return (sid && x.sid === sid) || (key && x.k === key) });
+    } catch (e) { return [] }
+  };
+  W.g2ChgCard = function (sid) {
+    try {
+      var rows = W.g2ChgFor(sid).slice(0, 10);
+      if (!rows.length) return '<div class=mut style="font-size:12px">مفيش تغييرات مسجّلة على الطالب ده.</div>';
+      return rows.map(function (x) {
+        var b = x.before == null ? '' : String(x.before), a = x.after == null ? '' : String(x.after);
+        return '<div style="padding:6px 0;border-bottom:1px solid var(--bd)"><b style="font-size:12.5px">' + esc(x.what) + '</b>' +
+          '<div class=mut style="font-size:11.5px">' + esc(fdt(x.at)) + (b || a ? ' · ' + esc(b) + ' ← ' + esc(a) : '') + '</div></div>';
+      }).join('');
+    } catch (e) { return '' }
+  };
+  /* تسجيل تلقائي: تعديل بيانات الطالب وحفظ الحصة */
+  try {
+    var _editS0 = W.editS;
+    if (typeof _editS0 === 'function') W.editS = function (id) {
+      var s = S(id) || {};
+      var snap = { name: s.name, gphone: s.gphone, phone: s.phone, school: s.school, joined: s.joined };
+      var r = _editS0.apply(this, arguments);
+      setTimeout(function () {
+        try {
+          var s2 = S(id) || {}, ch = [];
+          ['name', 'gphone', 'phone', 'school', 'joined'].forEach(function (f) { if (String(snap[f] || '') !== String(s2[f] || '')) ch.push(f + ': ' + (snap[f] || '—') + ' ← ' + (s2[f] || '—')) });
+          if (ch.length) { chgAdd({ sid: id, what: 'تعديل بيانات الطالب', before: '', after: ch.join(' · ') }); save(); }
+        } catch (e) {}
+      }, 400);
+      return r;
+    };
+  } catch (e) {}
+  try {
+    var _end0 = W.endSes;
+    if (typeof _end0 === 'function') W.endSes = function () {
+      var k = (typeof cg !== 'undefined' && cg) ? cg + '|' + cd : '';
+      var had = !!(db.att || {})[k];
+      var r = _end0.apply(this, arguments);
+      try { chgAdd({ k: k, what: had ? 'تحديث حصة محفوظة' : 'حفظ حصة جديدة', before: '', after: gname(String(k).split('|')[0]) + ' · ' + String(k).split('|')[1] }); save(); } catch (e) {}
+      return r;
+    };
+  } catch (e) {}
+
+  /* ------------------------------------------------------------------
+     32) لوحة مؤشرات الترم لكل مجموعة
+     ------------------------------------------------------------------ */
+  W.g2Kpi = function () {
+    try {
+      var rows = gs().map(function (g) {
+        var p = 0, l = 0, a = 0, e = 0, hw = 0, hwMiss = 0, sum = 0, cnt = 0, ses = 0, risk = 0;
+        Object.keys(db.att || {}).forEach(function (k) {
+          var r = db.att[k]; if (!r || k.indexOf(g.id + '|') !== 0) return;
+          if (r.st === 'cancel' || r.st === 'holiday') return;
+          var rec = r.rec || {}; if (!Object.keys(rec).length) return;
+          ses++;
+          Object.keys(rec).forEach(function (sid) {
+            var c = rec[sid]; if (c === 'p') p++; else if (c === 'l') l++; else if (c === 'a') a++; else if (c === 'e') e++;
+          });
+          Object.keys(r.hws || {}).forEach(function (sid) { hw++; if (r.hws[sid] !== 'd') hwMiss++; });
+          var mx = +((r.ex || {}).max);
+          if (mx > 0) Object.keys(r.sc || {}).forEach(function (sid) { var v = +r.sc[sid]; if (!isNaN(v)) { sum += v / mx * 100; cnt++; } });
+        });
+        sts().filter(function (s) { return s.gid === g.id }).forEach(function (s) { try { if (alerts(s).length) risk++ } catch (e) {} });
+        var tot = p + l + a;
+        return { g: g, ses: ses, att: tot ? Math.round((p + l) / tot * 100) : null, av: cnt ? Math.round(sum / cnt) : null, hw: hw ? Math.round((hw - hwMiss) / hw * 100) : null, risk: risk, n: sts().filter(function (s) { return s.gid === g.id }).length };
+      }).filter(function (x) { return x.n; });
+      if (!rows.length) return '';
+      function cell(v, u) { return v == null ? '—' : v + (u || '') }
+      return '<div class="card"><h3 class="hd" style="margin-top:0!important">📈 مؤشرات الترم</h3>' +
+        '<div class="tw"><table><tr><th>المجموعة</th><th>حصص</th><th>حضور</th><th>متوسط</th><th>واجب</th><th>متابعة</th></tr>' +
+        rows.map(function (x) {
+          var col = function (v, good) { return v == null ? '' : (v >= good ? 'color:var(--c-ok)' : v >= good - 15 ? '' : 'color:var(--c-bad)') };
+          return '<tr><td>' + esc(x.g.name) + '</td><td>' + x.ses + '</td>' +
+            '<td style="' + col(x.att, 85) + '">' + cell(x.att, '%') + '</td>' +
+            '<td style="' + col(x.av, 80) + '">' + cell(x.av, '%') + '</td>' +
+            '<td style="' + col(x.hw, 80) + '">' + cell(x.hw, '%') + '</td>' +
+            '<td>' + (x.risk ? '<span class=warn>' + x.risk + '</span>' : '0') + '</td></tr>';
+        }).join('') + '</table></div></div>';
     } catch (e) { return '' }
   };
 

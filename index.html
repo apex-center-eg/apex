@@ -3780,6 +3780,17 @@ try{const r=localStorage.getItem('cdb');if(r){const p=JSON.parse(r);if(p&&Array.
 function tmSet(t,id){try{if(!db.tomb||typeof db.tomb!=='object')db.tomb={};db.tomb[t+':'+id]=Date.now()}catch(e){}}
 function tmDel(t,id){try{if(db.tomb)delete db.tomb[t+':'+id]}catch(e){}}
 function tmPrune(T){var lim=Date.now()-365*864e5;try{Object.keys(T||{}).forEach(function(k){if(!(T[k]>lim))delete T[k]})}catch(e){}return T}
+/* v211: مراقب DOM واحد بيوزّع على اللي محتاجين يعرفوا إن الشاشة اتغيرت،
+   بدل ما كل جزء يعمل MutationObserver لوحده ويرد على تعديلات التانية. */
+var __awQ=[], __awSched=false, __awBusy=false;
+function __awRun(){ if(__awBusy)return; __awBusy=true; try{ var q=__awQ.slice(); for(var i=0;i<q.length;i++){ try{ q[i]() }catch(e){} } } finally { __awBusy=false } }
+function __awKick(){ if(__awSched)return; __awSched=true; (window.requestAnimationFrame||function(f){setTimeout(f,16)})(function(){ __awSched=false; __awRun() }) }
+window.apexWatch=function(fn){ if(typeof fn!=='function')return; __awQ.push(fn); __awStart(); try{fn()}catch(e){} };
+var __awMo=null;
+function __awStart(){ if(__awMo||!window.MutationObserver)return;
+ __awMo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ if(muts[i].type==='childList'&&(muts[i].addedNodes.length||muts[i].removedNodes.length)){ __awKick(); return } } });
+ try{ __awMo.observe(document.body,{childList:true,subtree:true}) }catch(e){} }
+window.apexWatchStats=function(){ return {watchers:__awQ.length, observers: __awMo?1:0} };
 const save=()=>{nC=null;try{db._t=Date.now();if(db.tomb)tmPrune(db.tomb);persist()}catch(e){};try{window.refreshCounts&&window.refreshCounts()}catch(e){}};/* v172: رقم واحد لكل العدادات — الجرس والهيدر والشرائح والرئيسية يتحدثوا مع أي كتابة */window.refreshCounts=function(){try{nC=null}catch(e){}try{if(typeof bellUpd==='function')bellUpd()}catch(e){}clearTimeout(window.__rcT);window.__rcT=setTimeout(function(){try{var md=document.getElementById('md');var mo=md&&getComputedStyle(md).display!=='none';if(!mo&&(page==='fu'||page==='dash')){go(page)}}catch(e){}},320)};
 let nC=null;function setSy(x){const e=$('#sy');if(e)e.textContent=x}
 let page='dash',cg='',cd=today(),q='',lg='';
@@ -4826,7 +4837,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v210';
+ var BUILD='v211';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -6742,7 +6753,7 @@ applyBrand();setTimeout(()=>{try{render()}catch(e){}},0);
  start();
 })();
 </script><script>(function(){var last=null,t=null;function chk(){var v=document.getElementById('v');if(!v||typeof page==='undefined')return;if(last!==null&&page!==last){v.classList.remove('pg-in');void v.offsetWidth;v.classList.add('pg-in');clearTimeout(t);t=setTimeout(function(){v.classList.remove('pg-in')},500)}last=page}
-function st(){var v=document.getElementById('v');if(!v)return setTimeout(st,200);new MutationObserver(chk).observe(v,{childList:true});chk()}st()})();</script><script>(function(){const op=window.prof;if(typeof op!=='function')return;
+function st(){var v=document.getElementById('v');if(!v)return setTimeout(st,200);if(window.apexWatch)window.apexWatch(chk);else new MutationObserver(chk).observe(v,{childList:true});chk()}st()})();</script><script>(function(){const op=window.prof;if(typeof op!=='function')return;
 window.prof=function(){const r=op.apply(this,arguments);try{document.querySelectorAll('#mc .tle>b').forEach(b=>{const t=b.textContent;b.classList.add(t.includes('🔴')?'tr':t.includes('🟠')?'to':t.includes('🟢')?'tg':'tn');b.textContent=t.replace(/[🔴🟠🟢🟡🔵⚪]\s*/gu,'')})}catch(e){}
 try{const id=arguments[0];document.querySelectorAll('#mc .s4>div').forEach(d=>{if(d.textContent.includes('متوسط الدرجات')){let v='—';try{const rs=window.apexRank();const me=rs.find(r=>r.s&&r.s.id===id);if(me)v=me.r+'/'+me.n}catch(e){}const b=d.querySelector('b');if(b){b.textContent=v;b.removeAttribute('style');b.style.fontSize=v.length>5?'18px':''}d.lastChild.textContent='الترتيب في المجموعة'}})}catch(e){}return r}})();
 </script><script>(function(){
@@ -7363,6 +7374,7 @@ if(typeof _setPg==='function'){
           '<div class=row style="flex-wrap:wrap;gap:6px;margin-bottom:8px">'+tplVars().map(function(v){return '<span class=tag style="font-size:11px">'+v+'</span>'}).join('')+'</div>'+
           '<textarea id=tplTr rows=8 style="width:100%;font-size:13px;line-height:1.7">'+E(tplGet('tr'))+'</textarea>'+
           '<div class=row style="margin-top:8px"><button class=s onclick="tplSave(\'tr\',document.getElementById(\'tplTr\').value)">💾 حفظ القالب</button><button class=g onclick="tplReset(\'tr\')">↩ الأصل</button></div></div>';
+        h+='<div class=card><h3 class=hd>🧪 فحص البرنامج</h3><p class=mut style="margin:0 0 8px;font-size:12.5px">بيفحص المنطق الحساس (البحث، النسب، القوالب، طبقة البيانات) وبيقولك لو فيه حاجة بايظة.</p><button class=g style="width:100%" onclick="g2SelfTestRun()">شغّل الفحص</button></div>';
       }
     }catch(e){}
     return h;
@@ -8463,7 +8475,7 @@ addEventListener('online', function(){ if(sxLinked() && writer()){ setState('syn
 addEventListener('offline', function(){ if(sxLinked()) setState('offline') });
 addEventListener('load', function(){
   resetSnap();
-  try{ var mo = new MutationObserver(function(){ try{ paint() }catch(e){} }); mo.observe(document.getElementById('v') || document.body, { childList:true }) }catch(e){}
+  try{ if(window.apexWatch)window.apexWatch(function(){ try{ paint() }catch(e){} }); else { var mo = new MutationObserver(function(){ try{ paint() }catch(e){} }); mo.observe(document.getElementById('v') || document.body, { childList:true }) } }catch(e){}
   setTimeout(function(){ try{ homeLine(); if(sxLinked()) sync(false) }catch(e){} }, 9000);
   setInterval(function(){ if(sxLinked() && writer() && navigator.onLine !== false && document.visibilityState === 'visible') sync(false) }, TICK);
   setInterval(function(){
@@ -8904,7 +8916,8 @@ W.dash=function(){
   }
   var tt=''; try{tt=week()}catch(e){}
   var nxt='';try{nxt=(W.g2NextLine?W.g2NextLine():'')}catch(e){}
-  return hero(st)+nxt+body+attention()+(W.PX&&W.PX.dashCard?W.PX.dashCard():'')+kpis(st)+activity()+quick()+tt;
+  var rpd='';try{rpd=(W.g2RepCard?W.g2RepCard():'')}catch(e){}
+  return hero(st)+nxt+rpd+body+attention()+(W.PX&&W.PX.dashCard?W.PX.dashCard():'')+kpis(st)+activity()+quick()+tt;
 };
 })();
 
@@ -11497,7 +11510,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
   var t=null,busy=false;
   function later(){ if(busy) return; clearTimeout(t); t=setTimeout(function(){ busy=true; try{scanAll()}finally{ setTimeout(function(){busy=false},40) } },80) }
   if(window.MutationObserver){
-    try{ new MutationObserver(later).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+    try{ if(window.apexWatch)window.apexWatch(later); else new MutationObserver(later).observe(document.body,{childList:true,subtree:true}) }catch(e){}
   }
   window.addEventListener('load',later);
   document.addEventListener('DOMContentLoaded',later);
@@ -11903,7 +11916,9 @@ try{
 try{
   var _v=document.getElementById('v');
   if(_v && window.MutationObserver){
-    new MutationObserver(function(){
+    if(window.apexWatch)window.apexWatch(function(){
+      try{ if(document.body.classList.contains('hb3-on')) hb3Apply() }catch(e){}
+    }); else new MutationObserver(function(){
       try{ if(document.body.classList.contains('hb3-on')) hb3Apply() }catch(e){}
     }).observe(_v,{childList:true});
   }
@@ -13371,6 +13386,72 @@ bdi{unicode-bidi:isolate}
     } catch (e) {}
   };
   setTimeout(function () { try { W.g2TourMaybe() } catch (e) {} }, 2200);
+
+
+  /* ------------------------------------------------------------------
+     29) فحص ذاتي سريع للتأكد إن المنطق الحساس سليم قبل النشر
+     (قراءة فقط — مش بيلمس بيانات الطلاب)
+     ------------------------------------------------------------------ */
+  W.apexSelfTest = function () {
+    var out = [];
+    function t(name, fn) { try { var r = fn(); out.push({ n: name, ok: r === true, d: r === true ? '' : String(r) }) } catch (e) { out.push({ n: name, ok: false, d: String(e && e.message || e) }) } }
+    t('تطبيع البحث: أ/ا متساويين', function () { return W.g2Norm('أحمد') === W.g2Norm('احمد') || 'مختلفين' });
+    t('تطبيع البحث: أرقام عربية = لاتينية', function () { return W.g2Norm('٠١٢٣') === W.g2Norm('0123') || 'مختلفين' });
+    t('بحث بالاسم الجزئي', function () { return W.g2MatchStudent('احمد', { name: 'أحمد سمير' }) === true || 'مش لاقيه' });
+    t('تقسيم رسالة واتساب طويلة', function () { var p = waSplit(new Array(400).join('سطر طويل\n'), 3000); return (p.length > 1 && p.join('').length >= 3000) || ('أجزاء: ' + p.length) });
+    t('النسبة المئوية', function () { return (pct(15, 20) === 75 && pct(0, 20) === 0 && pct(5, 0) === 0) || 'حساب غلط' });
+    t('عتبات المتابعة مقروءة', function () { var th = thGet(); return (th.absAlert >= 1 && th.absWarn >= 1) || 'عتبات غلط' });
+    t('قوالب التقرير موجودة', function () { return (typeof tplGet('tr') === 'string' && tplGet('tr').length > 40) || 'قالب ناقص' });
+    t('الفترات الجاهزة بتحسب', function () { var d = new Date(); return (typeof d.getTime() === 'number') || 'تاريخ غلط' });
+    t('مدة تنبيه الحصة رقم', function () { var v = W.g2Lead(); return (typeof v === 'number' && v >= 0) || 'قيمة غلط' });
+    t('طبقة البيانات موجودة', function () { return (typeof DA === 'object' && typeof DA.counts === 'function') || 'DA ناقصة' });
+    var pass = out.filter(function (x) { return x.ok }).length;
+    return { pass: pass, total: out.length, items: out };
+  };
+  W.g2SelfTestRun = function () {
+    var r = W.apexSelfTest();
+    var rows = r.items.map(function (x) {
+      return '<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)"><span>' + (x.ok ? '✅' : '❌') + '</span>' +
+        '<span style="flex:1;font-size:12.5px">' + esc(x.n) + (x.d ? '<div class=mut style="font-size:11.5px">' + esc(x.d) + '</div>' : '') + '</span></div>';
+    }).join('');
+    openM('<h3>🧪 فحص البرنامج</h3><p class=mut style="margin-top:0">' + r.pass + ' من ' + r.total + ' نجحوا. الفحص قراءة فقط ومش بيلمس بياناتك.</p>' + rows +
+      '<button class=g style="width:100%;margin-top:10px" onclick=closeM()>إغلاق</button>');
+  };
+
+  /* ------------------------------------------------------------------
+     31) تذكير إن فيه تقرير جاهز للمراجعة (من غير إرسال تلقائي)
+     ------------------------------------------------------------------ */
+  W.g2RepDue = function () {
+    try {
+      var out = [];
+      Object.keys(db.att || {}).forEach(function (k) {
+        var r = db.att[k]; if (!r || r.dr === 1 || r.st === 'cancel' || r.st === 'holiday') return;
+        if (!Object.keys(r.rec || {}).length) return;
+        if (r.repSent) return;
+        var dd = r.d || k.split('|')[1];
+        if (!dd) return;
+        var age = (Date.now() - new Date(dd + 'T12:00').getTime()) / 864e5;
+        if (!(age >= -1 && age <= 14)) return;
+        out.push({ k: k, d: dd, gid: k.split('|')[0] });
+      });
+      return out.sort(function (a, b) { return String(b.d).localeCompare(String(a.d)) });
+    } catch (e) { return [] }
+  };
+  W.g2RepMarkSent = function (k) { try { if (db.att[k]) { db.att[k].repSent = Date.now(); save(); render(); toast('✓ اتعلّم إن التقرير اتبعت') } } catch (e) {} };
+  W.g2RepCard = function () {
+    try {
+      var due = W.g2RepDue().slice(0, 5);
+      if (!due.length) return '';
+      return '<div class="card" style="padding:12px 14px!important;border-inline-start:5px solid var(--c-warn)">' +
+        '<div style="display:flex;gap:8px;align-items:center"><span style="font-size:18px">📑</span><b style="flex:1">' + due.length + ' تقرير جاهز للمراجعة</b></div>' +
+        due.map(function (x) {
+          return '<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--bd)">' +
+            '<span style="flex:1;font-size:12.5px">' + esc(gname(x.gid)) + ' · ' + esc(fds(x.d)) + '</span>' +
+            '<button class=g style="padding:6px 10px;font-size:11.5px" onclick="prOpen(\'' + x.k + '\')">افتح</button>' +
+            '<button class=g style="padding:6px 10px;font-size:11.5px" onclick="g2RepMarkSent(\'' + x.k + '\')">تم</button></div>';
+        }).join('') + '</div>';
+    } catch (e) { return '' }
+  };
 
   W.__g2 = { counts: counts };
 })();

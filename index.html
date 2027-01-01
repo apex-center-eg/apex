@@ -4842,7 +4842,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v213';
+ var BUILD='v214';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -10758,7 +10758,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       + '<div class="fu-ti">' + E(a.title) + '</div>'
       + (a.why ? '<div class="fu-why">' + E(ARD(a.why)) + '</div>' : '')
       + (meta.length ? '<div class="fu-meta">' + meta.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' : '')
-      + '<div class="fu-ft"><span class="fu-st" style="color:' + (STCOL[a.state] || 'var(--rl-slate)') + '">' + E(st) + '</span>'
+      + '<div class="fu-ft"><span class="fu-st" data-st="' + E(a.state) + '" style="color:' + (STCOL[a.state] || 'var(--rl-slate)') + '">' + E(st) + '</span>'
       + '<span class="fu-did">' + (did ? E(did) : 'لسه مفيش إجراء مسجّل') + '</span>'
       + '<button class="fu-act" style="background:var(--c-surface);border:1px solid var(--c-border2);color:var(--c-tx);border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:800;font-family:inherit" onclick="event.stopPropagation();saOpen(\'' + a.key + '\')">تسجيل متابعة</button>'+ (window.__pmHasSid&&a.sid&&__pmHasSid(a.sid)?'<button class="fu-act" style="background:var(--c-surface);border:1px solid var(--c-border2);color:var(--c-tx);border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:800;font-family:inherit;margin-inline-start:6px" onclick="event.stopPropagation();window.__pmCard(\''+a.sid+'\',\''+(a.key||'')+'\')"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-inline-end:5px"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.5-4.4A8.4 8.4 0 1 1 20.5 11.6z"/></svg>واتساب</button>':'')+ '</div>'
       + (W.g3Chips ? W.g3Chips(a) : '')
@@ -10820,7 +10820,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       + '<button class="fu-fbtn' + (panelOpen ? ' on' : '') + '" onclick="saTogFilters()">'
       + 'تصفية' + (a ? '<span class="n">' + a + '</span>' : '') + '</button>'
       + '</div>'
-      + '<div class="fu-rowchips" style="margin:0 0 10px">'
+      + '<div class="fu-rowchips g3-sortrow" style="margin:0 0 10px">'
       + [['new', 'الأحدث'], ['old', 'الأقدم'], ['stage', 'حسب المرحلة'], ['next', 'حسب موعد المتابعة']].map(function (x) {
           return '<button class="' + ((W.__g3sort || 'new') === x[0] ? 'on' : '') + '" onclick="g3Sort(\'' + x[0] + '\')">' + x[1] + '</button>';
         }).join('') + '</div>';
@@ -12261,6 +12261,100 @@ html[data-theme=dark] .hb194-badge.warn{background:#3A2410;color:#F3C48B}
 html[data-theme=dark] .hb194-ibar,html[data-theme=dark] .hb3-bar{background:#2A2E52}
 html[data-theme=dark] .hb194-ilab b{color:#ECEEFB}
 </style>
+
+<style id="ui214">
+/* ============================================================
+   v214 — طبقة الواجهة (المجموعة 5): قراية أوضح، لمس أسهل، تباين أعلى،
+   حركة موحّدة، درج سفلي على الموبايل، وضع داكن بثلاث درجات، وطباعة رسمية.
+   ============================================================ */
+
+/* 1) حد أدنى للنصوص الصغيرة */
+.fu-meta,.fu-why{font-size:12.5px!important}
+.fu-did{font-size:12px!important}
+.mut{font-size:13px}
+small,.rl-sub{font-size:12.5px}
+.fu-st{font-size:11.5px!important}
+/* صف الترتيب يلف بدل ما يتقطع على الموبايل */
+.g3-sortrow{flex-wrap:wrap!important;overflow-x:hidden!important;row-gap:6px}
+
+/* 8) أرقام ثابتة العرض واتجاه سليم داخل النص العربي */
+body{font-variant-numeric:tabular-nums}
+.fu-meta span,.lrow span,.fu-did,.tag,.rp-t td,.tw td{unicode-bidi:isolate}
+
+/* 3) تباين أعلى للنصوص الرمادية والذهبية في الوضع الفاتح */
+:root{--mut:#556074;--faint:#6B7688;--rl-slate:#5A6478;--rl-slate-2:#6E7789;--rl-gold:#B08B3E}
+
+/* 4) شارات الحالة: علامة غير لونية بجانب اللون */
+.fu-st::before{content:"◆";font-size:9px;margin-inline-end:4px;opacity:.95}
+.fu-st[data-st=done]::before{content:"✓"}
+.fu-st[data-st=prog]::before,.fu-st[data-st=contacted]::before{content:"◐"}
+.fu-st[data-st=snoozed]::before{content:"⏸"}
+.fu-st[data-st=archived]::before{content:"▢"}
+.fu-st[data-st=read]::before{content:"◌"}
+
+/* 5) آخر المحتوى ما يختفيش تحت الشريط السفلي */
+main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.sa-gap{height:28px}
+/* مفيش سحب أفقي للصفحة كلها على الموبايل */
+html{overflow-x:clip}
+body{max-width:100%}
+/* الهيدر ما يوسّعش الصفحة على الموبايل */
+header{max-width:100%}
+.v2-greet{min-width:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2-ava{flex:none}
+
+/* 19+22) ميزانية حركة واحدة وردّ فعل موحّد للضغط */
+:root{--mo:.16s cubic-bezier(.2,.7,.3,1)}
+button,.fu-card,.fu-act,.fu-fbtn,.fu-rowchips button,nav button,.tag{transition:transform var(--mo),background-color var(--mo),color var(--mo),border-color var(--mo),box-shadow var(--mo),opacity var(--mo)}
+button:active,.fu-card:active,.fu-rowchips button:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* 2) أهداف لمس 44px على الهاتف */
+@media (max-width:600px){
+  button,.fu-act,.fu-fbtn,.fu-rowchips button,.g3-sortrow button,select,input[type=date],input[type=search],nav button{min-height:44px!important;height:auto}
+  nav button{min-height:52px}
+}
+
+/* 13) النوافذ المنبثقة درج من تحت على الهاتف */
+@media (max-width:600px){
+  .modal{align-items:flex-end;padding:0}
+  .modal .card{max-width:100%;width:100%;margin:0;border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;box-shadow:0 -18px 44px -28px rgba(16,27,50,.5)}
+}
+
+/* 12) الجداول: ترويسة ثابتة على الكمبيوتر، وتمرير واضح على الهاتف */
+@media (min-width:700px){
+  .tw{max-height:72vh;overflow:auto}
+  .tw thead th{position:sticky;top:0;z-index:2;background:var(--card)}
+}
+@media (max-width:600px){
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tw table{min-width:520px}
+}
+
+/* 23) الوضع الداكن: ثلاث درجات أسطح واضحة ولون ذهبي مقروء */
+:root[data-theme=dark]{
+  --bg:#0E1120;--bg2:#161A2C;--card:#1B1F33;--card2:#232842;
+  --tx:#ECEEFB;--mut:#A7ADC9;--faint:#8E96B4;
+  --bd:rgba(255,255,255,.10);--bd2:rgba(255,255,255,.18);
+  --rl-slate:#9AA3B8;--rl-slate-2:#AEB6C9;--rl-gold:#DCC08A;
+  --rl-line:rgba(255,255,255,.10);--rl-line-2:rgba(255,255,255,.16)
+}
+:root[data-theme=dark] .fu-card{background:var(--card2)}
+:root[data-theme=dark] .fu-sec, :root[data-theme=dark] .sa-sec{color:var(--tx)}
+
+/* 24) قالب طباعة رسمي */
+@media print{
+  header,nav,.fu-bar,.fu-rowchips,.fu-act,.fu-fbtn,.sa-gap,.rl-topbar,.bdg{display:none!important}
+  body{background:#fff!important;color:#000!important;font-size:11.5pt}
+  main{padding:0!important;max-width:none!important}
+  .card,.fu-card,.tw{border:1px solid #999!important;box-shadow:none!important;background:#fff!important}
+  .tw table{min-width:0!important}
+  .tw thead th{background:#eee!important;color:#000!important}
+  .fu-st,.tag{border:1px solid #666!important;color:#000!important}
+  a[href]::after{content:""}
+}
+</style>
+
 </body>
 </html>
 

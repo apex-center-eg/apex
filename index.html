@@ -4842,7 +4842,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v221';
+ var BUILD='v222';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -12634,6 +12634,120 @@ button:active,.fu-card:active,.fu-rowchips button:active{transform:scale(.98)}
 })();
 </script>
 
+
+<script>
+/* ============================================================================
+   v222 — بند 20 (بطاقة الحصة الجارية) وبند 28 (شريط إجراءات سياقي في الحضور)
+   وبند 29 (لمسة على شاشة البداية).
+   ============================================================================ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  function E(x) { try { return esc(x) } catch (e) { return String(x == null ? '' : x) } }
+  function two(n) { return ('0' + n).slice(-2) }
+  function hhmm(mins) {
+    if (mins == null || isNaN(mins)) return '';
+    var m = Math.max(0, Math.round(mins));
+    return Math.floor(m / 60) + ':' + two(m % 60);
+  }
+  function toMin(t) {
+    if (!t) return null;
+    var p = String(t).split(':');
+    if (p.length < 2) return null;
+    var h = +p[0], m = +p[1];
+    if (isNaN(h) || isNaN(m)) return null;
+    return h * 60 + m;
+  }
+
+  /* ---------- 20) بطاقة الحصة الجارية ---------- */
+  function liveCard() {
+    try {
+      if (!cg || !cd) return '';
+      var k = cg + '|' + cd, rr = getD(k);
+      var st = sts().filter(function (s) { return s.gid === cg });
+      var mk = st.filter(function (s) { return rr.rec && rr.rec[s.id] }).length;
+      var ts = toMin(rr.ts), te = toMin(rr.te);
+      var now = new Date(); var nowMin = now.getHours() * 60 + now.getMinutes();
+      var state, tone, label, elapsed = '';
+      if (ts != null && te != null) {
+        state = 'خلصت'; tone = 'var(--rl-slate)'; label = 'الحصة خلصت';
+        elapsed = hhmm(te - ts);
+      } else if (ts != null) {
+        state = 'شغالة'; tone = 'var(--rl-ok)'; label = 'الحصة جارية';
+        elapsed = hhmm(nowMin - ts);
+      } else {
+        state = 'لسه'; tone = 'var(--rl-warn)'; label = 'لسه ما بدأتش';
+      }
+      var pctv = st.length ? Math.round(mk / st.length * 100) : 0;
+      return '<div class="card live-ses" style="padding:14px 16px!important">'
+        + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'
+        + '<span style="width:9px;height:9px;border-radius:50%;background:' + tone + (state === 'شغالة' ? ';box-shadow:0 0 0 4px rgba(39,134,107,.18)' : '') + '"></span>'
+        + '<b style="flex:1;font-size:15px">' + label + '</b>'
+        + (elapsed ? '<span class="ls-t" data-since="' + (ts || '') + '" style="font-variant-numeric:tabular-nums;font-weight:800;font-size:15px;color:' + tone + '">' + elapsed + '</span>' : '')
+        + '</div>'
+        + '<div style="display:flex;align-items:center;gap:8px">'
+        + '<div style="flex:1;height:8px;border-radius:99px;background:rgba(16,27,50,.08);overflow:hidden"><i style="display:block;height:100%;width:' + pctv + '%;background:' + tone + '"></i></div>'
+        + '<span style="font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums">' + ARD(mk) + ' من ' + ARD(st.length) + '</span>'
+        + '</div></div>';
+    } catch (e) { return '' }
+  }
+
+  /* ---------- 28) شريط إجراءات سياقي في الحضور ---------- */
+  function attBar() {
+    try {
+      if (!cg || !cd) return '';
+      var k = cg + '|' + cd, rr = getD(k);
+      var hasS = !!rr.ts, hasE = !!rr.te;
+      var b = function (label, fn, primary) {
+        return '<button type="button" class="' + (primary ? 's' : 'g') + '" style="flex:1;min-height:46px;border-radius:12px" onclick="' + fn + '">' + label + '</button>';
+      };
+      return '<div class="att-bar" style="position:sticky;bottom:0;z-index:6;display:flex;gap:8px;padding:10px 2px calc(10px + env(safe-area-inset-bottom,0px));margin-top:14px;background:linear-gradient(to top,var(--bg) 62%,transparent)">'
+        + b('🟢 بداية الحصة', "setSesT('ts',mnow(),1);render()", !hasS)
+        + b('🏁 نهاية الحصة', "setSesT('te',mnow(),1);render()", hasS && !hasE)
+        + b('📋 سجل الحصص', "go('log')", false)
+        + '</div>';
+    } catch (e) { return '' }
+  }
+
+  var _att = W.att;
+  if (typeof _att === 'function') {
+    W.att = function () {
+      var h = _att.apply(this, arguments);
+      try {
+        if (typeof h === 'string' && h.indexOf('live-ses') < 0 && cg) {
+          h = liveCard() + h + attBar();
+        }
+      } catch (e) {}
+      return h;
+    };
+  }
+
+  /* مؤقّت حي: بيحدّث العدّاد كل دقيقة من غير ما يعيد رسم الصفحة */
+  setInterval(function () {
+    try {
+      var el = D.querySelector('.live-ses .ls-t');
+      if (!el) return;
+      var since = toMin(el.getAttribute('data-since'));
+      if (since == null) return;
+      var now = new Date(); var nowMin = now.getHours() * 60 + now.getMinutes();
+      el.textContent = hhmm(nowMin - since);
+    } catch (e) {}
+  }, 30000);
+
+  /* ---------- 29) لمسة على شاشة البداية ---------- */
+  var st = D.createElement('style');
+  st.textContent = ''
+    + '#sp .rl-sp-name{letter-spacing:.5px}'
+    + '#sp .rl-sp-halo{animation:spGlow 3.2s ease-in-out infinite}'
+    + '@keyframes spGlow{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:.9;transform:scale(1.06)}}'
+    + '#sp .ld{height:3px;border-radius:99px;background:rgba(245,230,196,.25);overflow:hidden;width:120px;margin:14px auto 0}'
+    + '#sp .ld::after{content:"";display:block;height:100%;width:40%;border-radius:99px;background:#C6A45B;animation:spLoad 1.4s ease-in-out infinite}'
+    + '@keyframes spLoad{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}'
+    + '@media (prefers-reduced-motion:reduce){#sp .rl-sp-halo,#sp .ld::after{animation:none}}';
+  D.head.appendChild(st);
+})();
+</script>
+
 </body>
 </html>
 
@@ -14072,8 +14186,10 @@ bdi{unicode-bidi:isolate}
       var nx = st().next[a.key] || '', t = today();
       var lab = LBL[a.state] || a.state || '';
       var col = a.state === 'done' ? 'var(--rl-ok)' : a.state === 'new' ? 'var(--rl-gold)' : 'var(--rl-warn)';
-      var h = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0">'
-        + (W.g3Spark ? W.g3Spark(a.sid) : '')
+      var sp = (W.g3Spark ? W.g3Spark(a.sid) : '');
+      var h = (sp ? '<div class="g3-sparkrow" style="display:flex;align-items:center;gap:6px;margin:8px 0 2px">'
+        + sp + '<span style="font-size:11px;color:var(--mut)">آخر 8 حصص</span></div>' : '')
+        + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0">'
         + '<span style="' + CHIP + ';background:' + col + '22;color:' + col + '">المرحلة: ' + E(lab) + '</span>';
       if (nx) h += '<span style="' + CHIP + ';background:' + (nx < t ? 'rgba(196,92,98,.14)' : 'rgba(100,116,139,.12)') + ';color:' + (nx < t ? 'var(--rl-bad)' : 'var(--rl-slate)') + '">⏰ موعد المتابعة: ' + E(nx) + (nx < t ? ' — فات' : '') + '</span>';
       if (run >= 2) h += '<span style="' + CHIP + ';background:var(--c-okfill);color:#fff">' + ARD(run) + ' حصص منتظمة ورا بعض</span>';

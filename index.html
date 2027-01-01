@@ -367,6 +367,8 @@ nav button{min-width:54px}
 /* الشريط السفلي العائم */
 #fbar{position:fixed;inset-inline:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:7;display:none;gap:10px;padding:8px;border-radius:24px;background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--bd);box-shadow:var(--sh2);max-width:760px;margin-inline:auto}
 #fbar.show{display:grid;grid-template-columns:1fr 1.2fr}
+#fbar{transition:opacity .18s ease,transform .22s ease}
+#fbar.hid{opacity:0 !important;pointer-events:none !important;transform:translateY(calc(100% + 140px))}
 #fbar button{padding:12px 8px;font-size:13px;line-height:1.4;border-radius:17px;font-weight:700}
 body.has-fbar main{padding-bottom:210px}
 body.has-fbar .aif{bottom:calc(168px + env(safe-area-inset-bottom,0px))}
@@ -4341,7 +4343,7 @@ window.bk=async function(){
  try{const h=await shaOf(base);if(h){meta.sha=h;s=JSON.stringify(Object.assign({},base,{_meta:meta}))}}catch(e){}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));
  const d=new Date();a.download='apex-backup-'+today()+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'.json';
- a.click();db._lastExp=Date.now();save();toast('✓ تم تصدير نسخة موثّقة');if(page==='tools')render()};
+ a.click();db._lastExp=Date.now();try{localStorage.setItem('cbkAt',String(Date.now()))}catch(e){}save();toast('✓ تم تصدير نسخة موثّقة');if(page==='tools')render()};
 window.bkNow=function(){snapWait('نسخة يدوية').then(function(){toast('✓ تم إنشاء نسخة على الجهاز')}).catch(function(){snapBroken(1);toast('\u26a0\ufe0f مقدرناش نعمل نسخة على الجهاز — صدّر نسخة واحفظها بره الجهاز','warn')}).then(function(){setTimeout(function(){if(page==='tools')render()},300)})};
 const _arch=window.arch;window.arch=function(t,id){snap(t==='g'?'قبل أرشفة مجموعة':'قبل أرشفة طالب');_arch(t,id)};
 /* صفحة النسخ الاحتياطية والاسترجاع */
@@ -4415,7 +4417,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v185';
+ var BUILD='v186';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -7578,8 +7580,8 @@ function shortErr(){
   if(m.indexOf('verify_') === 0) return 'تحقق';
   if(m === 'bad_data') return 'بيانات';
   if(m === 'empty_guard') return 'حماية';
-  if(m === 'no_remote_read') return 'مفيش قراءة من السيرفر';
-  if(m === 'thin_guard') return 'نسخة أقل من السيرفر';
+  if(m === 'no_remote_read') return '';
+  if(m === 'thin_guard') return '';
   if(/Failed to fetch|network|NetworkError|load failed/i.test(m)) return 'شبكة';
   return m.slice(0, 18);
 }
@@ -7606,18 +7608,18 @@ function fail(e){
 /* ---------- سطر الحالة ---------- */
 var justUp = 0, forced = false, dlMode = false, justDl = 0, dlTxt = '';
 function statusText(){
-  if(justUp && Date.now() - justUp < 15000) return 'مرفوع · ' + hhmm(justUp);
-  if(justDl && Date.now() - justDl < 15000) return 'نزّلت · ' + hhmm(justDl) + ' · ' + (dlTxt || 'مفيش جديد');
+  if(justUp && Date.now() - justUp < 15000) return 'بياناتك محفوظة على السيرفر · ' + hhmm(justUp);
+  if(justDl && Date.now() - justDl < 15000) return 'تم تنزيل الجديد · ' + hhmm(justDl) + ' · ' + (dlTxt || 'مفيش جديد');
   if(state === 'syncing') return dlMode ? 'جارٍ التنزيل…' : (forced ? 'جارٍ الرفع…' : 'جارٍ المزامنة…');
-  if(state === 'offline') return 'مفيش نت — التعديلات محفوظة وهترفع أول ما النت يرجع';
-  if(state === 'error'){ var c = shortErr(); return 'مش قادر يزامن دلوقتي' + (c ? (' (' + c + ')') : '') + ' — بياناتك على الجهاز زي ما هي' }
-  if(!sxLinked()) return 'محتاج تربط الجهاز التاني';
-  if(justUp && Date.now() - justUp < 15000) return 'مرفوع · ' + hhmm(justUp);
-  if(justDl && Date.now() - justDl < 15000) return 'نزّلت · ' + hhmm(justDl) + ' · ' + (dlTxt || 'مفيش جديد');
-  if(dirtyQ()) return 'فيه تعديلات مستنية ترفع';
+  if(state === 'offline') return 'مفيش نت · شغلك محفوظ على الموبايل وهيروح للسيرفر لما النت يرجع';
+  if(state === 'error'){ var c = shortErr(); return 'مش قادر يوصل للسيرفر' + (c ? (' (' + c + ')') : '') + ' · شغلك على الموبايل زي ما هو' }
+  if(!sxLinked()) return 'التزامن مش مفعّل على الجهاز ده';
+  if(justUp && Date.now() - justUp < 15000) return 'بياناتك محفوظة على السيرفر · ' + hhmm(justUp);
+  if(justDl && Date.now() - justDl < 15000) return 'تم تنزيل الجديد · ' + hhmm(justDl) + ' · ' + (dlTxt || 'مفيش جديد');
+  if(dirtyQ()) return 'فيه تعديلات لسه ماترفعتش';
   var L = lastInfo();
-  if(!L.okAt) return 'لسه مرفعتش — دوس زامن دلوقتي';
-  return 'متزامن · آخر رفع ' + hhmm(L.okAt);
+  if(!L.okAt) return 'لسه مرفعتش — دوس «ارفع دلوقتي»';
+  return 'بياناتك محفوظة على السيرفر · ' + hhmm(L.okAt);
 }
 function isDash(){
   try{ return page === 'dash' }catch(e){ return false }
@@ -7632,8 +7634,8 @@ function barHTML(){
       '<span role="button" tabindex="0" onclick="sxJoinAsk()" style="font-size:12px;color:inherit;opacity:.75;text-decoration:underline;cursor:pointer">عندي كود</span>';
   }
   var st = statusText();
-  var up = '<button class="btn s" onclick="sxForce()" style="flex:none;padding:6px 14px !important;font-size:12.5px !important;border-radius:9px !important">رفع</button>' +
-    '<button class="btn g" onclick="sxFetch()" style="flex:none;padding:6px 14px !important;font-size:12.5px !important;border-radius:9px !important">نزّل</button>';
+  var up = '<button class="btn s" onclick="sxForce()" style="flex:none;padding:6px 14px !important;font-size:12.5px !important;border-radius:9px !important">ارفع دلوقتي</button>' +
+    '<button class="btn g" onclick="sxFetch()" style="flex:none;padding:6px 14px !important;font-size:12.5px !important;border-radius:9px !important">نزّل الجديد</button>';
   var sec = '<span role="button" tabindex="0" onclick="sxShowCode()" style="font-size:11.5px;color:inherit;opacity:.7;text-decoration:underline;cursor:pointer;flex:none">كود جهاز تاني</span>';
   return '<span style="flex:1 1 auto;min-width:0">☁️ ' + E(st) + '</span>' + up + sec;
 }
@@ -7773,8 +7775,8 @@ function syncPanel(){
       ['الحالة', statusText()],
       ['الغرفة', sxLinked() ? (sxRoom().slice(0,6) + '…') : 'مش مربوطة'],
       ['آخر رفع', L.okAt ? dtm(L.okAt) : 'لسه مرفعتش'],
-      ['مستني يرفع', (q && q.d) ? ('أيوه' + (q.at ? (' — من ' + dtm(q.at)) : '')) : 'مفيش'],
-      ['على السيرفر', L.counts ? (L.counts.s + ' طالب · ' + L.counts.k + ' حصة · ' + L.counts.a + ' سجل حضور · ' + L.counts.f + ' متابعة') : '—'],
+      ['تعديلات لسه ماترفعتش', (q && q.d) ? ('أيوه' + (q.at ? (' — من ' + dtm(q.at)) : '')) : 'مفيش'],
+      ['المحفوظ على السيرفر', L.counts ? (L.counts.s + ' طالب · ' + L.counts.k + ' حصة · ' + L.counts.a + ' سجل حضور · ' + L.counts.f + ' متابعة') : '—'],
       ['آخر سبب', (function(){ var e = errInfo(); return e.m ? (shortErr() + ' · ' + String(e.m).slice(0,80)) : 'مفيش' })()]
     ];
     var btns = sxLinked()
@@ -7801,7 +7803,11 @@ function paint(){
 function homeLine(){
   var v = document.getElementById('v'); if(!v) return;
   var el = document.getElementById('gsy2bar');
-  if(!isDash()){ if(el && el.parentNode) el.parentNode.removeChild(el); return }
+  var bk = document.getElementById('bkbar');
+  if(!isDash()){
+    if(el && el.parentNode) el.parentNode.removeChild(el);
+    if(bk && bk.parentNode) bk.parentNode.removeChild(bk);
+    return }
   if(!el){
     el = document.createElement('p');
     el.id = 'gsy2bar'; el.className = 'mut';
@@ -7811,7 +7817,42 @@ function homeLine(){
     if(anchor && anchor.nextSibling) v.insertBefore(el, anchor.nextSibling); else if(anchor) anchor.parentNode.insertBefore(el, anchor.nextSibling); else v.insertBefore(el, v.firstChild);
     el.innerHTML = barHTML();
   }
+  /* v186: مؤشر «آخر نسخة خارجية» + بانر أسبوعي */
+  if(!bk){
+    bk = document.createElement('div');
+    bk.id = 'bkbar';
+    if(el && el.parentNode) el.parentNode.insertBefore(bk, el.nextSibling);
+    else if(el) el.appendChild(bk);
+  }
+  bk.innerHTML = bkBarHTML();
 }
+function bkDays(){
+  try{ var t = +(localStorage.getItem('cbkAt')||0); return t ? Math.floor((Date.now()-t)/864e5) : -1 }catch(e){ return -1 }
+}
+function todayKey(){
+  var d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function bkBarHTML(){
+  var d = bkDays(), skip = '', col = '', txt = '', need = false;
+  try{ skip = localStorage.getItem('cbkSkip')||'' }catch(e){}
+  if(d < 0){ col = '#b91c1c'; txt = 'مفيش نسخة خارجية لسه'; need = true }
+  else if(d >= 30){ col = '#b91c1c'; txt = 'آخر نسخة خارجية بقالها ' + d + ' يوم'; need = true }
+  else if(d >= 7){ col = '#b45309'; txt = 'آخر نسخة خارجية بقالها ' + d + ' يوم'; need = true }
+  else { col = '#15803d'; txt = 'آخر نسخة خارجية: ' + (d === 0 ? 'النهاردة' : (d === 1 ? 'امبارح' : 'من ' + d + ' يوم')) }
+  if(need && skip === todayKey()) need = false;
+  if(!need){
+    return '<div style="display:flex;align-items:center;gap:6px;margin:0 2px 12px;font-size:12px;opacity:.85"><span style="width:8px;height:8px;border-radius:50%;background:' + col + ';display:inline-block;flex:none"></span><span style="flex:1;min-width:0">' + E(txt) + '</span></div>';
+  }
+  return '<div class="note" style="margin:0 0 14px;display:flex;flex-direction:column;gap:8px;border-inline-start:3px solid ' + col + '">'
+    + '<span style="font-size:12.5px;line-height:1.6">' + E(txt) + ' — نزّل نسخة على مكان آمن</span>'
+    + '<div style="display:flex;gap:8px"><button class="g" style="padding:7px 14px" onclick="bk()">نزّل نسخة</button>'
+    + '<button class="g" style="padding:7px 12px;opacity:.85" onclick="bkLater()">بعدين</button></div></div>';
+}
+window.bkLater = function(){
+  try{ localStorage.setItem('cbkSkip', todayKey()) }catch(e){}
+  try{ homeLine() }catch(e){}
+};
 /* ---------- v160: واجهة الربط بكود قصير ---------- */
 window.sxStart = function(){
   sxNewRoom().then(function(){
@@ -8567,16 +8608,31 @@ W.att=function(){
     +'<div class="u"><b>'+left+'</b><small>لسه</small></div></div>'
     +'<div class="rl-prog"><div class="lb"><span><b>'+mk+'</b> من '+st.length+' تم تسجيلهم</span><span>'+pctD+'%</span></div>'
     +'<div class="bar"><i style="width:'+pctD+'%"></i></div></div>'
+    +(left>0?'<div class="card" style="padding:10px 12px!important"><button class="g" style="width:100%;min-height:40px;font-size:13px" onclick="rlAllPresent()">'+ic('check')+' الكل حاضر ('+left+')</button></div>':'')
+    +((W.__undoP&&W.__undoP.k===k)?'<div class="card" style="padding:10px 12px!important;display:flex;gap:8px;align-items:center"><span style="flex:1;font-size:12.5px">اتسجّل حاضر لـ <b>'+W.__undoP.n+'</b> طالب</span><button class="g" style="padding:6px 14px" onclick="undoAllPresent()">تراجع</button></div>':'')
     +rows
     +exam+hw+grp;
 };
 W.rlAllPresent=function(){
-  var d=getD(cg+'|'+cd),n=0;
-  sts().filter(function(s){return s.gid===cg}).forEach(function(s){
-    if(!d.rec[s.id]){d.rec[s.id]='p';n++}
-  });
-  saveDR();keep();
-  if(n)toast('✓ تم تسجيل حضور '+n+' طالب');
+  var k=cg+'|'+cd,d=getD(k),st=sts().filter(function(s){return s.gid===cg});
+  var todo=st.filter(function(s){return !d.rec[s.id]});
+  if(!todo.length){toast('كل الطلاب متسجلين بالفعل');return}
+  /* v186: تأكيد فوق 15 طالب */
+  if(st.length>15&&!confirm('هيتسجل حاضر لـ '+todo.length+' طالب من '+st.length+'. متأكد؟'))return;
+  var before=JSON.parse(JSON.stringify(d.rec||{}));
+  todo.forEach(function(s){d.rec[s.id]='p'});
+  saveDR();
+  W.__undoP={k:k,rec:before,n:todo.length};
+  try{clearTimeout(W.__undoT)}catch(e){}
+  W.__undoT=setTimeout(function(){W.__undoP=null;try{render()}catch(e){}},10000);
+  keep();
+  toast('✓ اتسجّل '+todo.length+' طالب حاضر');
+};
+W.undoAllPresent=function(){
+  var u=W.__undoP;if(!u)return;
+  var d=getD(u.k);d.rec=u.rec||{};
+  W.__undoP=null;try{clearTimeout(W.__undoT)}catch(e){}
+  saveDR();keep();toast('✓ رجعنا زي ما كان');
 };
 })();
 
@@ -11182,6 +11238,28 @@ try{
 }catch(e){}
 })();
 
+</script>
+<script>
+/* v186: الشريط العائم يختفي وهو بيتسكرول لتحت ويرجع لما السكرول يقف أو يبقى لفوق */
+(function(){
+  var lastY = 0, tmr = null;
+  function fbShow(){ try{ var b = document.getElementById('fbar'); if(b) b.classList.remove('hid') }catch(e){} }
+  function fbHide(){ try{ var b = document.getElementById('fbar'); if(b) b.classList.add('hid') }catch(e){} }
+  window.__fbShow = fbShow;
+  document.addEventListener('scroll', function(ev){
+    try{
+      var t = ev && ev.target;
+      var y = (t && t.scrollTop != null && t !== document && t !== document.documentElement && t !== document.body) ? t.scrollTop : (window.scrollY || window.pageYOffset || 0);
+      if(y > lastY + 6 && y > 140) fbHide(); else if(y < lastY - 6) fbShow();
+      lastY = y;
+      clearTimeout(tmr); tmr = setTimeout(fbShow, 450);
+    }catch(e){}
+  }, {passive:true, capture:true});
+  var _r = window.render;
+  if(typeof _r === 'function'){
+    window.render = function(){ var out = _r.apply(this, arguments); try{ fbShow() }catch(e){} return out };
+  }
+})();
 </script>
 </body>
 </html>

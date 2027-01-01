@@ -15,7 +15,9 @@
 <meta name="application-name" content="Apex Center">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Apex Center">
 
-<style>
+<style id="ui-merged">
+/* ===== layer: base ===== */
+
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f5fb;--card:#fff;--tx:#1f2340;--mut:#7a7f9c;--pr:#5b5bd6;--ac:#14b8a6;--bd:#e5e7f2;--red:#e5484d;--grn:#16a34a}
 /* v91: الصفحة بتعلن دعمها للمظهر الفاتح بس لوضع «فاتح»، فكروم ما يقلبهاش بالوضع الداكن المفروض */
 :root{color-scheme:only light}
@@ -266,7 +268,7 @@ main{padding:18px 14px 124px}
 .ov{backdrop-filter:blur(6px)}
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.975)}to{opacity:1;transform:none}}
 #v.pg-in{animation:pgIn .34s var(--ease)}
-@keyframes pgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pgIn{from{opacity:0;transform:translateY(10px)}}
 .tgl{border:1px solid rgba(255,255,255,.25)!important}
 
 /* toasts */
@@ -279,7 +281,7 @@ main{padding:18px 14px 124px}
 .tst.info i{background:linear-gradient(135deg,var(--pb1),var(--pb2))}
 .tst::after{content:"";position:absolute;bottom:0;inset-inline:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold2));transform-origin:right;animation:tbar var(--td,2.6s) linear forwards}
 .tst.out{animation:tout .26s var(--ease) forwards}
-@keyframes tin{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes tin{from{opacity:0;transform:translateY(-14px) scale(.96)}}
 @keyframes tout{to{opacity:0;transform:translateY(-10px) scale(.97)}}
 @keyframes tbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 
@@ -458,8 +460,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--gold,#e6b052);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .exl{display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:#fdecea;color:#b3261e;border:1px solid #f3c2bd;vertical-align:middle;line-height:1.7}
-</style>
-<style>/* ===== v26: تحسينات عرض فقط ===== */
+
+/* ===== layer: base ===== */
+/* ===== v26: تحسينات عرض فقط ===== */
 .ac{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:8px 12px;margin-bottom:8px}
 .ac .ac-h{margin:0;min-width:0}
 .ac .ac-seg{grid-template-columns:repeat(3,auto);gap:6px}
@@ -495,12 +498,14 @@ details.cardx>.cxb>h3:first-child{display:none}
  #ls>.h,#lgcards>.lgm,#fulist>.h,#fulist>.card,#lgcards>.mut{grid-column:1/-1}
  #ls>.g,#lgcards>.lgc,#fulist>.nt{margin:0}
 }
-</style><style>/* ===== v27: لمسات حركة خفيفة ===== */
+
+/* ===== layer: base ===== */
+/* ===== v27: لمسات حركة خفيفة ===== */
 button,.btn,.ac-seg button,nav button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button,.btn{transition:transform .12s ease,box-shadow .2s ease,background-color .2s ease,opacity .2s ease}
 button:active,.btn:active{transform:scale(.97)}
 .card,.nt,.lgc,.g.gc{transition:box-shadow .2s ease,transform .15s ease}
-@keyframes v27in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes v27in{from{opacity:0;transform:translateY(8px)}}
 #v.pg-in>*{animation:v27in .22s ease both}
 #v.pg-in>*:nth-child(2){animation-delay:.03s}#v.pg-in>*:nth-child(3){animation-delay:.06s}#v.pg-in>*:nth-child(n+4){animation-delay:.09s}
 .ac.is-p,.ac.is-l,.ac.is-a{transition:background-color .28s,border-color .28s}
@@ -552,7 +557,6 @@ body.pr-rep .rp-paper .rp-hd{margin:0 0 16px!important;border-radius:14px 14px 0
 .rp-paper .rp-t:has(.bd) th:nth-child(n+3),.rp-paper .rp-t:has(.bd) td:nth-child(n+3){text-align:center!important;width:24%}
 .rp-paper .rp-t:has(.bd) th{height:40px}
 .rp-paper .rp-t:has(.bd) tr{break-inside:avoid;page-break-inside:avoid}
-.rp-paper .bd{display:inline-flex;align-items:center;justify-content:center;width:120px;height:24px;box-sizing:border-box;border-radius:12px;font-size:12px;font-weight:700;line-height:1;white-space:nowrap;padding:0;border:1px solid transparent;vertical-align:middle}
 .rp-paper .bd-gr{font-size:13px}
 
 .rp-paper .rp-t:has(.bd) td{font-size:16px!important}
@@ -682,7 +686,9 @@ button.pod,button.hrow{font:inherit;border:0;cursor:pointer;text-align:inherit;c
 #dlg .db button{flex:1;border:0!important;border-radius:12px!important;padding:11px 6px!important;font:inherit;font-weight:800;font-size:15px!important;cursor:pointer;box-shadow:none!important;min-height:0!important;margin:0!important}
 #dlg .ok{background:#e8c27a!important;color:#0c2142!important}
 #dlg .no{background:rgba(255,255,255,.12)!important;color:#e7edf7!important}
-</style><style id="apex-ds">
+
+/* ===== layer: apex-ds ===== */
+
 /* ============================================================
    APEX — DESIGN SYSTEM v90  (طبقة عرض فقط: لا تغيّر أي منطق أو بيانات)
    Tokens · Typography · Components · Motion
@@ -717,7 +723,6 @@ button.pod,button.hrow{font:inherit;border:0;cursor:pointer;text-align:inherit;c
   --sh1:0 1px 2px rgba(0,0,0,.4),0 10px 26px -18px rgba(0,0,0,.9);
   --sh2:0 14px 36px -18px rgba(0,0,0,.85);
 }
-*{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{
   background:
@@ -1079,7 +1084,6 @@ table tr:nth-child(even) td{background:rgba(233,237,246,.35)}
 }
 .modal .card>h3:first-child{font-size:16px;font-weight:700;margin:0 0 10px}
 #dlg{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(7,10,30,.5)}
-#dlg.show{display:flex}
 #dc{background:var(--card);border:1px solid var(--bd);border-radius:var(--r-l);padding:18px;max-width:420px;width:100%;box-shadow:var(--sh2);max-height:88vh;overflow:auto}
 #dc .dt{font-weight:700;font-size:15.5px;margin-bottom:8px}
 #dc .dm{font-size:14px;color:var(--tx);white-space:pre-line;margin-bottom:12px;line-height:1.75}
@@ -1224,7 +1228,7 @@ label.btn[style*="--ac"]{background:linear-gradient(160deg,#A9853C,#8A6A22)!impo
 h3.hd svg{width:16px;height:16px;color:var(--pr);opacity:.9}
 /* حركة قصيرة فقط */
 #v.pg-in>*{animation:v90in .18s var(--ease) both}
-@keyframes v90in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes v90in{from{opacity:0;transform:translateY(5px)}}
 #v.pg-in>*:nth-child(n+3){animation-delay:.02s}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -1307,8 +1311,9 @@ h3.hd .hi svg{width:15px;height:15px}
 .hw button.hwn.act{background:linear-gradient(160deg,#c8362f,#b02626)!important;color:#fff!important;border-color:transparent!important}
 .tmi input{min-height:40px!important}
 
-</style>
-<style id="rl-ui">
+
+/* ===== layer: rl-ui ===== */
+
 /* ============================================================================
    Ms.Samar — ROYAL LUXURY UI  (presentation layer only)
    Royal Navy #101B32 · Deep Navy #172641 · Champagne Gold #C6A45B
@@ -1372,7 +1377,6 @@ h3.hd .hi svg{width:15px;height:15px}
 
 /* ---------- base ---------- */
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
 body{
   background:
     radial-gradient(900px 320px at 100% -140px, rgba(198,164,91,.13), transparent 70%),
@@ -1473,7 +1477,6 @@ nav button span{
 nav button span svg{width:22px;height:22px;stroke-width:1.7;display:block}
 nav button.on{background:var(--rl-gold-3) !important;color:var(--rl-navy) !important;font-weight:700 !important}
 :root[data-theme=dark] nav button.on{background:rgba(198,164,91,.16) !important;color:var(--gold2) !important}
-nav button.on span{transform:translateY(-1px)}
 nav button.on::after{
   content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
   width:14px;height:2.5px;border-radius:2px;background:var(--rl-gold);
@@ -1523,7 +1526,6 @@ h3.hd::before{
   content:"";width:14px;height:1.5px;border-radius:2px;background:var(--rl-gold);flex:none;
 }
 h3.sec{color:var(--rl-slate) !important;font-size:12px !important;text-transform:none}
-h3.sec::before{display:none}
 .mut{color:var(--mut) !important;font-size:12.5px}
 .big{font-size:15px !important;font-weight:700}
 
@@ -1541,7 +1543,6 @@ h3.sec::before{display:none}
   content:"";position:absolute;inset-inline:0;top:0;height:2px;
   background:linear-gradient(90deg,transparent,var(--rl-gold-2),transparent);
 }
-.card>p:last-child,.card>p:only-child{margin-bottom:0}
 .card h3,.card h4{font-weight:700;color:var(--tx)}
 
 /* ---------- buttons ---------- */
@@ -1590,7 +1591,6 @@ input:focus,select:focus,textarea:focus{
 }
 textarea{min-height:88px;line-height:1.75}
 input[type=checkbox],input[type=radio]{width:auto !important;min-height:0;accent-color:var(--rl-gold);margin:0 !important}
-input[type=date],input[type=time]{font-variant-numeric:tabular-nums}
 .fg{gap:0 12px !important}
 select{background-image:none}
 
@@ -1602,7 +1602,6 @@ select{background-image:none}
   background:var(--rl-ivory) !important;border:1px solid var(--rl-line) !important;
   color:var(--mut) !important;line-height:1.6 !important;white-space:nowrap;vertical-align:middle;
 }
-.tag svg{width:13px;height:13px}
 .tag.ok{background:var(--okbg) !important;border-color:rgba(39,134,107,.22) !important;color:var(--ok) !important}
 .tag.bad{background:var(--badbg) !important;border-color:rgba(196,92,98,.22) !important;color:var(--bad) !important}
 .tag.warn{background:var(--warnbg) !important;border-color:rgba(169,116,31,.24) !important;color:var(--warn) !important}
@@ -2002,7 +2001,7 @@ select{background-image:none}
   content:"";display:block;width:40px;height:4px;border-radius:99px;
   background:var(--rl-line-2);margin:-8px auto 12px;
 }
-@keyframes rlSheet{from{transform:translateY(22px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes rlSheet{from{transform:translateY(22px);opacity:.6}}
 @media(min-width:640px){
   .modal{align-items:center !important;padding:22px !important}
   .modal .card#mc{border-radius:22px !important;padding:22px !important}
@@ -2045,7 +2044,7 @@ tbody tr:active,table tr:active{background:var(--rl-ivory)}
   width:100%;max-width:330px;text-align:center;
   animation:rlSpIn .85s var(--ease) both;
 }
-@keyframes rlSpIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes rlSpIn{from{opacity:0;transform:translateY(14px) scale(.985)}}
 #sp .rl-sp-mark{
   width:74px;height:74px;border-radius:22px;margin:0 auto 22px;
   display:grid;place-items:center;position:relative;
@@ -2072,7 +2071,7 @@ tbody tr:active,table tr:active{background:var(--rl-ivory)}
   border-top-color:var(--rl-gold) !important;border-radius:50%;
   margin:30px auto 0 !important;animation:rlspin 1s linear infinite !important;
 }
-@keyframes rlspin{to{transform:rotate(360deg)}}
+@keyframes rlspin{}
 #sp .enter{
   margin-top:26px !important;width:100%;max-width:250px;
   background:linear-gradient(180deg,#DCC08A,#C6A45B) !important;
@@ -2399,7 +2398,6 @@ h3 svg,h4 svg,summary svg,.hd svg{width:17px;height:17px;vertical-align:-3px;mar
 .sa-chips button.on{background:var(--rl-navy)!important;color:var(--rl-ivory)!important;border-color:var(--rl-navy)!important}
 .sa-chips.sub button.on{background:var(--rl-gold-3)!important;color:var(--rl-navy)!important;border-color:rgba(198,164,91,.45)!important}
 @media(max-width:1023px){.sa-stats .sa-stat:nth-child(5){grid-column:1/-1}}
-.sa-chips{flex-wrap:wrap;overflow:visible}
 .sa-list{padding-bottom:8px}
 @media(max-width:1023px){
   .sa-stats{grid-template-columns:repeat(6,1fr)}
@@ -2440,14 +2438,9 @@ h3 svg,h4 svg,summary svg,.hd svg{width:17px;height:17px;vertical-align:-3px;mar
   .sa-filters .sa-sel{flex:0 0 170px}
 }
 
-</style>
 
+/* ===== layer: apex-v2 ===== */
 
-
-
-
-
-<style id="apex-v2">
 /* ============================================================================
    Apex Center — v2 design system  (presentation only: no data, no logic)
    Palette: deep navy shell · champagne gold accent · cool light surfaces
@@ -2910,7 +2903,6 @@ th{
 }
 td{padding:12px 14px !important;border-bottom:1px solid var(--v2-line2) !important;font-size:13px !important;color:var(--v2-ink) !important}
 tbody tr:hover td,table tr:hover td{background:var(--v2-card2) !important}
-tr:last-child td{border-bottom:0 !important}
 
 /* -------------------------------------------------- students list screen --- */
 /* markup: .rl-grp-h > .cnt , .rl-srow > (.rl-av, .bd > .nm+.mt, .rt > .rl-badge) */
@@ -3515,9 +3507,9 @@ body.hb3-on{background:#F4E8D8 !important}
 #v .hb3-pod .hb3-medal.m3{background:linear-gradient(180deg,#F0CBA6,#B9743E) !important;color:#4A2410 !important}
 #v .hb3-pod .hb3-medal.m4{background:#F1F3F8 !important;color:#7A8299 !important}
 
-</style>
-</style>
-<style>
+
+/* ===== layer: base ===== */
+
 /* ==========================================================================
    v196 · إصلاح ألوان v195 + إعادة بناء لوحة الشرف على شكل معاينة seq 105
    عرض فقط: لا بيانات ولا وظائف ولا مزامنة ولا حسابات ترتيب.
@@ -3661,8 +3653,6 @@ body.hb3-on,body.hb3-on #v,.hb3{background:var(--c-bg) !important;color:var(--c-
 .hb3-pfirst{color:var(--c-accent) !important;opacity:1 !important}
 .hb3-crown{color:var(--c-gold2) !important}
 #v .hb3-pod .hb3-medal.m1{background:linear-gradient(180deg,#F6DE96,#C9A227) !important;color:#4A3606 !important}
-#v .hb3-pod .hb3-medal.m2{background:linear-gradient(180deg,#F4F6FA,#BAC1CF) !important;color:#3B4256 !important}
-#v .hb3-pod .hb3-medal.m3{background:linear-gradient(180deg,#F0CBA6,#B9743E) !important;color:#4A2410 !important}
 #v .hb3-pod .hb3-medal.m4{background:var(--c-surface2) !important;color:var(--c-tx2) !important}
 .hb3-panel,#v .hb3-hrow,.hb3-hrow,.hb3-empty{
   background:var(--c-surface) !important;color:var(--c-tx) !important;
@@ -3695,7 +3685,9 @@ body.hb3-on,body.hb3-on #v,.hb3{background:var(--c-bg) !important;color:var(--c-
 #v .hb3-all,.hb3-all{
   background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important;border:1px solid var(--c-goldfill) !important}
 
-</style><style id="v197-dark-bright">
+
+/* ===== layer: v197-dark-bright ===== */
+
 /* v197 · رفع إضاءة وتباين الوضع الداكن — عرض فقط */
 :root[data-theme=dark]{
   --c-bg:#18233F; --c-surface:#243354; --c-surface2:#2E4066; --c-elev:#364A73;
@@ -3746,7 +3738,9 @@ body.hb3-on,body.hb3-on #v,.hb3{background:var(--c-bg) !important;color:var(--c-
 :root[data-theme=dark] #mc .tle>b{background:var(--c-surface2) !important;color:var(--c-tx2) !important;border-color:var(--c-border2) !important}
 :root[data-theme=dark] td{color:var(--c-tx) !important;border-bottom-color:var(--c-border) !important}
 :root[data-theme=dark] th{background:var(--c-surface2) !important;color:var(--c-tx) !important}
-</style><style id="v199-clip-fix">
+
+/* ===== layer: v199-clip-fix ===== */
+
 /* ---- v199: honor-board clipping fixes (CSS only, no logic) ---- */
 #v .hb3-pod,.hb3-pod{height:auto !important;min-height:168px !important}
 #v .hb3-pod.p1,.hb3-pod.p1{height:auto !important;min-height:202px !important}
@@ -3755,7 +3749,719 @@ body.hb3-on,body.hb3-on #v,.hb3{background:var(--c-bg) !important;color:var(--c-
 #v .hb3-pod .hb3-pfirst,.hb3-pod .hb3-pfirst{position:static !important;bottom:auto !important;margin-top:7px !important;height:auto !important;overflow:visible !important}
 #v .hb3-hnm,.hb3-hnm{display:block !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;-webkit-line-clamp:none !important;word-break:break-word}
 #v .hb3-pnm2,.hb3-pnm2{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;word-break:break-word}
+
+/* ===== layer: v187-polish ===== */
+
+/* ================= v187 · دفعة المكاسب السريعة (شكل وعرض بس) ================= */
+/* 1) حد أدنى لحجم النصوص الصغيرة */
+@media screen{
+  .tag,.mini div,.bdg,.arh .al,.ax label,.s4 div,.stats div,.rp-brand,.rp-meta span,.rp-stats div,.rp-ft,.chip,.pill,.qs .qg div,.ac-n,.ac-al,.ac-sub,.tt-dn small,.tt-now,.tt-p span,.tt-p i,.tpc,.hgq button,.hwl,.aql,.lgs span,.dst div,.exl,.fu19-sc,.pmt,.hmt,.hnote,.rl-sub,.rl-ac-sub,.rl-ac-al,small,.mut,.note,.rl-eyebrow,.rl-meta,.rl-mt{font-size:12.5px !important}
+  nav button{font-size:11.5px !important}
+  .rl-eyebrow,.tag,.pill,.bdg,.gbadge{line-height:1.6}
+}
+
+/* 2) أزرار اللمس 44 بكسل على الموبايل */
+@media (pointer:coarse){
+  .rl-seg button,.ng button,.tmi button,.ait button,.rl-srow,button.g,button.s,button.d,.hgs button,.chc button{min-height:44px}
+  .rl-seg{gap:8px}
+  .ng{gap:8px}
+  .chc{gap:8px}
+}
+
+/* 3) تباين أوضح للرمادي (الوضع الليلي له قيمه الخاصة وما بيتأثرش) */
+:root{--mut:#5f6478;--rl-slate:#55607a}
+
+/* 4) شارات موحّدة: نفس الشكل والحجم، ومعاها علامة مش لون بس */
+.tag,.pill,.bdg{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:600;line-height:1.6;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.tag::before,.pill::before,.bdg::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7;flex:none}
+.gbadge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:700;line-height:1.6}
+.rl-ac-al{display:inline-flex;align-items:center;gap:4px;font-weight:600}
+
+/* 5) تراكم الشريط العائم والتنبيهات */
+body.has-fbar main{padding-bottom:calc(240px + env(safe-area-inset-bottom,0px)) !important}
+body.has-fbar #toasts{bottom:calc(200px + env(safe-area-inset-bottom,0px)) !important}
+#fbar{box-shadow:0 4px 14px -10px rgba(16,27,50,.28) !important}
+@media (max-height:760px){
+  body.has-fbar main{padding-bottom:calc(262px + env(safe-area-inset-bottom,0px)) !important}
+  #fbar{padding:6px !important}
+  #fbar button{padding:10px 8px !important}
+}
+
+/* 6) شكل موحّد للبحث */
+input[type=search]{width:100%;min-height:44px;padding:10px 42px 10px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:14px}
+input[type=search]:focus{outline:none;border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 18%,transparent)}
+
+/* 7) الحالات الفاضية موحّدة */
+#v .card.mut{text-align:center;padding:24px 18px;line-height:1.9}
+
+
+/* v187: الشريط العائم اتشال من صفحة الحضور — الإجراء بقى في رأس الصفحة فمفيش أي كارت بيتغطى */
+body[data-rl-page=att] #fbar{display:none !important}
+body[data-rl-page=att] main{padding-bottom:40px !important}
+
+/* v187: الحالات الفاضية — أيقونة هادية فوق النص */
+#v .card.mut::before{content:"✦";display:block;font-size:20px;line-height:1;opacity:.3;margin-bottom:8px}
+
+/* v187: شارات موحّدة بأربع حالات — الشكل واحد والكلمة موجودة دايمًا */
+.tag[data-bd],.pill[data-bd],.bdg[data-bd],.gbadge[data-bd],.rl-ac-al[data-bd]{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-weight:700;line-height:1.6;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.tag[data-bd]::before,.pill[data-bd]::before,.bdg[data-bd]::before,.gbadge[data-bd]::before,.rl-ac-al[data-bd]::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:currentColor}
+[data-bd="ok"]{color:#15803d !important;border-color:#bbf7d0 !important;background:#f0fdf4 !important}
+[data-bd="warn"]{color:#b45309 !important;border-color:#fde68a !important;background:#fffbeb !important}
+[data-bd="bad"]{color:#b91c1c !important;border-color:#fecaca !important;background:#fef2f2 !important}
+[data-bd="idle"]{color:#475569 !important;border-color:#e2e8f0 !important;background:#f8fafc !important}
+:root[data-theme=dark] [data-bd="ok"]{color:#86efac !important;background:#12291c !important;border-color:#1f4d33 !important}
+:root[data-theme=dark] [data-bd="warn"]{color:#fbd38d !important;background:#2e2410 !important;border-color:#4d3a12 !important}
+:root[data-theme=dark] [data-bd="bad"]{color:#fca5a5 !important;background:#2f1517 !important;border-color:#55201f !important}
+:root[data-theme=dark] [data-bd="idle"]{color:#c7cbe0 !important;background:#1e2138 !important;border-color:#33385c !important}
+
+/* v187: سطر «ظاهر X من Y» تحت خانة البحث */
+.srch-count{display:block;margin:6px 2px 0;font-size:12px;color:var(--mut)}
+
+/* 8) أرقام ثابتة العرض واتجاه مظبوط */
+.rl-sum b,.qg b,.mini b,.stats b,.qs b,table td,table th,.rp-t td,.rp-t th{font-variant-numeric:tabular-nums}
+a[href^="tel:"]{direction:ltr;unicode-bidi:isolate}
+
+/* ===== بنود ٤/٦/٧: إكمال الفجوات (عرض بس) ===== */
+/* ٤) شارات: تغطية sa-tag/fu-pill/rl-badge + حالة info + خط الشارة 12.5 على الأقل */
+@media screen{
+  .tag,.pill,.bdg:not(#bc),.gbadge,.sa-tag,.fu-pill,.rl-badge{font-size:12.5px !important;line-height:1.6}
+}
+.sa-tag,.fu-pill,.rl-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-weight:700;border:1px solid var(--bd)}
+.sa-tag[data-bd]::before,.fu-pill[data-bd]::before,.rl-badge[data-bd]::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:currentColor}
+[data-bd="info"]{color:#1d4ed8 !important;border-color:#bfdbfe !important;background:#eff6ff !important}
+:root[data-theme=dark] [data-bd="info"]{color:#93c5fd !important;background:#16233f !important;border-color:#2b3f6b !important}
+/* شارات من غير data-bd (نصها مش حالة معروفة): تباين فاتح يوصل 4.5 على الأقل */
+.tag.ok,.tag.okk,.rl-badge.ok{color:#15803d !important;background:#f0fdf4 !important;border-color:#bbf7d0 !important}
+.tag.warn,.rl-badge.warn{color:#b45309 !important;background:#fffbeb !important;border-color:#fde68a !important}
+.tag.bad,.tag.d{color:#b91c1c !important;background:#fef2f2 !important;border-color:#fecaca !important}
+.tag.gold{color:#854d0e !important;background:#fef9c3 !important;border-color:#fde68a !important}
+.tag:not(.ok):not(.okk):not(.warn):not(.bad):not(.d):not(.gold):not([data-bd]),
+.rl-badge:not(.ok):not(.warn):not([data-bd]){color:#475569 !important;background:#f1f5f9 !important;border-color:#e2e8f0 !important}
+/* الليلي: تمييز ok/warn في rl-badge يفضل باين (مش كله لون واحد) وتباينه عالي */
+:root[data-theme=dark] .tag.ok,:root[data-theme=dark] .tag.okk,:root[data-theme=dark] .rl-badge.ok{color:#86efac !important;background:#12291c !important;border-color:#1f4d33 !important}
+:root[data-theme=dark] .tag.warn,:root[data-theme=dark] .rl-badge.warn{color:#fbd38d !important;background:#2e2410 !important;border-color:#4d3a12 !important}
+:root[data-theme=dark] .tag.bad,:root[data-theme=dark] .tag.d{color:#fca5a5 !important;background:#2f1517 !important;border-color:#55201f !important}
+:root[data-theme=dark] .tag:not(.ok):not(.okk):not(.warn):not(.bad):not(.d):not(.gold):not([data-bd]),
+:root[data-theme=dark] .rl-badge:not(.ok):not(.warn):not([data-bd]){color:#c7cbe0 !important;background:#1e2138 !important;border-color:#33385c !important}
+/* الزر الدهبي في الليلي: النص ثابت كحلي غامق، والأفاتار حروفه مقروءة في الليلي */
+:root[data-theme=dark] button.s,:root[data-theme=dark] .btn.s,:root[data-theme=dark] #fbar button.s{color:#101B32 !important}
+:root[data-theme=dark] .rl-av,:root[data-theme=dark] .rl-av.f{background:rgba(211,172,95,.16) !important;color:#EFD79C !important;border-color:rgba(211,172,95,.35) !important}
+
+/* ٦) بحث وفلاتر بشكل واحد: كل خانات البحث (مش type=search بس) + مسح 44px */
+input[type=search],.sa-q,.fu-q,input.srch-in{width:100%;min-height:44px;padding:10px 14px;padding-inline-end:50px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:14px}
+input[type=search]:focus,.sa-q:focus,.fu-q:focus,input.srch-in:focus{outline:none;border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 18%,transparent)}
+.srch-wrap{position:relative;display:block;flex:1 1 auto;min-width:0;margin:6px 0 10px}
+.srch-wrap>input{margin:0 !important;width:100%}
+button.srch-clear{position:absolute;inset-inline-end:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:44px;border-radius:50%;border:0;background:transparent !important;box-shadow:none !important;color:var(--mut);font-size:22px;line-height:1;cursor:pointer;padding:0;display:none;align-items:center;justify-content:center}
+button.srch-clear:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.srch-count{display:block;margin:6px 2px 10px;font-size:12.5px;color:var(--mut)}
+@media(max-width:1023px){.sa-filters .srch-wrap{flex:1 1 100%;order:-1}}
+@media(min-width:1024px){.sa-filters .srch-wrap{flex:1 1 240px}}
+.sa-chips button,.fu-rowchips button,.rl-chips button{min-height:44px;font-size:12.5px !important;padding:8px 14px;border-radius:99px}
+.sa-chips button.on,.fu-rowchips button.on,.rl-chips button.on{background:#0C1633 !important;color:#F5F1E8 !important;border-color:#0C1633 !important}
+:root[data-theme=dark] .sa-chips button.on,:root[data-theme=dark] .fu-rowchips button.on,:root[data-theme=dark] .rl-chips button.on{background:#E6C87E !important;color:#101B32 !important;border-color:#E6C87E !important}
+.sa-sel,.fu-sel{min-height:44px}
+
+/* ٧) حالات فاضية موحّدة + زر خطوة جاية */
+.empty,.fu-empty,.sa-empty{text-align:center}
+.empty,.fu-empty span,.sa-empty{font-size:12.5px !important;color:var(--mut) !important;line-height:1.8}
+.fu-empty b,.sa-empty b,.empty b{font-size:14.5px}
+button.empty-next{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;padding:10px 18px;border-radius:12px;font-weight:700;cursor:pointer}
+
+/* ===== layer: v194-honor ===== */
+
+/* v194: لوحة الشرف الفخمة — عرض فقط، الحسابات كما هي */
+.hb3{font-family:Cairo,"IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif}
+.hb3-title{font-size:34px;letter-spacing:0}
+.hb3-sub{font-size:13px}
+.hb3-note{font-size:12px;max-width:420px}
+.hb3-chip{font-size:12.5px;padding:8px 13px;border-radius:999px}
+.hb3-stat{border-radius:18px;padding:13px 8px}
+.hb3-stat span{font-size:11.5px}
+.hb194-podium-many{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));align-items:stretch}
+.hb194-podium-many .hb3-pod{height:auto;min-height:168px}
+.hb194-podium-many .hb3-pod.p1{min-height:202px}
+.hb194-tie{text-align:center;font-size:12px;font-weight:700;color:#8A6A18;margin-top:10px}
+.hb3-pnm{font-size:13px}.hb3-pod.p1 .hb3-pnm{font-size:15px}
+.hb3-pmt{font-size:10.5px;line-height:1.7}
+.hb3-pfirst{font-size:10px}
+.hb3-hlab{font-size:11.5px}.hb3-hnm{font-size:15px}.hb3-hsub{font-size:11.5px}
+.hb3-panel{border-radius:22px;padding:8px 16px;border:1px solid rgba(201,162,39,.18)}
+.hb194-listhead{font-size:14px;font-weight:800;color:#11163E;padding:12px 0 4px;border-bottom:2px solid rgba(201,162,39,.35)}
+.hb3-prow{padding:12px 0;align-items:flex-start}
+.hb3-rk{width:30px;height:30px;font-size:12.5px;margin-top:2px}
+.hb3-pnm2{font-size:14.5px}.hb3-pgr2{font-size:15px}
+.hb3-bar{height:7px}
+.hb194-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.hb194-badge{font-size:10.5px;font-weight:700;color:#4A5470;background:#F1F3F8;border:1px solid #E3E7F0;border-radius:999px;padding:2px 8px}
+.hb194-badge.gold{color:#7A5A10;background:#FBF0D2;border-color:rgba(201,162,39,.45)}
+.hb194-badge.warn{color:#9A4A12;background:#FDEEDD;border-color:#F3D3AE}
+.hb194-inds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.hb194-ind{display:block;min-width:0}
+.hb194-ilab{display:flex;justify-content:space-between;gap:4px;font-size:10.5px;font-weight:600;color:#8B93A7}
+.hb194-ilab b{color:#4A5470;font-weight:800}
+.hb194-ibar{display:block;height:5px;border-radius:3px;background:#EDF0F6;margin-top:3px;overflow:hidden}
+.hb194-ibar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#2E3A7A,#11163E)}
+@media(max-width:480px){.hb194-inds{gap:7px}.hb3-title{font-size:30px}}
+html[data-theme=dark] body.hb3-on{background:#0D1130 !important}
+html[data-theme=dark] body.hb3-on #v{background:#0D1130 !important}
+html[data-theme=dark] .hb3{background:#0D1130}
+html[data-theme=dark] .hb3-title{color:#F6E2B9}
+html[data-theme=dark] .hb3-sub,html[data-theme=dark] .hb3-note{color:#B9C1D6}
+html[data-theme=dark] .hb3-panel,html[data-theme=dark] .hb3-hrow{background:#191C36 !important}
+html[data-theme=dark] .hb194-listhead,html[data-theme=dark] .hb3-pnm2,html[data-theme=dark] .hb3-pgr2,html[data-theme=dark] .hb3-hnm{color:#ECEEFB !important}
+html[data-theme=dark] .hb3-prow{border-bottom-color:#2A2E52}
+html[data-theme=dark] .hb194-badge{background:#23264A;color:#B9C1D6;border-color:#2A2E52}
+html[data-theme=dark] .hb194-badge.gold{background:#3A2F10;color:#F6DE96}
+html[data-theme=dark] .hb194-badge.warn{background:#3A2410;color:#F3C48B}
+html[data-theme=dark] .hb194-ibar,html[data-theme=dark] .hb3-bar{background:#2A2E52}
+html[data-theme=dark] .hb194-ilab b{color:#ECEEFB}
+
+/* ===== layer: ui214 ===== */
+
+/* ============================================================
+   v214 — طبقة الواجهة (المجموعة 5): قراية أوضح، لمس أسهل، تباين أعلى،
+   حركة موحّدة، درج سفلي على الموبايل، وضع داكن بثلاث درجات، وطباعة رسمية.
+   ============================================================ */
+
+/* 1) حد أدنى للنصوص الصغيرة */
+.fu-meta,.fu-why{font-size:12.5px!important}
+.fu-did{font-size:12px!important}
+.mut{font-size:13px}
+small,.rl-sub{font-size:12.5px}
+.fu-st{font-size:11.5px!important}
+/* شريط المراحل: يلف مرصوص من غير فراغات */
+.g3-strip{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.g3-strip .g{flex:0 0 auto}
+/* تقليل الفراغ بين البحث والتصفية وصف الترتيب */
+.fu-bar{margin-bottom:6px}
+.fu-count{font-size:12.5px;color:var(--mut);margin:2px 2px 8px;font-variant-numeric:tabular-nums}
+/* مركز المتابعة عنده سطر عدّاد واحد بس (القديم كان بيعد غلط) */
+body[data-rl-page=fu] .srch-count{display:none!important}
+.fu-rowchips.g3-sortrow{margin:0 0 8px!important}
+/* صف الترتيب يلف بدل ما يتقطع على الموبايل */
+.g3-sortrow{flex-wrap:wrap!important;overflow-x:hidden!important;row-gap:6px}
+
+/* 8) أرقام ثابتة العرض واتجاه سليم داخل النص العربي */
+body{font-variant-numeric:tabular-nums}
+.fu-meta span,.lrow span,.fu-did,.tag,.rp-t td,.tw td{unicode-bidi:isolate}
+
+/* 3) تباين أعلى للنصوص الرمادية والذهبية في الوضع الفاتح */
+:root{--mut:#556074;--faint:#6B7688;--rl-slate:#5A6478;--rl-slate-2:#6E7789;--rl-gold:#B08B3E}
+
+/* 4) شارات الحالة: علامة غير لونية بجانب اللون */
+.fu-st::before{content:"◆";font-size:9px;margin-inline-end:4px;opacity:.95}
+.fu-st[data-st=done]::before{content:"✓"}
+.fu-st[data-st=prog]::before,.fu-st[data-st=contacted]::before{content:"◐"}
+.fu-st[data-st=snoozed]::before{content:"⏸"}
+.fu-st[data-st=archived]::before{content:"▢"}
+.fu-st[data-st=read]::before{content:"◌"}
+
+/* 5) آخر المحتوى ما يختفيش تحت الشريط السفلي */
+main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.sa-gap{height:28px}
+/* مفيش سحب أفقي للصفحة كلها على الموبايل */
+html{overflow-x:clip}
+body{max-width:100%}
+/* الهيدر ما يوسّعش الصفحة على الموبايل */
+header{max-width:100%}
+.v2-greet{min-width:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2-ava{flex:none}
+
+/* 19+22) ميزانية حركة واحدة وردّ فعل موحّد للضغط */
+:root{--mo:.16s cubic-bezier(.2,.7,.3,1)}
+button,.fu-card,.fu-act,.fu-fbtn,.fu-rowchips button,nav button,.tag{transition:transform var(--mo),background-color var(--mo),color var(--mo),border-color var(--mo),box-shadow var(--mo),opacity var(--mo)}
+button:active,.fu-card:active,.fu-rowchips button:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* 2) أهداف لمس 44px على الهاتف */
+@media (max-width:600px){
+  button,.fu-act,.fu-fbtn,.fu-rowchips button,.g3-sortrow button,select,input[type=date],input[type=search],nav button{min-height:44px!important;height:auto}
+  nav button{min-height:52px}
+}
+
+/* 13) النوافذ المنبثقة درج من تحت على الهاتف */
+@media (max-width:600px){
+  .modal{align-items:flex-end;padding:0}
+  .modal .card{max-width:100%;width:100%;margin:0;border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;box-shadow:0 -18px 44px -28px rgba(16,27,50,.5)}
+}
+
+/* 12) الجداول: ترويسة ثابتة على الكمبيوتر، وتمرير واضح على الهاتف */
+@media (min-width:700px){
+  .tw{max-height:72vh;overflow:auto}
+  .tw thead th{position:sticky;top:0;z-index:2;background:var(--card)}
+}
+@media (max-width:600px){
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tw table{min-width:520px}
+}
+
+/* 23) الوضع الداكن: ثلاث درجات أسطح واضحة ولون ذهبي مقروء */
+:root[data-theme=dark]{
+  --bg:#0E1120;--bg2:#161A2C;--card:#1B1F33;--card2:#232842;
+  --tx:#ECEEFB;--mut:#A7ADC9;--faint:#8E96B4;
+  --bd:rgba(255,255,255,.10);--bd2:rgba(255,255,255,.18);
+  --rl-slate:#9AA3B8;--rl-slate-2:#AEB6C9;--rl-gold:#DCC08A;
+  --rl-line:rgba(255,255,255,.10);--rl-line-2:rgba(255,255,255,.16)
+}
+:root[data-theme=dark] .fu-card{background:var(--card2)}
+:root[data-theme=dark] .fu-sec, :root[data-theme=dark] .sa-sec{color:var(--tx)}
+
+/* 9) صف الطالب في الحضور أوضح: اسم أكبر + حالة مكتوبة + أزرار أسهل */
+.rl-ac-nm{font-size:15px;font-weight:700;line-height:1.55}
+.is-p .rl-ac-nm::after{content:" · حاضر";color:var(--rl-ok);font-size:12px;font-weight:800}
+.is-l .rl-ac-nm::after{content:" · متأخر";color:var(--rl-warn);font-size:12px;font-weight:800}
+.is-a .rl-ac-nm::after{content:" · غائب";color:var(--rl-bad);font-size:12px;font-weight:800}
+.rl-ac .g,.rl-acard .g{min-height:44px}
+/* التوافق مع الصفوف القديمة كمان */
+.arw{padding:10px 12px}
+.arw .nm{font-size:15px;font-weight:700;line-height:1.55}
+.arw.is-p .nm::after{content:" · حاضر";color:var(--c-ok);font-size:12px;font-weight:800}
+.arw.is-l .nm::after{content:" · متأخر";color:var(--c-warn);font-size:12px;font-weight:800}
+.arw.is-a .nm::after{content:" · غائب";color:var(--c-bad);font-size:12px;font-weight:800}
+.arw .ab2 button{min-height:44px}
+
+/* 24) قالب طباعة رسمي */
+@media print{
+  header,nav,.fu-bar,.fu-rowchips,.fu-act,.fu-fbtn,.sa-gap,.rl-topbar,.bdg{display:none!important}
+  body{background:#fff!important;color:#000!important;font-size:11.5pt}
+  main{padding:0!important;max-width:none!important}
+  .card,.fu-card,.tw{border:1px solid #999!important;box-shadow:none!important;background:#fff!important}
+  .tw table{min-width:0!important}
+  .tw thead th{background:#eee!important;color:#000!important}
+  .fu-st,.tag{border:1px solid #666!important;color:#000!important}
+  a[href]::after{content:""}
+}
+
+/* ===== layer: v190-design ===== */
+
+/* ===== v190 · دفعة التصميم ١: الحضور + ملف الطالب + الرئيسية ===== */
+/* الحضور: صورة رمزية بحروف الاسم، والاسم أتقل */
+.rl-avx{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;letter-spacing:.5px;background:linear-gradient(160deg,#EFE3C8,#DCC08A);color:#6B5220;border:1px solid rgba(198,164,91,.45)}
+:root[data-theme=dark] .rl-avx{background:rgba(198,164,91,.16);color:var(--gold2);border-color:rgba(198,164,91,.35)}
+.rl-ac-h{gap:10px}
+.rl-ac-nm{font-size:14.5px;font-weight:800;line-height:1.45}
+/* شريط تقدّم الحصة يفضل ثابت فوق وانت بتنزل */
+@media (max-width:820px){.rl-prog{position:sticky;top:76px;z-index:6;backdrop-filter:blur(6px);box-shadow:0 0 0 9px var(--bg),0 6px 14px -12px rgba(16,27,50,.55)}}
+/* الرئيسية: بطاقة الحصة الجارية أكبر ومعاها شريط تقدّم صغير */
+.rl-sess.st-live,.rl-sess.st-now{padding:15px 16px;border-color:rgba(198,164,91,.55) !important;box-shadow:0 10px 24px -18px rgba(16,27,50,.45)}
+.rl-sess.st-live .nm,.rl-sess.st-now .nm{font-size:15.5px}
+.rl-spb{margin-top:8px;display:flex;align-items:center;gap:8px}
+.rl-spb .bar{flex:1;height:5px;background:var(--rl-ivory-2);border-radius:99px;overflow:hidden}
+.rl-spb .bar i{display:block;height:5px;border-radius:99px;background:linear-gradient(90deg,#C6A45B,#DCC08A)}
+.rl-spb span{font-size:11px;color:var(--rl-slate);font-weight:600;white-space:nowrap}
+/* ملف الطالب: ٣ بوكسات ملخص فوق + شريط أزرار ثابت تحت */
+.pf3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.pf3c{background:var(--card);border:1px solid var(--rl-line);border-radius:14px;padding:10px 8px;text-align:center}
+.pf3c b{display:block;font-size:16px;font-weight:800;color:var(--tx);line-height:1.25}
+.pf3c small{display:block;font-size:11px;color:var(--rl-slate);margin-top:3px}
+.pf3c.a b{color:var(--rl-ok)}
+.pf-bar{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px -2px 0;padding:8px;background:var(--card);border-top:1px solid var(--rl-line);border-radius:14px;box-shadow:0 0 0 16px var(--card),0 -6px 18px -16px rgba(16,27,50,.5)}
+.pf-bar button{min-height:46px;font-size:12.5px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center}
+.pf-bar button svg{width:16px;height:16px}
+.pf-pad{height:88px}
+@media (max-width:820px){
+  /* كارت الحصة: مساحة أكبر للاسم والساعة أصغر */
+  .rl-sess{padding:12px 13px !important;gap:8px !important}
+  .rl-sess .tm{width:46px !important;padding-inline-end:6px !important}
+  .rl-sess .tm b{font-size:12.5px !important;line-height:1.25 !important}
+  .rl-sess .tm small{font-size:9px !important;margin-top:1px !important}
+  .rl-sess .bd{min-width:0}
+  .rl-sess .nm{font-size:13.5px !important;line-height:1.4 !important;gap:5px !important}
+  .rl-sess .nm .tag{font-size:11px !important;padding:2px 7px !important}
+  .rl-sess .mt{font-size:11px !important;gap:5px !important;margin-top:2px !important}
+  .rl-sess .go{min-height:34px !important;padding:0 10px !important;font-size:11.5px !important;gap:3px !important}
+  .rl-sess .go svg{width:13px !important;height:13px !important}
+}
+/* مساحة تحت عشان آخر عنصر مايتغطاش بالشريط الثابت */
+body[data-rl-page=att] #v{padding-bottom:120px}
+
+/* ===== layer: v195-colors ===== */
+
+/* ==========================================================================
+   v195 · نظاما ألوان منفصلان تمامًا: فاتح لوحده وداكن لوحده (عرض فقط)
+   كل نظام فيه: خلفية، سطح، سطح مرتفع، حدود، نص أساسي/ثانوي/باهت،
+   ذهبي للنص والامتلاء، نجاح/تنبيه/خطر/معلومة/بنفسجي + خلفياتها الناعمة،
+   مدخلات، جداول، شارات، تنقّل، نوافذ، تنبيهات.
+   التوكنز القديمة كلها بتتوجّه للنظامين دول عشان مفيش لون يفلت من المظهر.
+   ========================================================================== */
+
+/* ---------------- النظام الفاتح ---------------- */
+:root{
+  --c-bg:#EEF1F8; --c-surface:#FFFFFF; --c-surface2:#F2F5FB; --c-elev:#FFFFFF;
+  --c-border:#D8DEEC; --c-border2:#B4BFD8;
+  --c-tx:#101A33; --c-tx2:#33415E; --c-mut:#4C5872; --c-faint:#57637E;
+  --c-accent:#7A5A10; --c-gold:#86631A; --c-gold2:#B98A2E; --c-goldfill:#C9A253;
+  --c-on-goldfill:#201806; --c-on-accent:#FFFFFF; --c-goldsoft:#F7EDD3;
+  --c-navy:#0C1633; --c-navy2:#152048; --c-on-navy:#101A33;
+  --c-ok:#0B6B45; --c-okbg:#E0F3E9; --c-okfill:#14713C;
+  --c-warn:#855000; --c-warnbg:#FAEFDA; --c-warnfill:#9A5B06;
+  --c-bad:#B4232A; --c-badbg:#FBE9E9; --c-badfill:#B4232A;
+  --c-info:#1D4FB8; --c-infobg:#E6EEFC;
+  --c-purple:#5B34C4; --c-purplebg:#EEE9FD;
+  --c-input:#FFFFFF; --c-field:#75839F; --c-mutfill:#55627E; --c-glass:rgba(255,255,255,.94);
+  --c-shadow:0 1px 2px rgba(15,23,50,.05),0 14px 30px -24px rgba(15,23,50,.40);
+  --c-shadow2:0 18px 40px -28px rgba(15,23,50,.45);
+  /* توجيه التوكنز القديمة للنظام الفاتح */
+  --bg:var(--c-bg); --bg2:#E2E8F4; --card:var(--c-surface);
+  --tx:var(--c-tx); --mut:var(--c-mut); --faint:var(--c-faint);
+  --bd:var(--c-border); --bd2:var(--c-border2);
+  --pr:var(--c-accent); --pb1:#E9CB86; --pb2:#D2A44B;
+  --gold:var(--c-gold); --gold2:var(--c-gold2); --gold3:var(--c-goldsoft);
+  --ac:var(--c-gold); --hd1:#F2F5FB; --hd2:#E2E8F4;
+  --ok:var(--c-ok); --okbg:var(--c-okbg); --warn:var(--c-warn); --warnbg:var(--c-warnbg);
+  --bad:var(--c-bad); --badbg:var(--c-badbg); --infobg:var(--c-infobg);
+  --red:var(--c-bad); --grn:var(--c-ok);
+  --okb:var(--c-okbg); --okbd:#A9DCC2; --okf:var(--c-ok);
+  --lb:var(--c-warnbg); --lbd:#EAD3A0; --lf:var(--c-warn); --lt:var(--c-warnfill);
+  --ab:var(--c-badbg); --abd:#F0C4C4; --af:var(--c-bad); --ab2:var(--c-badfill);
+  --glass:var(--c-glass); --sh0:0 1px 2px rgba(15,23,50,.05);
+  --sh1:var(--c-shadow); --sh2:var(--c-shadow2);
+  --v2-bg:var(--c-bg); --v2-bg2:#E2E8F4; --v2-card:var(--c-surface); --v2-card2:var(--c-surface2);
+  --v2-soft:var(--c-surface2); --v2-line:var(--c-border); --v2-line2:#E6EBF5;
+  --v2-ink:var(--c-tx); --v2-ink2:var(--c-tx2); --v2-mut:var(--c-mut);
+  --v2-navy:var(--c-navy); --v2-navy2:var(--c-navy2);
+  --v2-gold:var(--c-gold); --v2-gold2:var(--c-gold2); --v2-goldsoft:var(--c-goldsoft);
+  --v2-ok:var(--c-ok); --v2-okbg:var(--c-okbg); --v2-warn:var(--c-warn); --v2-warnbg:var(--c-warnbg);
+  --v2-bad:var(--c-bad); --v2-badbg:var(--c-badbg); --v2-info:var(--c-info); --v2-infobg:var(--c-infobg);
+  --v2-purple:var(--c-purple); --v2-purplebg:var(--c-purplebg);
+  --v2-sh:var(--c-shadow); --v2-sh2:var(--c-shadow2);
+  --rl-navy:var(--c-navy); --rl-navy-2:var(--c-navy2); --rl-navy-3:#1C2B57;
+  --rl-gold:var(--c-gold); --rl-gold-2:var(--c-gold2); --rl-gold-3:var(--c-goldsoft);
+  --rl-ivory:var(--c-bg); --rl-ivory-2:#E2E8F4; --rl-white:var(--c-surface);
+  --rl-slate:var(--c-mut); --rl-slate-2:var(--c-faint);
+  --rl-ok:var(--c-ok); --rl-warn:var(--c-warn); --rl-bad:var(--c-bad);
+  --rl-line:var(--c-border); --rl-line-2:var(--c-border2);
+  --rl-sh:var(--c-shadow); --rl-sh-2:var(--c-shadow2);
+}
+
+/* ---------------- النظام الداكن ---------------- */
+:root[data-theme=dark]{
+  --c-bg:#070C1A; --c-surface:#101A30; --c-surface2:#182440; --c-elev:#1B2947;
+  --c-border:rgba(255,255,255,.11); --c-border2:rgba(255,255,255,.20);
+  --c-tx:#EDF1FA; --c-tx2:#C6D0E6; --c-mut:#A6B1CC; --c-faint:#96A3BF;
+  --c-accent:#E8C87E; --c-gold:#D3AC5F; --c-gold2:#EFD79C; --c-goldfill:#D9B45F;
+  --c-on-goldfill:#1C1503; --c-on-accent:#1C1503; --c-goldsoft:#2C2210;
+  --c-navy:#0C1633; --c-navy2:#152048; --c-on-navy:#F5EFE1;
+  --c-ok:#4BD79C; --c-okbg:#0D2B20; --c-okfill:#14713C;
+  --c-warn:#F2C063; --c-warnbg:#2E2210; --c-warnfill:#9A5B06;
+  --c-bad:#FF9D97; --c-badbg:#33181B; --c-badfill:#B4232A;
+  --c-info:#8FB4F5; --c-infobg:#14264A;
+  --c-purple:#BCA6F7; --c-purplebg:#241D42;
+  --c-input:#0C1526; --c-field:#5B6B8F; --c-mutfill:#55627E; --c-glass:rgba(13,20,38,.94);
+  --c-shadow:0 1px 2px rgba(0,0,0,.5),0 18px 34px -26px rgba(0,0,0,.9);
+  --c-shadow2:0 22px 48px -30px rgba(0,0,0,.95);
+  /* توجيه التوكنز القديمة للنظام الداكن */
+  --bg:var(--c-bg); --bg2:#0C1327; --card:var(--c-surface);
+  --tx:var(--c-tx); --mut:var(--c-mut); --faint:var(--c-faint);
+  --bd:var(--c-border); --bd2:var(--c-border2);
+  --pr:var(--c-accent); --pb1:#0B1226; --pb2:#1B2A4D;
+  --gold:var(--c-gold); --gold2:var(--c-gold2); --gold3:var(--c-goldsoft);
+  --ac:var(--c-goldfill); --hd1:#060B18; --hd2:#0F1A36;
+  --ok:var(--c-ok); --okbg:var(--c-okbg); --warn:var(--c-warn); --warnbg:var(--c-warnbg);
+  --bad:var(--c-bad); --badbg:var(--c-badbg); --infobg:var(--c-infobg);
+  --red:var(--c-bad); --grn:var(--c-ok);
+  --okb:var(--c-okbg); --okbd:rgba(75,215,156,.35); --okf:var(--c-ok);
+  --lb:var(--c-warnbg); --lbd:rgba(242,192,99,.35); --lf:var(--c-warn); --lt:var(--c-warn);
+  --ab:var(--c-badbg); --abd:rgba(255,157,151,.35); --af:var(--c-bad); --ab2:var(--c-bad);
+  --glass:var(--c-glass); --sh0:0 1px 2px rgba(0,0,0,.5);
+  --sh1:var(--c-shadow); --sh2:var(--c-shadow2);
+  --v2-bg:var(--c-bg); --v2-bg2:#0C1327; --v2-card:var(--c-surface); --v2-card2:var(--c-surface2);
+  --v2-soft:var(--c-surface2); --v2-line:var(--c-border); --v2-line2:rgba(255,255,255,.06);
+  --v2-ink:var(--c-tx); --v2-ink2:var(--c-tx2); --v2-mut:var(--c-mut);
+  --v2-navy:#060B18; --v2-navy2:#0B1226;
+  --v2-gold:var(--c-gold); --v2-gold2:var(--c-gold2); --v2-goldsoft:var(--c-goldsoft);
+  --v2-ok:var(--c-ok); --v2-okbg:var(--c-okbg); --v2-warn:var(--c-warn); --v2-warnbg:var(--c-warnbg);
+  --v2-bad:var(--c-bad); --v2-badbg:var(--c-badbg); --v2-info:var(--c-info); --v2-infobg:var(--c-infobg);
+  --v2-purple:var(--c-purple); --v2-purplebg:var(--c-purplebg);
+  --v2-sh:var(--c-shadow); --v2-sh2:var(--c-shadow2);
+  --rl-navy:var(--c-navy); --rl-navy-2:var(--c-navy2); --rl-navy-3:#1C2B57;
+  --rl-gold:var(--c-gold); --rl-gold-2:var(--c-gold2); --rl-gold-3:var(--c-goldsoft);
+  --rl-ivory:var(--c-bg); --rl-ivory-2:#0C1327; --rl-white:var(--c-surface);
+  --rl-slate:var(--c-mut); --rl-slate-2:var(--c-faint);
+  --rl-ok:var(--c-ok); --rl-warn:var(--c-warn); --rl-bad:var(--c-bad);
+  --rl-line:var(--c-border); --rl-line-2:var(--c-border2);
+  --rl-sh:var(--c-shadow); --rl-sh-2:var(--c-shadow2);
+}
+
+/* ---------------- أساسيات ---------------- */
+body{background:var(--c-bg) !important;color:var(--c-tx) !important}
+.card{background:var(--c-surface) !important;color:var(--c-tx);border-color:var(--c-border) !important}
+.card .card{background:var(--c-surface2) !important}
+a{color:var(--c-info)}
+.mut{color:var(--c-mut) !important}
+::selection{background:var(--c-goldsoft);color:var(--c-tx)}
+:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.62 !important}
+
+/* ---------------- مدخلات ---------------- */
+input,select,textarea{background:var(--c-input) !important;color:var(--c-tx) !important;border-color:var(--c-field) !important}
+input:focus,select:focus,textarea:focus{border-color:var(--c-accent) !important;background:var(--c-input) !important}
+::placeholder{color:var(--c-faint) !important;opacity:1 !important}
+option{background:var(--c-surface);color:var(--c-tx)}
+label{color:var(--c-tx2) !important}
+input[type=checkbox],input[type=radio]{accent-color:var(--c-accent) !important}
+
+/* ---------------- أزرار ---------------- */
+button.g,.btn.g{background:var(--c-surface) !important;color:var(--c-tx2) !important;border:1px solid var(--c-border2) !important}
+button.g:hover{color:var(--c-tx) !important;border-color:var(--c-accent) !important}
+button.s,.btn.s{background:linear-gradient(135deg,#E9CB86,#D2A44B) !important;color:#231A06 !important}
+.danger,button.danger,button.d{background:var(--c-surface) !important;color:var(--c-bad) !important;border:1px solid var(--c-bad) !important}
+label.btn{background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important}
+.fu-fbtn .n{background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important}
+
+/* ---------------- شارات ورقائق ---------------- */
+.tag,.pill,.bdg,.gbadge,.rl-badge,.sa-tag,.fu-pill{
+  background:var(--c-surface2) !important;color:var(--c-tx2) !important;border:1px solid var(--c-border2) !important}
+.tag.ok,.tag.okk,.rl-badge.ok,[data-bd="ok"]{background:var(--c-okbg) !important;color:var(--c-ok) !important;border-color:var(--c-ok) !important}
+.tag.warn,.rl-badge.warn,[data-bd="warn"]{background:var(--c-warnbg) !important;color:var(--c-warn) !important;border-color:var(--c-warn) !important}
+.tag.bad,.tag.d,[data-bd="bad"]{background:var(--c-badbg) !important;color:var(--c-bad) !important;border-color:var(--c-bad) !important}
+[data-bd="info"]{background:var(--c-infobg) !important;color:var(--c-info) !important;border-color:var(--c-info) !important}
+[data-bd="idle"]{background:var(--c-surface2) !important;color:var(--c-mut) !important;border-color:var(--c-border2) !important}
+.tag.gold{background:var(--c-goldsoft) !important;color:var(--c-accent) !important;border-color:var(--c-gold) !important}
+.chip{background:var(--c-surface) !important;color:var(--c-tx2) !important;border:1px solid var(--c-border2) !important}
+.chip.on{background:var(--c-goldfill) !important;border-color:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important}
+.sa-chips button.on,.fu-rowchips button.on,.rl-chips button.on{
+  background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important;border-color:var(--c-goldfill) !important}
+.rl-av,body[data-rl-page=reg] .rl-av{background:var(--c-goldsoft) !important;color:var(--c-accent) !important;border-color:var(--c-gold) !important}
+
+/* ---------------- جداول ---------------- */
+.tw{background:var(--c-surface) !important;border-color:var(--c-border) !important}
+th{background:var(--c-surface2) !important;color:var(--c-tx2) !important;border-bottom-color:var(--c-border) !important}
+td{color:var(--c-tx) !important;border-bottom-color:var(--c-border) !important}
+tbody tr:hover td,table tr:hover td{background:var(--c-surface2) !important}
+:root[data-theme=dark] table tr:nth-child(even) td{background:rgba(147,160,255,.07)}
+.rp-t th{background:var(--c-surface2) !important;color:var(--c-tx2) !important;border-color:var(--c-border) !important}
+.rp-t td{background:transparent;color:var(--c-tx) !important;border-color:var(--c-border) !important}
+.rp-t tr:nth-child(even) td{background:var(--c-surface2) !important}
+/* ورقة التقرير تفضل ورقة بيضاء بنص غامق في الوضعين (دي ورقة طباعة) */
+.rp-paper{background:#fff !important;color:#111827 !important}
+.rp-paper .rp-t th{background:#E7EDF7 !important;color:#101A33 !important;border-color:#D8DEEC !important}
+.rp-paper .rp-t td{background:#fff !important;color:#111827 !important;border-color:#e5e7eb !important}
+.rp-paper .rp-t tr:nth-child(even) td{background:#fafafa !important}
+.rp-paper a{color:#1d4fb8}
+/* ألوان نص مكتوبة بتوكنز المظهر جوه الورقة البيضاء ترجع غامقة دايمًا */
+.rp-paper [style*="color:var(--c-ok)"]{color:#0B6B45 !important}
+.rp-paper [style*="color:var(--c-warn)"]{color:#855000 !important}
+.rp-paper [style*="color:var(--c-bad)"]{color:#B4232A !important}
+.rp-paper [style*="color:var(--c-mut)"]{color:#4C5872 !important}
+.rp-paper [style*="color:var(--c-accent)"]{color:#7A5A10 !important}
+.rp-paper [style*="color:var(--c-purple)"]{color:#5B34C4 !important}
+.rp-paper [style*="color:var(--c-info)"]{color:#1D4FB8 !important}
+.rp-paper [style*="color:var(--c-tx)"]{color:#101A33 !important}
+
+/* ---------------- تنقّل ورأس ---------------- */
+nav#nav{background:var(--c-glass) !important;border-top:1px solid var(--c-border)}
+nav#nav > button{color:var(--c-mut) !important}
+nav#nav > button.on{background:var(--c-goldsoft) !important;color:var(--c-accent) !important}
+nav#nav > button.on span,nav#nav > button.on span svg{color:var(--c-accent) !important}
+@media(min-width:1024px){
+  /* الفاتح: سايدبار فاتح تمامًا من غير أي سطح داكن (شرط يوسف) */
+  nav#nav{background:linear-gradient(178deg,#FFFFFF 0%,#F2F5FB 55%,#E7EDF7 100%) !important;border-inline-end:1px solid var(--c-border)}
+  nav#nav > button{color:var(--c-tx2) !important}
+  nav#nav > button span{color:var(--c-accent) !important}
+  nav#nav > button:hover{color:var(--c-tx) !important;background:var(--c-goldsoft) !important}
+  nav#nav > button.on{background:linear-gradient(135deg,#E9CB86,#D2A44B) !important;color:#231A06 !important}
+  nav#nav > button.on span,nav#nav > button.on span svg{color:#231A06 !important}
+  /* الداكن: سايدبار كحلي */
+  :root[data-theme=dark] nav#nav{background:linear-gradient(178deg,#0B1430 0%,#101B3F 48%,#0A1229 100%) !important}
+  :root[data-theme=dark] nav#nav > button{color:#C7D2E8 !important}
+  :root[data-theme=dark] nav#nav > button span{color:#E6C87E !important}
+  :root[data-theme=dark] nav#nav > button:hover{color:#F5EFE1 !important;background:rgba(255,255,255,.06) !important}
+}
+header{background:var(--c-glass) !important;color:var(--c-tx) !important;border-bottom-color:var(--c-border) !important}
+.v2-gt b{color:var(--c-tx) !important}.v2-gt span{color:var(--c-mut) !important}
+header .chip{background:var(--c-okbg) !important;color:var(--c-ok) !important}
+
+/* ---------------- نوافذ وتنبيهات وشريط عائم ---------------- */
+.modal{background:rgba(4,7,18,.62) !important}
+.modal .card{background:var(--c-surface) !important;color:var(--c-tx)}
+.tst{background:var(--c-elev) !important;color:var(--c-tx) !important;border:1px solid var(--c-border2) !important}
+#fbar{background:var(--c-glass) !important;color:var(--c-tx);border:1px solid var(--c-border)}
+.note.warn{background:var(--c-warnbg) !important;color:var(--c-warn) !important;border-color:var(--c-warn) !important}
+.note.okk{background:var(--c-okbg) !important;color:var(--c-ok) !important;border-color:var(--c-ok) !important}
+.nt{background:var(--c-surface2);border-color:var(--c-border);color:var(--c-tx)}
+
+/* ملف الطالب (#mc): كان مثبت فاتح في الوضعين */
+#mc .s4 div,#mc .mini div{background:var(--c-surface2) !important;color:var(--c-mut) !important;border-color:var(--c-border) !important}
+#mc .s4 b,#mc .mini b{color:var(--c-tx) !important}
+#mc .ps h4{color:var(--c-tx) !important;border-bottom-color:var(--c-border)}
+#mc .kv span{color:var(--c-mut) !important}
+#mc .kv b{color:var(--c-tx) !important}
+#mc .tle>div.mut{color:var(--c-tx2) !important}
+#mc .tag{background:var(--c-surface2) !important;color:var(--c-tx2) !important;border-color:var(--c-border2) !important}
+#mc textarea{background:var(--c-input) !important;color:var(--c-tx) !important;border-color:var(--c-border2) !important}
+#mc .ps button,#mc .pfa button,#mc .pfa a{color:var(--c-tx) !important;border-color:var(--c-border2) !important}
+#mc .tle>b{background:var(--c-surface2) !important;color:var(--c-mut) !important}
+#mc .tle>b.tg{background:var(--c-okbg) !important;color:var(--c-ok) !important}
+#mc .tle>b.to{background:var(--c-warnbg) !important;color:var(--c-warn) !important}
+#mc .tle>b.tr{background:var(--c-badbg) !important;color:var(--c-bad) !important}
+#mc .tle>b.tn{background:var(--c-surface2) !important;color:var(--c-tx2) !important}
+.modal .phd small,#mc .phd small{color:rgba(245,241,232,.85) !important}
+
+/* عناوين ذهبية على أسطح فاتحة/داكنة */
+.brief .br-h,.smart .sm-h{color:var(--c-accent) !important}
+.rl-eyebrow{color:var(--c-accent) !important}
+
+/* ---------------- لوحة الشرف ---------------- */
+.hb3-hlab,.hb194-ilab{color:var(--c-mut) !important}
+.hb194-badge.gold{background:var(--c-goldsoft) !important;color:var(--c-accent) !important}
+.hb194-badge.warn{background:var(--c-warnbg) !important;color:var(--c-warn) !important}
+html[data-theme=dark] .hb194-ilab b{color:#ECEEFB !important}
+html[data-theme=dark] #v .hb3-chip{background:#182440 !important;color:#C6D0E6 !important;border-color:rgba(255,255,255,.16) !important}
+html[data-theme=dark] #v .hb3-chip.onb{background:#E9CB86 !important;color:#231A06 !important;border-color:#E9CB86 !important}
+html[data-theme=dark] #v .hb3-chip .n{background:rgba(255,255,255,.14) !important;color:#EDF1FA !important}
+html[data-theme=dark] #v .hb3-chip.onb .n{background:rgba(35,26,6,.16) !important;color:#231A06 !important}
+html[data-theme=dark] .hb3-hlab,html[data-theme=dark] .hb194-ilab{color:#A6B1CC !important}
+
+/* ---------------- الفاتح: مفيش أي سطح داكن إطلاقًا (شرط يوسف) ----------------
+   كل خلفية/بطاقة/هيدر/شريط في النظام الفاتح سطح فاتح، والنص غامق مقروء.
+   الأزرار الأساسية دهبي فاتح بنص غامق بدل الكحلي. */
+:root:not([data-theme=dark]) button,:root:not([data-theme=dark]) .btn{
+  background:linear-gradient(135deg,#E9CB86,#D2A44B) !important;color:#231A06 !important;
+  border:1px solid #C9A253 !important;box-shadow:0 8px 18px -14px rgba(122,90,16,.55) !important}
+:root:not([data-theme=dark]) button.g,:root:not([data-theme=dark]) .btn.g,
+:root:not([data-theme=dark]) button.danger,:root:not([data-theme=dark]) button.d{
+  background:var(--c-surface) !important;color:var(--c-tx2) !important;border:1px solid var(--c-border2) !important;box-shadow:none !important}
+:root:not([data-theme=dark]) button.danger,:root:not([data-theme=dark]) button.d{color:var(--c-bad) !important;border-color:var(--c-bad) !important}
+:root:not([data-theme=dark]) button.on,:root:not([data-theme=dark]) .tabs button.on,
+:root:not([data-theme=dark]) .rl-chips button.on,:root:not([data-theme=dark]) .sa-chips button.on,
+:root:not([data-theme=dark]) .fu-rowchips button.on,:root:not([data-theme=dark]) .rl-rtile.on{
+  background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important;border-color:var(--c-goldfill) !important}
+:root:not([data-theme=dark]) .rl-hero,:root:not([data-theme=dark]) .rl-ahd,
+:root:not([data-theme=dark]) .ahd,:root:not([data-theme=dark]) .phd,
+:root:not([data-theme=dark]) #mc .phd,:root:not([data-theme=dark]) body[data-rl-page=dash] .rl-ph,
+:root:not([data-theme=dark]) .hbx,:root:not([data-theme=dark]) #dlg .dc,
+:root:not([data-theme=dark]) .hb3-pod,:root:not([data-theme=dark]) #v .hb3-pod,
+:root:not([data-theme=dark]) .hb3-tabs,:root:not([data-theme=dark]) .hb3-all,
+:root:not([data-theme=dark]) #v .hb3-tabs,:root:not([data-theme=dark]) #v .hb3-all,
+:root:not([data-theme=dark]) .hb3-stat,:root:not([data-theme=dark]) #sp,
+:root:not([data-theme=dark]) .toast,:root:not([data-theme=dark]) .rp-paper .rp-hd{
+  background:linear-gradient(160deg,#FFFFFF,#EEF2FA) !important;color:var(--c-tx) !important;
+  border:1px solid var(--c-border) !important}
+:root:not([data-theme=dark]) .rl-hero *,:root:not([data-theme=dark]) .rl-ahd *,
+:root:not([data-theme=dark]) .ahd *,:root:not([data-theme=dark]) .phd *,
+:root:not([data-theme=dark]) .hbx *,:root:not([data-theme=dark]) .hb3-pod *,
+:root:not([data-theme=dark]) .hb3-stat *,:root:not([data-theme=dark]) #sp *,
+:root:not([data-theme=dark]) .toast *,:root:not([data-theme=dark]) .rp-paper .rp-hd *{
+  color:var(--c-tx) !important}
+:root:not([data-theme=dark]) .modal .phd small,:root:not([data-theme=dark]) #mc .phd small{color:var(--c-mut) !important}
+:root:not([data-theme=dark]) .hb3-chip.onb,:root:not([data-theme=dark]) #v .hb3-chip.onb{
+  background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important;border-color:var(--c-goldfill) !important}
+:root:not([data-theme=dark]) .v2-ava{background:var(--c-goldsoft) !important;color:var(--c-accent) !important}
+:root:not([data-theme=dark]) .bu,:root:not([data-theme=dark]) .aib .bu{
+  background:var(--c-goldsoft) !important;color:var(--c-tx) !important;border:1px solid var(--c-gold) !important}
+:root:not([data-theme=dark]) .tt-now{background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important}
+:root:not([data-theme=dark]) .rl-ring::before{background:var(--c-surface) !important}
+:root:not([data-theme=dark]) .hb194-ibar i{background:var(--c-gold2) !important}
+:root:not([data-theme=dark]) .modal{background:rgba(96,110,140,.38) !important}
+:root:not([data-theme=dark]) #mc .pfa button:first-child{
+  background:linear-gradient(135deg,#E9CB86,#D2A44B) !important;color:#231A06 !important;border-color:#C9A253 !important}
+:root:not([data-theme=dark]) header button{background:var(--c-surface) !important;color:var(--c-tx) !important;border:1px solid var(--c-border2) !important}
+:root:not([data-theme=dark]) nav#nav > button.on i.nb{background:var(--c-badfill) !important;color:#fff !important}
+:root:not([data-theme=dark]) .sa-chips > button.active,:root:not([data-theme=dark]) .sa-chips > button.sel{
+  background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important;border-color:var(--c-goldfill) !important}
+/* توكنز الكحلي في الفاتح: أي سطح بيستخدمها يبقى فاتح والنص غامق (ملحوظة Clude) */
+:root:not([data-theme=dark]) .hero,:root:not([data-theme=dark]) .hero *,
+:root:not([data-theme=dark]) .qa.p,:root:not([data-theme=dark]) .aif,
+:root:not([data-theme=dark]) details.card>summary{color:var(--c-tx) !important}
+:root:not([data-theme=dark]) .hero{background:linear-gradient(160deg,#FFFFFF,#EEF2FA) !important;border:1px solid var(--c-border) !important}
+:root:not([data-theme=dark]) .hero .hr-ring::before{background:var(--c-surface) !important}
+
+/* ---------------- طباعة: دايمًا فاتح ---------------- */
+@media print{
+  :root{--c-bg:#fff;--c-surface:#fff;--c-surface2:#F2F5FB;--c-tx:#101A33;--c-tx2:#33415E;
+    --c-mut:#4C5872;--c-faint:#57637E;--c-border:#D8DEEC;--c-border2:#B4BFD8;
+    --bg:#fff;--card:#fff;--tx:#101A33;--mut:#4C5872;--bd:#D8DEEC}
+  body{background:#fff !important;color:#101A33 !important}
+  #toasts,#fbar{display:none !important}
+}
+
+/* ===== layer: v198-light-fix ===== */
+
+/* v198 · إصلاح الوضع الفاتح (قياسات Instinct seq134/136) — عرض فقط
+   1) عنوان الرئيسية كان كريمي على سطح فاتح (1.01) لأن قاعدة «مفيش سطح داكن»
+      غيّرت خلفية الهيدر ومانسيتش لون النص جواه.
+   2/3) صفوف المجموعات/الطلاب أزرار، فقاعدة الزر الذهبي في الفاتح غطّت
+      خلفية البطاقة وبقي النص الثانوي رمادي على ذهبي (3.2 / 3.68).
+   4) «م» في شريحة الوقت #8A6A22 ثابت على ذهبي ناعم (4.32 فاتح / 3.10 داكن).
+   5) صندوق «من الأوائل» كان absolute فوق سطر الدرجات على عرض موبايل.
+   + شرط يوسف: الخط Cairo. الداكن مش بيتلمس إلا في 4 و5. */
+
+/* الخط Cairo في الواجهة والعناوين (التوقيع المزخرف في التقارير زي ما هو) */
+html{--ui:"Cairo","IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif !important;
+     --serif:"Cairo","IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif !important}
+html body,h1,h2,h3,h4,h5,h6,.pt,.hd,.sec,button,input,select,textarea,.hb3,#sp{
+  font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif !important}
+
+/* 1) الرئيسية فاتح: نص غامق على السطح الفاتح */
+:root:not([data-theme=dark]) body[data-rl-page=dash] .rl-ph h1{color:var(--c-tx) !important}
+:root:not([data-theme=dark]) body[data-rl-page=dash] .rl-ph .rl-sub{color:var(--c-mut) !important}
+:root:not([data-theme=dark]) body[data-rl-page=dash] .rl-ph .rl-eyebrow{color:var(--c-accent) !important;opacity:1 !important}
+
+/* 2/3) صف البطاقة في الفاتح سطح أبيض مش زر ذهبي، والنص الثانوي مقروء */
+:root:not([data-theme=dark]) button.rl-srow{
+  background:var(--c-surface) !important;color:var(--c-tx) !important;
+  border:1px solid var(--c-border) !important;box-shadow:var(--c-shadow) !important}
+:root:not([data-theme=dark]) button.rl-srow:active{background:var(--c-surface2) !important}
+:root:not([data-theme=dark]) .rl-srow .mt{color:var(--c-mut) !important}
+:root:not([data-theme=dark]) .rl-srow .nm{color:var(--c-tx) !important}
+
+/* 4) شريحة الوقت وشريحة التاريخ: لون من نظام كل وضع بدل الثابت */
+.rl-sess .tm span,.rl-sess .tm small{color:var(--c-accent) !important}
+.rl-srow .rl-av:has(> b){color:var(--c-accent) !important}
+
+/* 5) لوحة الشرف: الصندوق في التدفق الطبيعي والبطاقة بتطول بدل التداخل */
+#v .hb3-pod,.hb3-pod{height:auto !important;min-height:168px !important}
+#v .hb3-pod.p1,.hb3-pod.p1{min-height:202px !important;justify-content:flex-start !important;padding-bottom:14px !important}
+#v .hb3-pod .hb3-pmt,.hb3-pod .hb3-pmt{font-size:10.5px !important;line-height:1.6 !important}
+.hb3-pfirst{position:static !important;margin-top:7px !important;font-size:10px !important;opacity:1 !important}
+
+/* 6) وضوح الخط وترتيب الكلام: عزل اتجاه العناوين المختلطة عربي/إنجليزي،
+   وإلغاء letter-spacing لأنه بيكسر اتصال الحروف العربية وبيضعف الوضوح */
+html body{direction:rtl;letter-spacing:0;font-synthesis:none}
+/* v210: مؤشر تركيز واضح للكيبورد */
+:focus-visible{outline:3px solid var(--c-accent,#c6a45b) !important;outline-offset:2px !important;border-radius:6px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--c-accent,#c6a45b) !important;outline-offset:2px !important}
+h1,h2,h3,h4,h5,h6,.pt,.hd,.sec,.rl-ph,.rl-ph h1,.rl-ph .rl-sub,.rl-eyebrow,.hb3{
+  direction:rtl;unicode-bidi:isolate;letter-spacing:0 !important}
+bdi{unicode-bidi:isolate}
+.rl-ph h1{font-weight:700 !important;line-height:1.5 !important}
+.rl-ph .rl-sub{line-height:1.8 !important}
+
+/* ===== v212: تخطيط عريض حقيقي للتابلت والكمبيوتر بدل تمديد واجهة الموبايل ===== */
+@media (min-width:900px){
+  main{max-width:1120px;margin-inline:auto;padding-inline:20px}
+  .s4{grid-template-columns:repeat(4,1fr)}
+  .mini{grid-template-columns:repeat(4,1fr)}
+  .ng{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rl-rgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rl-chips{flex-wrap:wrap}
+  .fg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #fbar{width:min(820px,calc(100% - 260px))}
+}
+@media (min-width:1280px){
+  main{max-width:1240px}
+  .fg{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ac{max-width:none}
+  .rl-srow{font-size:14.5px}
+}
+@media (min-width:1600px){
+  main{max-width:1400px}
+}
+
 </style>
+
+
+
+
+
+
+
+
+
+</style>
+
 </head>
 <body>
 <header>
@@ -4842,7 +5548,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v223';
+ var BUILD='v224';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -11949,123 +12655,7 @@ try{
 })();
 
 </script>
-<style id="v187-polish">
-/* ================= v187 · دفعة المكاسب السريعة (شكل وعرض بس) ================= */
-/* 1) حد أدنى لحجم النصوص الصغيرة */
-@media screen{
-  .tag,.mini div,.bdg,.arh .al,.ax label,.s4 div,.stats div,.rp-brand,.rp-meta span,.rp-stats div,.rp-ft,.chip,.pill,.qs .qg div,.ac-n,.ac-al,.ac-sub,.tt-dn small,.tt-now,.tt-p span,.tt-p i,.tpc,.hgq button,.hwl,.aql,.lgs span,.dst div,.exl,.fu19-sc,.pmt,.hmt,.hnote,.rl-sub,.rl-ac-sub,.rl-ac-al,small,.mut,.note,.rl-eyebrow,.rl-meta,.rl-mt{font-size:12.5px !important}
-  nav button{font-size:11.5px !important}
-  .rl-eyebrow,.tag,.pill,.bdg,.gbadge{line-height:1.6}
-}
 
-/* 2) أزرار اللمس 44 بكسل على الموبايل */
-@media (pointer:coarse){
-  .rl-seg button,.ng button,.tmi button,.ait button,.rl-srow,button.g,button.s,button.d,.hgs button,.chc button{min-height:44px}
-  .rl-seg{gap:8px}
-  .ng{gap:8px}
-  .chc{gap:8px}
-}
-
-/* 3) تباين أوضح للرمادي (الوضع الليلي له قيمه الخاصة وما بيتأثرش) */
-:root{--mut:#5f6478;--rl-slate:#55607a}
-
-/* 4) شارات موحّدة: نفس الشكل والحجم، ومعاها علامة مش لون بس */
-.tag,.pill,.bdg{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:600;line-height:1.6;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
-.tag::before,.pill::before,.bdg::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7;flex:none}
-.gbadge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:700;line-height:1.6}
-.rl-ac-al{display:inline-flex;align-items:center;gap:4px;font-weight:600}
-
-/* 5) تراكم الشريط العائم والتنبيهات */
-body.has-fbar main{padding-bottom:calc(240px + env(safe-area-inset-bottom,0px)) !important}
-body.has-fbar #toasts{bottom:calc(200px + env(safe-area-inset-bottom,0px)) !important}
-#fbar{box-shadow:0 4px 14px -10px rgba(16,27,50,.28) !important}
-@media (max-height:760px){
-  body.has-fbar main{padding-bottom:calc(262px + env(safe-area-inset-bottom,0px)) !important}
-  #fbar{padding:6px !important}
-  #fbar button{padding:10px 8px !important}
-}
-
-/* 6) شكل موحّد للبحث */
-input[type=search]{width:100%;min-height:44px;padding:10px 42px 10px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:14px}
-input[type=search]:focus{outline:none;border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 18%,transparent)}
-
-/* 7) الحالات الفاضية موحّدة */
-#v .card.mut{text-align:center;padding:24px 18px;line-height:1.9}
-
-
-/* v187: الشريط العائم اتشال من صفحة الحضور — الإجراء بقى في رأس الصفحة فمفيش أي كارت بيتغطى */
-body[data-rl-page=att] #fbar{display:none !important}
-body[data-rl-page=att] main{padding-bottom:40px !important}
-
-/* v187: الحالات الفاضية — أيقونة هادية فوق النص */
-#v .card.mut::before{content:"✦";display:block;font-size:20px;line-height:1;opacity:.3;margin-bottom:8px}
-
-/* v187: شارات موحّدة بأربع حالات — الشكل واحد والكلمة موجودة دايمًا */
-.tag[data-bd],.pill[data-bd],.bdg[data-bd],.gbadge[data-bd],.rl-ac-al[data-bd]{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-weight:700;line-height:1.6;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
-.tag[data-bd]::before,.pill[data-bd]::before,.bdg[data-bd]::before,.gbadge[data-bd]::before,.rl-ac-al[data-bd]::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:currentColor}
-[data-bd="ok"]{color:#15803d !important;border-color:#bbf7d0 !important;background:#f0fdf4 !important}
-[data-bd="warn"]{color:#b45309 !important;border-color:#fde68a !important;background:#fffbeb !important}
-[data-bd="bad"]{color:#b91c1c !important;border-color:#fecaca !important;background:#fef2f2 !important}
-[data-bd="idle"]{color:#475569 !important;border-color:#e2e8f0 !important;background:#f8fafc !important}
-:root[data-theme=dark] [data-bd="ok"]{color:#86efac !important;background:#12291c !important;border-color:#1f4d33 !important}
-:root[data-theme=dark] [data-bd="warn"]{color:#fbd38d !important;background:#2e2410 !important;border-color:#4d3a12 !important}
-:root[data-theme=dark] [data-bd="bad"]{color:#fca5a5 !important;background:#2f1517 !important;border-color:#55201f !important}
-:root[data-theme=dark] [data-bd="idle"]{color:#c7cbe0 !important;background:#1e2138 !important;border-color:#33385c !important}
-
-/* v187: سطر «ظاهر X من Y» تحت خانة البحث */
-.srch-count{display:block;margin:6px 2px 0;font-size:12px;color:var(--mut)}
-
-/* 8) أرقام ثابتة العرض واتجاه مظبوط */
-.rl-sum b,.qg b,.mini b,.stats b,.qs b,table td,table th,.rp-t td,.rp-t th{font-variant-numeric:tabular-nums}
-a[href^="tel:"]{direction:ltr;unicode-bidi:isolate}
-
-/* ===== بنود ٤/٦/٧: إكمال الفجوات (عرض بس) ===== */
-/* ٤) شارات: تغطية sa-tag/fu-pill/rl-badge + حالة info + خط الشارة 12.5 على الأقل */
-@media screen{
-  .tag,.pill,.bdg:not(#bc),.gbadge,.sa-tag,.fu-pill,.rl-badge{font-size:12.5px !important;line-height:1.6}
-}
-.sa-tag,.fu-pill,.rl-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-weight:700;border:1px solid var(--bd)}
-.sa-tag[data-bd]::before,.fu-pill[data-bd]::before,.rl-badge[data-bd]::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:currentColor}
-[data-bd="info"]{color:#1d4ed8 !important;border-color:#bfdbfe !important;background:#eff6ff !important}
-:root[data-theme=dark] [data-bd="info"]{color:#93c5fd !important;background:#16233f !important;border-color:#2b3f6b !important}
-/* شارات من غير data-bd (نصها مش حالة معروفة): تباين فاتح يوصل 4.5 على الأقل */
-.tag.ok,.tag.okk,.rl-badge.ok{color:#15803d !important;background:#f0fdf4 !important;border-color:#bbf7d0 !important}
-.tag.warn,.rl-badge.warn{color:#b45309 !important;background:#fffbeb !important;border-color:#fde68a !important}
-.tag.bad,.tag.d{color:#b91c1c !important;background:#fef2f2 !important;border-color:#fecaca !important}
-.tag.gold{color:#854d0e !important;background:#fef9c3 !important;border-color:#fde68a !important}
-.tag:not(.ok):not(.okk):not(.warn):not(.bad):not(.d):not(.gold):not([data-bd]),
-.rl-badge:not(.ok):not(.warn):not([data-bd]){color:#475569 !important;background:#f1f5f9 !important;border-color:#e2e8f0 !important}
-/* الليلي: تمييز ok/warn في rl-badge يفضل باين (مش كله لون واحد) وتباينه عالي */
-:root[data-theme=dark] .tag.ok,:root[data-theme=dark] .tag.okk,:root[data-theme=dark] .rl-badge.ok{color:#86efac !important;background:#12291c !important;border-color:#1f4d33 !important}
-:root[data-theme=dark] .tag.warn,:root[data-theme=dark] .rl-badge.warn{color:#fbd38d !important;background:#2e2410 !important;border-color:#4d3a12 !important}
-:root[data-theme=dark] .tag.bad,:root[data-theme=dark] .tag.d{color:#fca5a5 !important;background:#2f1517 !important;border-color:#55201f !important}
-:root[data-theme=dark] .tag:not(.ok):not(.okk):not(.warn):not(.bad):not(.d):not(.gold):not([data-bd]),
-:root[data-theme=dark] .rl-badge:not(.ok):not(.warn):not([data-bd]){color:#c7cbe0 !important;background:#1e2138 !important;border-color:#33385c !important}
-/* الزر الدهبي في الليلي: النص ثابت كحلي غامق، والأفاتار حروفه مقروءة في الليلي */
-:root[data-theme=dark] button.s,:root[data-theme=dark] .btn.s,:root[data-theme=dark] #fbar button.s{color:#101B32 !important}
-:root[data-theme=dark] .rl-av,:root[data-theme=dark] .rl-av.f{background:rgba(211,172,95,.16) !important;color:#EFD79C !important;border-color:rgba(211,172,95,.35) !important}
-
-/* ٦) بحث وفلاتر بشكل واحد: كل خانات البحث (مش type=search بس) + مسح 44px */
-input[type=search],.sa-q,.fu-q,input.srch-in{width:100%;min-height:44px;padding:10px 14px;padding-inline-end:50px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:14px}
-input[type=search]:focus,.sa-q:focus,.fu-q:focus,input.srch-in:focus{outline:none;border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 18%,transparent)}
-.srch-wrap{position:relative;display:block;flex:1 1 auto;min-width:0;margin:6px 0 10px}
-.srch-wrap>input{margin:0 !important;width:100%}
-button.srch-clear{position:absolute;inset-inline-end:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:44px;border-radius:50%;border:0;background:transparent !important;box-shadow:none !important;color:var(--mut);font-size:22px;line-height:1;cursor:pointer;padding:0;display:none;align-items:center;justify-content:center}
-button.srch-clear:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
-.srch-count{display:block;margin:6px 2px 10px;font-size:12.5px;color:var(--mut)}
-@media(max-width:1023px){.sa-filters .srch-wrap{flex:1 1 100%;order:-1}}
-@media(min-width:1024px){.sa-filters .srch-wrap{flex:1 1 240px}}
-.sa-chips button,.fu-rowchips button,.rl-chips button{min-height:44px;font-size:12.5px !important;padding:8px 14px;border-radius:99px}
-.sa-chips button.on,.fu-rowchips button.on,.rl-chips button.on{background:#0C1633 !important;color:#F5F1E8 !important;border-color:#0C1633 !important}
-:root[data-theme=dark] .sa-chips button.on,:root[data-theme=dark] .fu-rowchips button.on,:root[data-theme=dark] .rl-chips button.on{background:#E6C87E !important;color:#101B32 !important;border-color:#E6C87E !important}
-.sa-sel,.fu-sel{min-height:44px}
-
-/* ٧) حالات فاضية موحّدة + زر خطوة جاية */
-.empty,.fu-empty,.sa-empty{text-align:center}
-.empty,.fu-empty span,.sa-empty{font-size:12.5px !important;color:var(--mut) !important;line-height:1.8}
-.fu-empty b,.sa-empty b,.empty b{font-size:14.5px}
-button.empty-next{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;padding:10px 18px;border-radius:12px;font-weight:700;cursor:pointer}
-</style>
 
 
 <script>
@@ -12214,170 +12804,9 @@ button.empty-next{display:inline-flex;align-items:center;justify-content:center;
 })();
 </script>
 
-<style id="v194-honor">
-/* v194: لوحة الشرف الفخمة — عرض فقط، الحسابات كما هي */
-.hb3{font-family:Cairo,"IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif}
-.hb3-title{font-size:34px;letter-spacing:0}
-.hb3-sub{font-size:13px}
-.hb3-note{font-size:12px;max-width:420px}
-.hb3-chip{font-size:12.5px;padding:8px 13px;border-radius:999px}
-.hb3-stat{border-radius:18px;padding:13px 8px}
-.hb3-stat span{font-size:11.5px}
-.hb194-podium-many{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));align-items:stretch}
-.hb194-podium-many .hb3-pod{height:auto;min-height:168px}
-.hb194-podium-many .hb3-pod.p1{min-height:202px}
-.hb194-tie{text-align:center;font-size:12px;font-weight:700;color:#8A6A18;margin-top:10px}
-.hb3-pnm{font-size:13px}.hb3-pod.p1 .hb3-pnm{font-size:15px}
-.hb3-pmt{font-size:10.5px;line-height:1.7}
-.hb3-pfirst{font-size:10px}
-.hb3-hlab{font-size:11.5px}.hb3-hnm{font-size:15px}.hb3-hsub{font-size:11.5px}
-.hb3-panel{border-radius:22px;padding:8px 16px;border:1px solid rgba(201,162,39,.18)}
-.hb194-listhead{font-size:14px;font-weight:800;color:#11163E;padding:12px 0 4px;border-bottom:2px solid rgba(201,162,39,.35)}
-.hb3-prow{padding:12px 0;align-items:flex-start}
-.hb3-rk{width:30px;height:30px;font-size:12.5px;margin-top:2px}
-.hb3-pnm2{font-size:14.5px}.hb3-pgr2{font-size:15px}
-.hb3-bar{height:7px}
-.hb194-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.hb194-badge{font-size:10.5px;font-weight:700;color:#4A5470;background:#F1F3F8;border:1px solid #E3E7F0;border-radius:999px;padding:2px 8px}
-.hb194-badge.gold{color:#7A5A10;background:#FBF0D2;border-color:rgba(201,162,39,.45)}
-.hb194-badge.warn{color:#9A4A12;background:#FDEEDD;border-color:#F3D3AE}
-.hb194-inds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
-.hb194-ind{display:block;min-width:0}
-.hb194-ilab{display:flex;justify-content:space-between;gap:4px;font-size:10.5px;font-weight:600;color:#8B93A7}
-.hb194-ilab b{color:#4A5470;font-weight:800}
-.hb194-ibar{display:block;height:5px;border-radius:3px;background:#EDF0F6;margin-top:3px;overflow:hidden}
-.hb194-ibar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#2E3A7A,#11163E)}
-@media(max-width:480px){.hb194-inds{gap:7px}.hb3-title{font-size:30px}}
-html[data-theme=dark] body.hb3-on{background:#0D1130 !important}
-html[data-theme=dark] body.hb3-on #v{background:#0D1130 !important}
-html[data-theme=dark] .hb3{background:#0D1130}
-html[data-theme=dark] .hb3-title{color:#F6E2B9}
-html[data-theme=dark] .hb3-sub,html[data-theme=dark] .hb3-note{color:#B9C1D6}
-html[data-theme=dark] .hb3-panel,html[data-theme=dark] .hb3-hrow{background:#191C36 !important}
-html[data-theme=dark] .hb194-listhead,html[data-theme=dark] .hb3-pnm2,html[data-theme=dark] .hb3-pgr2,html[data-theme=dark] .hb3-hnm{color:#ECEEFB !important}
-html[data-theme=dark] .hb3-prow{border-bottom-color:#2A2E52}
-html[data-theme=dark] .hb194-badge{background:#23264A;color:#B9C1D6;border-color:#2A2E52}
-html[data-theme=dark] .hb194-badge.gold{background:#3A2F10;color:#F6DE96}
-html[data-theme=dark] .hb194-badge.warn{background:#3A2410;color:#F3C48B}
-html[data-theme=dark] .hb194-ibar,html[data-theme=dark] .hb3-bar{background:#2A2E52}
-html[data-theme=dark] .hb194-ilab b{color:#ECEEFB}
-</style>
 
-<style id="ui214">
-/* ============================================================
-   v214 — طبقة الواجهة (المجموعة 5): قراية أوضح، لمس أسهل، تباين أعلى،
-   حركة موحّدة، درج سفلي على الموبايل، وضع داكن بثلاث درجات، وطباعة رسمية.
-   ============================================================ */
 
-/* 1) حد أدنى للنصوص الصغيرة */
-.fu-meta,.fu-why{font-size:12.5px!important}
-.fu-did{font-size:12px!important}
-.mut{font-size:13px}
-small,.rl-sub{font-size:12.5px}
-.fu-st{font-size:11.5px!important}
-/* شريط المراحل: يلف مرصوص من غير فراغات */
-.g3-strip{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.g3-strip .g{flex:0 0 auto}
-/* تقليل الفراغ بين البحث والتصفية وصف الترتيب */
-.fu-bar{margin-bottom:6px}
-.fu-count{font-size:12.5px;color:var(--mut);margin:2px 2px 8px;font-variant-numeric:tabular-nums}
-/* مركز المتابعة عنده سطر عدّاد واحد بس (القديم كان بيعد غلط) */
-body[data-rl-page=fu] .srch-count{display:none!important}
-.fu-rowchips.g3-sortrow{margin:0 0 8px!important}
-/* صف الترتيب يلف بدل ما يتقطع على الموبايل */
-.g3-sortrow{flex-wrap:wrap!important;overflow-x:hidden!important;row-gap:6px}
 
-/* 8) أرقام ثابتة العرض واتجاه سليم داخل النص العربي */
-body{font-variant-numeric:tabular-nums}
-.fu-meta span,.lrow span,.fu-did,.tag,.rp-t td,.tw td{unicode-bidi:isolate}
-
-/* 3) تباين أعلى للنصوص الرمادية والذهبية في الوضع الفاتح */
-:root{--mut:#556074;--faint:#6B7688;--rl-slate:#5A6478;--rl-slate-2:#6E7789;--rl-gold:#B08B3E}
-
-/* 4) شارات الحالة: علامة غير لونية بجانب اللون */
-.fu-st::before{content:"◆";font-size:9px;margin-inline-end:4px;opacity:.95}
-.fu-st[data-st=done]::before{content:"✓"}
-.fu-st[data-st=prog]::before,.fu-st[data-st=contacted]::before{content:"◐"}
-.fu-st[data-st=snoozed]::before{content:"⏸"}
-.fu-st[data-st=archived]::before{content:"▢"}
-.fu-st[data-st=read]::before{content:"◌"}
-
-/* 5) آخر المحتوى ما يختفيش تحت الشريط السفلي */
-main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
-.sa-gap{height:28px}
-/* مفيش سحب أفقي للصفحة كلها على الموبايل */
-html{overflow-x:clip}
-body{max-width:100%}
-/* الهيدر ما يوسّعش الصفحة على الموبايل */
-header{max-width:100%}
-.v2-greet{min-width:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.v2-ava{flex:none}
-
-/* 19+22) ميزانية حركة واحدة وردّ فعل موحّد للضغط */
-:root{--mo:.16s cubic-bezier(.2,.7,.3,1)}
-button,.fu-card,.fu-act,.fu-fbtn,.fu-rowchips button,nav button,.tag{transition:transform var(--mo),background-color var(--mo),color var(--mo),border-color var(--mo),box-shadow var(--mo),opacity var(--mo)}
-button:active,.fu-card:active,.fu-rowchips button:active{transform:scale(.98)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-
-/* 2) أهداف لمس 44px على الهاتف */
-@media (max-width:600px){
-  button,.fu-act,.fu-fbtn,.fu-rowchips button,.g3-sortrow button,select,input[type=date],input[type=search],nav button{min-height:44px!important;height:auto}
-  nav button{min-height:52px}
-}
-
-/* 13) النوافذ المنبثقة درج من تحت على الهاتف */
-@media (max-width:600px){
-  .modal{align-items:flex-end;padding:0}
-  .modal .card{max-width:100%;width:100%;margin:0;border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;box-shadow:0 -18px 44px -28px rgba(16,27,50,.5)}
-}
-
-/* 12) الجداول: ترويسة ثابتة على الكمبيوتر، وتمرير واضح على الهاتف */
-@media (min-width:700px){
-  .tw{max-height:72vh;overflow:auto}
-  .tw thead th{position:sticky;top:0;z-index:2;background:var(--card)}
-}
-@media (max-width:600px){
-  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .tw table{min-width:520px}
-}
-
-/* 23) الوضع الداكن: ثلاث درجات أسطح واضحة ولون ذهبي مقروء */
-:root[data-theme=dark]{
-  --bg:#0E1120;--bg2:#161A2C;--card:#1B1F33;--card2:#232842;
-  --tx:#ECEEFB;--mut:#A7ADC9;--faint:#8E96B4;
-  --bd:rgba(255,255,255,.10);--bd2:rgba(255,255,255,.18);
-  --rl-slate:#9AA3B8;--rl-slate-2:#AEB6C9;--rl-gold:#DCC08A;
-  --rl-line:rgba(255,255,255,.10);--rl-line-2:rgba(255,255,255,.16)
-}
-:root[data-theme=dark] .fu-card{background:var(--card2)}
-:root[data-theme=dark] .fu-sec, :root[data-theme=dark] .sa-sec{color:var(--tx)}
-
-/* 9) صف الطالب في الحضور أوضح: اسم أكبر + حالة مكتوبة + أزرار أسهل */
-.rl-ac-nm{font-size:15px;font-weight:700;line-height:1.55}
-.is-p .rl-ac-nm::after{content:" · حاضر";color:var(--rl-ok);font-size:12px;font-weight:800}
-.is-l .rl-ac-nm::after{content:" · متأخر";color:var(--rl-warn);font-size:12px;font-weight:800}
-.is-a .rl-ac-nm::after{content:" · غائب";color:var(--rl-bad);font-size:12px;font-weight:800}
-.rl-ac .g,.rl-acard .g{min-height:44px}
-/* التوافق مع الصفوف القديمة كمان */
-.arw{padding:10px 12px}
-.arw .nm{font-size:15px;font-weight:700;line-height:1.55}
-.arw.is-p .nm::after{content:" · حاضر";color:var(--c-ok);font-size:12px;font-weight:800}
-.arw.is-l .nm::after{content:" · متأخر";color:var(--c-warn);font-size:12px;font-weight:800}
-.arw.is-a .nm::after{content:" · غائب";color:var(--c-bad);font-size:12px;font-weight:800}
-.arw .ab2 button{min-height:44px}
-
-/* 24) قالب طباعة رسمي */
-@media print{
-  header,nav,.fu-bar,.fu-rowchips,.fu-act,.fu-fbtn,.sa-gap,.rl-topbar,.bdg{display:none!important}
-  body{background:#fff!important;color:#000!important;font-size:11.5pt}
-  main{padding:0!important;max-width:none!important}
-  .card,.fu-card,.tw{border:1px solid #999!important;box-shadow:none!important;background:#fff!important}
-  .tw table{min-width:0!important}
-  .tw thead th{background:#eee!important;color:#000!important}
-  .fu-st,.tag{border:1px solid #666!important;color:#000!important}
-  a[href]::after{content:""}
-}
-</style>
 
 
 <script>
@@ -12844,425 +13273,10 @@ button:active,.fu-card:active,.fu-rowchips button:active{transform:scale(.98)}
 </body>
 </html>
 
-<style id="v190-design">
-/* ===== v190 · دفعة التصميم ١: الحضور + ملف الطالب + الرئيسية ===== */
-/* الحضور: صورة رمزية بحروف الاسم، والاسم أتقل */
-.rl-avx{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;letter-spacing:.5px;background:linear-gradient(160deg,#EFE3C8,#DCC08A);color:#6B5220;border:1px solid rgba(198,164,91,.45)}
-:root[data-theme=dark] .rl-avx{background:rgba(198,164,91,.16);color:var(--gold2);border-color:rgba(198,164,91,.35)}
-.rl-ac-h{gap:10px}
-.rl-ac-nm{font-size:14.5px;font-weight:800;line-height:1.45}
-/* شريط تقدّم الحصة يفضل ثابت فوق وانت بتنزل */
-@media (max-width:820px){.rl-prog{position:sticky;top:76px;z-index:6;backdrop-filter:blur(6px);box-shadow:0 0 0 9px var(--bg),0 6px 14px -12px rgba(16,27,50,.55)}}
-/* الرئيسية: بطاقة الحصة الجارية أكبر ومعاها شريط تقدّم صغير */
-.rl-sess.st-live,.rl-sess.st-now{padding:15px 16px;border-color:rgba(198,164,91,.55) !important;box-shadow:0 10px 24px -18px rgba(16,27,50,.45)}
-.rl-sess.st-live .nm,.rl-sess.st-now .nm{font-size:15.5px}
-.rl-spb{margin-top:8px;display:flex;align-items:center;gap:8px}
-.rl-spb .bar{flex:1;height:5px;background:var(--rl-ivory-2);border-radius:99px;overflow:hidden}
-.rl-spb .bar i{display:block;height:5px;border-radius:99px;background:linear-gradient(90deg,#C6A45B,#DCC08A)}
-.rl-spb span{font-size:11px;color:var(--rl-slate);font-weight:600;white-space:nowrap}
-/* ملف الطالب: ٣ بوكسات ملخص فوق + شريط أزرار ثابت تحت */
-.pf3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
-.pf3c{background:var(--card);border:1px solid var(--rl-line);border-radius:14px;padding:10px 8px;text-align:center}
-.pf3c b{display:block;font-size:16px;font-weight:800;color:var(--tx);line-height:1.25}
-.pf3c small{display:block;font-size:11px;color:var(--rl-slate);margin-top:3px}
-.pf3c.a b{color:var(--rl-ok)}
-.pf-bar{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px -2px 0;padding:8px;background:var(--card);border-top:1px solid var(--rl-line);border-radius:14px;box-shadow:0 0 0 16px var(--card),0 -6px 18px -16px rgba(16,27,50,.5)}
-.pf-bar button{min-height:46px;font-size:12.5px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center}
-.pf-bar button svg{width:16px;height:16px}
-.pf-pad{height:88px}
-@media (max-width:820px){
-  /* كارت الحصة: مساحة أكبر للاسم والساعة أصغر */
-  .rl-sess{padding:12px 13px !important;gap:8px !important}
-  .rl-sess .tm{width:46px !important;padding-inline-end:6px !important}
-  .rl-sess .tm b{font-size:12.5px !important;line-height:1.25 !important}
-  .rl-sess .tm small{font-size:9px !important;margin-top:1px !important}
-  .rl-sess .bd{min-width:0}
-  .rl-sess .nm{font-size:13.5px !important;line-height:1.4 !important;gap:5px !important}
-  .rl-sess .nm .tag{font-size:11px !important;padding:2px 7px !important}
-  .rl-sess .mt{font-size:11px !important;gap:5px !important;margin-top:2px !important}
-  .rl-sess .go{min-height:34px !important;padding:0 10px !important;font-size:11.5px !important;gap:3px !important}
-  .rl-sess .go svg{width:13px !important;height:13px !important}
-}
-/* مساحة تحت عشان آخر عنصر مايتغطاش بالشريط الثابت */
-body[data-rl-page=att] #v{padding-bottom:120px}
-</style>
 
-<style id="v195-colors">
-/* ==========================================================================
-   v195 · نظاما ألوان منفصلان تمامًا: فاتح لوحده وداكن لوحده (عرض فقط)
-   كل نظام فيه: خلفية، سطح، سطح مرتفع، حدود، نص أساسي/ثانوي/باهت،
-   ذهبي للنص والامتلاء، نجاح/تنبيه/خطر/معلومة/بنفسجي + خلفياتها الناعمة،
-   مدخلات، جداول، شارات، تنقّل، نوافذ، تنبيهات.
-   التوكنز القديمة كلها بتتوجّه للنظامين دول عشان مفيش لون يفلت من المظهر.
-   ========================================================================== */
 
-/* ---------------- النظام الفاتح ---------------- */
-:root{
-  --c-bg:#EEF1F8; --c-surface:#FFFFFF; --c-surface2:#F2F5FB; --c-elev:#FFFFFF;
-  --c-border:#D8DEEC; --c-border2:#B4BFD8;
-  --c-tx:#101A33; --c-tx2:#33415E; --c-mut:#4C5872; --c-faint:#57637E;
-  --c-accent:#7A5A10; --c-gold:#86631A; --c-gold2:#B98A2E; --c-goldfill:#C9A253;
-  --c-on-goldfill:#201806; --c-on-accent:#FFFFFF; --c-goldsoft:#F7EDD3;
-  --c-navy:#0C1633; --c-navy2:#152048; --c-on-navy:#101A33;
-  --c-ok:#0B6B45; --c-okbg:#E0F3E9; --c-okfill:#14713C;
-  --c-warn:#855000; --c-warnbg:#FAEFDA; --c-warnfill:#9A5B06;
-  --c-bad:#B4232A; --c-badbg:#FBE9E9; --c-badfill:#B4232A;
-  --c-info:#1D4FB8; --c-infobg:#E6EEFC;
-  --c-purple:#5B34C4; --c-purplebg:#EEE9FD;
-  --c-input:#FFFFFF; --c-field:#75839F; --c-mutfill:#55627E; --c-glass:rgba(255,255,255,.94);
-  --c-shadow:0 1px 2px rgba(15,23,50,.05),0 14px 30px -24px rgba(15,23,50,.40);
-  --c-shadow2:0 18px 40px -28px rgba(15,23,50,.45);
-  /* توجيه التوكنز القديمة للنظام الفاتح */
-  --bg:var(--c-bg); --bg2:#E2E8F4; --card:var(--c-surface);
-  --tx:var(--c-tx); --mut:var(--c-mut); --faint:var(--c-faint);
-  --bd:var(--c-border); --bd2:var(--c-border2);
-  --pr:var(--c-accent); --pb1:#E9CB86; --pb2:#D2A44B;
-  --gold:var(--c-gold); --gold2:var(--c-gold2); --gold3:var(--c-goldsoft);
-  --ac:var(--c-gold); --hd1:#F2F5FB; --hd2:#E2E8F4;
-  --ok:var(--c-ok); --okbg:var(--c-okbg); --warn:var(--c-warn); --warnbg:var(--c-warnbg);
-  --bad:var(--c-bad); --badbg:var(--c-badbg); --infobg:var(--c-infobg);
-  --red:var(--c-bad); --grn:var(--c-ok);
-  --okb:var(--c-okbg); --okbd:#A9DCC2; --okf:var(--c-ok);
-  --lb:var(--c-warnbg); --lbd:#EAD3A0; --lf:var(--c-warn); --lt:var(--c-warnfill);
-  --ab:var(--c-badbg); --abd:#F0C4C4; --af:var(--c-bad); --ab2:var(--c-badfill);
-  --glass:var(--c-glass); --sh0:0 1px 2px rgba(15,23,50,.05);
-  --sh1:var(--c-shadow); --sh2:var(--c-shadow2);
-  --v2-bg:var(--c-bg); --v2-bg2:#E2E8F4; --v2-card:var(--c-surface); --v2-card2:var(--c-surface2);
-  --v2-soft:var(--c-surface2); --v2-line:var(--c-border); --v2-line2:#E6EBF5;
-  --v2-ink:var(--c-tx); --v2-ink2:var(--c-tx2); --v2-mut:var(--c-mut);
-  --v2-navy:var(--c-navy); --v2-navy2:var(--c-navy2);
-  --v2-gold:var(--c-gold); --v2-gold2:var(--c-gold2); --v2-goldsoft:var(--c-goldsoft);
-  --v2-ok:var(--c-ok); --v2-okbg:var(--c-okbg); --v2-warn:var(--c-warn); --v2-warnbg:var(--c-warnbg);
-  --v2-bad:var(--c-bad); --v2-badbg:var(--c-badbg); --v2-info:var(--c-info); --v2-infobg:var(--c-infobg);
-  --v2-purple:var(--c-purple); --v2-purplebg:var(--c-purplebg);
-  --v2-sh:var(--c-shadow); --v2-sh2:var(--c-shadow2);
-  --rl-navy:var(--c-navy); --rl-navy-2:var(--c-navy2); --rl-navy-3:#1C2B57;
-  --rl-gold:var(--c-gold); --rl-gold-2:var(--c-gold2); --rl-gold-3:var(--c-goldsoft);
-  --rl-ivory:var(--c-bg); --rl-ivory-2:#E2E8F4; --rl-white:var(--c-surface);
-  --rl-slate:var(--c-mut); --rl-slate-2:var(--c-faint);
-  --rl-ok:var(--c-ok); --rl-warn:var(--c-warn); --rl-bad:var(--c-bad);
-  --rl-line:var(--c-border); --rl-line-2:var(--c-border2);
-  --rl-sh:var(--c-shadow); --rl-sh-2:var(--c-shadow2);
-}
 
-/* ---------------- النظام الداكن ---------------- */
-:root[data-theme=dark]{
-  --c-bg:#070C1A; --c-surface:#101A30; --c-surface2:#182440; --c-elev:#1B2947;
-  --c-border:rgba(255,255,255,.11); --c-border2:rgba(255,255,255,.20);
-  --c-tx:#EDF1FA; --c-tx2:#C6D0E6; --c-mut:#A6B1CC; --c-faint:#96A3BF;
-  --c-accent:#E8C87E; --c-gold:#D3AC5F; --c-gold2:#EFD79C; --c-goldfill:#D9B45F;
-  --c-on-goldfill:#1C1503; --c-on-accent:#1C1503; --c-goldsoft:#2C2210;
-  --c-navy:#0C1633; --c-navy2:#152048; --c-on-navy:#F5EFE1;
-  --c-ok:#4BD79C; --c-okbg:#0D2B20; --c-okfill:#14713C;
-  --c-warn:#F2C063; --c-warnbg:#2E2210; --c-warnfill:#9A5B06;
-  --c-bad:#FF9D97; --c-badbg:#33181B; --c-badfill:#B4232A;
-  --c-info:#8FB4F5; --c-infobg:#14264A;
-  --c-purple:#BCA6F7; --c-purplebg:#241D42;
-  --c-input:#0C1526; --c-field:#5B6B8F; --c-mutfill:#55627E; --c-glass:rgba(13,20,38,.94);
-  --c-shadow:0 1px 2px rgba(0,0,0,.5),0 18px 34px -26px rgba(0,0,0,.9);
-  --c-shadow2:0 22px 48px -30px rgba(0,0,0,.95);
-  /* توجيه التوكنز القديمة للنظام الداكن */
-  --bg:var(--c-bg); --bg2:#0C1327; --card:var(--c-surface);
-  --tx:var(--c-tx); --mut:var(--c-mut); --faint:var(--c-faint);
-  --bd:var(--c-border); --bd2:var(--c-border2);
-  --pr:var(--c-accent); --pb1:#0B1226; --pb2:#1B2A4D;
-  --gold:var(--c-gold); --gold2:var(--c-gold2); --gold3:var(--c-goldsoft);
-  --ac:var(--c-goldfill); --hd1:#060B18; --hd2:#0F1A36;
-  --ok:var(--c-ok); --okbg:var(--c-okbg); --warn:var(--c-warn); --warnbg:var(--c-warnbg);
-  --bad:var(--c-bad); --badbg:var(--c-badbg); --infobg:var(--c-infobg);
-  --red:var(--c-bad); --grn:var(--c-ok);
-  --okb:var(--c-okbg); --okbd:rgba(75,215,156,.35); --okf:var(--c-ok);
-  --lb:var(--c-warnbg); --lbd:rgba(242,192,99,.35); --lf:var(--c-warn); --lt:var(--c-warn);
-  --ab:var(--c-badbg); --abd:rgba(255,157,151,.35); --af:var(--c-bad); --ab2:var(--c-bad);
-  --glass:var(--c-glass); --sh0:0 1px 2px rgba(0,0,0,.5);
-  --sh1:var(--c-shadow); --sh2:var(--c-shadow2);
-  --v2-bg:var(--c-bg); --v2-bg2:#0C1327; --v2-card:var(--c-surface); --v2-card2:var(--c-surface2);
-  --v2-soft:var(--c-surface2); --v2-line:var(--c-border); --v2-line2:rgba(255,255,255,.06);
-  --v2-ink:var(--c-tx); --v2-ink2:var(--c-tx2); --v2-mut:var(--c-mut);
-  --v2-navy:#060B18; --v2-navy2:#0B1226;
-  --v2-gold:var(--c-gold); --v2-gold2:var(--c-gold2); --v2-goldsoft:var(--c-goldsoft);
-  --v2-ok:var(--c-ok); --v2-okbg:var(--c-okbg); --v2-warn:var(--c-warn); --v2-warnbg:var(--c-warnbg);
-  --v2-bad:var(--c-bad); --v2-badbg:var(--c-badbg); --v2-info:var(--c-info); --v2-infobg:var(--c-infobg);
-  --v2-purple:var(--c-purple); --v2-purplebg:var(--c-purplebg);
-  --v2-sh:var(--c-shadow); --v2-sh2:var(--c-shadow2);
-  --rl-navy:var(--c-navy); --rl-navy-2:var(--c-navy2); --rl-navy-3:#1C2B57;
-  --rl-gold:var(--c-gold); --rl-gold-2:var(--c-gold2); --rl-gold-3:var(--c-goldsoft);
-  --rl-ivory:var(--c-bg); --rl-ivory-2:#0C1327; --rl-white:var(--c-surface);
-  --rl-slate:var(--c-mut); --rl-slate-2:var(--c-faint);
-  --rl-ok:var(--c-ok); --rl-warn:var(--c-warn); --rl-bad:var(--c-bad);
-  --rl-line:var(--c-border); --rl-line-2:var(--c-border2);
-  --rl-sh:var(--c-shadow); --rl-sh-2:var(--c-shadow2);
-}
 
-/* ---------------- أساسيات ---------------- */
-body{background:var(--c-bg) !important;color:var(--c-tx) !important}
-.card{background:var(--c-surface) !important;color:var(--c-tx);border-color:var(--c-border) !important}
-.card .card{background:var(--c-surface2) !important}
-a{color:var(--c-info)}
-.mut{color:var(--c-mut) !important}
-::selection{background:var(--c-goldsoft);color:var(--c-tx)}
-:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
-button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.62 !important}
-
-/* ---------------- مدخلات ---------------- */
-input,select,textarea{background:var(--c-input) !important;color:var(--c-tx) !important;border-color:var(--c-field) !important}
-input:focus,select:focus,textarea:focus{border-color:var(--c-accent) !important;background:var(--c-input) !important}
-::placeholder{color:var(--c-faint) !important;opacity:1 !important}
-option{background:var(--c-surface);color:var(--c-tx)}
-label{color:var(--c-tx2) !important}
-input[type=checkbox],input[type=radio]{accent-color:var(--c-accent) !important}
-
-/* ---------------- أزرار ---------------- */
-button.g,.btn.g{background:var(--c-surface) !important;color:var(--c-tx2) !important;border:1px solid var(--c-border2) !important}
-button.g:hover{color:var(--c-tx) !important;border-color:var(--c-accent) !important}
-button.s,.btn.s{background:linear-gradient(135deg,#E9CB86,#D2A44B) !important;color:#231A06 !important}
-.danger,button.danger,button.d{background:var(--c-surface) !important;color:var(--c-bad) !important;border:1px solid var(--c-bad) !important}
-label.btn{background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important}
-.fu-fbtn .n{background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important}
-
-/* ---------------- شارات ورقائق ---------------- */
-.tag,.pill,.bdg,.gbadge,.rl-badge,.sa-tag,.fu-pill{
-  background:var(--c-surface2) !important;color:var(--c-tx2) !important;border:1px solid var(--c-border2) !important}
-.tag.ok,.tag.okk,.rl-badge.ok,[data-bd="ok"]{background:var(--c-okbg) !important;color:var(--c-ok) !important;border-color:var(--c-ok) !important}
-.tag.warn,.rl-badge.warn,[data-bd="warn"]{background:var(--c-warnbg) !important;color:var(--c-warn) !important;border-color:var(--c-warn) !important}
-.tag.bad,.tag.d,[data-bd="bad"]{background:var(--c-badbg) !important;color:var(--c-bad) !important;border-color:var(--c-bad) !important}
-[data-bd="info"]{background:var(--c-infobg) !important;color:var(--c-info) !important;border-color:var(--c-info) !important}
-[data-bd="idle"]{background:var(--c-surface2) !important;color:var(--c-mut) !important;border-color:var(--c-border2) !important}
-.tag.gold{background:var(--c-goldsoft) !important;color:var(--c-accent) !important;border-color:var(--c-gold) !important}
-.chip{background:var(--c-surface) !important;color:var(--c-tx2) !important;border:1px solid var(--c-border2) !important}
-.chip.on{background:var(--c-goldfill) !important;border-color:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important}
-.sa-chips button.on,.fu-rowchips button.on,.rl-chips button.on{
-  background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important;border-color:var(--c-goldfill) !important}
-.rl-av,body[data-rl-page=reg] .rl-av{background:var(--c-goldsoft) !important;color:var(--c-accent) !important;border-color:var(--c-gold) !important}
-
-/* ---------------- جداول ---------------- */
-.tw{background:var(--c-surface) !important;border-color:var(--c-border) !important}
-th{background:var(--c-surface2) !important;color:var(--c-tx2) !important;border-bottom-color:var(--c-border) !important}
-td{color:var(--c-tx) !important;border-bottom-color:var(--c-border) !important}
-tbody tr:hover td,table tr:hover td{background:var(--c-surface2) !important}
-:root[data-theme=dark] table tr:nth-child(even) td{background:rgba(147,160,255,.07)}
-.rp-t th{background:var(--c-surface2) !important;color:var(--c-tx2) !important;border-color:var(--c-border) !important}
-.rp-t td{background:transparent;color:var(--c-tx) !important;border-color:var(--c-border) !important}
-.rp-t tr:nth-child(even) td{background:var(--c-surface2) !important}
-/* ورقة التقرير تفضل ورقة بيضاء بنص غامق في الوضعين (دي ورقة طباعة) */
-.rp-paper{background:#fff !important;color:#111827 !important}
-.rp-paper .rp-t th{background:#E7EDF7 !important;color:#101A33 !important;border-color:#D8DEEC !important}
-.rp-paper .rp-t td{background:#fff !important;color:#111827 !important;border-color:#e5e7eb !important}
-.rp-paper .rp-t tr:nth-child(even) td{background:#fafafa !important}
-.rp-paper a{color:#1d4fb8}
-/* ألوان نص مكتوبة بتوكنز المظهر جوه الورقة البيضاء ترجع غامقة دايمًا */
-.rp-paper [style*="color:var(--c-ok)"]{color:#0B6B45 !important}
-.rp-paper [style*="color:var(--c-warn)"]{color:#855000 !important}
-.rp-paper [style*="color:var(--c-bad)"]{color:#B4232A !important}
-.rp-paper [style*="color:var(--c-mut)"]{color:#4C5872 !important}
-.rp-paper [style*="color:var(--c-accent)"]{color:#7A5A10 !important}
-.rp-paper [style*="color:var(--c-purple)"]{color:#5B34C4 !important}
-.rp-paper [style*="color:var(--c-info)"]{color:#1D4FB8 !important}
-.rp-paper [style*="color:var(--c-tx)"]{color:#101A33 !important}
-
-/* ---------------- تنقّل ورأس ---------------- */
-nav#nav{background:var(--c-glass) !important;border-top:1px solid var(--c-border)}
-nav#nav > button{color:var(--c-mut) !important}
-nav#nav > button.on{background:var(--c-goldsoft) !important;color:var(--c-accent) !important}
-nav#nav > button.on span,nav#nav > button.on span svg{color:var(--c-accent) !important}
-@media(min-width:1024px){
-  /* الفاتح: سايدبار فاتح تمامًا من غير أي سطح داكن (شرط يوسف) */
-  nav#nav{background:linear-gradient(178deg,#FFFFFF 0%,#F2F5FB 55%,#E7EDF7 100%) !important;border-inline-end:1px solid var(--c-border)}
-  nav#nav > button{color:var(--c-tx2) !important}
-  nav#nav > button span{color:var(--c-accent) !important}
-  nav#nav > button:hover{color:var(--c-tx) !important;background:var(--c-goldsoft) !important}
-  nav#nav > button.on{background:linear-gradient(135deg,#E9CB86,#D2A44B) !important;color:#231A06 !important}
-  nav#nav > button.on span,nav#nav > button.on span svg{color:#231A06 !important}
-  /* الداكن: سايدبار كحلي */
-  :root[data-theme=dark] nav#nav{background:linear-gradient(178deg,#0B1430 0%,#101B3F 48%,#0A1229 100%) !important}
-  :root[data-theme=dark] nav#nav > button{color:#C7D2E8 !important}
-  :root[data-theme=dark] nav#nav > button span{color:#E6C87E !important}
-  :root[data-theme=dark] nav#nav > button:hover{color:#F5EFE1 !important;background:rgba(255,255,255,.06) !important}
-}
-header{background:var(--c-glass) !important;color:var(--c-tx) !important;border-bottom-color:var(--c-border) !important}
-.v2-gt b{color:var(--c-tx) !important}.v2-gt span{color:var(--c-mut) !important}
-header .chip{background:var(--c-okbg) !important;color:var(--c-ok) !important}
-
-/* ---------------- نوافذ وتنبيهات وشريط عائم ---------------- */
-.modal{background:rgba(4,7,18,.62) !important}
-.modal .card{background:var(--c-surface) !important;color:var(--c-tx)}
-.tst{background:var(--c-elev) !important;color:var(--c-tx) !important;border:1px solid var(--c-border2) !important}
-#fbar{background:var(--c-glass) !important;color:var(--c-tx);border:1px solid var(--c-border)}
-.note.warn{background:var(--c-warnbg) !important;color:var(--c-warn) !important;border-color:var(--c-warn) !important}
-.note.okk{background:var(--c-okbg) !important;color:var(--c-ok) !important;border-color:var(--c-ok) !important}
-.nt{background:var(--c-surface2);border-color:var(--c-border);color:var(--c-tx)}
-
-/* ملف الطالب (#mc): كان مثبت فاتح في الوضعين */
-#mc .s4 div,#mc .mini div{background:var(--c-surface2) !important;color:var(--c-mut) !important;border-color:var(--c-border) !important}
-#mc .s4 b,#mc .mini b{color:var(--c-tx) !important}
-#mc .ps h4{color:var(--c-tx) !important;border-bottom-color:var(--c-border)}
-#mc .kv span{color:var(--c-mut) !important}
-#mc .kv b{color:var(--c-tx) !important}
-#mc .tle>div.mut{color:var(--c-tx2) !important}
-#mc .tag{background:var(--c-surface2) !important;color:var(--c-tx2) !important;border-color:var(--c-border2) !important}
-#mc textarea{background:var(--c-input) !important;color:var(--c-tx) !important;border-color:var(--c-border2) !important}
-#mc .ps button,#mc .pfa button,#mc .pfa a{color:var(--c-tx) !important;border-color:var(--c-border2) !important}
-#mc .tle>b{background:var(--c-surface2) !important;color:var(--c-mut) !important}
-#mc .tle>b.tg{background:var(--c-okbg) !important;color:var(--c-ok) !important}
-#mc .tle>b.to{background:var(--c-warnbg) !important;color:var(--c-warn) !important}
-#mc .tle>b.tr{background:var(--c-badbg) !important;color:var(--c-bad) !important}
-#mc .tle>b.tn{background:var(--c-surface2) !important;color:var(--c-tx2) !important}
-.modal .phd small,#mc .phd small{color:rgba(245,241,232,.85) !important}
-
-/* عناوين ذهبية على أسطح فاتحة/داكنة */
-.brief .br-h,.smart .sm-h{color:var(--c-accent) !important}
-.rl-eyebrow{color:var(--c-accent) !important}
-
-/* ---------------- لوحة الشرف ---------------- */
-.hb3-hlab,.hb194-ilab{color:var(--c-mut) !important}
-.hb194-ilab b{color:var(--c-tx2) !important}
-.hb194-tie{color:var(--c-accent) !important}
-.hb194-badge{background:var(--c-surface2) !important;color:var(--c-tx2) !important;border-color:var(--c-border2) !important}
-.hb194-badge.gold{background:var(--c-goldsoft) !important;color:var(--c-accent) !important}
-.hb194-badge.warn{background:var(--c-warnbg) !important;color:var(--c-warn) !important}
-html[data-theme=dark] .hb194-ilab b{color:#ECEEFB !important}
-html[data-theme=dark] #v .hb3-chip{background:#182440 !important;color:#C6D0E6 !important;border-color:rgba(255,255,255,.16) !important}
-html[data-theme=dark] #v .hb3-chip.onb{background:#E9CB86 !important;color:#231A06 !important;border-color:#E9CB86 !important}
-html[data-theme=dark] #v .hb3-chip .n{background:rgba(255,255,255,.14) !important;color:#EDF1FA !important}
-html[data-theme=dark] #v .hb3-chip.onb .n{background:rgba(35,26,6,.16) !important;color:#231A06 !important}
-html[data-theme=dark] .hb3-hlab,html[data-theme=dark] .hb194-ilab{color:#A6B1CC !important}
-
-/* ---------------- الفاتح: مفيش أي سطح داكن إطلاقًا (شرط يوسف) ----------------
-   كل خلفية/بطاقة/هيدر/شريط في النظام الفاتح سطح فاتح، والنص غامق مقروء.
-   الأزرار الأساسية دهبي فاتح بنص غامق بدل الكحلي. */
-:root:not([data-theme=dark]) button,:root:not([data-theme=dark]) .btn{
-  background:linear-gradient(135deg,#E9CB86,#D2A44B) !important;color:#231A06 !important;
-  border:1px solid #C9A253 !important;box-shadow:0 8px 18px -14px rgba(122,90,16,.55) !important}
-:root:not([data-theme=dark]) button.g,:root:not([data-theme=dark]) .btn.g,
-:root:not([data-theme=dark]) button.danger,:root:not([data-theme=dark]) button.d{
-  background:var(--c-surface) !important;color:var(--c-tx2) !important;border:1px solid var(--c-border2) !important;box-shadow:none !important}
-:root:not([data-theme=dark]) button.danger,:root:not([data-theme=dark]) button.d{color:var(--c-bad) !important;border-color:var(--c-bad) !important}
-:root:not([data-theme=dark]) button.on,:root:not([data-theme=dark]) .tabs button.on,
-:root:not([data-theme=dark]) .rl-chips button.on,:root:not([data-theme=dark]) .sa-chips button.on,
-:root:not([data-theme=dark]) .fu-rowchips button.on,:root:not([data-theme=dark]) .rl-rtile.on{
-  background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important;border-color:var(--c-goldfill) !important}
-:root:not([data-theme=dark]) .rl-hero,:root:not([data-theme=dark]) .rl-ahd,
-:root:not([data-theme=dark]) .ahd,:root:not([data-theme=dark]) .phd,
-:root:not([data-theme=dark]) #mc .phd,:root:not([data-theme=dark]) body[data-rl-page=dash] .rl-ph,
-:root:not([data-theme=dark]) .hbx,:root:not([data-theme=dark]) #dlg .dc,
-:root:not([data-theme=dark]) .hb3-pod,:root:not([data-theme=dark]) #v .hb3-pod,
-:root:not([data-theme=dark]) .hb3-tabs,:root:not([data-theme=dark]) .hb3-all,
-:root:not([data-theme=dark]) #v .hb3-tabs,:root:not([data-theme=dark]) #v .hb3-all,
-:root:not([data-theme=dark]) .hb3-stat,:root:not([data-theme=dark]) #sp,
-:root:not([data-theme=dark]) .toast,:root:not([data-theme=dark]) .rp-paper .rp-hd{
-  background:linear-gradient(160deg,#FFFFFF,#EEF2FA) !important;color:var(--c-tx) !important;
-  border:1px solid var(--c-border) !important}
-:root:not([data-theme=dark]) .rl-hero *,:root:not([data-theme=dark]) .rl-ahd *,
-:root:not([data-theme=dark]) .ahd *,:root:not([data-theme=dark]) .phd *,
-:root:not([data-theme=dark]) .hbx *,:root:not([data-theme=dark]) .hb3-pod *,
-:root:not([data-theme=dark]) .hb3-stat *,:root:not([data-theme=dark]) #sp *,
-:root:not([data-theme=dark]) .toast *,:root:not([data-theme=dark]) .rp-paper .rp-hd *{
-  color:var(--c-tx) !important}
-:root:not([data-theme=dark]) .modal .phd small,:root:not([data-theme=dark]) #mc .phd small{color:var(--c-mut) !important}
-:root:not([data-theme=dark]) .hb3-chip.onb,:root:not([data-theme=dark]) #v .hb3-chip.onb{
-  background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important;border-color:var(--c-goldfill) !important}
-:root:not([data-theme=dark]) .v2-ava{background:var(--c-goldsoft) !important;color:var(--c-accent) !important}
-:root:not([data-theme=dark]) .bu,:root:not([data-theme=dark]) .aib .bu{
-  background:var(--c-goldsoft) !important;color:var(--c-tx) !important;border:1px solid var(--c-gold) !important}
-:root:not([data-theme=dark]) .tt-now{background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important}
-:root:not([data-theme=dark]) .rl-ring::before{background:var(--c-surface) !important}
-:root:not([data-theme=dark]) .hb194-ibar i{background:var(--c-gold2) !important}
-:root:not([data-theme=dark]) .modal{background:rgba(96,110,140,.38) !important}
-:root:not([data-theme=dark]) #mc .pfa button:first-child{
-  background:linear-gradient(135deg,#E9CB86,#D2A44B) !important;color:#231A06 !important;border-color:#C9A253 !important}
-:root:not([data-theme=dark]) header button{background:var(--c-surface) !important;color:var(--c-tx) !important;border:1px solid var(--c-border2) !important}
-:root:not([data-theme=dark]) nav#nav > button.on i.nb{background:var(--c-badfill) !important;color:#fff !important}
-:root:not([data-theme=dark]) .sa-chips > button.active,:root:not([data-theme=dark]) .sa-chips > button.sel{
-  background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important;border-color:var(--c-goldfill) !important}
-/* توكنز الكحلي في الفاتح: أي سطح بيستخدمها يبقى فاتح والنص غامق (ملحوظة Clude) */
-:root:not([data-theme=dark]) .hero,:root:not([data-theme=dark]) .hero *,
-:root:not([data-theme=dark]) .qa.p,:root:not([data-theme=dark]) .aif,
-:root:not([data-theme=dark]) details.card>summary{color:var(--c-tx) !important}
-:root:not([data-theme=dark]) .hero{background:linear-gradient(160deg,#FFFFFF,#EEF2FA) !important;border:1px solid var(--c-border) !important}
-:root:not([data-theme=dark]) .hero .hr-ring::before{background:var(--c-surface) !important}
-
-/* ---------------- طباعة: دايمًا فاتح ---------------- */
-@media print{
-  :root{--c-bg:#fff;--c-surface:#fff;--c-surface2:#F2F5FB;--c-tx:#101A33;--c-tx2:#33415E;
-    --c-mut:#4C5872;--c-faint:#57637E;--c-border:#D8DEEC;--c-border2:#B4BFD8;
-    --bg:#fff;--card:#fff;--tx:#101A33;--mut:#4C5872;--bd:#D8DEEC}
-  body{background:#fff !important;color:#101A33 !important}
-  #toasts,#fbar{display:none !important}
-}
-</style>
-<style id="v198-light-fix">
-/* v198 · إصلاح الوضع الفاتح (قياسات Instinct seq134/136) — عرض فقط
-   1) عنوان الرئيسية كان كريمي على سطح فاتح (1.01) لأن قاعدة «مفيش سطح داكن»
-      غيّرت خلفية الهيدر ومانسيتش لون النص جواه.
-   2/3) صفوف المجموعات/الطلاب أزرار، فقاعدة الزر الذهبي في الفاتح غطّت
-      خلفية البطاقة وبقي النص الثانوي رمادي على ذهبي (3.2 / 3.68).
-   4) «م» في شريحة الوقت #8A6A22 ثابت على ذهبي ناعم (4.32 فاتح / 3.10 داكن).
-   5) صندوق «من الأوائل» كان absolute فوق سطر الدرجات على عرض موبايل.
-   + شرط يوسف: الخط Cairo. الداكن مش بيتلمس إلا في 4 و5. */
-
-/* الخط Cairo في الواجهة والعناوين (التوقيع المزخرف في التقارير زي ما هو) */
-html{--ui:"Cairo","IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif !important;
-     --serif:"Cairo","IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif !important}
-html body,h1,h2,h3,h4,h5,h6,.pt,.hd,.sec,button,input,select,textarea,.hb3,#sp{
-  font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif !important}
-
-/* 1) الرئيسية فاتح: نص غامق على السطح الفاتح */
-:root:not([data-theme=dark]) body[data-rl-page=dash] .rl-ph h1{color:var(--c-tx) !important}
-:root:not([data-theme=dark]) body[data-rl-page=dash] .rl-ph .rl-sub{color:var(--c-mut) !important}
-:root:not([data-theme=dark]) body[data-rl-page=dash] .rl-ph .rl-eyebrow{color:var(--c-accent) !important;opacity:1 !important}
-
-/* 2/3) صف البطاقة في الفاتح سطح أبيض مش زر ذهبي، والنص الثانوي مقروء */
-:root:not([data-theme=dark]) button.rl-srow{
-  background:var(--c-surface) !important;color:var(--c-tx) !important;
-  border:1px solid var(--c-border) !important;box-shadow:var(--c-shadow) !important}
-:root:not([data-theme=dark]) button.rl-srow:active{background:var(--c-surface2) !important}
-:root:not([data-theme=dark]) .rl-srow .mt{color:var(--c-mut) !important}
-:root:not([data-theme=dark]) .rl-srow .nm{color:var(--c-tx) !important}
-
-/* 4) شريحة الوقت وشريحة التاريخ: لون من نظام كل وضع بدل الثابت */
-.rl-sess .tm span,.rl-sess .tm small{color:var(--c-accent) !important}
-.rl-srow .rl-av:has(> b){color:var(--c-accent) !important}
-
-/* 5) لوحة الشرف: الصندوق في التدفق الطبيعي والبطاقة بتطول بدل التداخل */
-#v .hb3-pod,.hb3-pod{height:auto !important;min-height:168px !important}
-#v .hb3-pod.p1,.hb3-pod.p1{min-height:202px !important;justify-content:flex-start !important;padding-bottom:14px !important}
-#v .hb3-pod .hb3-pmt,.hb3-pod .hb3-pmt{font-size:10.5px !important;line-height:1.6 !important}
-.hb3-pfirst{position:static !important;margin-top:7px !important;font-size:10px !important;opacity:1 !important}
-
-/* 6) وضوح الخط وترتيب الكلام: عزل اتجاه العناوين المختلطة عربي/إنجليزي،
-   وإلغاء letter-spacing لأنه بيكسر اتصال الحروف العربية وبيضعف الوضوح */
-html body{direction:rtl;letter-spacing:0;font-synthesis:none}
-/* v210: مؤشر تركيز واضح للكيبورد */
-:focus-visible{outline:3px solid var(--c-accent,#c6a45b) !important;outline-offset:2px !important;border-radius:6px}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--c-accent,#c6a45b) !important;outline-offset:2px !important}
-h1,h2,h3,h4,h5,h6,.pt,.hd,.sec,.rl-ph,.rl-ph h1,.rl-ph .rl-sub,.rl-eyebrow,.hb3{
-  direction:rtl;unicode-bidi:isolate;letter-spacing:0 !important}
-bdi{unicode-bidi:isolate}
-.rl-ph h1{font-weight:700 !important;line-height:1.5 !important}
-.rl-ph .rl-sub{line-height:1.8 !important}
-
-/* ===== v212: تخطيط عريض حقيقي للتابلت والكمبيوتر بدل تمديد واجهة الموبايل ===== */
-@media (min-width:900px){
-  main{max-width:1120px;margin-inline:auto;padding-inline:20px}
-  .s4{grid-template-columns:repeat(4,1fr)}
-  .mini{grid-template-columns:repeat(4,1fr)}
-  .ng{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .rl-rgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .rl-chips{flex-wrap:wrap}
-  .tw{overflow-x:auto}
-  .fg{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #fbar{width:min(820px,calc(100% - 260px))}
-}
-@media (min-width:1280px){
-  main{max-width:1240px}
-  .fg{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .ac{max-width:none}
-  .rl-srow{font-size:14.5px}
-}
-@media (min-width:1600px){
-  main{max-width:1400px}
-}
-</style>
 
 <script>
 /* ============================================================================

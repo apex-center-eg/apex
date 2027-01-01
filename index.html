@@ -3463,6 +3463,8 @@ body.hb3-on{background:#F4E8D8 !important}
 .hb3-tab{background:transparent;border:0;color:#8E97B4;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;font-size:9px;font-weight:700;padding:6px 2px;cursor:pointer}
 .hb3-tab svg{width:19px;height:19px}
 .hb3-tab.onb{background:#FAEED6;color:#11163E;border-radius:14px;margin-top:-4px}
+.hb3-note{font-size:10px;font-weight:600;color:#6F7891;text-align:center;margin:6px auto 0;max-width:300px;line-height:1.65;padding:0 6px;white-space:normal;overflow-wrap:anywhere}
+.hb3-note b{color:#8A6A18;font-weight:800}
 @media(min-width:640px){
   .hb3-room{height:620px}
   .hb3-content{max-width:640px;margin:0 auto;padding:0 16px}
@@ -4440,7 +4442,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v191';
+ var BUILD='v192';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -6095,16 +6097,18 @@ function viewOf(s,fromD){const st=(fromD===undefined?startDate():fromD),ok=d=>!s
  return {name:s.name,grade:'',group:gr?gr.name:'',summary:{attendancePct:sessions.length?Math.round(pres/sessions.length*100):null,avg,hwDone:homework.filter(h=>h.status==='done').length,hwTotal:homework.length,level:avg==null?'':lvlP(avg),best:best?Math.round(best.max?best.score/best.max*100:best.score):null,bestTest:best?best.test:''},sessions,grades,homework,notes,next:null}}
 const archOf=s=>!!(s.arch||(((db.groups||[]).find(g=>g.id===s.gid))||{}).arch);
 const schOf=s=>{const g=(db.groups||[]).find(x=>x.id===s.gid);if(!g)return [];const t=gStart(g),d=gDays(g);if(t==null||!d.length)return [];const e=g.e24&&/^\d{1,2}:\d{2}$/.test(g.e24)?tmin(g.e24):0;return [{d,t,e:e>t?e:0}]};
-/* v180: معادلة واحدة للترتيب — درجات ٥٠٪ + حضور ٢٥٪ + واجبات ٢٥٪.
-   الطالب اللي ملوش أي درجة في الفترة مايتصنفش خالص (مش بياخد ١٠٠ زي الأول).
+/* v192: الترتيب على الدرجات المسجّلة أساسًا (٧٠٪)، الحضور عامل مساعد (٢٠٪)، والواجبات ١٠٪.
+   الواجبات محايدة لو الطالب ملوش واجبات متسجلة أصلًا (٠/٠) — الجزء ده بيتشال ووزنه بيتوزع،
+   فمحدش بينزل ترتيبه بسبب واجبات مش متسجلة.
+   الطالب اللي ملوش أي درجة في الفترة مايتصنفش خالص.
    أي مكوّن ملوش سجلات بيتشال ووزنه بيتوزع على الباقي، والدرجات دايمًا موجودة فالمجموع مش بيتضخم. */
-const RANK_W={gr:.5,at:.25,hw:.25};
+const RANK_W={gr:.7,at:.2,hw:.1};
 window.rankWeights=()=>RANK_W;
 const rankScore=su=>{su=su||{};const ok=x=>x!=null&&isFinite(x);
  if(!ok(su.avg))return null;
  const cl=x=>Math.max(0,Math.min(100,x)),c=[[RANK_W.gr,cl(su.avg)]];
- if(ok(su.attendancePct))c.push([RANK_W.at,cl(su.attendancePct)]);
- if(su.hwTotal>0&&ok(su.hwDone))c.push([RANK_W.hw,cl(su.hwDone/su.hwTotal*100)]);
+ if(RANK_W.at>0&&ok(su.attendancePct))c.push([RANK_W.at,cl(su.attendancePct)]);
+ if(RANK_W.hw>0&&su.hwTotal>0&&ok(su.hwDone))c.push([RANK_W.hw,cl(su.hwDone/su.hwTotal*100)]);
  let w=0,s=0;c.forEach(([x,y])=>{w+=x;s+=x*y});return Math.round(s/w*10)/10};
 window.rankFrom=()=>startDate();
 window.apexRank=function(fromD){const rows=(db.students||[]).filter(s=>s.id&&s.name&&!archOf(s)).map(s=>{const v=viewOf(s,fromD);return{s,v,sc:rankScore(v.summary)}}).filter(x=>x.sc!=null);
@@ -11232,7 +11236,8 @@ window.hb3Render=function(){
     +'<div class="hb3-top"><div class="hb3-tools"><button class="hb3-tool" onclick="try{openBell()}catch(e){}">'+IC.bell+'</button>'
     +'<button class="hb3-tool" onclick="try{openMore()}catch(e){}">'+IC.grid+'</button></div>'
     +'<div class="hb3-brand"><span class="hb3-badge">'+IC.award+'</span><span class="hb3-word">Ms. Samar</span></div></div></div>';
-  var head='<h1 class="hb3-title">لوحة الشرف</h1><p class="hb3-sub">ترتيب الطلاب داخل كل مجموعة</p>';
+  var head='<h1 class="hb3-title">لوحة الشرف</h1><p class="hb3-sub">ترتيب الطلاب داخل كل مجموعة</p>'
+    +'<div class="hb3-note">الترتيب: الدرجات <b>٧٠٪</b> · الحضور <b>٢٠٪</b> · الواجبات <b>١٠٪</b></div>';
   var body='';
   if(d.empty){
     body='<div class="hb3-empty">لا يوجد طلاب في هذه المجموعة</div>';

@@ -4291,7 +4291,12 @@ function nots(){
  const from=dsLocal(Date.now()-14*DM);
  sts().forEach(s=>{
   const __rst=((db.axAbsReset||{})[s.id])||'';
-  const rs=sRecs(s),ab=rs.filter(x=>x.c==='a'&&(!__rst||String(x.d||'')>__rst)),n=ab.length,f=s.sex==='f';
+  const rs=sRecs(s);
+  /* v213: مفيش إنذار على غياب قبل ما الطالب ينضم أو قبل ما ينتقل للمجموعة */
+  const __mvD=(s.gmoves&&s.gmoves.length)?new Date(s.gmoves[s.gmoves.length-1].at).toISOString().slice(0,10):'';
+  const __jD=s.joined||'';
+  const __cut=__mvD&&__jD?(__mvD>__jD?__mvD:__jD):(__mvD||__jD||'');
+  const ab=rs.filter(x=>x.c==='a'&&(!__rst||String(x.d||'')>__rst)&&(!__cut||String(x.d||'')>=__cut)),n=ab.length,f=s.sex==='f';
   const PL=(k)=>k===2?'حصتين':(ARD(k)+' '+(k>=3&&k<=10?'حصص':'حصة'));
   let __stk=0;for(let i=rs.length-1;i>=0;i--){if(rs[i].c==='e')continue;if(rs[i].c!=='a')break;__stk++}
   if(n>=1){
@@ -4837,7 +4842,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v212';
+ var BUILD='v213';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -6278,7 +6283,8 @@ function fuModel(){
  return{L,Z}}
 let fuQ='',fuG='',fuSort='risk';
 const lvC19=['var(--c-bad)','var(--c-warn)','var(--c-accent)'],lvN19=['عاجل','يحتاج متابعة','معلومة'],lvI19=['🔴','🟠','🔹'];
-const fuFlt19=m=>{if(fuG&&m.s.gid!==fuG)return false;if(fuQ){const q=NN19(fuQ);if(!(NN19(m.s.name).includes(q)||NN19(gname(m.s.gid)).includes(q)||(m.s.phone||'').includes(fuQ)||(m.s.gphone||'').includes(fuQ)))return false}
+let fuSt='';
+const fuFlt19=m=>{if(fuG&&m.s.gid!==fuG)return false;if(fuSt){const cs=(window.g3Case?g3Case(m.sid):{st:'new'});if((cs.st||'new')!==fuSt)return false}if(fuQ){const q=NN19(fuQ);if(!(NN19(m.s.name).includes(q)||NN19(gname(m.s.gid)).includes(q)||(m.s.phone||'').includes(fuQ)||(m.s.gphone||'').includes(fuQ)))return false}
  if(fuf!=='all'){const ok=n=>fuf==='abs'?(n.type==='abs'||n.type==='absn'||n.type==='abs2'):fuf==='hw'?n.type==='hw':n.type===fuf;if(!m.items.some(ok))return false}return true};
 const NN19=x=>String(x||'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase().trim();
 function fuCard19(m,compact){
@@ -6290,9 +6296,10 @@ function fuCard19(m,compact){
  <div class=fu19-b>${m.top.type==='norec'?`<button class=g onclick="closeM();cg='${s.gid}';cd='${(m.top.val||{}).d||today()}';at='att';go('att')">📝 سجّل الحضور</button>`:`${(window.__pmHasSid&&__pmHasSid(s.id))?('<button class=g onclick="nWa(\''+m.top.key+'\')"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-inline-end:5px"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.5-4.4A8.4 8.4 0 1 1 20.5 11.6z"/></svg>واتساب لولي الأمر</button>'):''}`}${s.gphone&&m.top.type!=='norec'?`<a class="g" style="border:1px solid var(--bd);color:var(--tx)" href="tel:${esc(s.gphone)}">📞 اتصال</a>`:`<button class=g onclick="closeM();prof('${s.id}')">👤 ملف الطالب</button>`}
  <button class=g onclick="fuDoneAll('${s.id}')" style="border-color:var(--c-ok);color:var(--c-ok)">✓ تمت المتابعة</button><button class=g onclick="fuSnz('${s.id}')">⏰ تأجيل</button></div></div>`}
 function fuList19(){
- const {L}=fuModel();let l=L.filter(fuFlt19);if(fuSort==='new')l=l.slice().sort((a,b)=>Math.max(...b.items.map(n=>n.c))-Math.max(...a.items.map(n=>n.c)));if(fuSort==='name')l=l.slice().sort((a,b)=>a.s.name.localeCompare(b.s.name,'ar'));
- if(!l.length)return `<div class=card style="text-align:center"><div style="font-size:40px">✨</div><b>${L.length?'مفيش نتايج بالفلتر ده':'كله تمام، مفيش حالات محتاجة متابعة'}</b></div>`;
- let h='',last=-1;l.forEach(m=>{if(fuSort==='risk'&&m.lvl!==last){last=m.lvl;h+=`<h3 class=hd style="color:${lvC19[m.lvl]}">${lvI19[m.lvl]} ${lvN19[m.lvl]} (${l.filter(x=>x.lvl===m.lvl).length})</h3>`}h+=fuCard19(m)});return h}
+ const {L}=fuModel();let l=L.filter(fuFlt19);
+ const strip='';if(fuSort==='new')l=l.slice().sort((a,b)=>Math.max(...b.items.map(n=>n.c))-Math.max(...a.items.map(n=>n.c)));if(fuSort==='name')l=l.slice().sort((a,b)=>a.s.name.localeCompare(b.s.name,'ar'));
+ if(!l.length)return strip+`<div class=card style="text-align:center"><div style="font-size:40px">✨</div><b>${L.length?'مفيش نتايج بالفلتر ده':'كله تمام، مفيش حالات محتاجة متابعة'}</b></div>`;
+ let h=strip,last=-1;l.forEach(m=>{if(fuSort==='risk'&&m.lvl!==last){last=m.lvl;h+=`<h3 class=hd style="color:${lvC19[m.lvl]}">${lvI19[m.lvl]} ${lvN19[m.lvl]} (${l.filter(x=>x.lvl===m.lvl).length})</h3>`}h+=fuCard19(m)});return h}
 window.fuDraw=()=>{const e=$('#fulist');if(e)e.innerHTML=fuList19()};
 window.fuQs=v=>{fuQ=v;fuDraw()};window.fuGs=v=>{fuG=v;fuDraw()};window.fuSs=v=>{fuSort=v;fuDraw()};
 window.fuFs=k=>{fuf=k;render()};
@@ -10658,6 +10665,15 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
   function dateTxt(d) { try { return d ? (fd(d) || d) : ''; } catch (e) { return d || ''; } }
 
   var fLvl = '', fState = '', fQ = '', fG = '', fType = '', fDays = '', panelOpen = 0;
+  function g3next(k) { try { return (DB().g3 && DB().g3.next && DB().g3.next[k]) || '9999' } catch (e) { return '9999' } }
+  function sortShown(list) {
+    var m = W.__g3sort || 'new', c = list.slice();
+    if (m === 'old') c.sort(function (x, y) { return String(x.d).localeCompare(String(y.d)) });
+    else if (m === 'stage') { var o = ['new', 'read', 'prog', 'contacted', 'snoozed', 'done', 'archived'];
+      c.sort(function (x, y) { return (o.indexOf(x.state) - o.indexOf(y.state)) || String(y.d).localeCompare(String(x.d)) }) }
+    else if (m === 'next') c.sort(function (x, y) { return g3next(x.key).localeCompare(g3next(y.key)) });
+    return c;
+  }
 
   var LV = [
     { n: 'عاجل', c: 'var(--rl-bad)', bg: 'rgba(196,92,98,.12)' },
@@ -10745,6 +10761,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       + '<div class="fu-ft"><span class="fu-st" style="color:' + (STCOL[a.state] || 'var(--rl-slate)') + '">' + E(st) + '</span>'
       + '<span class="fu-did">' + (did ? E(did) : 'لسه مفيش إجراء مسجّل') + '</span>'
       + '<button class="fu-act" style="background:var(--c-surface);border:1px solid var(--c-border2);color:var(--c-tx);border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:800;font-family:inherit" onclick="event.stopPropagation();saOpen(\'' + a.key + '\')">تسجيل متابعة</button>'+ (window.__pmHasSid&&a.sid&&__pmHasSid(a.sid)?'<button class="fu-act" style="background:var(--c-surface);border:1px solid var(--c-border2);color:var(--c-tx);border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:800;font-family:inherit;margin-inline-start:6px" onclick="event.stopPropagation();window.__pmCard(\''+a.sid+'\',\''+(a.key||'')+'\')"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-inline-end:5px"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.5-4.4A8.4 8.4 0 1 1 20.5 11.6z"/></svg>واتساب</button>':'')+ '</div>'
+      + (W.g3Chips ? W.g3Chips(a) : '')
       + '</div>';
   }
 
@@ -10802,7 +10819,11 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       + '<input class="fu-q" placeholder="ابحث باسم الطالب أو السبب" value="' + E(fQ) + '" oninput="saSetQ(this.value)">'
       + '<button class="fu-fbtn' + (panelOpen ? ' on' : '') + '" onclick="saTogFilters()">'
       + 'تصفية' + (a ? '<span class="n">' + a + '</span>' : '') + '</button>'
-      + '</div>';
+      + '</div>'
+      + '<div class="fu-rowchips" style="margin:0 0 10px">'
+      + [['new', 'الأحدث'], ['old', 'الأقدم'], ['stage', 'حسب المرحلة'], ['next', 'حسب موعد المتابعة']].map(function (x) {
+          return '<button class="' + ((W.__g3sort || 'new') === x[0] ? 'on' : '') + '" onclick="g3Sort(\'' + x[0] + '\')">' + x[1] + '</button>';
+        }).join('') + '</div>';
   }
   function chipsRow(name, opts, cur, fn) {
     return '<div class="fu-rowchips">' + opts.map(function (x) {
@@ -10849,7 +10870,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
   /* ------------------------------------------------------------------ page */
   W.fu = function () {
     var L = all();
-    var shown = L.filter(match);
+    var shown = sortShown(L.filter(match));
     var filtered = activeCount() > 0;
 
     var act = shown.filter(needsAction);
@@ -10860,7 +10881,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
     var done = shown.filter(function (a) { return a.state === 'done'; });
     var arch = shown.filter(function (a) { return a.state === 'archived'; });
 
-    var html = hero() + bar() + panel();
+    var html = hero() + (W.g3Strip ? W.g3Strip(L) : '') + bar() + panel();
 
     if (!L.length) {
       html += '<div class="fu-empty"><div class="ico">✓</div><b>مفيش حالات مفتوحة</b>'
@@ -13570,7 +13591,192 @@ bdi{unicode-bidi:isolate}
     } catch (e) { return '' }
   };
 
+
+  /* ==================================================================
+     GROUP 3 — منطق المتابعة: حالة واحدة لكل طالب بمراحل وسجل وتأجيل
+     ================================================================== */
   W.__g2 = { counts: counts };
 })();
 
+</script>
+
+<script>
+/* ============================================================================
+   v213 — GROUP 3 على محرك SmartAlerts: مرحلة واحدة لكل حالة، موعد متابعة،
+   سجل، اقتراح إغلاق بعد 3 حصص منتظمة (اقتراح بس — القفل التلقائي المعتمد زي ما هو)،
+   قياس التحسن، وترتيب حسب المرحلة/الموعد. مفيش مخزن بيانات جديد للطلاب.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  function SA() { return W.SmartAlerts || {} }
+  function E(x) { try { return esc(x) } catch (e) { return String(x == null ? '' : x) } }
+  function allL() { try { return SA().list() || [] } catch (e) { return [] } }
+  function STU(sid) { try { return S(sid) || null } catch (e) { return null } }
+  function today() { try { return new Date().toISOString().slice(0, 10) } catch (e) { return '' } }
+  function st() {
+    var db; try { db = dbx() } catch (e) { return { next: {} } }
+    if (!db.g3 || typeof db.g3 !== 'object') db.g3 = {};
+    if (!db.g3.next || typeof db.g3.next !== 'object') db.g3.next = {};
+    return db.g3;
+  }
+  function dbx() { try { return db || {} } catch (e) { return {} } }
+  function saveIt() { try { save() } catch (e) {} }
+  function fdt2(ts) {
+    try { var d = new Date(+ts); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) } catch (e) { return '' }
+  }
+  /* حصص منتظمة ورا بعض: حضور/تأخير متتالي من آخر حصة لورا */
+  function recs(s) { try { return sRecs(s) || [] } catch (e) { return [] } }
+  function regularRun(s) {
+    try {
+      var rs = recs(s), k = 0;
+      for (var i = rs.length - 1; i >= 0; i--) {
+        if (rs[i].c === 'e') continue;
+        if (rs[i].c === 'p' || rs[i].c === 'l') k++; else break;
+      }
+      return k;
+    } catch (e) { return 0 }
+  }
+  /* التحسن: آخر 3 حصص مقابل الـ 3 اللي قبلها */
+  function improve(s) {
+    try {
+      var rs = recs(s); if (rs.length < 4) return null;
+      var last3 = rs.slice(-3), prev3 = rs.slice(-6, -3); if (!prev3.length) return null;
+      var rate = function (a) {
+        var g = a.filter(function (x) { return x.c === 'p' || x.c === 'l' || x.c === 'a' });
+        if (!g.length) return null;
+        return Math.round(g.filter(function (x) { return x.c === 'p' || x.c === 'l' }).length / g.length * 100);
+      };
+      var A = rate(last3), B = rate(prev3);
+      if (A == null || B == null) return null;
+      return { now: A, before: B, d: A - B };
+    } catch (e) { return null }
+  }
+
+  var LBL = { new: 'جديدة', read: 'اتقرأت', prog: 'قيد المتابعة', contacted: 'تم التواصل', snoozed: 'مؤجلة', done: 'مقفولة', archived: 'مؤرشفة' };
+  var CHIP = 'display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800';
+
+  /* ------------------------------------------------ شريط عدّاد المراحل */
+  W.g3Strip = function (list) {
+    try {
+      var c = { all: 0, new: 0, contacted: 0, prog: 0, snoozed: 0, done: 0 }, late = 0, t = today(), nx = st().next;
+      (list || []).forEach(function (a) {
+        c.all++;
+        var k = a.state === 'read' ? 'new' : a.state;
+        if (c[k] == null) c[k] = 0;
+        c[k]++;
+        if (nx[a.key] && nx[a.key] < t && a.state !== 'done' && a.state !== 'archived') late++;
+      });
+      var cell = function (label, n, key, tone) {
+        return '<button class="g" style="padding:7px 11px;font-size:11.5px' + (tone ? ';border-color:' + tone + ';color:' + tone : '') + '" onclick="g3Filter(\'' + key + '\')">' + label + ' ' + ARD(n) + '</button>';
+      };
+      var h = '<div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 8px">'
+        + cell('كل الحالات', c.all, '')
+        + cell('جديدة', c['new'], 'new')
+        + cell('تم التواصل', c.contacted, 'contacted')
+        + cell('قيد المتابعة', c.prog, 'prog')
+        + (c.snoozed ? cell('مؤجلة', c.snoozed, 'snoozed') : '')
+        + cell('مقفولة', c.done, 'done')
+        + (late ? cell('فات موعدها', late, 'late', 'var(--rl-bad)') : '')
+        + '</div>';
+      return h;
+    } catch (e) { return '' }
+  };
+  W.g3Filter = function (k) {
+    try {
+      if (k === 'late') { W.__g3late = 1; if (W.saClearFilters) W.saClearFilters(); W.__g3late = 1; render(); return }
+      W.__g3late = 0;
+      if (W.saSetState) W.saSetState(k || '');
+    } catch (e) {}
+  };
+  W.g3Sort = function (k) { W.__g3sort = k || 'new'; try { render() } catch (e) {} };
+
+  /* ------------------------------------------------ رقائق الحالة على الكارت */
+  W.g3Chips = function (a) {
+    try {
+      if (!a || !a.key) return '';
+      var s = a.sid ? STU(a.sid) : null, run = s ? regularRun(s) : 0, im = s ? improve(s) : null;
+      var nx = st().next[a.key] || '', t = today();
+      var lab = LBL[a.state] || a.state || '';
+      var col = a.state === 'done' ? 'var(--rl-ok)' : a.state === 'new' ? 'var(--rl-gold)' : 'var(--rl-warn)';
+      var h = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0">'
+        + '<span style="' + CHIP + ';background:' + col + '22;color:' + col + '">المرحلة: ' + E(lab) + '</span>';
+      if (nx) h += '<span style="' + CHIP + ';background:' + (nx < t ? 'rgba(196,92,98,.14)' : 'rgba(100,116,139,.12)') + ';color:' + (nx < t ? 'var(--rl-bad)' : 'var(--rl-slate)') + '">⏰ موعد المتابعة: ' + E(nx) + (nx < t ? ' — فات' : '') + '</span>';
+      if (run >= 2) h += '<span style="' + CHIP + ';background:var(--c-okfill);color:#fff">' + ARD(run) + ' حصص منتظمة ورا بعض</span>';
+      if (im && im.d !== 0) h += '<span style="' + CHIP + ';background:' + (im.d > 0 ? 'var(--c-okfill)' : 'var(--c-badfill)') + ';color:#fff">' + (im.d > 0 ? '▲ تحسن' : '▼ تراجع') + ' ' + ARD(Math.abs(im.d)) + '% (كان ' + ARD(im.before) + '%)</span>';
+      h += '</div>';
+      /* اقتراح إغلاق بعد 3 حصص منتظمة — اقتراح بس، القفل التلقائي المعتمد ما بيتغيّرش */
+      if (run >= 3 && a.state !== 'done' && a.state !== 'archived') {
+        h += '<div class="note okk" style="margin:6px 0 0;display:flex;gap:8px;align-items:center">'
+          + '<span style="flex:1;font-size:12.5px">حضر <b>' + ARD(run) + '</b> حصص ورا بعض — تحب تقفل الحالة؟</span>'
+          + '<button class="g" style="padding:5px 10px;font-size:12px" onclick="event.stopPropagation();g3Close(\'' + a.key + '\')">اقفل</button></div>';
+      }
+      /* سجل مختصر + تأجيل بتاريخ */
+      var lg = (a.log || []).filter(function (x) { return x && x.act && !/^(created)$/.test(x.act) }).slice(-3).reverse();
+      if (lg.length) h += lg.map(function (x) {
+        var t2 = String(x.act || ''), n2 = String(x.note || '');
+        if (/^state:/.test(t2)) t2 = 'المرحلة: ' + (LBL[t2.split(':')[1]] || t2.split(':')[1]);
+        else if (t2 === 'note') t2 = 'ملاحظة';
+        else if (t2 === 'auto_resolved') t2 = 'اتقفلت تلقائيًا';
+        else if (t2 === 'still_open') t2 = 'لسه مفتوحة';
+        else if (t2 === 'window') t2 = 'خرجت من نافذة المتابعة';
+        else if (t2 === 'postponed') t2 = 'تأجيل';
+        else if (t2 === 'escalated' || t2 === 'deescalated') t2 = n2 || t2;
+        return '<div style="font-size:11.5px;color:var(--rl-slate);padding:1px 0">• ' + E(t2) + ' — ' + fdt2(x.ts) + (n2 && !/^state:|^(escalated|deescalated)$/.test(String(x.act)) ? ' · ' + E(n2.slice(0, 60)) : '') + '</div>';
+      }).join('');
+      h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'
+        + '<button class="g" style="padding:5px 10px;font-size:11.5px" onclick="event.stopPropagation();g3Post(\'' + a.key + '\')">⏰ تأجيل بموعد</button>'
+        + '</div>';
+      if (W.__g3undo && W.__g3undo.key === a.key) h += '<button class="g" style="width:100%;margin-top:6px;font-size:11.5px" onclick="event.stopPropagation();g3Undo()">↩ تراجع عن التأجيل</button>';
+      return h;
+    } catch (e) { return '' }
+  };
+
+  W.g3Close = function (key) {
+    try {
+      if (!SA().setState) return;
+      SA().setState(key, 'done', 'قفلها المعلم بعد 3 حصص منتظمة');
+      try { render() } catch (e) {}
+      try { toast('✓ الحالة اتقفلت', 'ok') } catch (e) {}
+    } catch (e) {}
+  };
+
+  /* ------------------------------------------------ تأجيل بموعد + تراجع 12 ثانية */
+  W.g3Post = function (key) {
+    try {
+      var d = new Date(); d.setDate(d.getDate() + 3);
+      var iso = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+      openM('<h3>⏰ تأجيل المتابعة</h3>'
+        + '<label>لحد امتى</label><input id=g3nd type=date value="' + iso + '">'
+        + '<label>السبب (اختياري)</label><input id=g3nr placeholder="مثال: ولي الأمر طلب مهلة">'
+        + '<div class=row style="margin-top:10px"><button class=s onclick="g3PostGo(\'' + key + '\')">تأجيل</button>'
+        + '<button class=g onclick=closeM()>إلغاء</button></div>');
+    } catch (e) {}
+  };
+  W.g3PostGo = function (key) {
+    try {
+      var dEl = D.getElementById('g3nd'), rEl = D.getElementById('g3nr');
+      var d = (dEl && dEl.value) || '', r = (rEl && rEl.value) || '';
+      if (!d) { try { toast('اختار تاريخ', 'warn') } catch (e) {} return }
+      var store = st(), prev = { next: store.next[key] || '' };
+      store.next[key] = d;
+      try { var stt = dbx().al || {}; var rec = stt[key]; if (rec) { rec.log = rec.log || []; rec.log.push({ ts: Date.now(), act: 'postponed', by: 'teacher', note: (r ? r + ' — ' : '') + 'لحد ' + d }); if (rec.log.length > 20) rec.log = rec.log.slice(-20) } } catch (e) {}
+      W.__g3undo = { key: key, prev: prev };
+      saveIt(); try { closeM() } catch (e) {} try { render() } catch (e) {}
+      try { toast('⏰ اتأجل لحد ' + d + ' — اضغط «تراجع» لو غلط') } catch (e) {}
+      setTimeout(function () { W.__g3undo = null; try { render() } catch (e) {} }, 12000);
+    } catch (e) {}
+  };
+  W.g3Undo = function () {
+    try {
+      var u = W.__g3undo; if (!u) return;
+      var store = st();
+      if (u.prev.next) store.next[u.key] = u.prev.next; else delete store.next[u.key];
+      try { var stt = dbx().al || {}; var rec = stt[u.key]; if (rec) { rec.log = rec.log || []; rec.log.push({ ts: Date.now(), act: 'note', by: 'teacher', note: 'تراجع عن التأجيل' }) } } catch (e) {}
+      W.__g3undo = null; saveIt(); try { render() } catch (e) {}
+      try { toast('↩ رجع زي ما كان', 'ok') } catch (e) {}
+    } catch (e) {}
+  };
+  W.__g3 = { regularRun: regularRun, improve: improve };
+})();
 </script>

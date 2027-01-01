@@ -4701,7 +4701,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v199';
+ var BUILD='v200';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -5564,7 +5564,7 @@ window.lgOpen=function(k){
   if(mx>0&&st!=='a')chips.push(`<span>📝 ${sc!==undefined&&sc!==''?esc(sc)+' / '+mx:'لم تُرصد درجة'}</span>`);
   if(st!=='a')chips.push(`<span>📚 ${hwLabel(r,id)}</span>`);
   const nts=s?(s.nlog||[]).filter(n=>dsLocal(n.ts)===dd):[],fus=(db.fu||[]).filter(x=>x.sid===id&&(x.k===k||dsLocal(x.ts)===dd||(x.why||'').includes(fd(dd))));
-  const extra=nts.map(n=>`<div class=lnt>${n.fl?'🚩':'🗒️'} ${esc(n.t)}</div>`).join('')+fus.map(x=>x.wa?`<div class=lnt>💬 رسالة غياب على واتساب · ${esc(window.waT?window.waT(x.ts):'')}</div>`:`<div class=lnt>🎯 ${esc(x.why||'متابعة')}${x.note?' — '+esc(x.note):''}</div>`).join('');
+  const extra=nts.map(n=>`<div class=lnt>${n.fl?'🚩':'🗒️'} ${esc(n.t)}</div>`).join('')+fus.map(x=>x.wa?`<div class=lnt>💬 اتفتحت محادثة واتساب · ${esc(window.waT?window.waT(x.ts):'')}</div>`:`<div class=lnt>🎯 ${esc(x.why||'متابعة')}${x.note?' — '+esc(x.note):''}</div>`).join('');
   const act=s?`<div class=lk style="margin-top:8px"><button type=button class=qa onclick="closeM();prof('${id}')">📂 الملف</button>${s.gphone?`<button type=button class=qa onclick="lgWa('${id}','${k}')">💬 ولي الأمر</button><a class=qa href="tel:${esc(s.gphone)}">📞 اتصال</a>`:''}</div>`:'';
   return `<div class="lsc ${st||''} lgsc" data-n="${esc(lgNm(nm))}"><div class=lh><b style=flex:1>${esc(nm)}</b></div><div class=lk>${chips.join('')}</div>${extra}${act}</div>`}).join('');
  openM(`<div class=row><h3 style="flex:1;margin:0">📖 تفاصيل الحصة</h3><button type=button class=g onclick=closeM()>✕</button></div>
@@ -7334,6 +7334,18 @@ function stampEdits(){
         var live = {}; n.forEach(function(x){ if(x && x.id) live[x.id] = 1 });
         a.forEach(function(x){ if(x && x.id && !live[x.id]) setDel(s, f, x.id, now) });
       });
+      /* v200: حذف الدرجة كان بيتسجل بالـid الخام، والدمج بيدوّر على مفتاح الدرجة (k:/i:/t:)،
+         فالدرجة كانت بترجع من جهاز تاني. دلوقتي الأثر بيتسجل بنفس مفتاح الدمج كمان. */
+      var ga = b.grades || [], gn = s.grades || [];
+      var gLive = {}; gn.forEach(function(g){ var gk = gradeKey(g); if(gk) gLive[gk] = 1 });
+      ga.forEach(function(g){ var gk = gradeKey(g); if(gk && !gLive[gk]) setDel(s, 'grades', gk, now) });
+      /* v200: الدرجة الجديدة أو المعدّلة بتاخد ختم عشان الإضافة الشرعية تكسب أثر الحذف */
+      var gOld = {}; ga.forEach(function(g){ var gk = gradeKey(g); if(gk) gOld[gk] = g });
+      gn.forEach(function(g){
+        var gk = gradeKey(g); if(!gk) return;
+        var o = gOld[gk];
+        if(!o || JSON.stringify(o) !== JSON.stringify(g)){ g._u = now; g._d = DEV; g._v = 1 }
+      });
     });
   }catch(e){}
   prevSnap = recSnap();
@@ -7522,7 +7534,7 @@ function mergeGrades(a, b, del){
     if(!m.id && r && r.id) m.id = r.id;
     return m;
   });
-  if(del) out = out.filter(function(g){ var d = del[gradeKey(g)] || 0; return !d || (+(g._u||0) > d) });
+  if(del) out = out.filter(function(g){ var d = del[gradeKey(g)] || (g && g.id ? del[g.id] : 0) || 0; return !d || (+(g._u||0) > d) });
   return out.sort(function(x,y){ return String(x.d||'').localeCompare(String(y.d||'')) });
 }
 function mergeStudent(l, r){
@@ -8848,7 +8860,7 @@ function acRow(s,i,rr,mx,H){
      +'</div>';
     try{
      var _wk=cg+'|'+cd,_wl=(db.fu||[]).filter(function(x){return x.sid===s.id&&x.wa&&x.k===_wk});
-     if(_wl.length)quick+='<div class="mut" style="font-size:11.5px;margin-top:6px">💬 رسالة غياب اتبعتت على واتساب · '+window.waT(_wl[0].ts)+'</div>';
+     if(_wl.length)quick+='<div class="mut" style="font-size:11.5px;margin-top:6px">💬 اتفتحت محادثة واتساب · '+window.waT(_wl[0].ts)+'</div>';
     }catch(e){}
    }
   }catch(e){}

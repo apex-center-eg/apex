@@ -3898,20 +3898,36 @@ function syncSesG(k,rec,sc,ex,date){
   });
 }
 function attFlushHook(){
+  /* v206: المسودة مابتتكتبش في البيانات المحفوظة. بتتحفظ في مساحة المسودات
+     (localStorage) وبتفضل موجودة لو التاب اتقفل أو الجهاز وقع، وبتتحول
+     لحصة محفوظة بس لما المدرس ينهي الحصة. */
   try{
     var k=cg+'|'+cd, d=DR[k]; if(!d) return;
-    var date=(d.d||cd||k.split('|')[1]||''), cur=db.att[k]||{};
-    var rec={},tm={},sc={},ex={t:(d.ex||{}).t||'',max:(d.ex||{}).max||''},hws={},hwi={};
-    Object.keys(d.rec||{}).forEach(function(i){rec[i]=d.rec[i]});
-    Object.keys(d.tm||{}).forEach(function(i){tm[i]=d.tm[i]});
-    Object.keys(d.sc||{}).forEach(function(i){sc[i]=d.sc[i]});
-    Object.keys(d.hws||{}).forEach(function(i){ if(rec[i]==='p'||rec[i]==='l'){hws[i]=d.hws[i]; if(d.hwi&&d.hwi[i])hwi[i]=d.hwi[i];} });
-    db.att[k]={...cur,d:date,ts:d.ts||cur.ts||'',te:d.te||cur.te||'',rec:rec,tm:tm,sc:sc,ex:ex,hws:hws,hwi:hwi,dr:1};
-    if(!db.sessions.find(function(x){return x.k===k})) db.sessions.push({k:k,topic:d.topic||'',note:d.note||'',hw:d.hw||''});
-    syncSesG(k,rec,sc,ex,date);
-    save();
+    d.st='draft'; d._u=Date.now();
+    try{ localStorage.setItem('cdraft', JSON.stringify(DR)); }catch(e){}
   }catch(e){}
 }
+/* v206: أي حصة كانت محفوظة مؤقتًا (dr=1) بتتحول مسودة عند أول فتح بعد التحديث */
+function draftMigrate(){
+  try{
+    var moved=0, recs=0;
+    Object.keys(db.att||{}).forEach(function(k){
+      var a=db.att[k];
+      if(!a||a.dr!==1) return;
+      if(!DR[k]){
+        DR[k]={rec:{...(a.rec||{})},tm:{...(a.tm||{})},sc:{...(a.sc||{})},ex:{...(a.ex||{t:'',max:''})},
+               topic:'',note:'',hw:'',ts:a.ts||'',te:a.te||'',st:a.st||'',swhy:a.swhy||'',d:a.d||k.split('|')[1]||'',
+               st2:'draft',_u:Date.now(),mig:1};
+        try{ var se=(db.sessions||[]).filter(function(x){return x.k===k})[0]; if(se){DR[k].topic=se.topic||'';DR[k].note=se.note||'';DR[k].hw=se.hw||''} }catch(e){}
+        moved++; recs+=Object.keys(a.rec||{}).length;
+      }
+      delete db.att[k];
+    });
+    if(moved){ try{ localStorage.setItem('cdraft', JSON.stringify(DR)); }catch(e){} save(); }
+    return {moved:moved, recs:recs};
+  }catch(e){ return {moved:0, recs:0, err:String(e&&e.message||e)} }
+}
+window.__draftMigrate=draftMigrate;
 /* v204: المسودة بقت تعني تعديل حقيقي مش مجرد إن الحصة اتفتحت — أي مدخل فاضي بيتشال قبل الحفظ */
 function pruneDR(){try{Object.keys(DR).forEach(function(k){var d=DR[k];if(!d)return;var has=Object.keys(d.rec||{}).length||Object.keys(d.sc||{}).length||Object.keys(d.tm||{}).length||Object.keys(d.hws||{}).length||Object.keys(d.hwi||{}).length||String(d.topic||'').trim()||String(d.note||'').trim()||String(d.hw||'').trim()||String((d.ex||{}).t||'').trim()||String((d.ex||{}).max||'').trim()||String(d.swhy||'').trim();if(!has&&d.st!=='cancel'&&d.st!=='holiday')delete DR[k]})}catch(e){}}
 const saveDR=()=>{try{pruneDR()}catch(e){}try{localStorage.setItem('cdraft',JSON.stringify(DR))}catch(e){}try{attFlushHook()}catch(e){}};
@@ -4769,7 +4785,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v205';
+ var BUILD='v206';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -5835,7 +5851,12 @@ window.hwOk=function(){
  const d=getD(cg+'|'+cd);d.hws=d.hws||{};d.hwi=d.hwi||{};
  d.hwi[hwT.id]={book:hwT.b?1:0,eval:hwT.e?1:0};d.hws[hwT.id]=hwT.b&&hwT.e?'d':'m';saveDR();closeM();keep()};
 const _ha18=window.hwAll;
-window.hwAll=function(){const d=getD(cg+'|'+cd);_ha18.apply(this,arguments);d.hwi=d.hwi||{};Object.keys(d.hws||{}).forEach(i=>{if(d.hws[i]==='d'&&!d.hwi[i])d.hwi[i]={book:1,eval:1}});saveDR()};
+window.hwAll=function(){const d=getD(cg+'|'+cd);
+ /* v206: تراجع فوري عن «الكل مسلّم» — بناخد صورة من الواجب قبل التعديل */
+ try{window.__undoH={k:cg+'|'+cd,hws:JSON.parse(JSON.stringify(d.hws||{})),hwi:JSON.parse(JSON.stringify(d.hwi||{})),at:Date.now()};
+  clearTimeout(window.__undoHT);window.__undoHT=setTimeout(function(){window.__undoH=null;try{render()}catch(e){}},12000)}catch(e){}
+ _ha18.apply(this,arguments);d.hwi=d.hwi||{};Object.keys(d.hws||{}).forEach(i=>{if(d.hws[i]==='d'&&!d.hwi[i])d.hwi[i]={book:1,eval:1}});saveDR()};
+window.undoHwAll=function(){var u=window.__undoH;if(!u)return;var d=getD(u.k);d.hws=u.hws||{};d.hwi=u.hwi||{};saveDR();window.__undoH=null;clearTimeout(window.__undoHT);render();try{toast('↩ رجع الواجب زي ما كان')}catch(e){}};
 /* الرسائل: تفصيل الناقص (كتاب / تقييمات) */
 
 /* =====================================================================
@@ -6245,7 +6266,7 @@ window.openBell=function(){const {L,Z}=fuModel(),sh=L.slice(0,5);
  openM(`<div class=row><h3 style="flex:1;margin:0">🔔 الإشعارات</h3><button class=g onclick=closeM()>✕</button></div>`+sum+(sh.length?`<p class=mut style="margin:6px 0">أهم ${sh.length}${L.length>sh.length?' من '+L.length:''} ${L.length>2?'طلاب':'طالب'} حسب الخطورة — كل بطاقة فيها الخطوة التالية</p>`+sh.map(m=>fuCard19(m,true)).join(''):`<div style="text-align:center;padding:30px 0"><div style="font-size:44px">✨</div><b>مفيش حاجة محتاجة متابعة</b><p class=mut>هنبّهك أول ما يظهر أي شيء</p></div>`)+`<button style="width:100%;margin-top:12px" onclick="closeM();go('fu')">🎯 فتح مركز المتابعة${L.length>5?' ('+(L.length-5)+' إضافية)':''}</button>`)};
 
 /* ---------- تنبيهات الموبايل المتطورة ---------- */
-const NS2D={dg:true,dgT:'08:00',miss:true,fup:true,qh:false,qf:'23:00',qt:'07:00'};
+const NS2D={dg:true,dgT:'08:00',miss:true,fup:true,qh:false,qf:'23:00',qt:'07:00',lead:30};
 const ns2=()=>Object.assign({},NS2D,nsGet());
 const P19=t=>{const a=String(t||'0:0').split(':');return (+a[0]||0)*60+(+a[1]||0)};
 const nsQuiet=()=>{const s=ns2();if(!s.qh)return false;const n=new Date(),m=n.getHours()*60+n.getMinutes(),f=P19(s.qf),t=P19(s.qt);return f>t?(m>=f||m<t):(m>=f&&m<t)};
@@ -6260,7 +6281,7 @@ nsCheck=function(){
  const now=new Date(),dow=now.getDay(),nm=now.getHours()*60+now.getMinutes(),t0=dsLocal(now.getTime()),q=nsQuiet(),f=s.fired;let ch=false;
  const fire=(k,t,b,pg)=>{if(f[k])return;f[k]=Date.now();ch=true;nsShow(t,b,k,pg)};
  gs().forEach(g=>{if(!gDays(g).includes(dow))return;const st=gStart(g);if(st==null)return;const left=st-nm;
-  if(left>0&&left<=s.lead&&!db.att[g.id+'|'+t0])fire('c|'+g.id+'|'+t0,'⏰ '+g.name+' — بعد '+left+' دقيقة','الحصة الساعة '+nsH2(st)+'. افتح التطبيق وسجّل الحضور.','att');
+  if(s.lead>0&&left>0&&left<=s.lead&&!db.att[g.id+'|'+t0])fire('c|'+g.id+'|'+t0,'⏰ '+g.name+' — بعد '+left+' دقيقة','الحصة الساعة '+nsH2(st)+'. افتح التطبيق وسجّل الحضور.','att');
   const en=gEnd19(g);
   if(s.miss&&!q&&nm>=st&&nm<st+120&&!db.att[g.id+'|'+t0])fire('cs|'+g.id+'|'+t0,'⏰ حصة '+g.name+' بدأت '+nsH2(st),'لسه ماسجلتش حضور الحصة — افتح التطبيق وسجّله في دقيقة.','att');
   if(s.miss&&!q&&en!=null&&nm>=en+15&&nm<en+300&&!(db.att[g.id+'|'+t0]&&Object.keys(db.att[g.id+'|'+t0].rec||{}).length))fire('m|'+g.id+'|'+t0,'📝 '+g.name+' — الحصة لسه ماتسجلتش','لو الحصة اتعملت، سجّل الحضور والواجب في دقيقة.','att')});
@@ -6279,7 +6300,7 @@ nsSyncSW=async function(){
  try{const s=ns2();if(!s.on||!('serviceWorker' in navigator))return;const r=await navigator.serviceWorker.getRegistration();if(!r||!r.active)return;
   const items=[],now=new Date();
   for(let d=0;d<4;d++){const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d),ds=dsLocal(day.getTime());
-   gs().forEach(g=>{if(!gDays(g).includes(day.getDay()))return;const st=gStart(g);if(st==null)return;
+   gs().forEach(g=>{if(!(s.lead>0))return;if(!gDays(g).includes(day.getDay()))return;const st=gStart(g);if(st==null)return;
     const stMs=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,st).getTime(),exp=stMs+4*3600e3;if(exp<=Date.now())return;
     items.push({id:'c|'+g.id+'|'+ds,from:stMs-s.lead*60000,at:stMs,exp,title:'⏰ حصة '+g.name+' بعد قليل',body:'الحصة الساعة '+nsH2(st),lateTitle:'⏰ حصة '+g.name+' بدأت '+nsH2(st),lateBody:'لسه ماسجلتش حضور الحصة — افتح التطبيق وسجّله في دقيقة.',page:'att'})});
    if(s.dg){const at0=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,P19(s.dgT)).getTime();if(at0+3*3600e3>Date.now()&&!(s.qh))items.push({id:'d|'+ds,from:at0,at:at0,exp:at0+3*3600e3,title:'☀️ ملخص النهارده',body:'افتح التطبيق لمشاهدة حصص النهارده والحالات اللي محتاجة متابعة.',page:'fu'})}}
@@ -6296,6 +6317,7 @@ nsCard=function(){const s=ns2(),on=s.on&&nsPerm()==='granted';
  <label class=nsrow><input type=checkbox ${s.dg?'checked':''} onchange="nsOpt('dg',this.checked)"><span>☀️ ملخص الصبح</span><input type=time value="${s.dgT}" onchange="nsOpt('dgT',this.value)"></label>
  <label class=nsrow><input type=checkbox ${s.miss?'checked':''} onchange="nsOpt('miss',this.checked)"><span>📝 تذكير لو حصة خلصت وماتسجلتش</span></label>
  <label class=nsrow><input type=checkbox ${s.fup?'checked':''} onchange="nsOpt('fup',this.checked)"><span>⏳ متابعات عاجلة من أكتر من يومين</span></label>
+ <label class=nsrow><input type=checkbox ${s.lead>0?'checked':''} onchange="nsOpt('lead',this.checked?30:0)"><span>⏰ تنبيه قبل الحصة</span><input type=number min=5 max=120 step=5 value="${s.lead||30}" onchange="nsOpt('lead',Math.max(5,Math.min(120,+this.value||30)))"></label>
  <label class="nsrow nsrow-q"><input type=checkbox ${s.qh?'checked':''} onchange="nsOpt('qh',this.checked)"><span>🌙 ساعات الهدوء</span><span class=nsq><input type=time value="${s.qf}" onchange="nsOpt('qf',this.value)"><i>→</i><input type=time value="${s.qt}" onchange="nsOpt('qt',this.value)"></span></label></div>
  <div class=row>${on?'<button class=g onclick=nsTestDigest()>🧪 جرّب ملخص الصبح</button>':''}</div>
  <p class=mut style="font-size:12px;line-height:1.7">التنبيه مضمون والتطبيق مفتوح. في الخلفية بيوصل غالباً على أندرويد وممكن يتأخر، وآيفون مابيبعتش والتطبيق مقفول. أول ما تفتح التطبيق بيوصلك اللي فات من تنبيهات الحصص بصيغة «بدأت». ساعات الهدوء مابتوقفش تنبيه الحصة نفسها.</p>`;
@@ -6303,6 +6325,7 @@ nsCard=function(){const s=ns2(),on=s.on&&nsPerm()==='granted';
 if(location.search.indexOf('go=')>=0){try{const g=new URLSearchParams(location.search).get('go');setTimeout(()=>{try{go(g)}catch(e){}},900)}catch(e){}}
 nC=null;/* إصلاح: كاش الإشعارات كان بيتحسب قبل تحميل كل القواعد فيطلع العدد ناقص لحد أول حفظ */
 setTimeout(()=>{try{bellUpd();nsCheck()}catch(e){}},3500);
+try{var _dm=window.__draftMigrate&&window.__draftMigrate();if(_dm&&_dm.moved)console.log('[apex] drafts migrated',_dm)}catch(e){}
 })();
 
 /* =====================================================================
@@ -8820,7 +8843,8 @@ W.dash=function(){
       +'<b>مفيش حصص النهاردة</b><div class="mut" style="margin-top:4px">يوم راحة — تقدر تسجّل حصة تعويضية من المجموعات.</div></div>';
   }
   var tt=''; try{tt=week()}catch(e){}
-  return hero(st)+body+attention()+(W.PX&&W.PX.dashCard?W.PX.dashCard():'')+kpis(st)+activity()+quick()+tt;
+  var nxt='';try{nxt=(W.g2NextLine?W.g2NextLine():'')}catch(e){}
+  return hero(st)+nxt+body+attention()+(W.PX&&W.PX.dashCard?W.PX.dashCard():'')+kpis(st)+activity()+quick()+tt;
 };
 })();
 
@@ -9082,6 +9106,7 @@ W.att=function(){
     +'<div class="bar"><i style="width:'+pctD+'%"></i></div></div>'
     +(left>0?'<div class="card" style="padding:10px 12px!important"><button class="g" style="width:100%;min-height:40px;font-size:13px" onclick="rlAllPresent()">'+ic('check')+' الكل حاضر ('+left+')</button></div>':'')
     +((W.__undoP&&W.__undoP.k===k)?'<div class="card" style="padding:10px 12px!important;display:flex;gap:8px;align-items:center"><span style="flex:1;font-size:12.5px">اتسجّل حاضر لـ <b>'+W.__undoP.n+'</b> طالب</span><button class="g" style="padding:6px 14px" onclick="undoAllPresent()">تراجع</button></div>':'')
+    +((W.__undoH&&W.__undoH.k===k)?'<div class="card" style="padding:10px 12px!important;display:flex;gap:8px;align-items:center"><span style="flex:1;font-size:12.5px">اتعلّم الواجب مسلّم للكل</span><button class="g" style="padding:6px 14px" onclick="undoHwAll()">تراجع</button></div>':'')
     +rows
     +exam+hw+grp
     +'<div class="card" style="padding:10px 12px!important"><button class="s" style="width:100%;min-height:44px;font-size:13.5px;font-weight:700" onclick="attEndGo()">'+((db.att[k]&&!DR[k])?'تحديث الحصة':'إنهاء الحصة')+'</button></div>';
@@ -12991,6 +13016,29 @@ bdi{unicode-bidi:isolate}
   /* ------------------------------------------------------------------
      7) تحذير من اسم مجموعة مكرر ومن تعارض المواعيد
      ------------------------------------------------------------------ */
+  /* 4) سطر «الحصة بعد كام دقيقة» — بيقرا مدة التنبيه من إعدادات التنبيهات */
+  W.g2Lead = function () {
+    try { var o = JSON.parse(localStorage.getItem('cnotif') || '{}') || {}; var v = o.lead; return v === undefined ? 30 : +v || 0; } catch (e) { return 30; }
+  };
+  W.g2NextLine = function () {
+    try {
+      var lead = W.g2Lead(); if (!(lead > 0)) return '';
+      var t0 = today(), dow = new Date(t0 + 'T12:00').getDay();
+      var now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+      var cands = gs().filter(function (g) {
+        return gDays(g).indexOf(dow) >= 0 && gStart(g) != null && !db.att[g.id + '|' + t0];
+      }).map(function (g) { return { g: g, left: gStart(g) - nm }; })
+        .filter(function (x) { return x.left > 0 && x.left <= lead; })
+        .sort(function (a, b) { return a.left - b.left; });
+      if (!cands.length) return '';
+      var x = cands[0];
+      return '<div class="card" style="padding:12px 14px!important;display:flex;gap:10px;align-items:center;border-inline-start:5px solid var(--c-warn)">' +
+        '<span style="font-size:20px">⏰</span><div style="flex:1"><b>' + esc(x.g.name) + ' بعد ' + x.left + ' دقيقة</b>' +
+        '<div class=mut style="font-size:12.5px">الحصة ' + esc((typeof gSpan === 'function' ? gSpan(x.g) : '') || x.g.time || '') + ' · افتح التطبيق وسجّل الحضور</div></div>' +
+        '<button class=g style="flex:none" onclick="openAtt(\'' + x.g.id + '\')">افتح</button></div>';
+    } catch (e) { return ''; }
+  };
+
   W.g2GroupOK = function (name, t24, e24, selfId) {
     var nm = String(name || '').trim().replace(/\s+/g, ' ');
     if (!nm) { alert('اكتب اسم المجموعة'); return false; }

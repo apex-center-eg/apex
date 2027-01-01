@@ -3517,7 +3517,185 @@ body.hb3-on{background:#F4E8D8 !important}
 
 </style>
 </style>
-</head>
+<style>
+/* ==========================================================================
+   v196 · إصلاح ألوان v195 + إعادة بناء لوحة الشرف على شكل معاينة seq 105
+   عرض فقط: لا بيانات ولا وظائف ولا مزامنة ولا حسابات ترتيب.
+   الإصلاحات: ألوان حالات الحضور رجعت، toast والحوار ظاهرة في الوضعين،
+   نصوص لوحة الشرف فوق 4.5، ولا سطح داكن في الفاتح إطلاقًا.
+   ========================================================================== */
+
+/* ---------- توكنز إضافية منفصلة لكل وضع ---------- */
+:root{
+  --c-field:#6B7A99; /* حد حقل ≥3:1 على الأبيض */
+  --c-present:#0B6B45; --c-present-bg:#E0F3E9; --c-present-fill:#14713C;
+  --c-late:#855000; --c-late-bg:#FAEFDA; --c-late-fill:#9A5B06;
+  --c-absent:#B4232A; --c-absent-bg:#FBE9E9; --c-absent-fill:#B4232A;
+  --c-on-fill:#FFFFFF;
+}
+:root[data-theme=dark]{
+  --c-field:#7C8DB0;
+  --c-present:#4BD79C; --c-present-bg:#0D2B20; --c-present-fill:#14713C;
+  --c-late:#F2C063; --c-late-bg:#2E2210; --c-late-fill:#9A5B06;
+  --c-absent:#FF9D97; --c-absent-bg:#33181B; --c-absent-fill:#B4232A;
+  --c-on-fill:#FFFFFF;
+}
+
+/* ---------- حدود الحقول ≥3:1 ---------- */
+input,select,textarea{border-color:var(--c-field) !important}
+#mc textarea{border-color:var(--c-field) !important}
+
+/* ---------- ألوان حالات الحضور والواجب (كانت ممسوحة بقاعدة الأزرار الذهبية) ---------- */
+.ac-seg button.cp.act,.ab2 button.sp,button.sp,.hw .hwd.act{
+  background:linear-gradient(160deg,#15803D,#0D6B3D) !important;color:#FFFFFF !important;border-color:#0D6B3D !important}
+.ac-seg button.cl.act,.ab2 button.sl,button.sl{
+  background:linear-gradient(160deg,#B45309,#8A3F06) !important;color:#FFFFFF !important;border-color:#8A3F06 !important}
+.ac-seg button.ca.act,.ab2 button.sa,button.sa{
+  background:linear-gradient(160deg,#C8362F,#B02626) !important;color:#FFFFFF !important;border-color:#B02626 !important}
+.ac-seg button:not(.act),.ab2 button:not(.sp):not(.sl):not(.sa){
+  background:var(--c-surface) !important;color:var(--c-tx2) !important;border:1.5px solid var(--c-field) !important;box-shadow:none !important}
+.is-p .num{background:#15803D !important;color:#FFFFFF !important}
+.is-l .num{background:#B45309 !important;color:#FFFFFF !important}
+.is-a .num{background:#C8362F !important;color:#FFFFFF !important}
+button.s,.btn.s,.qa.ok{
+  background:linear-gradient(160deg,#15803D,#0D6B3D) !important;color:#FFFFFF !important;border-color:#0D6B3D !important}
+.tt-p.done{background:var(--c-present-bg) !important;border-color:var(--c-present) !important}
+.tt-p.done i{color:var(--c-present) !important}
+.tt-p.live{background:var(--c-late-bg) !important;border-color:var(--c-late) !important}
+.tt-p.live i{color:var(--c-late) !important}
+.tt-p.miss i{color:var(--c-absent) !important}
+
+/* ---------- toast: ظاهرة في الوضعين (specificity قديمة كانت بتفرض الداكن) ---------- */
+#toasts .tst{background:var(--c-elev) !important;color:var(--c-tx) !important;border:1px solid var(--c-border2) !important}
+#toasts .tst.ok{background:var(--c-okbg) !important;color:var(--c-ok) !important;border-color:var(--c-ok) !important}
+#toasts .tst.warn{background:var(--c-warnbg) !important;color:var(--c-warn) !important;border-color:var(--c-warn) !important}
+#toasts .tst.err{background:var(--c-badbg) !important;color:var(--c-bad) !important;border-color:var(--c-bad) !important}
+#toasts .tst i{color:#FFFFFF !important}
+.toast{background:var(--c-elev) !important;color:var(--c-tx) !important;border:1px solid var(--c-border2) !important}
+.toast.warn{border-color:var(--c-warn) !important;color:var(--c-warn) !important}
+
+/* ---------- حوار التأكيد #dlg: نصوص ظاهرة في الوضعين ---------- */
+#dlg .dc{background:var(--c-surface) !important;color:var(--c-tx) !important;border:1px solid var(--c-border2) !important}
+#dlg .dt{color:var(--c-accent) !important}
+#dlg .dm{color:var(--c-tx) !important}
+#dlg label{color:var(--c-mut) !important}
+#dlg input,#dlg select,#dlg textarea{
+  background:var(--c-input) !important;color:var(--c-tx) !important;border:1px solid var(--c-field) !important}
+#dlg select option{background:var(--c-surface);color:var(--c-tx)}
+#dlg .ok{background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important;border:1px solid var(--c-goldfill) !important}
+#dlg .no{background:var(--c-surface2) !important;color:var(--c-tx2) !important;border:1px solid var(--c-border2) !important}
+
+/* ---------- عناوين كانت كحلي على بطاقات داكنة / باهتة ---------- */
+.sa-stat b,.sa-tt,.sa-empty b,.sa-sheet-who b,.sa-sheet-act b,.sa-hl b,
+.rl-sess .tm b,.rl-srow .rl-av:has(> b) b{color:var(--c-tx) !important}
+.sa-stat.s-urgent b{color:var(--c-bad) !important}
+.sa-stat.s-done b{color:var(--c-ok) !important}
+.fu-fbtn.on{color:var(--c-accent) !important;border-color:var(--c-gold) !important}
+.rl-tabs button.on,.tabs button.on{background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important;border-color:var(--c-goldfill) !important}
+.rl-chips button.on,.sa-chips button.on,.fu-rowchips button.on{
+  background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important;border-color:var(--c-goldfill) !important}
+.sa-chips.sub button.on{background:var(--c-goldsoft) !important;color:var(--c-accent) !important;border-color:var(--c-gold) !important}
+.rl-rtile.on{background:var(--c-goldsoft) !important;color:var(--c-tx) !important;border-color:var(--c-gold) !important}
+.rl-rtile.on .i{background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important}
+.qa.p{background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important;border-color:var(--c-goldfill) !important}
+.aib .bu,.bu{background:var(--c-goldsoft) !important;color:var(--c-tx) !important;border:1px solid var(--c-gold) !important}
+.tt-now{background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important}
+.hgt{background:var(--c-surface2) !important;color:var(--c-tx) !important;border:1px solid var(--c-border) !important}
+.stg{background:var(--c-goldsoft) !important;color:var(--c-accent) !important;border:1px solid var(--c-gold) !important}
+
+/* ---------- رؤوس الصفحات والبطل: نصوص ظاهرة في الوضعين ---------- */
+.phd h3,#mc .phd h3,.modal .phd h3{color:var(--c-tx) !important;-webkit-text-fill-color:var(--c-tx) !important}
+.phd small,#mc .phd small,.modal .phd small{color:var(--c-mut) !important;opacity:1 !important}
+.phd button,.ahd button.bk,.rl-ahd .bk{
+  background:var(--c-surface) !important;color:var(--c-tx) !important;border:1px solid var(--c-border2) !important}
+.ahd input,.rl-ahd input[type=date]{
+  background:var(--c-input) !important;color:var(--c-tx) !important;border:1px solid var(--c-field) !important;color-scheme:inherit}
+.rl-hero-k,.hero .hr-eye{color:var(--c-accent) !important}
+.rl-hero-v,.hero .hr-t{color:var(--c-tx) !important}
+.rl-hero-v small,.rl-hero-note,.hero .hr-s{color:var(--c-mut) !important}
+.rl-hero-note b,.hero .hr-s b{color:var(--c-accent) !important}
+.rl-ahd .nm small{color:var(--c-mut) !important}
+.v2-sec{color:var(--c-mut) !important}
+.v2-foot .v2-v small{color:var(--c-mut) !important}
+
+/* ---------- شاشة البداية #sp: فاتحة في الفاتح، كحلية في الداكن ---------- */
+:root:not([data-theme=dark]) #sp{
+  background:linear-gradient(160deg,#FFFFFF,#EEF2FA) !important;color:var(--c-tx) !important}
+:root:not([data-theme=dark]) #sp .rl-sp-name{color:var(--c-tx) !important}
+:root:not([data-theme=dark]) #sp .l1{color:var(--c-mut) !important}
+:root:not([data-theme=dark]) #sp .l2,:root:not([data-theme=dark]) #sp .rl-sp-heart{color:var(--c-accent) !important}
+
+/* ==========================================================================
+   لوحة الشرف — إعادة بناء على شكل معاينة seq 105:
+   بطاقات بيضاء/سطحية، الأول دهبي ناعم بحد دهبي، ميداليات،
+   نص الدهبي بدرجة مقروءة لكل وضع، ولا سطح داكن في الفاتح.
+   ========================================================================== */
+body.hb3-on,body.hb3-on #v,.hb3{background:var(--c-bg) !important;color:var(--c-tx) !important}
+.hb3-room{display:none !important}
+.hb3-title{color:var(--c-tx) !important}
+.hb3-sub,.hb3-note{color:var(--c-mut) !important;opacity:1 !important}
+.hb3-note b{color:var(--c-accent) !important}
+.hb3-word{color:var(--c-accent) !important}
+.hb3-badge,#v .hb3-tool,.hb3-tool{
+  background:var(--c-surface) !important;color:var(--c-accent) !important;border:1px solid var(--c-gold) !important}
+#v .hb3-chip,.hb3-chip{
+  background:var(--c-surface) !important;color:var(--c-tx2) !important;border:1px solid var(--c-border2) !important;box-shadow:none !important}
+#v .hb3-chip .n,.hb3-chip .n{background:var(--c-surface2) !important;color:var(--c-tx2) !important}
+#v .hb3-chip.onb,.hb3-chip.onb{
+  background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important;border-color:var(--c-goldfill) !important}
+#v .hb3-chip.onb .n,.hb3-chip.onb .n{background:rgba(32,24,6,.16) !important;color:var(--c-on-goldfill) !important}
+.hb3-stat{
+  background:var(--c-surface) !important;color:var(--c-tx) !important;
+  border:1px solid var(--c-border) !important;box-shadow:var(--c-shadow) !important}
+.hb3-stat b{color:var(--c-accent) !important}
+.hb3-stat span{color:var(--c-mut) !important}
+#v .hb3-pod,.hb3-pod{
+  background:var(--c-surface) !important;color:var(--c-tx) !important;
+  border:1px solid var(--c-border) !important;box-shadow:var(--c-shadow) !important}
+#v .hb3-pod.p1,.hb3-pod.p1{
+  background:var(--c-goldsoft) !important;color:var(--c-tx) !important;
+  border:2px solid var(--c-goldfill) !important}
+#v .hb3-pod .hb3-pnm,.hb3-pod .hb3-pnm{color:var(--c-tx) !important}
+#v .hb3-pod .hb3-pgr,.hb3-pod .hb3-pgr{color:var(--c-accent) !important}
+#v .hb3-pod .hb3-pmt,.hb3-pod .hb3-pmt{color:var(--c-mut) !important;opacity:1 !important}
+.hb3-pfirst{color:var(--c-accent) !important;opacity:1 !important}
+.hb3-crown{color:var(--c-gold2) !important}
+#v .hb3-pod .hb3-medal.m1{background:linear-gradient(180deg,#F6DE96,#C9A227) !important;color:#4A3606 !important}
+#v .hb3-pod .hb3-medal.m2{background:linear-gradient(180deg,#F4F6FA,#BAC1CF) !important;color:#3B4256 !important}
+#v .hb3-pod .hb3-medal.m3{background:linear-gradient(180deg,#F0CBA6,#B9743E) !important;color:#4A2410 !important}
+#v .hb3-pod .hb3-medal.m4{background:var(--c-surface2) !important;color:var(--c-tx2) !important}
+.hb3-panel,#v .hb3-hrow,.hb3-hrow,.hb3-empty{
+  background:var(--c-surface) !important;color:var(--c-tx) !important;
+  border:1px solid var(--c-border) !important;box-shadow:var(--c-shadow) !important}
+#v .hb3-hlab,.hb3-hlab,#v .hb3-hsub,.hb3-hsub{color:var(--c-mut) !important}
+#v .hb3-hnm,.hb3-hnm{color:var(--c-tx) !important}
+.hb3-hi{color:var(--c-accent) !important}
+.hb3-hchev{color:var(--c-mut) !important}
+.hb194-listhead{color:var(--c-tx) !important;border-bottom-color:var(--c-gold) !important}
+.hb194-tie{color:var(--c-accent) !important}
+.hb194-badge{background:var(--c-surface2) !important;color:var(--c-tx2) !important;border-color:var(--c-border2) !important}
+.hb194-badge.gold{background:var(--c-goldsoft) !important;color:var(--c-accent) !important;border-color:var(--c-gold) !important}
+.hb194-badge.warn{background:var(--c-warnbg) !important;color:var(--c-warn) !important;border-color:var(--c-warn) !important}
+.hb194-ilab{color:var(--c-mut) !important}
+.hb194-ilab b{color:var(--c-tx2) !important}
+.hb194-ibar,#v .hb3-bar,.hb3-bar{background:var(--c-bg2,#E2E8F4) !important}
+:root[data-theme=dark] .hb194-ibar,:root[data-theme=dark] .hb3-bar{background:#24335A !important}
+.hb194-ibar i,#v .hb3-bar i,.hb3-bar i{background:linear-gradient(90deg,var(--c-gold2),var(--c-goldfill)) !important}
+.hb3-prow{border-bottom-color:var(--c-border) !important}
+.hb3-rk{background:var(--c-surface2) !important;color:var(--c-tx2) !important}
+.hb3-rk.r1{background:linear-gradient(180deg,#F6DE96,#C9A227) !important;color:#4A3606 !important}
+.hb3-rk.r2{background:linear-gradient(180deg,#F4F6FA,#BAC1CF) !important;color:#3B4256 !important}
+.hb3-rk.r3{background:linear-gradient(180deg,#F0CBA6,#B9743E) !important;color:#4A2410 !important}
+#v .hb3-pnm2,.hb3-pnm2,#v .hb3-pgr2,.hb3-pgr2{color:var(--c-tx) !important}
+#v .hb3-psub,.hb3-psub{color:var(--c-mut) !important}
+#v .hb3-tabs,.hb3-tabs{
+  background:var(--c-glass) !important;border-top:1px solid var(--c-border) !important;box-shadow:var(--c-shadow) !important}
+#v .hb3-tab,.hb3-tab{background:transparent !important;color:var(--c-mut) !important;box-shadow:none !important;border:0 !important}
+#v .hb3-tab.onb,.hb3-tab.onb{background:var(--c-goldsoft) !important;color:var(--c-accent) !important}
+#v .hb3-all,.hb3-all{
+  background:var(--c-goldfill) !important;color:var(--c-on-goldfill) !important;border:1px solid var(--c-goldfill) !important}
+
+</style></head>
 <body>
 <header>
 <h1 id=brand><span class=bp><span class=bb><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v4.5c0 1.2 2.7 2.5 6 2.5s6-1.3 6-2.5V12"/></svg></span><span class=bn>Ms.Samar</span></span></h1>
@@ -4462,7 +4640,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v195';
+ var BUILD='v196';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة

@@ -4691,7 +4691,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v197';
+ var BUILD='v198';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -12241,4 +12241,52 @@ html[data-theme=dark] .hb3-hlab,html[data-theme=dark] .hb194-ilab{color:#A6B1CC 
   body{background:#fff !important;color:#101A33 !important}
   #toasts,#fbar{display:none !important}
 }
+</style>
+<style id="v198-light-fix">
+/* v198 · إصلاح الوضع الفاتح (قياسات Instinct seq134/136) — عرض فقط
+   1) عنوان الرئيسية كان كريمي على سطح فاتح (1.01) لأن قاعدة «مفيش سطح داكن»
+      غيّرت خلفية الهيدر ومانسيتش لون النص جواه.
+   2/3) صفوف المجموعات/الطلاب أزرار، فقاعدة الزر الذهبي في الفاتح غطّت
+      خلفية البطاقة وبقي النص الثانوي رمادي على ذهبي (3.2 / 3.68).
+   4) «م» في شريحة الوقت #8A6A22 ثابت على ذهبي ناعم (4.32 فاتح / 3.10 داكن).
+   5) صندوق «من الأوائل» كان absolute فوق سطر الدرجات على عرض موبايل.
+   + شرط يوسف: الخط Cairo. الداكن مش بيتلمس إلا في 4 و5. */
+
+/* الخط Cairo في الواجهة والعناوين (التوقيع المزخرف في التقارير زي ما هو) */
+html{--ui:"Cairo","IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif !important;
+     --serif:"Cairo","IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif !important}
+html body,h1,h2,h3,h4,h5,h6,.pt,.hd,.sec,button,input,select,textarea,.hb3,#sp{
+  font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif !important}
+
+/* 1) الرئيسية فاتح: نص غامق على السطح الفاتح */
+:root:not([data-theme=dark]) body[data-rl-page=dash] .rl-ph h1{color:var(--c-tx) !important}
+:root:not([data-theme=dark]) body[data-rl-page=dash] .rl-ph .rl-sub{color:var(--c-mut) !important}
+:root:not([data-theme=dark]) body[data-rl-page=dash] .rl-ph .rl-eyebrow{color:var(--c-accent) !important;opacity:1 !important}
+
+/* 2/3) صف البطاقة في الفاتح سطح أبيض مش زر ذهبي، والنص الثانوي مقروء */
+:root:not([data-theme=dark]) button.rl-srow{
+  background:var(--c-surface) !important;color:var(--c-tx) !important;
+  border:1px solid var(--c-border) !important;box-shadow:var(--c-shadow) !important}
+:root:not([data-theme=dark]) button.rl-srow:active{background:var(--c-surface2) !important}
+:root:not([data-theme=dark]) .rl-srow .mt{color:var(--c-mut) !important}
+:root:not([data-theme=dark]) .rl-srow .nm{color:var(--c-tx) !important}
+
+/* 4) شريحة الوقت وشريحة التاريخ: لون من نظام كل وضع بدل الثابت */
+.rl-sess .tm span,.rl-sess .tm small{color:var(--c-accent) !important}
+.rl-srow .rl-av:has(> b){color:var(--c-accent) !important}
+
+/* 5) لوحة الشرف: الصندوق في التدفق الطبيعي والبطاقة بتطول بدل التداخل */
+#v .hb3-pod,.hb3-pod{height:auto !important;min-height:168px !important}
+#v .hb3-pod.p1,.hb3-pod.p1{min-height:202px !important;justify-content:flex-start !important;padding-bottom:14px !important}
+#v .hb3-pod .hb3-pmt,.hb3-pod .hb3-pmt{font-size:10.5px !important;line-height:1.6 !important}
+.hb3-pfirst{position:static !important;margin-top:7px !important;font-size:10px !important;opacity:1 !important}
+
+/* 6) وضوح الخط وترتيب الكلام: عزل اتجاه العناوين المختلطة عربي/إنجليزي،
+   وإلغاء letter-spacing لأنه بيكسر اتصال الحروف العربية وبيضعف الوضوح */
+html body{direction:rtl;letter-spacing:0;font-synthesis:none}
+h1,h2,h3,h4,h5,h6,.pt,.hd,.sec,.rl-ph,.rl-ph h1,.rl-ph .rl-sub,.rl-eyebrow,.hb3{
+  direction:rtl;unicode-bidi:isolate;letter-spacing:0 !important}
+bdi{unicode-bidi:isolate}
+.rl-ph h1{font-weight:700 !important;line-height:1.5 !important}
+.rl-ph .rl-sub{line-height:1.8 !important}
 </style>

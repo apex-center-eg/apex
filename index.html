@@ -4842,7 +4842,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v220';
+ var BUILD='v221';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -10753,7 +10753,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
     var meta = [];
     var g = gnameOf(a.gid); if (g) meta.push(E(g));
     return '<div class="fu-card lv' + a.lvl + '" onclick="saOpen(\'' + a.key + '\')">'
-      + '<div class="fu-c1"><span class="fu-nm">' + E(a.sid ? sname(a.sid) : 'حالة على المجموعة') + '</span>' + (window.__exlSid&&a.sid?__exlSid(a.sid):'')
+      + '<div class="fu-c1">' + (W.g3Av ? W.g3Av(a.sid) : '') + '<span class="fu-nm">' + E(a.sid ? sname(a.sid) : 'حالة على المجموعة') + '</span>' + (window.__exlSid&&a.sid?__exlSid(a.sid):'')
       + '<span class="fu-pill" style="color:' + lv.c + ';background:' + lv.bg + '">' + lv.n + '</span></div>'
       + '<div class="fu-ti">' + E(a.title) + '</div>'
       + (a.why ? '<div class="fu-why">' + E(ARD(a.why)) + '</div>' : '')
@@ -12536,6 +12536,104 @@ button:active,.fu-card:active,.fu-rowchips button:active{transform:scale(.98)}
 })();
 </script>
 
+
+<script>
+/* ============================================================================
+   v221 — بنود الواجهة: 21 (رسوم خطية مصغرة)، 26 (لون التمييز)، 27 (صور رمزية بالحروف).
+   ============================================================================ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  function E(x) { try { return esc(x) } catch (e) { return String(x == null ? '' : x) } }
+  function S1(id) { try { return S(id) || null } catch (e) { return null } }
+  function recs(s) { try { return sRecs(s) || [] } catch (e) { return [] } }
+
+  /* ---------- 27) صورة رمزية بالحروف + شارة المستوى ---------- */
+  function initials(name) {
+    var w = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!w.length) return '؟';
+    var a = (w[0] || '').charAt(0);
+    var b = w.length > 1 ? (w[1] || '').charAt(0) : '';
+    return (a + b).trim() || '؟';
+  }
+  var PALETTE = ['#C6A45B', '#5B7CD6', '#27866B', '#C45C62', '#8B5CF6', '#0EA5A4'];
+  function hue(id) {
+    var h = 0, s = String(id || '');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997;
+    return PALETTE[h % PALETTE.length];
+  }
+  W.g3Av = function (sid) {
+    try {
+      var s = S1(sid); if (!s) return '';
+      var st = sStat(s), av = st.av;
+      var lvl = av == null ? '' : av >= 85 ? 'ممتاز' : av >= 70 ? 'جيد' : 'يحتاج دعم';
+      var col = hue(sid);
+      return '<span class="av-init" title="' + E(s.name) + '" style="flex:none;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;background:' + col + '">' + E(initials(s.name)) + '</span>'
+        + (lvl ? '<span class="av-lvl" style="flex:none;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(16,27,50,.06);color:var(--mut)">' + lvl + '</span>' : '');
+    } catch (e) { return '' }
+  };
+
+  /* ---------- 21) رسم خطي مصغر للاتجاه ---------- */
+  W.g3Spark = function (sid) {
+    try {
+      var s = S1(sid); if (!s) return '';
+      var rs = recs(s).slice(-8); if (rs.length < 3) return '';
+      var pts = rs.map(function (r) { return (r.c === 'p' || r.c === 'l') ? 1 : 0 });
+      var w = 62, h = 18, step = w / Math.max(1, pts.length - 1);
+      var d = pts.map(function (v, i) { return (i * step).toFixed(1) + ',' + (h - 2 - v * (h - 4)).toFixed(1) }).join(' ');
+      var last = pts[pts.length - 1];
+      var col = last ? 'var(--rl-ok)' : 'var(--rl-bad)';
+      return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true" style="flex:none;vertical-align:middle">'
+        + '<polyline points="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+        + '</svg>';
+    } catch (e) { return '' }
+  };
+
+  /* ---------- 26) لون التمييز ---------- */
+  var ACC = [['#C6A45B', 'ذهبي'], ['#5B7CD6', 'أزرق'], ['#27866B', 'أخضر'], ['#8B5CF6', 'بنفسجي'], ['#C45C62', 'نبيتي']];
+  function store() { try { return db } catch (e) { return null } }
+  function applyAccent() {
+    try {
+      var dbx = store(); var c = dbx && dbx.ui && dbx.ui.accent;
+      if (!c) return;
+      var r = D.documentElement;
+      r.style.setProperty('--rl-gold', c);
+      r.style.setProperty('--pr', c);
+      r.style.setProperty('--ac', c);
+      r.style.setProperty('--gold', c);
+    } catch (e) {}
+  }
+  W.setAccent = function (c) {
+    try {
+      var dbx = store(); if (!dbx) return;
+      dbx.ui = dbx.ui || {}; dbx.ui.accent = c; save();
+      applyAccent(); render();
+      try { toast('✓ لون الواجهة اتغيّر') } catch (e) {}
+    } catch (e) {}
+  };
+  var _set = W.setPg;
+  if (typeof _set === 'function') {
+    W.setPg = function () {
+      var h = _set.apply(this, arguments);
+      try {
+        var cur = ''; try { cur = (db.ui && db.ui.accent) || '' } catch (e) {}
+        h += '<div class="card"><h3 class="hd">لون الواجهة</h3>'
+          + '<p class="mut" style="margin:0 0 8px">بيغيّر لون التمييز في كل الشاشات (الذهبي هو الأصلي).</p>'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+          + ACC.map(function (x) {
+              var on = (cur || '#C6A45B') === x[0];
+              return '<button type="button" onclick="setAccent(\'' + x[0] + '\')" title="' + x[1] + '" style="width:44px;height:44px;border-radius:50%;border:3px solid ' + (on ? 'var(--tx)' : 'transparent') + ';background:' + x[0] + ';padding:0"></button>';
+            }).join('')
+          + '</div></div>';
+      } catch (e) {}
+      return h;
+    };
+  }
+  applyAccent();
+  setTimeout(applyAccent, 800);
+})();
+</script>
+
 </body>
 </html>
 
@@ -13975,6 +14073,7 @@ bdi{unicode-bidi:isolate}
       var lab = LBL[a.state] || a.state || '';
       var col = a.state === 'done' ? 'var(--rl-ok)' : a.state === 'new' ? 'var(--rl-gold)' : 'var(--rl-warn)';
       var h = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0">'
+        + (W.g3Spark ? W.g3Spark(a.sid) : '')
         + '<span style="' + CHIP + ';background:' + col + '22;color:' + col + '">المرحلة: ' + E(lab) + '</span>';
       if (nx) h += '<span style="' + CHIP + ';background:' + (nx < t ? 'rgba(196,92,98,.14)' : 'rgba(100,116,139,.12)') + ';color:' + (nx < t ? 'var(--rl-bad)' : 'var(--rl-slate)') + '">⏰ موعد المتابعة: ' + E(nx) + (nx < t ? ' — فات' : '') + '</span>';
       if (run >= 2) h += '<span style="' + CHIP + ';background:var(--c-okfill);color:#fff">' + ARD(run) + ' حصص منتظمة ورا بعض</span>';

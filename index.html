@@ -4061,7 +4061,7 @@ function reg(){
 }
 async function addS(){const n=$('#n').value.trim(),gp=$('#gp').value.trim();if(!n||!gp)return alert('الاسم ورقم ولي الأمر مطلوبان');{const __dup=db.students.filter(function(x){return (x.name||'').trim()===n});if(__dup.length&&!await ask('فيه طالب مسجّل بنفس الاسم «'+n+'» بالفعل'+(__dup[0].gphone?' (ولي أمره '+__dup[0].gphone+')':'')+'.\n\nلو ده طالب تاني احفظه عادي — هيظهر في القايمة برقم ولي الأمر عشان تفرّق بينهم.'))return}
 {const w=window.gpWarn?gpWarn(gp,$('#p').value,''):[];if(w.length&&!await ask('تنبيه على رقم ولي الأمر:\n'+w.join('\n')+'\n\nتحفظ الطالب برضه؟'))return}
- const nid=uid();db.students.push({id:nid,name:n,sex:$('#sxs').value,gid:$('#g').value,phone:$('#p').value,gphone:gp,school:$('#sc').value,notes:'',grades:[]});if(($('#gpv')||{}).checked&&validPh(gp)){const v=pver();v[nid]=gp;try{localStorage.setItem('pver',JSON.stringify(v))}catch(_e){}}save();rv='list';render();scrollTo(0,0)}
+ const nid=uid();const __jd=(($('#jnd')||{}).value||'').trim();db.students.push({id:nid,name:n,sex:$('#sxs').value,gid:$('#g').value,phone:$('#p').value,gphone:gp,school:$('#sc').value,notes:'',grades:[],joined:__jd||undefined});if(($('#gpv')||{}).checked&&validPh(gp)){const v=pver();v[nid]=gp;try{localStorage.setItem('pver',JSON.stringify(v))}catch(_e){}}save();rv='list';render();scrollTo(0,0)}
 function list(){const el=$('#ls');if(!el)return;const f=sts().filter(s=>(s.name+s.phone+s.gphone+s.school).includes(q));
  const __dn={};db.students.forEach(function(x){var kk=String(x.name||'').trim();__dn[kk]=(__dn[kk]||0)+1});
  el.innerHTML=gs().map(g=>{const m=f.filter(s=>s.gid===g.id);return m.length?`<h3 class=hd style="margin-top:16px">${esc(g.name)} <span class=tag>${m.length}</span></h3>`+m.map(s=>`<button class="g gc" onclick="prof('${s.id}')"><b class="${alerts(s).length?'warn':''}">${NM(s)} ${alerts(s).length?'⚠️':''}</b><br><small>${esc(s.school)}${s.school&&s.phone?' · ':''}${esc(s.phone)}${__dn[String(s.name||'').trim()]>1?' · ولي الأمر '+esc(s.gphone||''):''}</small><br>${pBadge(s)}</button>`).join(''):''}).join('')||'<div class=card>لا يوجد طلاب</div>'}
@@ -4160,7 +4160,7 @@ function archCard(){const ag=db.groups.filter(g=>g.arch),as=db.students.filter(x
  return `<div class=card><h3 class=hd>🗂️ الأرشيف (${ag.length+as.length})</h3><p class=mut>الأرشيف = سلة المحذوفات. اللي بتنقله للأرشيف بيفضل محفوظ بكل سجلاته، وتقدر ترجّعه هنا.</p>${ag.concat(as).length?ag.map(g=>`<div class=row style="margin-bottom:8px"><span style=flex:1>👥 ${esc(g.name)}</span><button class=g onclick="unarch('g','${g.id}')">↩ استعادة</button><button class=d onclick="delAsk('g','${g.id}')">🗑️</button></div>`).join('')+as.map(x=>`<div class=row style="margin-bottom:8px"><span style=flex:1>🧑‍🎓 ${esc(x.name)}</span><button class=g onclick="unarch('s','${x.id}')">↩ استعادة</button><button class=d onclick="delAsk('s','${x.id}')">🗑️</button></div>`).join(''):'<p class=mut>الأرشيف فاضي</p>'}</div>`}
 
 
-async function editS(id){const s=S(id);const v=await askForm('تعديل بيانات الطالب',[['n','الاسم',s.name],['gp','هاتف ولي الأمر',s.gphone||''],['p','هاتف الطالب',s.phone||''],['sc','المدرسة',s.school||''],['sx','النوع',s.sex==='f'?'f':'m',[['m','ذكر'],['f','أنثى']]],['ex','مستبعد؟',(window.__exShown&&window.__exShown(s))?'1':'0',[['0','لا'],['1','نعم']]]]);if(!v)return;s.name=v.n.trim()||s.name;s.gphone=v.gp;s.phone=v.p;{const w=window.gpWarn?gpWarn(s.gphone,s.phone,s.id):[];if(w.length)alert('تنبيه على رقم ولي الأمر:\n'+w.join('\n'))}s.school=v.sc;s.sex=v.sx==='f'?'f':'m';if(v.ex==='1'){ s.ex=1; try{ delete s.exOff }catch(e){} }
+async function editS(id){const s=S(id);const v=await askForm('تعديل بيانات الطالب',[['n','الاسم',s.name],['gp','هاتف ولي الأمر',s.gphone||''],['p','هاتف الطالب',s.phone||''],['sc','المدرسة',s.school||''],['jnd','تاريخ الانضمام (سيبها فاضية لو مش عايز)',s.joined||''],['sx','النوع',s.sex==='f'?'f':'m',[['m','ذكر'],['f','أنثى']]],['ex','مستبعد؟',(window.__exShown&&window.__exShown(s))?'1':'0',[['0','لا'],['1','نعم']]]]);if(!v)return;s.name=v.n.trim()||s.name;s.gphone=v.gp;s.phone=v.p;{const w=window.gpWarn?gpWarn(s.gphone,s.phone,s.id):[];if(w.length)alert('تنبيه على رقم ولي الأمر:\n'+w.join('\n'))}s.school=v.sc;if(v.jnd!==undefined){const j=String(v.jnd||'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(j))s.joined=j;else delete s.joined;}s.sex=v.sx==='f'?'f':'m';if(v.ex==='1'){ s.ex=1; try{ delete s.exOff }catch(e){} }
   else { s.ex=0; try{ s.exOff=window.__lastAbsKey(s) }catch(e){ s.exOff='' } }
   save();prof(id);render()}
 
@@ -4182,7 +4182,8 @@ const dur=m=>{const h=Math.floor(m/60),r=m%60;if(!h)return m+' دقيقة';const
 const trendOf=ps=>{if(ps.length<2)return null;const d=ps[ps.length-1]-ps[ps.length-2];return d>=3?{t:'في تحسن',c:'var(--c-ok)',i:'▲',d}:d<=-3?{t:'في تراجع',c:'var(--c-bad)',i:'▼',d}:{t:'مستقر',c:'var(--c-warn)',i:'●',d}};
 const lv4=p=>p==null?null:p>=85?{t:'ممتاز',c:'var(--c-ok)'}:p>=70?{t:'جيد جدًا',c:'#0ea5e9'}:p>50?{t:'جيد',c:'var(--c-warn)'}:{t:'مقبول',c:'var(--c-warn)'};
 /* كل سجلات حضور الطالب (من db.att مباشرة) */
-function sRecs(s){const o=[];for(const k in db.att){const r=db.att[k];if(r&&r.st==='cancel'||r&&r.st==='holiday')continue;if(r&&r.rec&&r.rec[s.id]){const se=db.sessions.find(x=>x.k===k)||{};o.push({k,d:r.d||k.split('|')[1]||'',c:r.rec[s.id],tm:(r.tm||{})[s.id]||'',gid:k.split('|')[0]})}}return o.sort((a,b)=>a.d.localeCompare(b.d))}
+/* v208: تاريخ الانضمام الاختياري — الحصص اللي قبل ما الطالب ينضم مش بتتحسب عليه */
+function sRecs(s){const o=[];for(const k in db.att){const r=db.att[k];if(r&&r.st==='cancel'||r&&r.st==='holiday')continue;if(r&&r.rec&&r.rec[s.id]){const dd=r.d||k.split('|')[1]||'';if(s&&s.joined&&dd&&dd<s.joined)continue;const se=db.sessions.find(x=>x.k===k)||{};o.push({k,d:dd,c:r.rec[s.id],tm:(r.tm||{})[s.id]||'',gid:k.split('|')[0]})}}return o.sort((a,b)=>a.d.localeCompare(b.d))}
 /* إحصائيات الطالب (اختياري: فترة زمنية) */
 function sStat(s,f,e){const inR=d=>(!f||d>=f)&&(!e||d<=e);const rs=sRecs(s).filter(x=>inR(x.d));const c={p:0,l:0,a:0,e:0};rs.forEach(x=>{if(c[x.c]!==undefined)c[x.c]++});const tot=c.p+c.l+c.a;
  const g=gradeRows(s).filter(x=>inR(x.d||'')).slice().sort((a,b)=>(a.d||'').localeCompare(b.d||''));const ps=g.map(x=>pct(x.sc,x.max));
@@ -4809,7 +4810,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v207';
+ var BUILD='v208';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -5390,7 +5391,12 @@ tr:`تقرير مجموعة {اسم_المجموعة}
 {قسم_الدرجات_الضعيفة}`};
 const fillT=(t,v)=>String(t).replace(/\{([^{}\n]+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(v,k)?v[k]:m);
 const tidy=s=>s.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
-const tget=k=>TPL_DEF[k];
+/* v208: القوالب بقت قابلة للتعديل ومحفوظة في البيانات (بتتزامن) */
+const tget=k=>(db.tpl&&typeof db.tpl[k]==='string'&&db.tpl[k].trim())?db.tpl[k]:TPL_DEF[k];
+window.tplDef=k=>TPL_DEF[k];window.tplGet=tget;
+window.tplSave=function(k,v){db.tpl=db.tpl||{};var t=String(v==null?'':v);if(!t.trim()||t===TPL_DEF[k])delete db.tpl[k];else db.tpl[k]=t;save();render();try{toast('✓ اتحفظ القالب')}catch(e){}};
+window.tplReset=function(k){if(db.tpl)delete db.tpl[k];save();render();try{toast('↩ رجع القالب الأصلي')}catch(e){}};
+window.tplVars=function(){return ['{اسم_المجموعة}','{التاريخ}','{قسم_الوقت}','{قسم_الحضور}','{قسم_المتأخرين}','{قسم_الدرجات}','{قسم_الدرجات_الضعيفة}']};
 
 /* تقرير أولياء الأمور: المتأخرون مدموجون مع الحضور */
 
@@ -7335,6 +7341,13 @@ if(typeof _setPg==='function'){
         '<p class=mut style="margin:0 0 10px;font-size:12.5px">إمتى البرنامج يعتبر الطالب محتاج متابعة. الافتراضي: تنبيه بعد غيابين ورا بعض، وعلامة تحذير بعد 3 غيابات.</p>'+
         '<div class=fg><div><label>تنبيه «غياب متكرر» بعد كام غياب ورا بعض</label><input type=number min=1 max=20 value="'+th.absAlert+'" onchange="thSet(\'absAlert\',this.value)"></div>'+
         '<div><label>علامة التحذير في ملف الطالب بعد كام غياب</label><input type=number min=1 max=20 value="'+th.absWarn+'" onchange="thSet(\'absWarn\',this.value)"></div></div></div>';
+      if(typeof TPL_DEF!=='undefined'){
+        h+='<div class=card><h3 class=hd>'+ic('msg')+' قالب رسالة التقرير</h3>'+
+          '<p class=mut style="margin:0 0 8px;font-size:12.5px">ده نص التقرير اللي بيتبعت لأولياء الأمور. المتغيرات اللي بين قوسين بتتغير لوحدها:</p>'+
+          '<div class=row style="flex-wrap:wrap;gap:6px;margin-bottom:8px">'+tplVars().map(function(v){return '<span class=tag style="font-size:11px">'+v+'</span>'}).join('')+'</div>'+
+          '<textarea id=tplTr rows=8 style="width:100%;font-size:13px;line-height:1.7">'+E(tplGet('tr'))+'</textarea>'+
+          '<div class=row style="margin-top:8px"><button class=s onclick="tplSave(\'tr\',document.getElementById(\'tplTr\').value)">💾 حفظ القالب</button><button class=g onclick="tplReset(\'tr\')">↩ الأصل</button></div></div>';
+      }
     }catch(e){}
     return h;
   };
@@ -8955,7 +8968,8 @@ W.reg=function(){
       +'<div class="fg"><div class="w"><label>اسم الطالب</label><input id="n" placeholder="الاسم بالكامل"></div>'
       +'<div><label>النوع</label><select id="sxs"><option value="m">ذكر</option><option value="f">أنثى</option></select></div>'
       +'<div><label>المجموعة</label><select id="g">'+gs().map(function(g){return '<option value="'+g.id+'">'+E(g.name)+'</option>'}).join('')+'</select></div>'
-      +'<div class="w"><label>المدرسة</label><input id="sc" placeholder="اسم المدرسة"></div></div></div>'
+      +'<div class="w"><label>المدرسة</label><input id="sc" placeholder="اسم المدرسة"></div>'
+      +'<div><label>تاريخ الانضمام (اختياري)</label><input id="jnd" type="date"></div></div></div>'
       +'<div class="card"><h3 class="hd" style="margin-top:0!important">أرقام التواصل</h3>'
       +'<div class="fg"><div><label>هاتف الطالب</label><input id="p" type="tel" inputmode="tel"></div>'
       +'<div><label>هاتف ولي الأمر *</label><input id="gp" type="tel" inputmode="tel"></div></div>'
@@ -9376,6 +9390,7 @@ W.prof=function(id,lim){
     +'<div class="ps"><h4>البيانات الأساسية</h4><div class="kv">'
     +'<span>المجموعة</span><b>'+E(gname(s.gid))+'</b>'
     +'<span>المدرسة</span><b>'+E(s.school||'—')+'</b>'
+    +(s.joined?'<span>من تاريخ</span><b>'+E(fds(s.joined))+'</b>':'')
     +'<span>النوع</span><b>'+(s.sex==='f'?'أنثى':'ذكر')+'</b>'
     +'<span>هاتف الطالب</span><b>'+(E(s.phone)||'—')+' '+(s.phone?cbtn(s.phone):'')+'</b>'
     +'<span>ولي الأمر</span><b>'+(E(s.gphone)||'—')+' '+(s.gphone?cbtn(s.gphone):'')+'</b>'
@@ -9476,10 +9491,15 @@ W.rep=function(){
     +(t==='month'
       ?'<label>الشهر</label><input type="month" value="'+rp.m+'" onchange="rp.m=this.value||rp.m;render()">'
       :'<div class="fg"><div><label>من تاريخ</label><input type="date" value="'+rp.f+'" onchange="rp.f=this.value;render()"></div>'
-       +'<div><label>إلى تاريخ</label><input type="date" value="'+rp.e+'" onchange="rp.e=this.value;render()"></div></div>')
+       +'<div><label>إلى تاريخ</label><input type="date" value="'+rp.e+'" onchange="rp.e=this.value;render()"></div></div>'
+       +'<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">'
+       +'<button class="g" style="flex:1;min-width:96px;padding:8px 6px;font-size:12px" onclick="rpPreset(\'w4\')">آخر ٤ أسابيع</button>'
+       +'<button class="g" style="flex:1;min-width:96px;padding:8px 6px;font-size:12px" onclick="rpPreset(\'m1\')">آخر شهر</button>'
+       +'<button class="g" style="flex:1;min-width:96px;padding:8px 6px;font-size:12px" onclick="rpPreset(\'term\')">من بداية الترم</button>'
+       +'</div>')
     +(t==='group'&&!rp.g?'<div class="mut" style="font-size:11.5px;margin:-2px 0 8px;color:var(--rl-warn) !important">اختار مجموعة عشان تقرير المجموعة يطلع كامل.</div>':'')
     +'<button class="s" style="width:100%;height:48px;margin-top:6px" onclick="rp.on=true;render();rpScroll()">'+ic('search')+'عرض معاينة التقرير</button></div>';
-  rpR=null;
+  rpR=null;try{W.rpSave&&W.rpSave()}catch(e){}
   if(!rp.on) return ui+'<div class="card" style="text-align:center;padding:24px 16px !important">'
     +'<div style="color:var(--rl-gold);margin-bottom:8px">'+ic('chart')+'</div>'
     +'<b>جاهز للتقرير</b><div class="mut" style="margin-top:4px">اختار النوع والمجموعة والفترة، وبعدها اطبع أو احفظ PDF أو شارك.</div></div>';
@@ -13095,6 +13115,38 @@ bdi{unicode-bidi:isolate}
     }
     return true;
   };
+
+
+  /* ------------------------------------------------------------------
+     10) التقارير بتفتكر آخر إعدادات + فترات جاهزة
+     ------------------------------------------------------------------ */
+  W.rpSave = function () {
+    try {
+      if (typeof rp === 'undefined' || !rp) return;
+      localStorage.setItem('crp', JSON.stringify({ t: rp.t, g: rp.g, s: rp.s, f: rp.f, e: rp.e, m: rp.m }));
+    } catch (e) {}
+  };
+  W.rpPreset = function (kind) {
+    try {
+      if (typeof rp === 'undefined' || !rp) return;
+      var today = new Date(), iso = function (d) { return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) };
+      var from;
+      if (kind === 'w4') { var a = new Date(today); a.setDate(a.getDate() - 27); from = a; }
+      else if (kind === 'm1') { var b = new Date(today); b.setDate(b.getDate() - 30); from = b; }
+      else {
+        var pool = Object.keys(db.att || {}).filter(function (k) { return !rp.g || k.indexOf(rp.g + '|') === 0; }).sort();
+        var first = pool.length ? String(db.att[pool[0]].d || pool[0].split('|')[1]) : '';
+        from = first ? new Date(first + 'T12:00') : (function () { var c = new Date(today); c.setDate(c.getDate() - 90); return c; })();
+      }
+      rp.f = iso(from); rp.e = iso(today); rp.on = false;
+      W.rpSave(); render();
+      try { toast('📅 الفترة: ' + rp.f + ' ← ' + rp.e) } catch (e) {}
+    } catch (e) {}
+  };
+  try {
+    var _rpSaved = JSON.parse(localStorage.getItem('crp') || '{}') || {};
+    if (typeof rp !== 'undefined' && rp) ['t', 'g', 's', 'f', 'e', 'm'].forEach(function (k) { if (_rpSaved[k] !== undefined) rp[k] = _rpSaved[k]; });
+  } catch (e) {}
 
   W.__g2 = { counts: counts };
 })();

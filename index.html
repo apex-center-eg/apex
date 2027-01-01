@@ -3560,7 +3560,27 @@ const f12=t=>{if(!t)return '—';let [h,m]=t.split(':');h=+h;return ((h%12)||12)
 function gStart(g){if(!g)return null;if(g.t24)return tmin(g.t24);const t=String(g.time||'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632),m=t.match(/(\d{1,2})(?::(\d{2}))?\s*(ص|م)/);if(!m)return null;return ((+m[1])%12+(m[3]==='م'?12:0))*60+(+m[2]||0)}
 function calc(gid,tm){const s=gStart(db.groups.find(g=>g.id===gid));return s!=null&&tm&&tmin(tm)>s+LT()?'l':'p'}
 const exFull=t=>{t=(t||'').trim();return !t?'الامتحان':/^امتحان/.test(t)?t:'امتحان '+t};
-function lastG(s){const g=(s.grades||[]).slice().sort((x,y)=>(x.d||'').localeCompare(y.d||''));return g[g.length-1]}
+/* v193: الامتحان اللي الطالب غاب عنه — بعذر أو بغير عذر — يتحسب صفر في المتوسط والترتيب.
+   متغير واحد بس: EXAM_ABS_ZERO. لو اتحوّل false يرجع السلوك القديم (الامتحان يتشال من حساب الغايب).
+   الحفظ نفسه مايتغيرش: الدرجة الغايبة مابتتكتبش في ملف الطالب، الصفر بيتحسب وقت القراءة بس. */
+const EXAM_ABS_ZERO=true;
+function absExamZeros(s){
+ if(!EXAM_ABS_ZERO||!s||!s.id)return [];
+ const have={},out=[];
+ (s.grades||[]).forEach(g=>{if(g&&g.k)have[g.k]=1});
+ for(const k in db.att){
+  const r=db.att[k]||{},rec=r.rec||{},c=rec[s.id],mx=+((r.ex||{}).max);
+  if(!c||c==='p'||c==='l'||!(mx>0)||have[k])continue;
+  out.push({t:((r.ex||{}).t||'امتحان'),sc:0,max:mx,d:r.d||String(k).split('|')[1]||'',k:k,ab:1});
+ }
+ return out;
+}
+function gradeRows(s){const a=(s&&s.grades)||[];return EXAM_ABS_ZERO?a.concat(absExamZeros(s)):a}
+/* v193: الامتحان اللي الطالب غاب عنه يظهر بكلمة «غايب» بدل رقم — عشان محدش يحسبه درجة متسجلة */
+function gTxt(g){return !g?'\u2014':(g.ab?'غايب':(g.sc+'/'+g.max))}
+window.examAbsZero=()=>EXAM_ABS_ZERO;
+window.gradeRows=gradeRows;window.absExamZeros=absExamZeros;
+function lastG(s){const g=gradeRows(s).slice().sort((x,y)=>(x.d||'').localeCompare(y.d||''));return g[g.length-1]}
 /* غياب نشط: بيتصفّر لما الطالب يلتزم بحصتين ورا بعض */
 function activeAbs(s){const rs=[];for(const k in db.att){const r=db.att[k];if(r&&r.rec&&r.rec[s.id])rs.push([r.d||k.split('|')[1]||'',r.rec[s.id]])}
  rs.sort((x,y)=>x[0].localeCompare(y[0]));let n=0,st=0;for(const [,c] of rs){if(c==='e')continue;if(c==='a'){n++;st=0}else{st++;if(st>=2)n=0}}return n}
@@ -3576,12 +3596,12 @@ function closeM(){$('#md').classList.remove('show')}
 function openM(h){$('#mc').innerHTML=h;$('#md').classList.add('show')}
 
 function absences(sid){const out=[];for(const k in db.att){const r=db.att[k];if(r.rec[sid]==='a')out.push(r.d)}return out.sort().reverse()}
-function avg(s){const g=s.grades||[];return g.length?Math.round(g.reduce((a,x)=>a+pct(x.sc,x.max),0)/g.length):null}
+function avg(s){const g=gradeRows(s);return g.length?Math.round(g.reduce((a,x)=>a+pct(x.sc,x.max),0)/g.length):null}
 const r1=n=>Math.round(n*10)/10;
-function avT(s){const g=(s&&s.grades)||[];if(!g.length)return '—';let a=0,b=0;g.forEach(x=>{a+=+x.sc||0;b+=+x.max||0});return r1(a)+'/'+r1(b)}
-const avP=pool=>avT({grades:pool.flatMap(s=>s.grades||[])});
+function avT(s){const g=gradeRows(s);if(!g.length)return '—';let a=0,b=0;g.forEach(x=>{a+=+x.sc||0;b+=+x.max||0});return r1(a)+'/'+r1(b)}
+const avP=pool=>avT({grades:pool.flatMap(s=>gradeRows(s))});
 /* v83: المتوسط كنسبة مئوية (المجموع من الإجمالي) مع توضيح الكسر */
-const avSum=x=>{const g=Array.isArray(x)?x:((x&&x.grades)||[]);let a=0,b=0;g.forEach(y=>{a+=+y.sc||0;b+=+y.max||0});return{a,b}};
+const avSum=x=>{const g=Array.isArray(x)?x:gradeRows(x);let a=0,b=0;g.forEach(y=>{a+=+y.sc||0;b+=+y.max||0});return{a,b}};
 const avPct=x=>{const s=avSum(x);return s.b>0?Math.round(s.a/s.b*100):null};
 const avTxt=x=>{const s=avSum(x);return s.b>0?avPct(x)+'% ('+r1(s.a)+' من '+r1(s.b)+')':'—'};
 const attP=pool=>{let p=0,t=0;pool.forEach(s=>{const c=stt(s);p+=c.p+c.l;t+=c.p+c.l+c.a});return t?p+' من '+t:'—'};
@@ -3866,7 +3886,7 @@ const lv4=p=>p==null?null:p>=85?{t:'ممتاز',c:'#16a34a'}:p>=70?{t:'جيد ج
 function sRecs(s){const o=[];for(const k in db.att){const r=db.att[k];if(r&&r.rec&&r.rec[s.id]){const se=db.sessions.find(x=>x.k===k)||{};o.push({k,d:r.d||k.split('|')[1]||'',c:r.rec[s.id],tm:(r.tm||{})[s.id]||'',gid:k.split('|')[0]})}}return o.sort((a,b)=>a.d.localeCompare(b.d))}
 /* إحصائيات الطالب (اختياري: فترة زمنية) */
 function sStat(s,f,e){const inR=d=>(!f||d>=f)&&(!e||d<=e);const rs=sRecs(s).filter(x=>inR(x.d));const c={p:0,l:0,a:0,e:0};rs.forEach(x=>{if(c[x.c]!==undefined)c[x.c]++});const tot=c.p+c.l+c.a;
- const g=(s.grades||[]).filter(x=>inR(x.d||'')).slice().sort((a,b)=>(a.d||'').localeCompare(b.d||''));const ps=g.map(x=>pct(x.sc,x.max));
+ const g=gradeRows(s).filter(x=>inR(x.d||'')).slice().sort((a,b)=>(a.d||'').localeCompare(b.d||''));const ps=g.map(x=>pct(x.sc,x.max));
  return {rs,p:c.p,l:c.l,a:c.a,e:c.e,tot,rate:tot?Math.round((c.p+c.l)/tot*100):null,g,ps,av:ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length):null,tr:trendOf(ps)}}
 function stuStatus(s,st){st=st||sStat(s);return lv4(st.av)||(alerts(s).length?{t:'يحتاج متابعة',c:'#e5484d'}:{t:'لا توجد درجات',c:'#94a3b8'})}
 
@@ -3894,8 +3914,8 @@ function prof(id,lim){
 function pfLog(id,ty){const s=S(id),st=sStat(s);
  const top=`<div class=row><button class=g onclick="prof('${id}')">→ رجوع للملف</button><b style=flex:1>${NM(s)}</b><button class=g onclick=closeM()>✕</button></div>`;
  let b;
- if(ty==='att')b=`<h3 class=hd style="margin-top:12px">'+ic("cal")+'سجل الحضور الكامل</h3><div class=mini><div><b>${st.p}</b>حاضر</div><div><b>${st.l}</b>متأخر</div><div><b>${st.a}</b>غائب</div></div><div class=tw><table><tr><th>التاريخ</th><th>الحالة</th><th>الوصول</th></tr>${st.rs.slice().reverse().map(x=>`<tr><td>${fds(x.d)}</td><td style="color:${CC[x.c]};font-weight:700">${CL[x.c]}</td><td>${x.tm?f12(x.tm):'—'}</td></tr>`).join('')||'<tr><td colspan=3>لا توجد سجلات</td></tr>'}</table></div>`;
- else b=`<h3 class=hd style="margin-top:12px">'+ic("chart")+'سجل الدرجات الكامل</h3><div class=row style="margin-bottom:8px"><b style="font-size:26px">${avPct(st.g)==null?'—':avPct(st.g)+'%'}</b><span class=mut style=flex:1>المتوسط · ${avT(st.g)}</span>${st.tr?`<span style="color:${st.tr.c};font-weight:700">${st.tr.i} ${st.tr.t}</span>`:''}</div><div class=tw><table><tr><th>الامتحان</th><th>التاريخ</th><th>الدرجة</th><th>التغيّر</th></tr>${st.g.map((x,i)=>{const p=st.ps[i],d=i?p-st.ps[i-1]:null;return `<tr><td>${esc(x.t)}</td><td>${fds(x.d)}</td><td style="font-weight:700;color:${p>=85?'#16a34a':'#d97706'}">${x.sc}/${x.max}</td><td style="color:${d>0?'#16a34a':d<0?'#e5484d':'inherit'}">${d==null?'—':(d>0?'▲ +':d<0?'▼ ':'● ')+r1(x.sc-st.g[i-1].sc)}</td></tr>`}).reverse().join('')||'<tr><td colspan=4>لا توجد درجات</td></tr>'}</table></div>`;
+ if(ty==='att')b=`<h3 class=hd style="margin-top:12px">📅 سجل الحضور الكامل</h3><div class=mini><div><b>${st.p}</b>حاضر</div><div><b>${st.l}</b>متأخر</div><div><b>${st.a}</b>غائب</div></div><div class=tw><table><tr><th>التاريخ</th><th>الحالة</th><th>الوصول</th></tr>${st.rs.slice().reverse().map(x=>`<tr><td>${fds(x.d)}</td><td style="color:${CC[x.c]};font-weight:700">${CL[x.c]}</td><td>${x.tm?f12(x.tm):'—'}</td></tr>`).join('')||'<tr><td colspan=3>لا توجد سجلات</td></tr>'}</table></div>`;
+ else b=`<h3 class=hd style="margin-top:12px">📊 سجل الدرجات الكامل</h3><div class=row style="margin-bottom:8px"><b style="font-size:26px">${avPct(st.g)==null?'—':avPct(st.g)+'%'}</b><span class=mut style=flex:1>المتوسط · ${avT(st.g)}</span>${st.tr?`<span style="color:${st.tr.c};font-weight:700">${st.tr.i} ${st.tr.t}</span>`:''}</div><div class=tw><table><tr><th>الامتحان</th><th>التاريخ</th><th>الدرجة</th><th>التغيّر</th></tr>${st.g.map((x,i)=>{const p=st.ps[i],d=i?p-st.ps[i-1]:null;return `<tr><td>${esc(x.t)}</td><td>${fds(x.d)}</td><td style="font-weight:700;color:${x.ab?'#8A94A6':(p>=85?'#16a34a':'#d97706')}">${x.ab?'غايب':x.sc+'/'+x.max}</td><td style="color:${x.ab?'inherit':(d>0?'#16a34a':d<0?'#e5484d':'inherit')}">${(x.ab||d==null)?'—':(d>0?'▲ +':d<0?'▼ ':'● ')+r1(x.sc-st.g[i-1].sc)}</td></tr>`}).reverse().join('')||'<tr><td colspan=4>لا توجد درجات</td></tr>'}</table></div>`;
  openM(top+b)}
 /* v124: رسالة ولي الأمر بتبدأ فاضية كانت بتطلع «السلام عليكم» وبس.
    بنجهّز نفس محتوى تنبيه المتابعة: الغياب، الحضور، آخر درجة، والتوقيع. */
@@ -4087,11 +4107,11 @@ function rBuild(){
  if(t==='late'){const rows=rowsOf(SS()).filter(r=>r.st.l).sort((a,b)=>b.st.l-a.st.l);
   return mk('تقرير التأخير',[['إجمالي مرات التأخير',rows.reduce((a,r)=>a+r.st.l,0)],['عدد الطلاب المتأخرين',rows.length],['الأكثر تأخرًا',rows.length?rows[0].s.name:'—']],[{h:'الطلاب المتأخرون',head:['الطالب','المجموعة','عدد المرات','من إجمالي الحصص','التواريخ ووقت الوصول'],rows:rows.map(r=>[r.s.name,gname(r.s.gid),r.st.l,r.st.tot,r.st.rs.filter(x=>x.c==='l').map(x=>fds(x.d)+(x.tm?' '+f12(x.tm):'')).join('، ')])}])}
  if(t==='exam'){const L=SS(),ex=exAgg(L,f,e),rows=rowsOf(L).filter(r=>r.st.g.length).sort((a,b)=>b.st.av-a.st.av),all=rows.flatMap(r=>r.st.ps);
-  const bl=[{h:'الامتحانات',head:exHead,rows:exRows(ex)},{h:'درجات الطلاب',head:['الطالب','المجموعة','عدد الامتحانات','المتوسط','الأعلى','الأقل','آخر درجة','المستوى'],rows:rows.map(r=>{const l=lv4(r.st.av);return [r.s.name,gname(r.s.gid),r.st.g.length,C(avTxt(r.st.g),pcol(r.st.av)),Math.max(...r.st.g.map(x=>+x.sc)),Math.min(...r.st.g.map(x=>+x.sc)),r.st.g[r.st.g.length-1].sc+'/'+r.st.g[r.st.g.length-1].max,C(l.t,l.c)]})}];
+  const bl=[{h:'الامتحانات',head:exHead,rows:exRows(ex)},{h:'درجات الطلاب',head:['الطالب','المجموعة','عدد الامتحانات','المتوسط','الأعلى','الأقل','آخر درجة','المستوى'],rows:rows.map(r=>{const l=lv4(r.st.av);return [r.s.name,gname(r.s.gid),r.st.g.length,C(avTxt(r.st.g),pcol(r.st.av)),Math.max(...r.st.g.map(x=>+x.sc)),Math.min(...r.st.g.map(x=>+x.sc)),gTxt(r.st.g[r.st.g.length-1]),C(l.t,l.c)]})}];
   if(ex.length&&ex.length<=8&&rows.length)bl.push({h:'جدول الدرجات (درجة كل امتحان)',head:['الطالب'].concat(ex.map(o=>exFull(o.t)+' '+fds(o.d))),rows:rows.map(r=>[r.s.name].concat(ex.map(o=>{const x=(r.s.grades||[]).find(g=>(g.k||g.id||(g.t+g.d))===o.key);if(!x)return '—';const p=pct(x.sc,x.max);return C(x.sc+'/'+x.max,pcol(p))})))});
   return mk('تقرير الامتحانات والدرجات',[['عدد الامتحانات',ex.length],['الطلاب الممتحنون',rows.length],['المتوسط العام',avTxt(rows.flatMap(r=>r.st.g))],['أعلى درجة',(()=>{const G=rows.flatMap(r=>r.st.g).sort((a,b)=>pct(b.sc,b.max)-pct(a.sc,a.max));return G.length?G[0].sc+'/'+G[0].max:'—'})()],['أقل درجة',(()=>{const G=rows.flatMap(r=>r.st.g).sort((a,b)=>pct(a.sc,a.max)-pct(b.sc,b.max));return G.length?G[0].sc+'/'+G[0].max:'—'})()]],bl)}
  if(t==='prog'){const rows=rowsOf(SS()).filter(r=>r.st.g.length),up=rows.filter(r=>r.st.tr&&r.st.tr.d>=3).length,dn=rows.filter(r=>r.st.tr&&r.st.tr.d<=-3).length;
-  const bl=[{h:'تطور مستوى الطلاب',head:['الطالب','المجموعة','الامتحانات بالتسلسل','من','إلى','التغيّر الكلي','الاتجاه'],rows:rows.map(r=>{const p=r.st.ps,d=p[p.length-1]-p[0];return [r.s.name,gname(r.s.gid),r.st.g.map(x=>x.sc+'/'+x.max).join(' ← '),r.st.g[0].sc+'/'+r.st.g[0].max,r.st.g[r.st.g.length-1].sc+'/'+r.st.g[r.st.g.length-1].max,p.length>1?C((d>0?'▲ +':d<0?'▼ ':'● ')+r1(r.st.g[r.st.g.length-1].sc-r.st.g[0].sc),d>0?'#16a34a':d<0?'#e5484d':'#d97706'):'—',r.st.tr?C(r.st.tr.i+' '+r.st.tr.t,r.st.tr.c):'بيانات غير كافية']})}];
+  const bl=[{h:'تطور مستوى الطلاب',head:['الطالب','المجموعة','الامتحانات بالتسلسل','من','إلى','التغيّر الكلي','الاتجاه'],rows:rows.map(r=>{const p=r.st.ps,d=p[p.length-1]-p[0];return [r.s.name,gname(r.s.gid),r.st.g.map(x=>x.sc+'/'+x.max).join(' ← '),r.st.g[0].sc+'/'+r.st.g[0].max,gTxt(r.st.g[r.st.g.length-1]),p.length>1?C((d>0?'▲ +':d<0?'▼ ':'● ')+r1(r.st.g[r.st.g.length-1].sc-r.st.g[0].sc),d>0?'#16a34a':d<0?'#e5484d':'#d97706'):'—',r.st.tr?C(r.st.tr.i+' '+r.st.tr.t,r.st.tr.c):'بيانات غير كافية']})}];
   if(s0&&rows.length)bl.push({h:'التفاصيل',note:rows[0].st.g.map((x,i)=>`الامتحان ${ORD[i]||(i+1)}: ${x.sc}/${x.max}`).join('\n')+(rows[0].st.tr?'\nمستوى '+(s0&&s0.sex==='f'?'الطالبة':'الطالب')+': '+rows[0].st.tr.t:'')});
   return mk('تقرير تطور مستوى الطلاب',[['طلاب بدرجات',rows.length],['في تحسن',up],['في تراجع',dn],['مستقر',rows.filter(r=>r.st.tr&&Math.abs(r.st.tr.d)<3).length]],bl)}
  if(t==='need'){const ids=new Set(SS().map(x=>x.id)),op=nots().filter(n=>!/^abs[n2]$/.test(n.type)&&!n.done&&ids.has(n.sid)),dn=(db.fu||[]).filter(x=>x.closed&&ids.has(x.sid)&&inRg(dsLocal(x.ts),f,e));
@@ -4442,7 +4462,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v192';
+ var BUILD='v193';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -6090,10 +6110,10 @@ function viewOf(s,fromD){const st=(fromD===undefined?startDate():fromD),ok=d=>!s
  const recs=sRecs(s).filter(x=>ok(x.d));
  const sessions=recs.map(x=>({date:x.d,title:'حصة',status:x.c==='a'?'absent':x.c==='l'?'late':'present',...(x.tm?{time:x.tm}:{})}));
  const homework=[];recs.forEach(x=>{if(x.c==='a')return;const r=db.att[x.k]||{},h=(r.hws||{})[s.id];if(h)homework.push({title:'واجب',date:x.d,status:h==='d'?'done':h==='m'?'partial':'missing'})});
- const grades=(s.grades||[]).filter(g=>ok(g.d)).map(g=>({test:g.t,date:g.d||'',score:+g.sc,max:+g.max,rating:lvlP(g.max?g.sc/g.max*100:g.sc)}));
+ const grades=gradeRows(s).filter(g=>ok(g.d)).map(g=>({test:g.t,date:g.d||'',score:+g.sc,max:+g.max,ab:!!g.ab,rating:g.ab?'غياب عن الامتحان':lvlP(g.max?g.sc/g.max*100:g.sc)}));
  const notes=(s.nlog||[]).filter(n=>!n.fl).map(n=>({date:dsLocal(n.ts),text:n.t,star:false})).filter(n=>ok(n.date));
  const pres=sessions.filter(x=>x.status!=='absent').length,avg=grades.length?Math.round(grades.reduce((a,g)=>a+(g.max?g.score/g.max*100:g.score),0)/grades.length*10)/10:null;
- const best=grades.reduce((a,g)=>!a||(g.max?g.score/g.max:0)>(a.max?a.score/a.max:0)?g:a,null);
+ const best=grades.filter(g=>!g.ab).reduce((a,g)=>!a||(g.max?g.score/g.max:0)>(a.max?a.score/a.max:0)?g:a,null);
  return {name:s.name,grade:'',group:gr?gr.name:'',summary:{attendancePct:sessions.length?Math.round(pres/sessions.length*100):null,avg,hwDone:homework.filter(h=>h.status==='done').length,hwTotal:homework.length,level:avg==null?'':lvlP(avg),best:best?Math.round(best.max?best.score/best.max*100:best.score):null,bestTest:best?best.test:''},sessions,grades,homework,notes,next:null}}
 const archOf=s=>!!(s.arch||(((db.groups||[]).find(g=>g.id===s.gid))||{}).arch);
 const schOf=s=>{const g=(db.groups||[]).find(x=>x.id===s.gid);if(!g)return [];const t=gStart(g),d=gDays(g);if(t==null||!d.length)return [];const e=g.e24&&/^\d{1,2}:\d{2}$/.test(g.e24)?tmin(g.e24):0;return [{d,t,e:e>t?e:0}]};
@@ -6177,8 +6197,8 @@ const _t6=window.tools;window.tools=function(){return _t6()+stoCard()};
 const AI_Q=['مين غاب أكتر؟','مين مستواه نازل؟','مين مقصر في الواجب؟','مين محتاج متابعة؟','ملخص المجموعات'];
 const aiN=x=>String(x||'').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
 function aiAtt(s){const c=stt(s),t=c.p+c.l+c.a;return {p:c.p,l:c.l,a:c.a,t,pct:t?Math.round((c.p+c.l)/t*100):null}}
-function aiAvg(s){const g=(s.grades||[]).filter(x=>+x.max>0);return g.length?Math.round(g.reduce((a,x)=>a+(+x.sc)/(+x.max)*100,0)/g.length):null}
-function aiLastG(s){const g=(s.grades||[]).slice().sort((a,b)=>String(a.d||'').localeCompare(String(b.d||'')));return g[g.length-1]||null}
+function aiAvg(s){const g=gradeRows(s).filter(x=>+x.max>0);return g.length?Math.round(g.reduce((a,x)=>a+(+x.sc)/(+x.max)*100,0)/g.length):null}
+function aiLastG(s){const g=gradeRows(s).slice().sort((a,b)=>String(a.d||'').localeCompare(String(b.d||'')));return g[g.length-1]||null}
 function aiHw(s){let miss=0,tot=0;for(const k in db.att){const r=db.att[k];if(!r||!r.hws||String(k).split('|')[0]!==s.gid)continue;const v=r.hws[s.id];if(!v)continue;tot++;if(v!=='d')miss++}return {miss,tot}}
 function aiRisk(){return pend().map(n=>({s:S(n.sid),why:n.why,pr:n.pr})).filter(x=>x.s)}
 function aiRows(rows,title){return `<div class=card style="padding:12px 14px!important"><b>${title}</b>${rows.length?'<div style="margin-top:4px">'+rows.map(r=>`<div style="padding:8px 0;border-bottom:1px solid var(--bd)"><div class=row><span style=flex:1>${esc(r.n)}</span><span class=tag>${esc(r.v)}</span></div>${r.d?`<div class=mut style="font-size:12px">${esc(r.d)}</div>`:''}<div class=row style="margin-top:4px"><button type=button class=g onclick="prof('${r.id}')">📂 الملف</button><button type=button class=g onclick="aiDraftFor('${r.id}')">✍️ رسالة</button></div></div>`).join('')+'</div>':'<p class=mut style="margin:6px 0 0">مفيش حد في الحالة دي ✅</p>'}</div>`}
@@ -6189,7 +6209,7 @@ function aiAnswer(q){
  const by=st.find(s=>aiN(s.name)===t)||(toks.length?st.find(s=>toks.every(w=>aiN(s.name).includes(w))):null);
  if(by){const a=aiAtt(by),g=aiAvg(by),h=aiHw(by),lg=aiLastG(by);
   return `<div class=card><b style="font-size:17px">${esc(by.name)}</b><div class=mut>${esc(gname(by.gid))}</div>
-  <p style="margin:8px 0;line-height:2">حضر ${a.p+a.l} من ${a.t} ${(a.t>=3&&a.t<=10)?'حصص':'حصة'}${a.pct!=null?' ('+a.pct+'%)':''} · غاب ${a.a}${a.l?' · اتأخر '+a.l+(a.l>=3&&a.l<=10?' مرات':' مرة'):''}.<br>${g!=null?'متوسط الدرجات '+g+'%. ':''}${lg?'آخر درجة: '+esc(lg.t)+' '+lg.sc+'/'+lg.max+'.':''}${h.tot?' واجب ناقص '+h.miss+' من '+h.tot+'.':''}</p>
+  <p style="margin:8px 0;line-height:2">حضر ${a.p+a.l} من ${a.t} ${(a.t>=3&&a.t<=10)?'حصص':'حصة'}${a.pct!=null?' ('+a.pct+'%)':''} · غاب ${a.a}${a.l?' · اتأخر '+a.l+(a.l>=3&&a.l<=10?' مرات':' مرة'):''}.<br>${g!=null?'متوسط الدرجات '+g+'%. ':''}${lg?'آخر درجة: '+esc(lg.t)+' '+(lg.ab?'غايب':lg.sc+'/'+lg.max)+'.':''}${h.tot?' واجب ناقص '+h.miss+' من '+h.tot+'.':''}</p>
   <div class=row><button type=button class=g onclick="prof('${by.id}')">📂 الملف</button><button type=button class=s onclick="aiDraftFor('${by.id}')">✍️ اكتب تقرير</button></div></div>`}
  if(/غياب|غاب|غيبت|غيابهم/.test(t)){const rows=st.map(s=>({s,a:aiAtt(s)})).filter(x=>x.a.a>0).sort((x,y)=>y.a.a-x.a.a).slice(0,10).map(x=>({id:x.s.id,n:x.s.name,v:x.a.a+' غياب',d:gname(x.s.gid)+(x.a.pct!=null?' · حضور '+x.a.pct+'%':'')}));
   return aiRows(rows,'❌ أكتر الطلاب غيابًا')}
@@ -8453,7 +8473,7 @@ function initials(n){
 }
 function srow(s){
   var al=[];try{al=alerts(s)}catch(e){}
-  var p=null;try{p=avPct(s.grades)}catch(e){}
+  var p=null;try{p=avPct(gradeRows(s))}catch(e){}
   var meta=[s.school,s.phone].filter(Boolean).join(' · ');
   var badge=p==null?'<span class="rl-badge">—</span>'
     :'<span class="rl-badge '+(p>=85?'ok':p>=60?'':'warn')+'">'+p+'%</span>';
@@ -8873,7 +8893,7 @@ W.prof=function(id,lim){
       +(ev.length>PF?'<button class="g" style="width:100%;margin-top:8px" onclick="prof(\''+id+'\','+(PF+30)+')">عرض المزيد ('+(ev.length-PF)+')</button>':'')
     :'<small class="mut">لا توجد أحداث بعد</small>';
   var rk=null;try{rk=window.rankOf?window.rankOf(id):null}catch(e){}
-  var lastG='\u2014';try{var gg=(st.g||[]);if(gg.length){var zz=gg[gg.length-1];if(zz&&+zz.max)lastG=zz.sc+'/'+zz.max}}catch(e){}
+  var lastG='\u2014';try{var gg=(st.g||[]);if(gg.length){var zz=gg[gg.length-1];if(zz&&zz.ab)lastG='غايب';else if(zz&&+zz.max)lastG=zz.sc+'/'+zz.max}}catch(e){}
   var html='<div class="phd"><div style="display:flex;align-items:flex-start;gap:10px;position:relative">'
     +'<div style="flex:1;min-width:0"><h3 style="margin:0">'+E(s.name)+(window.__exl?__exl(s):'')+'</h3>'
     +'<small>'+E(gname(s.gid))+(s.school?' · '+E(s.school):'')+'</small></div>'
@@ -9540,7 +9560,7 @@ document.querySelectorAll('button:not([aria-label])').forEach(function(b){var t=
 var PX=window.PX=window.PX||{};
 PX.attKeys=function(){return Object.keys(db.att||{}).sort(function(a,b){return String((db.att[a]||{}).d||a.split('|')[1]).localeCompare(String((db.att[b]||{}).d||b.split('|')[1]))})};
 PX.dateOf=function(k){var r=db.att[k]||{};return r.d||k.split('|')[1]||''};
-PX.gradePcts=function(s){return (s.grades||[]).slice().sort(function(a,b){return String(a.d||'').localeCompare(String(b.d||''))}).map(function(x){return {d:x.d||'',t:x.t||'',p:(+x.max>0?Math.round((+x.sc||0)/+x.max*100):null)}}).filter(function(x){return x.p!=null})};
+PX.gradePcts=function(s){return gradeRows(s).slice().sort(function(a,b){return String(a.d||'').localeCompare(String(b.d||''))}).map(function(x){return {d:x.d||'',t:x.t||'',p:(+x.max>0?Math.round((+x.sc||0)/+x.max*100):null)}}).filter(function(x){return x.p!=null})};
 PX.trend=function(s){var g=PX.gradePcts(s);if(g.length<2)return {dir:'—',diff:0,n:g.length,last:g.length?g[g.length-1].p:null,avg:g.length?Math.round(g.reduce(function(a,x){return a+x.p},0)/g.length):null,declineRun:0};
  var last=g.slice(-3),prev=g.slice(-6,-3);var avg=function(a){return a.length?a.reduce(function(x,y){return x+y.p},0)/a.length:null};
  var diff=prev.length?Math.round(avg(last)-avg(prev)):g[g.length-1].p-g[g.length-2].p;
@@ -9697,7 +9717,7 @@ PX.student360=function(sid){var s=S(sid);if(!s)return '';var tr=PX.trend(s),hw=P
  var tot=att.p+att.l+att.a;
  return '<div class=ps data-px-360><h4>🧭 ملف 360 — نظرة شاملة</h4>'
  +'<div class=s4><div><b>'+(tot?Math.round((att.p+att.l)/tot*100)+'%':'—')+'</b>الحضور</div><div><b>'+(tr.avg==null?'—':tr.avg+'%')+'</b>متوسط الدرجات</div><div><b>'+(hw.rate==null?'—':hw.rate+'%')+'</b>التزام الواجب</div><div><b>'+esc(tr.dir)+'</b>اتجاه المستوى</div></div>'
- +'<p class=mut style="margin:6px 0">ولي الأمر: '+esc(s.gphone||'—')+(ga!=null?' · متوسط مجموعته <span dir=ltr style="unicode-bidi:isolate">'+ga+'%</span>':'')+(tr.last!=null?' · آخر درجة <span dir=ltr style="unicode-bidi:isolate">'+tr.last+'%</span>':'')+'</p>'
+ +'<p class=mut style="margin:6px 0">ولي الأمر: '+esc(s.gphone||'—')+(ga!=null?' · متوسط مجموعته <span dir=ltr style="unicode-bidi:isolate">'+ga+'%</span>':'')+(function(){var gg=gradeRows(s),l=gg[gg.length-1];if(l&&l.ab)return ' · آخر درجة غايب';return tr.last!=null?' · آخر درجة <span dir=ltr style="unicode-bidi:isolate">'+tr.last+'%</span>':''})()+'</p>'
  +'<h4 style="margin:10px 0 6px">الخط الزمني الموحد</h4>'
  +AXTL(sid)
  '</div></div>'};
@@ -11115,7 +11135,7 @@ function roster(){
   try{ return (typeof sts==='function') ? sts() : ((db.students||[]).filter(function(s){ return !s.arch })) }catch(e){ return [] }
 }
 function avg1(s){
-  var g=(s&&s.grades)||[]; if(!g.length) return null;
+  var g=gradeRows(s); if(!g.length) return null;
   var sum=0,n=0;
   for(var i=0;i<g.length;i++){
     var mx=+g[i].max||0, sc=+g[i].sc;
@@ -11237,7 +11257,8 @@ window.hb3Render=function(){
     +'<button class="hb3-tool" onclick="try{openMore()}catch(e){}">'+IC.grid+'</button></div>'
     +'<div class="hb3-brand"><span class="hb3-badge">'+IC.award+'</span><span class="hb3-word">Ms. Samar</span></div></div></div>';
   var head='<h1 class="hb3-title">لوحة الشرف</h1><p class="hb3-sub">ترتيب الطلاب داخل كل مجموعة</p>'
-    +'<div class="hb3-note">الترتيب: الدرجات <b>٧٠٪</b> · الحضور <b>٢٠٪</b> · الواجبات <b>١٠٪</b></div>';
+    +'<div class="hb3-note">الترتيب: الدرجات <b>٧٠٪</b> · الحضور <b>٢٠٪</b> · الواجبات <b>١٠٪</b></div>'
+    +'<div class="hb3-note">امتحان الطالب الغايب = <b>صفر</b> (بعذر أو بغير عذر)</div>';
   var body='';
   if(d.empty){
     body='<div class="hb3-empty">لا يوجد طلاب في هذه المجموعة</div>';

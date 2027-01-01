@@ -1767,6 +1767,12 @@ select{background-image:none}
   position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);
   width:17px;height:17px;color:var(--rl-slate-2);stroke-width:1.9;pointer-events:none;
 }
+/* clear button injected by the v187 enhancer: neutral, 44x44 hit area (v190) */
+.rl-clr{background:transparent !important;background-image:none !important;border:0 !important;box-shadow:none !important;color:var(--rl-slate) !important;border-radius:12px !important;min-height:44px !important;width:44px !important;height:44px !important;font-size:22px !important;font-weight:400 !important;line-height:1 !important;padding:0 !important;box-shadow:none !important}
+.rl-clr:hover,.rl-clr:focus-visible{color:var(--rl-navy) !important}
+.rl-clr:active{background:var(--rl-ivory-2) !important}
+.rl-search input{padding-inline-end:48px !important}
+
 .rl-chips{display:flex;gap:7px;overflow-x:auto;padding:1px 1px 11px;scrollbar-width:none}
 .rl-chips::-webkit-scrollbar{display:none}
 .rl-chips button{
@@ -2500,11 +2506,11 @@ h3 svg,h4 svg,summary svg,.hd svg{width:17px;height:17px;vertical-align:-3px;mar
   --v2-sh:0 1px 2px rgba(0,0,0,.5),0 18px 34px -26px rgba(0,0,0,.9);
 
   --rl-ivory:#080D1C; --rl-ivory-2:#0C1327; --rl-white:#111A31;
-  --rl-slate:#8D99B6; --rl-slate-2:#73809E;
+  --rl-slate:#8D99B6; --rl-slate-2:#8D99B6;
   --rl-line:rgba(255,255,255,.08); --rl-line-2:rgba(255,255,255,.14);
   --rl-gold-3:#241E12;
   --bg:#080D1C; --bg2:#0C1327; --card:#111A31;
-  --tx:#E9EFFA; --mut:#8D99B6; --faint:#73809E;
+  --tx:#E9EFFA; --mut:#8D99B6; --faint:#8D99B6;
   --bd:rgba(255,255,255,.08); --bd2:rgba(255,255,255,.14);
   --pr:#E6C87E; --pb1:#0B1226; --pb2:#182645;
   --gold:#D3AC5F; --gold2:#EFD79C; --gold3:#241E12;
@@ -4434,7 +4440,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v189';
+ var BUILD='v190';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -8255,7 +8261,7 @@ function hero(st){
   else {cta='أضف مجموعة';ctaFn="go('groups')"}
   return '<div class="rl-hero"><div class="rl-hero-top">'
     + '<div style="flex:1;min-width:0">'
-    + '<div class="rl-hero-k">'+ic('cal')+'حصص النهاردة</div>'
+    + '<div class="rl-hero-k">'+ic('cal')+'ملخص النهاردة</div>'
     + '<div class="rl-hero-v"><small>اتسجلت</small>'+done+'<small>من '+total+'</small></div>'
     + '<div class="rl-hero-note">'+note+'</div>'
     + '</div>'
@@ -8288,9 +8294,13 @@ function sessCard(g){
     meta+='<span>'+ic('checkc')+(c.p+c.l)+' حاضر</span><span>'+ic('x')+c.a+' غائب</span>'+(c.e?'<span>'+ic('shield')+c.e+' معذور</span>':'')+(ex?'<span>'+ic('file')+'امتحان من '+ex+'</span>':'');
   }else meta+='<span>'+ic('clock')+(g.e24?f12(g.e24):'—')+'</span>';
   var fn=s==='done'?"lgOpen('"+k+"')":"openAtt('"+g.id+"')";
+  var prog='';
+  try{var r0=db.att[k];if(r0&&r0.rec&&n){var mk0=0;for(var q in r0.rec){if(r0.rec[q])mk0++}
+    var pc0=Math.round(mk0/n*100);
+    prog='<div class="rl-spb"><div class="bar"><i style="width:'+pc0+'%"></i></div><span>اتسجّل '+mk0+' من '+n+'</span></div>';}}catch(e){}
   return '<div class="rl-sess st-'+s+'">'
     + '<div class="tm"><b>'+E(t.a)+'</b><small>'+E(t.b||'')+'</small></div>'
-    + '<div class="bd"><div class="nm">'+E(g.name)+' '+tag+'</div><div class="mt">'+meta+'</div></div>'
+    + '<div class="bd"><div class="nm">'+E(g.name)+' '+tag+'</div><div class="mt">'+meta+'</div>'+prog+'</div>'
     + '<button class="go" onclick="'+fn+'">'+btn+ic('chev')+'</button></div>';
 }
 
@@ -8401,7 +8411,7 @@ W.dash=function(){
       +'<b>مفيش حصص النهاردة</b><div class="mut" style="margin-top:4px">يوم راحة — تقدر تسجّل حصة تعويضية من المجموعات.</div></div>';
   }
   var tt=''; try{tt=week()}catch(e){}
-  return hero(st)+kpis(st)+body+attention()+activity()+quick()+tt;
+  return hero(st)+body+attention()+(W.PX&&W.PX.dashCard?W.PX.dashCard():'')+kpis(st)+activity()+quick()+tt;
 };
 })();
 
@@ -8550,6 +8560,7 @@ function savedView(k){
     +'</div>'
     +'<button class="d" style="width:100%;margin-top:8px" onclick="lgDelAsk(\''+k+'\')">'+ic('trash')+'حذف الحصة</button></div>';
 }
+function avIni(n){var p=String(n||'').trim().split(/\s+/);var a=(p[0]||'').charAt(0),b=(p[1]||'').charAt(0);return (a+b)||'\u2022'}
 function acRow(s,i,rr,mx,H){
   var c=rr.rec[s.id],w=[],tm=rr.tm[s.id],pr=(c==='p'||c==='l');
   try{w=alerts(s)}catch(e){}
@@ -8579,7 +8590,7 @@ function acRow(s,i,rr,mx,H){
    }
   }catch(e){}
   return '<div class="rl-ac '+cls+'">'
-    +'<div class="rl-ac-h"><span class="rl-ac-n">'+(i+1)+'</span>'
+    +'<div class="rl-ac-h"><span class="rl-avx">'+E(avIni(s.name))+'</span>'
     +'<div class="rl-ac-nm" onclick="prof(\''+s.id+'\')">'+E(s.name)+(window.__exl?__exl(s):'')+
     (w.length?'<span class="rl-ac-al">'+E(w.join(' · '))+'</span>':'')
     +(sub?'<span class="rl-ac-sub">'+E(sub)+'</span>':'')+'</div></div>'
@@ -8857,6 +8868,8 @@ W.prof=function(id,lim){
       }).join('')+'</div>'
       +(ev.length>PF?'<button class="g" style="width:100%;margin-top:8px" onclick="prof(\''+id+'\','+(PF+30)+')">عرض المزيد ('+(ev.length-PF)+')</button>':'')
     :'<small class="mut">لا توجد أحداث بعد</small>';
+  var rk=null;try{rk=window.rankOf?window.rankOf(id):null}catch(e){}
+  var lastG='\u2014';try{var gg=(st.g||[]);if(gg.length){var zz=gg[gg.length-1];if(zz&&+zz.max)lastG=zz.sc+'/'+zz.max}}catch(e){}
   var html='<div class="phd"><div style="display:flex;align-items:flex-start;gap:10px;position:relative">'
     +'<div style="flex:1;min-width:0"><h3 style="margin:0">'+E(s.name)+(window.__exl?__exl(s):'')+'</h3>'
     +'<small>'+E(gname(s.gid))+(s.school?' · '+E(s.school):'')+'</small></div>'
@@ -8865,19 +8878,19 @@ W.prof=function(id,lim){
     +'<span class="stg" style="background:'+(status.c||'#8A94A6')+'">'+E(status.t||'—')+'</span>'
     +(st.tr?'<span class="stg" style="background:'+st.tr.c+'">'+st.tr.i+' '+E(st.tr.t)+'</span>':'')
     +'</div></div>'
+    +'<div class="pf3">'
+    +'<div class="pf3c a"><b>'+rc+'</b><small>الحضور</small></div>'
+    +'<div class="pf3c b"><b>'+(rk?('#'+rk.r+' من '+rk.n):'\u2014')+'</b><small>الترتيب في المجموعة</small></div>'
+    +'<div class="pf3c c"><b>'+E(lastG)+'</b><small>آخر درجة</small></div>'
+    +'</div>'
     +'<div class="ng">'
     +'<button onclick="repAll(\''+id+'\')">'+ic('file')+'تقرير شامل</button>'
-    +'<button class="g" onclick="pfMsg(\''+id+'\')">'+ic('msg')+'رسالة لولي الأمر</button>'
     +'<button class="g" onclick="pfShort(\''+id+'\')">'+ic('alert')+'رسالة التقصير</button>'
     +'<button class="g" onclick="pfLog(\''+id+'\',\'att\')">'+ic('cal')+'سجل الحضور</button>'
     +'<button class="g" onclick="pfLog(\''+id+'\',\'ex\')">'+ic('chart')+'سجل الدرجات</button>'
     +'<button class="g" onclick="pfEx(\''+id+'\')">'+ic('plus')+'إضافة درجة</button>'
-    +'<button class="g" onclick="pfNote(\''+id+'\')">'+ic('edit')+'إضافة ملاحظة</button>'
     +'</div>'
-    +'<button class="g" style="width:100%;margin-bottom:12px" onclick="fuAsk(\'log\',\''+id+'\',\'\',\'prof\')">'+ic('target')+'تسجيل متابعة للطالب</button>'
     +openBox
-    +'<div class="s4" style="grid-template-columns:repeat(5,1fr)"><div><b>'+rc+'</b>الحضور</div><div><b style="color:'+colAv+'">'+(avp==null?'—':avp+'%')+'</b>المتوسط</div>'
-    +'<div><b class="'+(st.a>=3?'warn':'')+'">'+st.a+'</b>غياب</div><div><b>'+st.l+'</b>تأخر</div>'+(function(){try{var r=(window.rankOf?window.rankOf(id):null);return '<div><b style="color:'+(r?(r.r===1?'#16a34a':(r.r<=3?'#b45309':'#334155')):'#8a8fa8')+'">'+(r?(r.r+' من '+r.n):'—')+'</b>'+(r?'الترتيب':'غير مصنّف')+'</div>'}catch(e){return '<div><b style="color:#8a8fa8">—</b>غير مصنّف</div>'}})()+'</div>'
     +'<div class="ps"><h4>البيانات الأساسية</h4><div class="kv">'
     +'<span>المجموعة</span><b>'+E(gname(s.gid))+'</b>'
     +'<span>المدرسة</span><b>'+E(s.school||'—')+'</b>'
@@ -8898,7 +8911,12 @@ W.prof=function(id,lim){
     +'<div class="ps"><h4>السجل الزمني</h4>'+timeline+'</div>'
     +'<div class="ng" style="margin-top:4px"><button class="g" onclick="editS(\''+id+'\')">'+ic('edit')+'تعديل البيانات</button>'
     +'<button class="g" onclick="archAsk(\'s\',\''+id+'\')">'+ic('folder')+'أرشفة</button>'
-    +'<button class="d" onclick="delAsk(\'s\',\''+id+'\')">'+ic('trash')+'حذف نهائي</button></div>';
+    +'<button class="d" onclick="delAsk(\'s\',\''+id+'\')">'+ic('trash')+'حذف نهائي</button></div>'
+    +'<div class="pf-bar">'
+    +'<button onclick="pfMsg(\''+id+'\')">'+ic('msg')+'رسالة</button>'
+    +'<button onclick="fuAsk(\'log\',\''+id+'\',\'\',\'prof\')">'+ic('target')+'متابعة</button>'
+    +'<button onclick="pfNote(\''+id+'\')">'+ic('edit')+'ملاحظة</button>'
+    +'</div><div class="pf-pad"></div>';
   try{openM(html);D.getElementById('md').scrollTop=lim?y:0}catch(e){}
 };
 /* first paint: the app may have rendered before this layer loaded */
@@ -9556,7 +9574,8 @@ PX.dashCard=function(){try{
  +'</div>';
 }catch(e){return ''}};
 var _dash91=window.dash;
-if(typeof _dash91==='function'){window.dash=function(){return PX.dashCard()+_dash91.apply(this,arguments)}}
+/* v190: لوحة المؤشرات بقت بعد «حصص النهاردة» والتنبيهات، مش قبلهم */
+if(typeof _dash91==='function'){window.dash=function(){return _dash91.apply(this,arguments)}}
 })();
 
 </script>
@@ -11432,8 +11451,8 @@ a[href^="tel:"]{direction:ltr;unicode-bidi:isolate}
       inp.parentNode.insertBefore(wrap, inp);
       wrap.appendChild(inp);
       var b = document.createElement('button');
-      b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'مسح البحث');
-      b.style.cssText = 'position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--mut);font-size:20px;line-height:1;display:none;cursor:pointer;padding:0';
+      b.type = 'button'; b.className = 'rl-clr'; b.textContent = '×'; b.setAttribute('aria-label', 'مسح البحث');
+      b.style.cssText = 'position:absolute;inset-inline-end:3px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:var(--rl-slate);font-size:22px;line-height:1;display:none;cursor:pointer;padding:0';
       b.onclick = function(){ inp.value = ''; inp.dispatchEvent(new Event('input', {bubbles:true})); b.style.display = 'none'; inp.focus(); };
       inp.addEventListener('input', function(){ b.style.display = inp.value ? 'block' : 'none'; });
       wrap.appendChild(b);
@@ -11468,3 +11487,46 @@ a[href^="tel:"]{direction:ltr;unicode-bidi:isolate}
 </script>
 </body>
 </html>
+
+<style id="v190-design">
+/* ===== v190 · دفعة التصميم ١: الحضور + ملف الطالب + الرئيسية ===== */
+/* الحضور: صورة رمزية بحروف الاسم، والاسم أتقل */
+.rl-avx{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;letter-spacing:.5px;background:linear-gradient(160deg,#EFE3C8,#DCC08A);color:#6B5220;border:1px solid rgba(198,164,91,.45)}
+:root[data-theme=dark] .rl-avx{background:rgba(198,164,91,.16);color:var(--gold2);border-color:rgba(198,164,91,.35)}
+.rl-ac-h{gap:10px}
+.rl-ac-nm{font-size:14.5px;font-weight:800;line-height:1.45}
+/* شريط تقدّم الحصة يفضل ثابت فوق وانت بتنزل */
+@media (max-width:820px){.rl-prog{position:sticky;top:76px;z-index:6;backdrop-filter:blur(6px);box-shadow:0 0 0 9px var(--bg),0 6px 14px -12px rgba(16,27,50,.55)}}
+/* الرئيسية: بطاقة الحصة الجارية أكبر ومعاها شريط تقدّم صغير */
+.rl-sess.st-live,.rl-sess.st-now{padding:15px 16px;border-color:rgba(198,164,91,.55) !important;box-shadow:0 10px 24px -18px rgba(16,27,50,.45)}
+.rl-sess.st-live .nm,.rl-sess.st-now .nm{font-size:15.5px}
+.rl-spb{margin-top:8px;display:flex;align-items:center;gap:8px}
+.rl-spb .bar{flex:1;height:5px;background:var(--rl-ivory-2);border-radius:99px;overflow:hidden}
+.rl-spb .bar i{display:block;height:5px;border-radius:99px;background:linear-gradient(90deg,#C6A45B,#DCC08A)}
+.rl-spb span{font-size:11px;color:var(--rl-slate);font-weight:600;white-space:nowrap}
+/* ملف الطالب: ٣ بوكسات ملخص فوق + شريط أزرار ثابت تحت */
+.pf3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.pf3c{background:var(--card);border:1px solid var(--rl-line);border-radius:14px;padding:10px 8px;text-align:center}
+.pf3c b{display:block;font-size:16px;font-weight:800;color:var(--tx);line-height:1.25}
+.pf3c small{display:block;font-size:11px;color:var(--rl-slate);margin-top:3px}
+.pf3c.a b{color:var(--rl-ok)}
+.pf-bar{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px -2px 0;padding:8px;background:var(--card);border-top:1px solid var(--rl-line);border-radius:14px;box-shadow:0 0 0 16px var(--card),0 -6px 18px -16px rgba(16,27,50,.5)}
+.pf-bar button{min-height:46px;font-size:12.5px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center}
+.pf-bar button svg{width:16px;height:16px}
+.pf-pad{height:88px}
+@media (max-width:820px){
+  /* كارت الحصة: مساحة أكبر للاسم والساعة أصغر */
+  .rl-sess{padding:12px 13px !important;gap:8px !important}
+  .rl-sess .tm{width:46px !important;padding-inline-end:6px !important}
+  .rl-sess .tm b{font-size:12.5px !important;line-height:1.25 !important}
+  .rl-sess .tm small{font-size:9px !important;margin-top:1px !important}
+  .rl-sess .bd{min-width:0}
+  .rl-sess .nm{font-size:13.5px !important;line-height:1.4 !important;gap:5px !important}
+  .rl-sess .nm .tag{font-size:11px !important;padding:2px 7px !important}
+  .rl-sess .mt{font-size:11px !important;gap:5px !important;margin-top:2px !important}
+  .rl-sess .go{min-height:34px !important;padding:0 10px !important;font-size:11.5px !important;gap:3px !important}
+  .rl-sess .go svg{width:13px !important;height:13px !important}
+}
+/* مساحة تحت عشان آخر عنصر مايتغطاش بالشريط الثابت */
+body[data-rl-page=att] #v{padding-bottom:120px}
+</style>

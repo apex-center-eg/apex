@@ -4769,7 +4769,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v204';
+ var BUILD='v205';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -12941,6 +12941,80 @@ bdi{unicode-bidi:isolate}
       '<div class=note style="margin:10px 0">' + (blocked ? 'فيه <b>' + blocked + '</b> ' + pl(blocked, 'حاجة', 'حاجتين', 'حاجات') + ' ناقصة. تقدر تكمّلها، أو تنهي الحصة زي ما هي.' : 'كل حاجة مظبوطة — تقدر تنهي الحصة.') + '</div>' +
       '<div class=row><button class=s onclick="closeM();endAsk()">✓ إنهاء الحصة</button><button class=g onclick=closeM()>↩ رجوع للصفحة</button></div>');
     return { unmarked: unmarked.length, noGrade: noGrade.length, noHw: noHw.length, noTopic: noTopic ? 1 : 0, exNoMax: exNoMax ? 1 : 0 };
+  };
+
+
+  /* ------------------------------------------------------------------
+     9) صورة خلفية لوحة الشرف بقت ملف خارجي (room.png) بدل ما تكون جوه الملف
+     ------------------------------------------------------------------ */
+  var _heroSet = false;
+  function g2Hero() {
+    if (_heroSet) return; _heroSet = true;
+    try {
+      var im = new Image();
+      im.onload = function () { try { document.documentElement.style.setProperty('--hb3-room', 'url("room.png")'); } catch (e) {} };
+      im.src = 'room.png';
+    } catch (e) {}
+  }
+  W.g2Hero = g2Hero;
+  try {
+    document.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var b = t.closest('button,a');
+      if (b && /لوحة الشرف/.test(b.innerText || '')) g2Hero();
+    }, true);
+  } catch (e) {}
+  try { if (typeof page !== 'undefined' && page === 'honor') g2Hero(); } catch (e) {}
+  /* خطاف واحد لتحميل الصورة لما الصفحة تتفتح من أي مكان (قائمة المزيد أو التنقل) */
+  try {
+    var _go0 = W.go;
+    if (typeof _go0 === 'function') W.go = function (p) { var r = _go0.apply(this, arguments); try { if (p === 'honor') g2Hero(); } catch (e) {} return r; };
+  } catch (e) {}
+
+  /* ------------------------------------------------------------------
+     3) Enter في خانة الدرجة بينقل التركيز لخانة الطالب اللي بعده
+     ------------------------------------------------------------------ */
+  try {
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      var el = e.target; if (!el || el.tagName !== 'INPUT') return;
+      var hook = String(el.getAttribute('oninput') || '') + String(el.getAttribute('onchange') || '');
+      if (hook.indexOf('setSc(') < 0) return;
+      var all = [].slice.call(document.querySelectorAll('input[oninput*="setSc("],input[onchange*="setSc("]'));
+      var i = all.indexOf(el);
+      if (i < 0 || i + 1 >= all.length) return;
+      e.preventDefault();
+      var nx = all[i + 1]; nx.focus(); try { nx.select(); } catch (_e) {}
+    }, true);
+  } catch (e) {}
+
+  /* ------------------------------------------------------------------
+     7) تحذير من اسم مجموعة مكرر ومن تعارض المواعيد
+     ------------------------------------------------------------------ */
+  W.g2GroupOK = function (name, t24, e24, selfId) {
+    var nm = String(name || '').trim().replace(/\s+/g, ' ');
+    if (!nm) { alert('اكتب اسم المجموعة'); return false; }
+    var dup = (db.groups || []).filter(function (g) {
+      return !g.arch && g.id !== selfId && String(g.name || '').trim().replace(/\s+/g, ' ') === nm;
+    })[0];
+    if (dup && !confirm('فيه مجموعة بنفس الاسم «' + dup.name + '» بالفعل.\n\nتحب تكمّل وتضيف مجموعة تانية بنفس الاسم؟')) return false;
+    var ok = function (v) { return /^\d{1,2}:\d{2}$/.test(String(v || '').trim()); };
+    var st = ok(t24) ? tmin(String(t24).trim()) : null;
+    var en = ok(e24) ? tmin(String(e24).trim()) : null;
+    if (st != null) {
+      var myEnd = en != null ? en : st + 120;
+      var clash = (db.groups || []).filter(function (g) {
+        if (g.arch || g.id === selfId) return false;
+        var s2 = gStart(g); if (s2 == null) return false;
+        var e2 = ok(g.e24) ? tmin(String(g.e24).trim()) : s2 + 120;
+        return st < e2 && s2 < myEnd;
+      });
+      if (clash.length) {
+        var list = clash.map(function (g) { return '• ' + g.name + ' (' + (g.t24 || g.time || '') + (g.e24 ? ' – ' + g.e24 : '') + ')'; }).join('\n');
+        if (!confirm('الموعد ده بيتعارض مع:\n' + list + '\n\nتحب تكمّل؟')) return false;
+      }
+    }
+    return true;
   };
 
   W.__g2 = { counts: counts };

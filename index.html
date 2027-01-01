@@ -4842,7 +4842,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v214';
+ var BUILD='v215';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -10823,7 +10823,9 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
       + '<div class="fu-rowchips g3-sortrow" style="margin:0 0 10px">'
       + [['new', 'الأحدث'], ['old', 'الأقدم'], ['stage', 'حسب المرحلة'], ['next', 'حسب موعد المتابعة']].map(function (x) {
           return '<button class="' + ((W.__g3sort || 'new') === x[0] ? 'on' : '') + '" onclick="g3Sort(\'' + x[0] + '\')">' + x[1] + '</button>';
-        }).join('') + '</div>';
+        }).join('')
+      + (a ? '<button class="on" style="border-color:var(--rl-bad);color:var(--rl-bad);background:transparent" onclick="saClearFilters()">✕ مسح التصفية (' + ARD(a) + ')</button>' : '')
+      + '</div>';
   }
   function chipsRow(name, opts, cur, fn) {
     return '<div class="fu-rowchips">' + opts.map(function (x) {
@@ -10881,7 +10883,9 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
     var done = shown.filter(function (a) { return a.state === 'done'; });
     var arch = shown.filter(function (a) { return a.state === 'archived'; });
 
-    var html = hero() + (W.g3Strip ? W.g3Strip(L) : '') + bar() + panel();
+    var html = hero() + (W.g3Strip ? W.g3Strip(L) : '') + bar()
+      + '<div class="fu-count">ظاهر ' + ARD(shown.length) + ' من ' + ARD(L.length) + (activeCount() ? ' بعد التصفية' : '') + '</div>'
+      + panel();
 
     if (!L.length) {
       html += '<div class="fu-empty"><div class="ico">✓</div><b>مفيش حالات مفتوحة</b>'
@@ -12274,6 +12278,13 @@ html[data-theme=dark] .hb194-ilab b{color:#ECEEFB}
 .mut{font-size:13px}
 small,.rl-sub{font-size:12.5px}
 .fu-st{font-size:11.5px!important}
+/* شريط المراحل: يلف مرصوص من غير فراغات */
+.g3-strip{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.g3-strip .g{flex:0 0 auto}
+/* تقليل الفراغ بين البحث والتصفية وصف الترتيب */
+.fu-bar{margin-bottom:6px}
+.fu-count{font-size:12.5px;color:var(--mut);margin:2px 2px 8px;font-variant-numeric:tabular-nums}
+.fu-rowchips.g3-sortrow{margin:0 0 8px!important}
 /* صف الترتيب يلف بدل ما يتقطع على الموبايل */
 .g3-sortrow{flex-wrap:wrap!important;overflow-x:hidden!important;row-gap:6px}
 
@@ -13764,7 +13775,7 @@ bdi{unicode-bidi:isolate}
       var cell = function (label, n, key, tone) {
         return '<button class="g" style="padding:7px 11px;font-size:11.5px' + (tone ? ';border-color:' + tone + ';color:' + tone : '') + '" onclick="g3Filter(\'' + key + '\')">' + label + ' ' + ARD(n) + '</button>';
       };
-      var h = '<div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 8px">'
+      var h = '<div class="g3-strip">'
         + cell('كل الحالات', c.all, '')
         + cell('جديدة', c['new'], 'new')
         + cell('تم التواصل', c.contacted, 'contacted')

@@ -5548,7 +5548,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v238';
+ var BUILD='v239';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -15518,6 +15518,233 @@ try{
     }
     setTimeout(mount, 500);
     setTimeout(mount, 1400);
+  } catch (e) {}
+})();
+</script>
+
+<script>
+/* ============================================================================
+   v239 — بنود 11 و12 و14:
+   11) توقع مين ممكن يغيب في الحصة الجاية + اقتراح تذكير لولي الأمر قبلها.
+   12) اكتشاف تحسّن حقيقي + اقتراح تشجيع أو ترشيح لشهادة.
+   14) تعديل ظهور الاقتراحات محليًا حسب قبول المستخدم لها أو تجاهله.
+   كل ده محلي بالكامل: قواعد على بيانات الجهاز، مفيش أي اتصال خارجي.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  var DAYS = ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  var MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  function pad(n) { return (n < 10 ? '0' : '') + n }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) }
+  function today() { return iso(new Date()) }
+  function E(x) {
+    try { return esc(x) } catch (e) {
+      return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+  }
+  function N(x) { return String(x == null ? 0 : x) }
+  function label(d) {
+    try { var p = String(d).split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]); return DAYS[dt.getDay()] + ' ' + dt.getDate() + ' ' + MON[dt.getMonth()] } catch (e) { return String(d) }
+  }
+
+  /* ---------- 14) ذاكرة الاقتراحات: قبول/تجاهل ---------- */
+  function fb() { try { db.ui = db.ui || {}; db.ui.sugg = db.ui.sugg || {}; return db.ui.sugg } catch (e) { return {} } }
+  function stat(id) { var m = fb(); return m[id] || { a: 0, i: 0 } }
+  function visible(id) { var s = stat(id); return !(s.i >= 3 && s.i > s.a) }
+  function rank(id, base) { var s = stat(id); return base + 6 * s.a - 6 * s.i }
+  W.g14Feedback = function (id, good) {
+    try {
+      var m = fb(), s = m[id] || { a: 0, i: 0 };
+      if (good) s.a++; else s.i++;
+      s.ts = Date.now(); m[id] = s; save();
+      try { toast(good ? '✓ تمام — هنعرض اقتراحات زيها أكتر' : '✓ قللنا اقتراحات زيها') } catch (e) {}
+      mount();
+    } catch (e) {}
+  };
+
+  /* ---------- 11) توقع الغياب في الحصة الجاية ---------- */
+  function nextDate(g) {
+    var T = new Date(), wd = [];
+    try { wd = (gDays(g) || []).map(Number) } catch (e) { wd = [] }
+    if (!wd.length) {
+      /* مفيش أيام مسجلة: نستخدم أكتر يوم اتسجلت فيه حصص للمجموعة */
+      var cnt = {};
+      try {
+        (db.sessions || []).forEach(function (s) {
+          var k = String(s.k || ''), p = k.split('|');
+          if (p[0] !== g.id || !p[1]) return;
+          var d = new Date(p[1] + 'T12:00');
+          if (isNaN(d.getTime())) return;
+          cnt[d.getDay()] = (cnt[d.getDay()] || 0) + 1;
+        });
+      } catch (e) {}
+      var best = null, bn = 0;
+      for (var k in cnt) { if (cnt[k] > bn) { bn = cnt[k]; best = +k } }
+      if (best != null) wd = [best];
+    }
+    if (!wd.length) return iso(new Date(T.getTime() + 864e5));
+    for (var i = 1; i <= 21; i++) {
+      var d2 = new Date(T.getTime() + i * 864e5);
+      if (wd.indexOf(d2.getDay()) >= 0) return iso(d2);
+    }
+    return iso(new Date(T.getTime() + 864e5));
+  }
+  function predict(g, date) {
+    var out = [], wdTarget = new Date(date + 'T12:00').getDay();
+    var ss = (db.students || []).filter(function (s) { return String(s.gid) === String(g.id) });
+    var exam = null;
+    try { exam = db.exam && db.exam.date } catch (e) {}
+    ss.forEach(function (s) {
+      var recs = [];
+      try {
+        Object.keys(db.att || {}).forEach(function (k) {
+          var r = db.att[k];
+          if (!r || String(r.gid) !== String(g.id) || !r.rec) return;
+          if (r.st === 'cancel' || r.st === 'holiday') return;
+          var c = r.rec[s.id]; if (!c || c === 'e') return;
+          recs.push({ d: String(r.d || String(k).split('|')[1] || ''), c: c });
+        });
+      } catch (e) {}
+      recs.sort(function (a, b) { return String(a.d).localeCompare(String(b.d)) });
+      var last8 = recs.slice(-8);
+      if (!last8.length) return;
+      var abs = last8.filter(function (x) { return x.c === 'a' }).length;
+      var sc = (abs / last8.length) * 50;
+      var tail = recs.slice(-2);
+      if (tail.length === 2 && tail[0].c === 'a' && tail[1].c === 'a') sc += 20;
+      var sameWd = recs.filter(function (x) { var d = new Date(x.d + 'T12:00'); return !isNaN(d.getTime()) && d.getDay() === wdTarget });
+      var sameAbs = sameWd.slice(-6).filter(function (x) { return x.c === 'a' }).length;
+      if (sameAbs >= 2) sc += 20;
+      if (exam && exam >= date && exam <= iso(new Date(new Date(date + 'T12:00').getTime() + 3 * 864e5))) sc += 10;
+      sc = Math.min(100, Math.round(sc));
+      if (sc >= 55) out.push({ id: s.id, name: s.name, sc: sc, abs: abs, of: last8.length });
+    });
+    out.sort(function (a, b) { return b.sc - a.sc });
+    return out;
+  }
+
+  /* ---------- 12) تحسّن حقيقي ---------- */
+  function improved() {
+    var out = [];
+    try {
+      (W.g6Risk && W.g6Risk.ranking ? W.g6Risk.ranking() : []).forEach(function (r) {
+        if (!r || !r.trend) return;
+        if (r.trend.d >= 8) out.push({ id: r.id, name: r.name, d: r.trend.d, now: r.trend.now, before: r.trend.before });
+      });
+    } catch (e) {}
+    out.sort(function (a, b) { return b.d - a.d });
+    return out;
+  }
+
+  function suggList() {
+    var out = [];
+    try {
+      (db.groups || []).forEach(function (g) {
+        var d = nextDate(g), L = predict(g, d);
+        if (!L.length) return;
+        var id = 'g11:' + g.id + ':' + d;
+        if (!visible(id)) return;
+        var names = L.slice(0, 4).map(function (x) { return x.name });
+        out.push({
+          id: id, base: 40 + Math.min(30, L[0].sc - 55) + (L.length > 2 ? 8 : 0),
+          kind: 'توقع غياب',
+          t: 'متوقع يغيبوا في ' + g.name + ' — ' + label(d),
+          w: names.join('، ') + (L.length > 4 ? ' وكمان ' + (L.length - 4) : '') + ' · احتمال ' + L[0].sc + '%',
+          msg: 'تذكير: ' + g.name + ' عليها حصة ' + label(d) + '. لو فيه أي ظرف يمنع الحضور قولّي عشان نظبط المواعيد.',
+          act: 'copy'
+        });
+      });
+    } catch (e) {}
+    try {
+      improved().slice(0, 3).forEach(function (x) {
+        var id = 'g12:' + x.id;
+        if (!visible(id)) return;
+        out.push({
+          id: id, base: 30 + Math.min(20, x.d),
+          kind: 'تحسّن',
+          t: 'تحسّن حقيقي: ' + x.name,
+          w: '+' + x.d + ' نقطة (من ' + x.before + '% لـ ' + x.now + '%) في آخر ٣ درجات',
+          msg: 'تحية طيبة — لاحظنا تحسن واضح في مستوى ' + x.name + ' الفترة الأخيرة. شكرًا لمتابعتكم، ونتمنى الاستمرار.',
+          act: 'copy'
+        });
+      });
+    } catch (e) {}
+    out.sort(function (a, b) { return rank(b.id, b.base) - rank(a.id, a.base) });
+    return out.slice(0, 3);
+  }
+
+  function card() {
+    var L = suggList();
+    if (!L.length) return '';
+    var rows = L.map(function (x) {
+      return '<div class="g11-row" style="padding:9px 0;border-bottom:1px solid var(--rl-line)">'
+        + '<div style="display:flex;gap:8px;align-items:flex-start">'
+        + '<span class="tag" style="font-size:10.5px;flex:none">' + E(x.kind) + '</span>'
+        + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">' + E(x.t) + '</div>'
+        + '<div class="mut" style="font-size:11.5px;margin-top:1px">' + E(x.w) + '</div></div></div>'
+        + '<div class="row" style="gap:6px;margin-top:6px">'
+        + '<button class="g" style="min-height:34px;font-size:11.5px" onclick="g11Copy(\'' + x.id + '\')">جهّز الرسالة</button>'
+        + '<button class="g" style="min-height:34px;font-size:11.5px" onclick="g14Feedback(\'' + x.id + '\',1)">مفيد</button>'
+        + '<button class="g" style="min-height:34px;font-size:11.5px" onclick="g14Feedback(\'' + x.id + '\',0)">مش محتاج</button>'
+        + '</div></div>';
+    }).join('');
+    return '<div class="card g11-sugg" style="padding:14px 16px!important">'
+      + '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:14.5px">اقتراحات</b>'
+      + '<span class="tag" style="font-size:11.5px">' + L.length + '</span></div>'
+      + rows
+      + '<div class="mut" style="font-size:11px;margin-top:8px">الاقتراحات دي محسوبة على الجهاز من الحضور والدرجات. «مفيد/مش محتاج» بيعدّل ظهور الاقتراحات بعد كده — لو اقتراح اتقال عنه «مش محتاج» ٣ مرات بيختفي.</div></div>';
+  }
+  W.g11Copy = function (id) {
+    try {
+      var L = suggList(), x = null;
+      L.forEach(function (y) { if (y.id === id) x = y });
+      if (!x) return;
+      copyPar(x.msg, '✓ اتنسخ نص الرسالة — الصقه في واتساب');
+    } catch (e) {}
+  };
+
+  W.g11 = { nextDate: nextDate, predict: predict, improved: improved, suggList: suggList, card: card };
+
+  /* ---------- التركيب: كارت الاقتراحات فوق صفحة المتابعة ---------- */
+  function isFu() {
+    try {
+      var v = D.getElementById('v'); if (!v) return false;
+      var kids = [].slice.call(v.children);
+      for (var i = 0; i < kids.length; i++) {
+        var c = String(kids[i].className || '');
+        if (c.indexOf('rl-ph') === 0 || c.indexOf('pt') === 0) {
+          var t = String(kids[i].innerText || '');
+          if (t.indexOf('مركز المتابعة') === 0 || t.indexOf('المتابعة') === 0) return kids[i];
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+  function mount() {
+    try {
+      var v = D.getElementById('v'); if (!v) return;
+      var h = isFu(); if (!h) return;
+      var old = v.querySelector('.g11-sugg');
+      var html = card();
+      if (old) old.parentNode.removeChild(old);
+      if (!html) return;
+      var d = D.createElement('div'); d.innerHTML = html;
+      var node = d.firstChild; if (!node) return;
+      if (h.nextSibling) v.insertBefore(node, h.nextSibling); else v.appendChild(node);
+    } catch (e) {}
+  }
+  try {
+    var v0 = D.getElementById('v');
+    if (v0) {
+      var tm = null;
+      var mo = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(mount, 90) });
+      mo.observe(v0, { childList: true });
+    }
+    setTimeout(mount, 500);
+    setTimeout(mount, 1500);
   } catch (e) {}
 })();
 </script>

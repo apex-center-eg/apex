@@ -5548,7 +5548,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v230';
+ var BUILD='v231';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -14744,5 +14744,162 @@ try{
     } catch (e) {}
   };
   W.__g3 = { regularRun: regularRun, improve: improve };
+})();
+</script>
+
+<script>
+/* ============================================================================
+   v231 — بند 6: قائمة مهام يومية/أسبوعية مرتبة حسب الأهمية والوقت + ملخص أسبوعي.
+   كل الحساب محلي من بيانات التطبيق، مفيش أي اتصال خارجي.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  var DAYS = ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  function pad(n) { return (n < 10 ? '0' : '') + n }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) }
+  function today() { return iso(new Date()) }
+  function shift(dayStr, n) { var p = String(dayStr).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() + n); return iso(d) }
+  function label(dayStr) {
+    try {
+      var p = String(dayStr).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]), T = today();
+      if (dayStr === T) return 'النهاردة';
+      if (dayStr === shift(T, 1)) return 'بكرة';
+      if (dayStr === shift(T, -1)) return 'امبارح';
+      return DAYS[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1);
+    } catch (e) { return String(dayStr) }
+  }
+  function E(x) {
+    try { return esc(x) } catch (e) {
+      return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+  }
+  function num(x) { return String(x == null ? 0 : x) }
+  function gn(gid) { try { return gname(gid) || gid } catch (e) { return gid } }
+  function recCount(k) { try { var a = db.att && db.att[k]; return a && a.rec ? Object.keys(a.rec).length : 0 } catch (e) { return 0 } }
+
+  /* المهام: حصة النهاردة من غير حضور ← أهم حاجة، بعدها حضور ناقص في الأسبوع،
+     بعدها طالب خطر عالي من غير تواصل في ٧ أيام، بعدها موضوع حصة ناقص، بعدها امتحان قريب. */
+  function list() {
+    var out = [], T = today();
+    var inWeek = function (d) { return d >= shift(T, -6) && d <= T };
+    try {
+      (db.sessions || []).forEach(function (se) {
+        var k = String(se.k || ''), p = k.split('|'), gid = p[0], dt = p[1];
+        if (!dt) return;
+        var nm = gn(gid), n = recCount(k);
+        if (dt === T && !n) out.push({ imp: 95, dt: dt, t: 'سجّل حضور ' + nm, w: 'حصة النهاردة ولسه مفيش حضور مسجّل', act: "openSes('" + k + "')" });
+        if (dt < T && inWeek(dt) && !n) out.push({ imp: 70, dt: dt, t: 'حضور ناقص — ' + nm, w: 'حصة ' + label(dt) + ' من غير تسجيل', act: "openSes('" + k + "')" });
+        if (dt <= T && dt >= shift(T, -2) && n && !String(se.topic || '').trim()) out.push({ imp: 40, dt: dt, t: 'اكتب موضوع حصة ' + nm, w: 'الحصة اتسجلت من غير موضوع', act: "openSes('" + k + "')" });
+      });
+    } catch (e) {}
+    try {
+      var rows = (W.g6Risk && W.g6Risk.ranking) ? (W.g6Risk.ranking() || []) : [];
+      rows.forEach(function (r) {
+        if (!r || r.risk < 50) return;
+        var last = 0;
+        (db.fu || []).forEach(function (f) { if (f && f.sid === r.id && +f.ts > last) last = +f.ts });
+        var days = last ? Math.floor((Date.now() - last) / 864e5) : 99;
+        if (days < 7) return;
+        out.push({
+          imp: r.risk >= 65 ? 92 : 84, dt: T, t: 'كلّم ولي أمر ' + r.name,
+          w: (days >= 99 ? 'مفيش تواصل مسجّل' : 'آخر تواصل من ' + days + ' يوم') + ' · خطر ' + num(r.risk),
+          act: "prof('" + r.id + "')"
+        });
+      });
+    } catch (e) {}
+    try {
+      var ex = db.exam && db.exam.date;
+      if (ex && ex >= T && ex <= shift(T, 7)) out.push({ imp: 78, dt: ex, t: 'مراجعة قبل الامتحان', w: 'الامتحان ' + label(ex), act: "go('set')" });
+    } catch (e) {}
+    out.sort(function (a, b) { return (b.imp - a.imp) || String(a.dt).localeCompare(String(b.dt)) });
+    return out;
+  }
+
+  /* الملخص الأسبوعي: آخر ٧ أيام */
+  function week() {
+    var T = today(), from = shift(T, -6), o = { ses: 0, rec: 0, noRec: 0, pres: 0, abs: 0, up: 0, down: 0, top: [] };
+    try {
+      (db.sessions || []).forEach(function (se) {
+        var k = String(se.k || ''), p = k.split('|'), dt = p[1];
+        if (!dt || dt < from || dt > T) return;
+        o.ses++;
+        var a = db.att && db.att[k];
+        if (!a || !a.rec || !Object.keys(a.rec).length) { o.noRec++; return }
+        o.rec++;
+        Object.keys(a.rec).forEach(function (sid) {
+          var c = a.rec[sid];
+          if (c === 'a') o.abs++; else o.pres++;
+        });
+      });
+    } catch (e) {}
+    try {
+      var rows = (W.g6Risk && W.g6Risk.ranking) ? (W.g6Risk.ranking() || []) : [];
+      rows.forEach(function (r) {
+        if (!r) return;
+        if (r.trend) { if (r.trend.d > 0) o.up++; else if (r.trend.d < 0) o.down++ }
+        if (r.risk >= 50) o.top.push(r);
+      });
+      o.top = o.top.slice(0, 3);
+    } catch (e) {}
+    return o;
+  }
+
+  function card() {
+    var L = list(), K = week();
+    var rows = L.slice(0, 5).map(function (x) {
+      var col = x.imp >= 90 ? '#C0392B' : (x.imp >= 70 ? '#C6A45B' : 'var(--mut)');
+      return '<div class="g6-task" style="display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--rl-line)">'
+        + '<span style="flex:none;width:8px;height:8px;border-radius:99px;margin-top:7px;background:' + col + '"></span>'
+        + '<div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:700">' + E(x.t) + '</div>'
+        + '<div style="font-size:11.5px;color:var(--mut);margin-top:1px">' + E(x.w) + ' · ' + E(label(x.dt)) + '</div></div>'
+        + '<button class="g" style="flex:none;min-height:38px;border-radius:10px" onclick="' + x.act + '">افتح</button></div>';
+    }).join('');
+    if (!L.length) rows = '<div class="mut" style="font-size:12.5px;padding:6px 0">مفيش مهام مفتوحة — كل حاجة متسجلة.</div>';
+    return '<div class="card g6-tasks" style="padding:14px 16px!important">'
+      + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><b style="flex:1;font-size:14.5px">مهام النهاردة</b>'
+      + '<span class="tag" style="font-size:11.5px">' + num(L.length) + '</span></div>'
+      + rows
+      + '<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--rl-line)">'
+      + '<b style="font-size:13px">ملخص آخر ٧ أيام</b>'
+      + '<div style="font-size:11.5px;color:var(--mut);margin-top:3px">حصص: ' + num(K.ses) + ' · مسجلة: ' + num(K.rec)
+      + (K.noRec ? ' · ناقصة: ' + num(K.noRec) : '') + ' · حضور: ' + num(K.pres) + ' · غياب: ' + num(K.abs) + '</div>'
+      + '<div style="font-size:11.5px;color:var(--mut);margin-top:2px">تحسن: ' + num(K.up) + ' · نزول: ' + num(K.down)
+      + (K.top.length ? ' · الأعلى خطرًا: ' + E(K.top.map(function (r) { return r.name }).join('، ')) : '') + '</div>'
+      + '</div></div>';
+  }
+
+  W.g6Tasks = { list: list, week: week, card: card };
+
+  /* الكارت بيتحط أول عنصر في صفحة الرئيسية بعد كل رسم، مرة واحدة بس */
+  function isHome() {
+    try {
+      var v = D.getElementById('v'); if (!v) return false;
+      var t = (v.innerText || '').slice(0, 500);
+      return /حصص النهاردة|مفيش حصص النهاردة/.test(t);
+    } catch (e) { return false }
+  }
+  function mount() {
+    try {
+      var v = D.getElementById('v'); if (!v || !isHome()) return;
+      if (v.querySelector('.g6-tasks')) return;
+      var d = D.createElement('div');
+      d.innerHTML = card();
+      var node = d.firstChild;
+      if (node) v.insertBefore(node, v.firstChild);
+    } catch (e) {}
+  }
+  try {
+    var v0 = D.getElementById('v');
+    if (v0) {
+      var tm = null;
+      var mo = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(mount, 80) });
+      mo.observe(v0, { childList: true });
+    }
+    setTimeout(mount, 400);
+    setTimeout(mount, 1200);
+  } catch (e) {}
 })();
 </script>

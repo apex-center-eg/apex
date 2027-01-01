@@ -4766,7 +4766,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v202';
+ var BUILD='v203';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -6407,7 +6407,22 @@ function gpWarn(gp,own,selfId){const w=[],g=nph(gp);if(!String(gp||'').trim()){w
  const oth=(db.students||[]).filter(s=>s.id!==selfId&&g&&nph(s.gphone)===g);if(oth.length)w.push('نفس الرقم مسجل كولي أمر عند: '+oth.slice(0,3).map(s=>s.name).join('، ')+' (طبيعي لو إخوات)');
  const me=(db.students||[]).filter(s=>s.id!==selfId&&g&&nph(s.phone)===g);if(me.length)w.push('الرقم ده هو رقم الطالب نفسه عند: '+me.slice(0,3).map(s=>s.name).join('، '));return w}
 const pver=()=>{try{return JSON.parse(_ls('pver')||'{}')}catch(e){return{}}};
-const rangeM=()=>{const v=_ls('prange');return v===null?0:+v};
+/* v203: فترة الترتيب بقت جزء من البيانات (db.prange) فبتتزامن بين الأجهزة.
+   القيمة القديمة اللي كانت في المتصفح بتتهاجر مرة واحدة. */
+const rangeM=()=>{
+ try{
+  const p=(typeof db!=='undefined'&&db)?db.prange:null;
+  if(p&&typeof p==='object') return +p.m||0;
+  if(p!=null) return +p||0;
+ }catch(e){}
+ try{ const v=_ls('prange'); if(v!==null){ try{ if(typeof db!=='undefined'&&db&&db.prange==null){ db.prange={m:+v||0,at:Date.now()} } }catch(e){} return +v||0 } }catch(e){}
+ return 0
+};
+window.setPrange=function(m){
+ try{ db.prange={m:+m||0,at:Date.now()}; save(); render();
+  toast('✓ الترتيب محسوب '+(+m?('خلال آخر '+(+m===1?'شهر':(+m===12?'12 شهر':(+m+' شهور')))):'من بداية العام'));
+ }catch(e){}
+};
 const rankPerLab=()=>{const m=rangeM();if(!m)return 'من بداية العام';if(m===1)return 'خلال الشهر الأخير';if(m===12)return 'خلال آخر 12 شهر';return 'خلال آخر '+m+' شهور'};
 window.rankPerLab=rankPerLab;
 const lvlP=g=>g>=90?'ممتاز':g>=80?'جيد جداً':g>=70?'جيد':g>=60?'مقبول':'يحتاج دعم';
@@ -6415,7 +6430,7 @@ function startDate(){const m=rangeM();if(!m)return '';const d=new Date();d.setMo
 function viewOf(s,fromD){const st=(fromD===undefined?startDate():fromD),ok=d=>!st||!d||d>=st,gr=(db.groups||[]).find(g=>g.id===s.gid);
  const recs=sRecs(s).filter(x=>ok(x.d));
  const sessions=recs.map(x=>({date:x.d,title:'حصة',status:x.c==='a'?'absent':x.c==='l'?'late':'present',...(x.tm?{time:x.tm}:{})}));
- const homework=[];recs.forEach(x=>{if(x.c==='a')return;const r=db.att[x.k]||{},h=(r.hws||{})[s.id];if(h)homework.push({title:'واجب',date:x.d,status:h==='d'?'done':h==='m'?'partial':'missing'})});
+ const homework=[];recs.forEach(x=>{if(x.c!=='p'&&x.c!=='l')return;const r=db.att[x.k]||{},h=(r.hws||{})[s.id];if(h)homework.push({title:'واجب',date:x.d,status:h==='d'?'done':h==='m'?'partial':'missing'})});
  const grades=gradeRows(s).filter(g=>ok(g.d)).map(g=>({test:g.t,date:g.d||'',score:+g.sc,max:+g.max,ab:!!g.ab,rating:g.ab?'غياب عن الامتحان':lvlP(g.max?g.sc/g.max*100:g.sc)}));
  const notes=(s.nlog||[]).filter(n=>!n.fl).map(n=>({date:dsLocal(n.ts),text:n.t,star:false})).filter(n=>ok(n.date));
  const pres=sessions.filter(x=>x.status!=='absent').length,avg=grades.length?Math.round(grades.reduce((a,g)=>a+(g.max?g.score/g.max*100:g.score),0)/grades.length*10)/10:null;
@@ -6437,8 +6452,20 @@ const rankScore=su=>{su=su||{};const ok=x=>x!=null&&isFinite(x);
  if(RANK_W.hw>0&&su.hwTotal>0&&ok(su.hwDone))c.push([RANK_W.hw,cl(su.hwDone/su.hwTotal*100)]);
  let w=0,s=0;c.forEach(([x,y])=>{w+=x;s+=x*y});return Math.round(s/w*10)/10};
 window.rankFrom=()=>startDate();
-window.apexRank=function(fromD){const rows=(db.students||[]).filter(s=>s.id&&s.name&&!archOf(s)).map(s=>{const v=viewOf(s,fromD);return{s,v,sc:rankScore(v.summary)}}).filter(x=>x.sc!=null);
- rows.forEach(x=>{const g=rows.filter(y=>y.s.gid===x.s.gid);x.r=1+g.filter(y=>y.sc>x.sc).length;x.n=g.length});rows.sort((a,b)=>b.sc-a.sc||String(a.s.name||'').localeCompare(String(b.s.name||''),'ar'));return rows};
+window.apexRank=function(fromD){
+ /* v203: الطالب مايتحسبش مرتين — بالمعرّف، وبالاسم+رقم ولي الأمر (نفس الطالب بنسختين بعد دمج) */
+ const seenId={},seenKey={};
+ const rows=(db.students||[]).filter(s=>s.id&&s.name&&!archOf(s)).filter(function(s){
+   if(seenId[s.id])return false; seenId[s.id]=1;
+   const nm=String(s.name||'').replace(/\s+/g,' ').trim().toLowerCase();
+   if(!nm)return true;
+   /* v203: نفس الاسم = نفس الطالب في مسار الترتيب (الاسم بيدخل بالرقم في الإضافة عشان التمييز) */
+   if(seenKey[nm])return false;
+   seenKey[nm]=1; return true;
+ }).map(s=>{const v=viewOf(s,fromD);return{s,v,sc:rankScore(v.summary)}}).filter(x=>x.sc!=null);
+ /* v203: ترتيب كثيف — المتعادلين بياخدوا نفس المركز واللي بعدهم المركز اللي بعده (1،1،2) */
+ rows.forEach(x=>{const g=rows.filter(y=>y.s.gid===x.s.gid);const hi={};g.forEach(y=>{if(y.sc>x.sc)hi[y.sc]=1});
+  x.r=1+Object.keys(hi).length;x.n=g.length;x.tie=g.filter(y=>y.sc===x.sc).length});rows.sort((a,b)=>b.sc-a.sc||String(a.s.name||'').localeCompare(String(b.s.name||''),'ar'));return rows};
 /* ---------- v52: رسائل الترتيب (أول 5 مراكز في المجموعة) ---------- */
 const RKW=['الأول 🥇','الثاني 🥈','الثالث 🥉','الرابع','الخامس'];
 function rankOf(id){let rows=[];try{rows=window.apexRank?window.apexRank():[]}catch(e){}
@@ -11582,7 +11609,7 @@ function board(){
   if(!vis.some(function(g){ return g.id===cur })) cur=vis[0].id;
   window.hb3g=cur;
   var list=(byG[cur]||[]).map(function(s){
-    var r=rk[s.id]||null, av=avg1(s), f=info(r);
+    var r=rk[s.id]||null, av=(r&&r.v&&r.v.summary)?r.v.summary.avg:null, f=info(r);
     return {s:s, avg:av, p:f.p, t:f.t, d:f.d, a:f.a, sc:r?r.sc:null, r:r?r.r:null, n:r?r.n:0, ranked:!!r, missed:missedExams(s)};
   });
   var sorted=list.filter(function(x){ return x.ranked }).sort(function(x,y){
@@ -11670,25 +11697,34 @@ window.hb3Render=function(){
     +'<div class="hb3-brand"><span class="hb3-badge">'+IC.award+'</span><span class="hb3-word">Ms. Samar</span></div></div></div>';
   var head='<h1 class="hb3-title">لوحة الشرف</h1><p class="hb3-sub">ترتيب الطلاب داخل كل مجموعة</p>'
     +'<div class="hb3-note">الترتيب: الدرجات <b>٧٠٪</b> · الحضور <b>٢٠٪</b> · الواجبات <b>١٠٪</b></div>'
-    +'<div class="hb3-note">امتحان الطالب الغايب = <b>صفر</b> (بعذر أو بغير عذر)</div>';
+    +'<div class="hb3-note">امتحان الطالب الغايب = <b>صفر</b> (بعذر أو بغير عذر)</div>'
+    +'<div class="hb3-note">الرقم الكبير على الكارت = <b>المركّب</b> (٧٠٪ درجات + ٢٠٪ حضور + ١٠٪ واجبات)، مش متوسط الدرجات لوحده</div>'
+    +'<div class="hb3-note" style="display:flex;gap:4px;flex-wrap:nowrap;align-items:center;justify-content:space-between">'
+    +'<span style="flex:none;font-size:11.5px">الفترة:</span>'
+    +[0,1,3,12].map(function(m){var _p=(typeof db!=='undefined'&&db)?db.prange:null;var _m=(_p&&typeof _p==='object')?(+_p.m||0):(+_p||0);var on=_m===m;return '<button class="hb3-chip'+(on?' onb':'')+'" style="flex:1 1 0;min-width:0;padding:5px 4px;font-size:11px;white-space:nowrap" onclick="setPrange('+m+')">'+(m===0?'العام':(m===1?'شهر':(m===12?'١٢ شهر':'٣ شهور')))+'</button>'}).join('')
+    +'</div>';
   var body='';
   if(d.empty){
     body='<div class="hb3-empty">لا يوجد طلاب في هذه المجموعة</div>';
     return '<div class="hb3"><div class="hb3-room"></div>'+arc+'<div class="hb3-content">'+head+body+'</div>'+tabs()+'</div>';
   }
   var chips='<div class="hb3-chips">'+d.groups.map(function(g){
-    var n=(d.list&&g.id===d.cur)?d.list.length:(roster().filter(function(s){return s.gid===g.id}).length);
+    var tot=roster().filter(function(s){return s.gid===g.id}).length;
+    var n=(d.list&&g.id===d.cur)?d.list.length:tot;
+    var rk=(g.id===d.cur)?((d.sorted||[]).length):null;
     var on=g.id===d.cur;
-    return '<button class="hb3-chip'+(on?' onb':'')+'" onclick="window.hb3g=\''+g.id+'\';window.hb3All=0;render()">'+(on?IC.cap:'')+E(g.name)+'<span class="n">'+n+'</span></button>';
+    var lab=(rk!=null&&rk!==tot)?(rk+'/'+tot):(''+tot);
+    return '<button class="hb3-chip'+(on?' onb':'')+'" title="'+tot+' طالب، '+((rk==null)?'—':rk)+' داخل الترتيب" onclick="window.hb3g=\''+g.id+'\';window.hb3All=0;render()">'+(on?IC.cap:'')+E(g.name)+'<span class="n">'+lab+'</span></button>';
   }).join('')+'</div>';
   var L=d.sorted, n=L.length;
-  var avgs=L.map(function(x){return x.avg}).filter(function(v){return v!=null});
-  var gavg = avgs.length ? Math.round(avgs.reduce(function(a,b){return a+b},0)/avgs.length*10)/10 : null;
-  var top = avgs.length ? Math.max.apply(null,avgs) : null;
+  /* v203: نفس المقياس اللي الترتيب بيمشي عليه — المركّب مش الدرجات لوحدها */
+  var scs=L.map(function(x){return x.sc}).filter(function(v){return v!=null});
+  var gavg = scs.length ? Math.round(scs.reduce(function(a,b){return a+b},0)/scs.length*10)/10 : null;
+  var top = scs.length ? Math.max.apply(null,scs) : null;
   var stats='<div class="hb3-stats">'
     +'<div class="hb3-stat">'+IC.users+'<b>'+nf(n)+'</b><span>طلاب</span></div>'
-    +'<div class="hb3-stat">'+IC.chart+'<b>'+fmt(gavg)+'</b><span>متوسط المجموعة</span></div>'
-    +'<div class="hb3-stat">'+IC.award+'<b>'+fmt(top)+'</b><span>أعلى درجة</span></div></div>';
+    +'<div class="hb3-stat">'+IC.chart+'<b>'+fmt(gavg)+'</b><span>متوسط الترتيب</span></div>'
+    +'<div class="hb3-stat">'+IC.award+'<b>'+fmt(top)+'</b><span>أعلى ترتيب</span></div></div>';
   var pods='';
   if(n){
     var opt={uniqueFirst:(L.filter(function(x){return x.r===1}).length===1)};

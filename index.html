@@ -4842,7 +4842,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v215';
+ var BUILD='v216';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -12284,6 +12284,8 @@ small,.rl-sub{font-size:12.5px}
 /* تقليل الفراغ بين البحث والتصفية وصف الترتيب */
 .fu-bar{margin-bottom:6px}
 .fu-count{font-size:12.5px;color:var(--mut);margin:2px 2px 8px;font-variant-numeric:tabular-nums}
+/* مركز المتابعة عنده سطر عدّاد واحد بس (القديم كان بيعد غلط) */
+body[data-rl-page=fu] .srch-count{display:none!important}
 .fu-rowchips.g3-sortrow{margin:0 0 8px!important}
 /* صف الترتيب يلف بدل ما يتقطع على الموبايل */
 .g3-sortrow{flex-wrap:wrap!important;overflow-x:hidden!important;row-gap:6px}

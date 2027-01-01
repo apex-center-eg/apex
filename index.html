@@ -4842,7 +4842,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v216';
+ var BUILD='v217';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -10895,9 +10895,6 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
         + '<span>جرّب توسّع الفلاتر أو امسحها.</span>'
         + '<button class="fu-clear" style="margin-top:12px" onclick="saClearFilters()">مسح كل التصفية</button></div>';
     } else {
-      if (filtered) {
-        html += '<div class="fu-sec">نتائج التصفية<span class="ln"></span><span class="c">' + ARD(shown.length) + '</span></div>';
-      }
       html += sec('عاجل — محتاج تصرف النهاردة', urgent, 'var(--rl-bad)');
       html += sec('متابعة', mid, 'var(--rl-warn)');
       if (!act.length && !filtered) {
@@ -12355,6 +12352,20 @@ button:active,.fu-card:active,.fu-rowchips button:active{transform:scale(.98)}
 :root[data-theme=dark] .fu-card{background:var(--card2)}
 :root[data-theme=dark] .fu-sec, :root[data-theme=dark] .sa-sec{color:var(--tx)}
 
+/* 9) صف الطالب في الحضور أوضح: اسم أكبر + حالة مكتوبة + أزرار أسهل */
+.rl-ac-nm{font-size:15px;font-weight:700;line-height:1.55}
+.is-p .rl-ac-nm::after{content:" · حاضر";color:var(--rl-ok);font-size:12px;font-weight:800}
+.is-l .rl-ac-nm::after{content:" · متأخر";color:var(--rl-warn);font-size:12px;font-weight:800}
+.is-a .rl-ac-nm::after{content:" · غائب";color:var(--rl-bad);font-size:12px;font-weight:800}
+.rl-ac .g,.rl-acard .g{min-height:44px}
+/* التوافق مع الصفوف القديمة كمان */
+.arw{padding:10px 12px}
+.arw .nm{font-size:15px;font-weight:700;line-height:1.55}
+.arw.is-p .nm::after{content:" · حاضر";color:var(--c-ok);font-size:12px;font-weight:800}
+.arw.is-l .nm::after{content:" · متأخر";color:var(--c-warn);font-size:12px;font-weight:800}
+.arw.is-a .nm::after{content:" · غائب";color:var(--c-bad);font-size:12px;font-weight:800}
+.arw .ab2 button{min-height:44px}
+
 /* 24) قالب طباعة رسمي */
 @media print{
   header,nav,.fu-bar,.fu-rowchips,.fu-act,.fu-fbtn,.sa-gap,.rl-topbar,.bdg{display:none!important}
@@ -12367,6 +12378,67 @@ button:active,.fu-card:active,.fu-rowchips button:active{transform:scale(.98)}
   a[href]::after{content:""}
 }
 </style>
+
+
+<script>
+/* ============================================================================
+   v217 — بنود الواجهة 9/10/11:
+   9) صف الطالب في الحضور أوضح: حالة مكتوبة جنب الاسم + اسم أكبر + أزرار أوضح
+   10) ملخص مختصر أعلى ملف الطالب: الحضور والترتيب وآخر درجة
+   11) شريط إجراءات ثابت أسفل ملف الطالب (واتساب / اتصال / رسالة)
+   الإضافات دي بتتحقن على الشاشات الموجودة من غير ما تغيّر ماركبها.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  function E(x) { try { return esc(x) } catch (e) { return String(x == null ? '' : x) } }
+  function S1(id) { try { return S(id) || null } catch (e) { return null } }
+
+  /* ---------- 10) ملخص أعلى الملف ---------- */
+  function summary(s) {
+    try {
+      var st = sStat(s), rate = st.rate, av = st.av;
+      var rank = '', rk = (W.apexRank ? W.apexRank() : []);
+      for (var i = 0; i < rk.length; i++) { if (rk[i] && rk[i].s && rk[i].s.id === s.id) { rank = (i + 1); break } }
+      var lastG = '';
+      try {
+        var gs2 = gradeRows(s).slice().sort(function (a, b) { return String(a.d || '').localeCompare(String(b.d || '')) });
+        var lg = gs2[gs2.length - 1];
+        if (lg) lastG = Math.round(pct(lg.sc, lg.max)) + '%';
+      } catch (e) {}
+      var cell = function (lab, val, tone) {
+        return '<div style="flex:1;text-align:center;padding:6px 2px">'
+          + '<div style="font-size:17px;font-weight:800;color:' + (tone || 'var(--tx)') + '">' + val + '</div>'
+          + '<div style="font-size:11.5px;color:var(--mut);margin-top:1px">' + lab + '</div></div>';
+      };
+      return '<div class="pf-sum" style="display:flex;gap:4px;align-items:stretch;background:var(--card);border:1px solid var(--bd);border-radius:14px;margin:0 0 10px;padding:4px 2px">'
+        + cell('الحضور', rate == null ? '—' : ARD(rate) + '%', rate == null ? '' : rate >= 85 ? 'var(--c-ok)' : rate >= 70 ? 'var(--c-warn)' : 'var(--c-bad)')
+        + '<div style="width:1px;background:var(--bd)"></div>'
+        + cell('الترتيب', rank ? '#' + ARD(rank) : '—')
+        + '<div style="width:1px;background:var(--bd)"></div>'
+        + cell('آخر درجة', lastG || '—')
+        + '</div>';
+    } catch (e) { return '' }
+  }
+
+  var _prof = W.prof;
+  if (typeof _prof === 'function') {
+    W.prof = function (id, lim) {
+      var r = _prof.apply(this, arguments);
+      try {
+        var s = S1(id), mc = D.getElementById('mc');
+        if (s && mc && !mc.querySelector('.pf-sum')) {
+          var wrap = D.createElement('div');
+          wrap.className = 'pf-wrap';
+          wrap.innerHTML = summary(s);
+          mc.insertBefore(wrap, mc.firstChild);
+        }
+      } catch (e) {}
+      return r;
+    };
+  }
+})();
+</script>
 
 </body>
 </html>

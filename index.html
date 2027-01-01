@@ -3825,7 +3825,10 @@ function lastG(s){const g=gradeRows(s).slice().sort((x,y)=>(x.d||'').localeCompa
 function activeAbs(s){const rs=[];for(const k in db.att){const r=db.att[k];if(r&&(r.st==='cancel'||r.st==='holiday'))continue;if(r&&r.rec&&r.rec[s.id])rs.push([r.d||k.split('|')[1]||'',r.rec[s.id]])}
  rs.sort((x,y)=>x[0].localeCompare(y[0]));let n=0,st=0;for(const [,c] of rs){if(c==='e')continue;if(c==='a'){n++;st=0}else{st++;if(st>=2)n=0}}return n}
 function absRun(s){try{const rs=sRecs(s)||[];let n=0;for(let i=rs.length-1;i>=0;i--){if(rs[i].c==='e')continue;if(rs[i].c!=='a')break;n++}return n}catch(e){return 0}}
-function alerts(s){const o=[];if(absRun(s)>=2)o.push('غياب متكرر');return o}
+/* v207: عتبات المتابعة بقت من الإعدادات بدل ما تكون مثبتة في الكود */
+const TH=()=>{const d={absAlert:2,absWarn:3};try{Object.assign(d,JSON.parse(localStorage.getItem('cth')||'{}')||{})}catch(e){};return d};
+window.thGet=TH;window.thSet=function(k,v){const d=TH();d[k]=Math.max(1,Math.min(20,+v||d[k]));try{localStorage.setItem('cth',JSON.stringify(d))}catch(e){};save();render();try{toast('✓ اتحفظ')}catch(e){}};
+function alerts(s){const o=[];if(absRun(s)>=TH().absAlert)o.push('غياب متكرر');return o}
 const S=id=>db.students.find(x=>x.id===id);
 
 function themeResolve(m){if(m==='dark')return 'dark';if(m==='light')return 'light';try{return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){return 'light'}}
@@ -3869,7 +3872,28 @@ function phoneWa(p){
 function stt(s){const c={p:0,a:0,l:0,e:0};for(const k in db.att){const R=db.att[k];if(R.st==='cancel'||R.st==='holiday')continue;const v=R.rec[s.id];if(v&&c[v]!==undefined)c[v]++}return {...c,av:avg(s)}}
 function waSig(t){if(!t||typeof t!=='string')return t;return t.split('*').join('').replace(/\u0001([^\u0001]*)\u0001/g,'*$1*').replace(/Ms\.\s*Samar/g,'*Ms.Samar*')}
 function copyPar(t,ok){t=waSig(t||'');const d=()=>toast(ok||'✓ اتنسخ — افتح واتساب والصقه');try{navigator.clipboard.writeText(t).then(d,()=>askText('انسخ النص',t))}catch(e){askText('انسخ النص',t)}}
-function openWa(num,m){m=waSig(m);const u=(num?'https://wa.me/'+phoneWa(num):'https://wa.me/')+'?text='+encodeURIComponent(m);let w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w)openM(`<h3><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-inline-end:5px"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.5-4.4A8.4 8.4 0 1 1 20.5 11.6z"/></svg>واتساب</h3><a class=btn style="display:block;background:var(--c-okfill);text-decoration:none;margin-bottom:8px;text-align:center" href="${u}" target=_blank>فتح واتساب وإرسال الرسالة</a><button class=g style="width:100%" onclick=closeM()>إغلاق</button>`)}
+function waSplit(t,max){const out=[];let cur='';String(t).split('\n').forEach(function(ln){if((cur+ln).length>max&&cur){out.push(cur);cur=''}cur+=ln+'\n'});if(cur.trim())out.push(cur);return out}
+window.waCopyAll=function(){var d=window.__waLong;if(!d)return;var t=d.text;try{navigator.clipboard.writeText(t).then(function(){toast('📋 اتنسخ')},function(){toast('⚠️ مقدرناش ننسخ — حدد النص من الرسالة','warn')})}catch(e){try{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('📋 اتنسخ')}catch(_e){toast('⚠️ مقدرناش ننسخ','warn')}}};
+window.waSendPart=function(i){var d=window.__waLong;if(!d)return;var parts=waSplit(d.text,3000);var p=parts[i];if(!p)return;
+ var u=(d.num?'https://wa.me/'+phoneWa(d.num):'https://wa.me/')+'?text='+encodeURIComponent(waSig(p));try{window.open(u,'_blank')}catch(e){}
+ if(i+1<parts.length){openM('<h3>📤 جزء '+(i+1)+' من '+parts.length+'</h3><p class=mut>ابعت الجزء اللي اتفتح، وبعدين كمّل اللي بعده.</p><button class=s style="width:100%;margin-bottom:8px" onclick="waSendPart('+(i+1)+')">📤 ابعت الجزء '+(i+2)+'</button><button class=g style="width:100%" onclick=closeM()>خلصت</button>')}
+ else{closeM();toast('✓ اتبعتت كل الأجزاء')}};
+function openWa(num,m){m=waSig(m);
+ /* v207: واتساب بيقصّ الرسائل الطويلة — بنقول للمدرس قبل ما يفتح، ونقسم الرسالة */
+ try{
+  var _t=String(m||'');
+  if(_t.length>3000){
+   window.__waLong={num:num,text:_t};
+   var parts=waSplit(_t,3000);
+   openM('<h3>✂️ الرسالة طويلة على واتساب</h3><p class=mut style="margin-top:0">الرسالة '+_t.length+' حرف. واتساب بيفتح الرسايل الطويلة ناقصة، فممكن يتبعت جزء منها بس.</p>'+
+    '<div class=note style="margin-bottom:10px">هتتبعت على <b>'+parts.length+'</b> رسائل، كل واحدة لوحدها.</div>'+
+    '<button class=s style="width:100%;margin-bottom:8px" onclick="waSendPart(0)">📤 ابدأ الإرسال ('+parts.length+' أجزاء)</button>'+
+    '<button class=g style="width:100%;margin-bottom:8px" onclick="waCopyAll()">📋 انسخ النص كامل</button>'+
+    '<button class=g style="width:100%" onclick=closeM()>إلغاء</button>');
+   return;
+  }
+ }catch(e){}
+const u=(num?'https://wa.me/'+phoneWa(num):'https://wa.me/')+'?text='+encodeURIComponent(m);let w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w)openM(`<h3><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-inline-end:5px"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.5-4.4A8.4 8.4 0 1 1 20.5 11.6z"/></svg>واتساب</h3><a class=btn style="display:block;background:var(--c-okfill);text-decoration:none;margin-bottom:8px;text-align:center" href="${u}" target=_blank>فتح واتساب وإرسال الرسالة</a><button class=g style="width:100%" onclick=closeM()>إغلاق</button>`)}
 const lvl=p=>p>=85?'🟢':'🟡';
 
 const dflt=()=>({rec:{},tm:{},sc:{},ex:{t:'',max:''},topic:'',hw:'',st:'',swhy:''});
@@ -4177,7 +4201,7 @@ function prof(id,lim){
  const st=sStat(s),sd=stuStatus(s,st),open=nots().filter(n=>!/^abs[n2]$/.test(n.type)&&n.sid===id&&!n.done),ab=st.rs.filter(x=>x.c==='a'),lt=st.rs.filter(x=>x.c==='l'),ev=tl(s),nl=(s.nlog||[]).slice().sort((a,b)=>b.ts-a.ts);
  const rc=st.tot?(st.p+st.l)+'/'+st.tot:'—',colAv=st.av==null?'var(--tx)':st.av>=85?'var(--c-ok)':'var(--c-warn)';
  openM(`<div class=phd><div class=row style="flex-wrap:nowrap"><div style=flex:1><h3 style="margin:0;color:#fff">${NM(s)}</h3><small>${esc(gname(s.gid))}${s.school?' · '+esc(s.school):''}</small></div><button style="background:rgba(255,255,255,.22)" onclick=closeM()>✕</button></div><div style="margin-top:10px"><span class=stg style="background:${sd.c}">${sd.t}</span>${st.tr?` <span class=stg style="background:${st.tr.c}">${st.tr.i} ${st.tr.t}</span>`:''}</div></div>
- <div class=s4><div><b>${rc}</b>الحضور</div><div><b style="color:${colAv}">${avPct(st.g)==null?'—':avPct(st.g)+'%'}</b>متوسط الدرجات</div><div><b class="${st.a>=3?'warn':''}">${st.a}</b>غياب</div><div><b>${st.l}</b>تأخر</div></div>
+ <div class=s4><div><b>${rc}</b>الحضور</div><div><b style="color:${colAv}">${avPct(st.g)==null?'—':avPct(st.g)+'%'}</b>متوسط الدرجات</div><div><b class="${st.a>=TH().absWarn?'warn':''}">${st.a}</b>غياب</div><div><b>${st.l}</b>تأخر</div></div>
  <div class=ng style="margin-bottom:12px"><button onclick="repAll('${id}')">'+ic("file")+'تقرير شامل</button><button class=g onclick="pfMsg('${id}')">'+ic("msg")+'رسالة مخصصة</button><button class=g onclick="pfShort('${id}')">📩 رسالة التقصير</button><button class=g onclick="pfLog('${id}','att')">'+ic("cal")+'سجل الحضور</button><button class=g onclick="pfLog('${id}','ex')">'+ic("chart")+'سجل الدرجات</button><button class=g onclick="pfNote('${id}')">'+ic("edit")+'إضافة ملاحظة</button><button class=g onclick="pfEx('${id}')">➕ إضافة درجة/امتحان</button><button class=g style="grid-column:1/-1" onclick="fuAsk('log','${id}','','prof')">🎯 تسجيل متابعة للطالب</button></div>
  ${open.length?`<div class=ps style="border-color:var(--red)"><h4 style="color:var(--red)">⚠️ حالات مفتوحة (${open.length})</h4>${open.map(n=>`<div style="margin-bottom:6px">${NP[n.pr].i} ${esc(n.why)}</div>`).join('')}<button class=g onclick="closeM();go('fu')">🎯 فتح مركز المتابعة</button></div>`:''}
  <div class=ps><h4>📇 البيانات الأساسية</h4><div class=kv><span>المجموعة</span><b>${esc(gname(s.gid))}</b><span>المدرسة</span><b>${esc(s.school)||'—'}</b><span>النوع</span><b>${s.sex==='f'?'أنثى':'ذكر'}</b><span>هاتف الطالب</span><b>${esc(s.phone)||'—'} ${cbtn(s.phone)}</b><span>ولي الأمر</span><b>${esc(s.gphone)||'—'} ${cbtn(s.gphone)}</b><span>تأكيد الرقم</span><b>${pBadge(s)}</b></div></div>
@@ -4785,7 +4809,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v206';
+ var BUILD='v207';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -7304,6 +7328,13 @@ if(typeof _setPg==='function'){
         row('أرقام ولي أمر مكررة',f.dup?f.dup+' تكرار (طبيعي لو إخوات)':'مفيش',f.dup?'warn':'ok')+
         (f.salvaged?'<div class="note okk" style="margin-top:8px">✓ اتصلّحت بيانات كانت هتضيع في نسخة قديمة.</div>':'')+
         '<p class=mut style="font-size:11.5px;margin:8px 0 0">الفحص قراءة فقط — مش بيغيّر أي بيانات.</p></div>';
+    }catch(e){}
+    try{
+      var th=thGet();
+      h+='<div class=card><h3 class=hd>'+ic('target')+' عتبات المتابعة</h3>'+
+        '<p class=mut style="margin:0 0 10px;font-size:12.5px">إمتى البرنامج يعتبر الطالب محتاج متابعة. الافتراضي: تنبيه بعد غيابين ورا بعض، وعلامة تحذير بعد 3 غيابات.</p>'+
+        '<div class=fg><div><label>تنبيه «غياب متكرر» بعد كام غياب ورا بعض</label><input type=number min=1 max=20 value="'+th.absAlert+'" onchange="thSet(\'absAlert\',this.value)"></div>'+
+        '<div><label>علامة التحذير في ملف الطالب بعد كام غياب</label><input type=number min=1 max=20 value="'+th.absWarn+'" onchange="thSet(\'absWarn\',this.value)"></div></div></div>';
     }catch(e){}
     return h;
   };

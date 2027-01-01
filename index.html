@@ -5548,7 +5548,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v236';
+ var BUILD='v238';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -12852,22 +12852,9 @@ try{
     } catch (e) { return '' }
   }
 
-  var _prof = W.prof;
-  if (typeof _prof === 'function') {
-    W.prof = function (id, lim) {
-      var r = _prof.apply(this, arguments);
-      try {
-        var s = S1(id), mc = D.getElementById('mc');
-        if (s && mc && !mc.querySelector('.pf-sum')) {
-          var wrap = D.createElement('div');
-          wrap.className = 'pf-wrap';
-          wrap.innerHTML = summary(s);
-          mc.insertBefore(wrap, mc.firstChild);
-        }
-      } catch (e) {}
-      return r;
-    };
-  }
+  /* v238: الشريط ده اتشال — كان بيكرر الحضور والترتيب وآخر درجة اللي أصلاً
+     موجودين في كارت اسم الطالب، فبقوا ظاهرين مرتين ورا بعض.
+     الكود سايب summary() للاستخدام لو احتجناه، بس مابيتحطش في الملف. */
 })();
 </script>
 
@@ -15396,5 +15383,141 @@ try{
       return r;
     };
   }
+})();
+</script>
+
+<script>
+/* ============================================================================
+   v237 — بند 9: فحص المدخلات غير المعتادة قبل ما تفسد الإحصاءات.
+   بيدوّر على الدرجات المستحيلة، والتواريخ المستقبلية، والسجلات المعلّقة على
+   طالب/مجموعة مش موجودة، والتكرار — ويعرضها في صفحة أمان البيانات.
+   كل الحساب محلي، ومفيش أي تعديل تلقائي على البيانات.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  function E(x) {
+    try { return esc(x) } catch (e) {
+      return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+  }
+  function today() {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function nm(id) { try { var s = S(id); return s ? s.name : id } catch (e) { return id } }
+
+  function checks() {
+    var out = [], T = today();
+    var gids = {}, sids = {};
+    (db.groups || []).forEach(function (g) { gids[g.id] = 1 });
+    (db.students || []).forEach(function (s) { sids[s.id] = 1 });
+
+    /* 1) درجات مستحيلة */
+    (db.students || []).forEach(function (s) {
+      var seen = {};
+      (s.grades || []).forEach(function (g) {
+        if (!g) return;
+        if (+g.max <= 0) out.push({ k: 'درجة', t: nm(s.id), w: 'درجة من غير سقف صحيح (' + (g.max == null ? '—' : g.max) + ')' });
+        else if (+g.sc > +g.max) out.push({ k: 'درجة', t: nm(s.id), w: 'الدرجة ' + g.sc + ' أكبر من السقف ' + g.max });
+        else if (+g.sc < 0) out.push({ k: 'درجة', t: nm(s.id), w: 'درجة سالبة (' + g.sc + ')' });
+        if (g.ab && +g.sc > 0) out.push({ k: 'درجة', t: nm(s.id), w: 'متعلّم غايب وفي نفس الوقت له درجة' });
+        var key = String(g.d || '') + '|' + String(g.t || '');
+        if (g.d && seen[key]) out.push({ k: 'درجة', t: nm(s.id), w: 'نفس الدرجة مسجّلة مرتين (' + g.d + ' · ' + (g.t || '') + ')' });
+        seen[key] = 1;
+      });
+    });
+
+    /* 2) حضور على تاريخ مستقبلي أو معلّق على غير موجود */
+    Object.keys(db.att || {}).forEach(function (k) {
+      var r = db.att[k]; if (!r) return;
+      var d = String(r.d || String(k).split('|')[1] || '');
+      if (d && d > T) out.push({ k: 'حضور', t: String(r.gid || ''), w: 'حضور مسجّل على تاريخ مستقبلي (' + d + ')' });
+      if (r.gid && !gids[r.gid]) out.push({ k: 'حضور', t: String(r.gid), w: 'سجل حضور لمجموعة مش موجودة (' + d + ')' });
+      Object.keys(r.rec || {}).forEach(function (sid) {
+        if (!sids[sid]) out.push({ k: 'حضور', t: sid, w: 'حضور معلّق على طالب مش موجود (' + d + ')' });
+      });
+      Object.keys(r.hws || {}).forEach(function (sid) {
+        if (!sids[sid]) out.push({ k: 'واجب', t: sid, w: 'واجب معلّق على طالب مش موجود (' + d + ')' });
+      });
+    });
+
+    /* 3) حصص مكررة أو بتاريخ مستقبلي بعيد */
+    var skeys = {};
+    (db.sessions || []).forEach(function (s) {
+      var k = String(s.k || '');
+      if (skeys[k]) out.push({ k: 'حصة', t: k, w: 'حصة مكررة بنفس المفتاح' });
+      skeys[k] = 1;
+      var d = k.split('|')[1];
+      if (d && d > T) out.push({ k: 'حصة', t: k, w: 'حصة بتاريخ مستقبلي (' + d + ')' });
+    });
+
+    /* 4) طلاب مكررين أو في مجموعة مش موجودة */
+    var names = {};
+    (db.students || []).forEach(function (s) {
+      var n = String(s.name || '').trim();
+      if (n && names[n]) out.push({ k: 'طالب', t: n, w: 'اسم مكرر لأكتر من طالب' });
+      names[n] = 1;
+      if (s.gid && !gids[s.gid]) out.push({ k: 'طالب', t: n, w: 'طالب في مجموعة مش موجودة' });
+    });
+    return out;
+  }
+
+  function card() {
+    var L = checks();
+    var rows = L.slice(0, 8).map(function (x) {
+      return '<div class="g9-row" style="display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--rl-line)">'
+        + '<span class="tag" style="font-size:10.5px;flex:none">' + E(x.k) + '</span>'
+        + '<div style="flex:1;min-width:0"><div style="font-size:12.5px">' + E(x.w) + '</div>'
+        + '<div class="mut" style="font-size:11px">' + E(x.t) + '</div></div></div>';
+    }).join('');
+    return '<div class="card g9-check" style="padding:14px 16px!important">'
+      + '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:14.5px">فحص البيانات</b>'
+      + '<span class="tag" style="font-size:11.5px">' + (L.length ? L.length + ' ملاحظة' : 'سليمة') + '</span></div>'
+      + (L.length
+        ? rows + (L.length > 8 ? '<div class="mut" style="font-size:11.5px;margin-top:6px">وفيه ' + (L.length - 8) + ' ملاحظة كمان.</div>' : '')
+          + '<div class="mut" style="font-size:11px;margin-top:8px">دي مدخلات غير معتادة ممكن تلخبط الإحصاءات (درجة أكبر من سقفها، تاريخ مستقبلي، سجل معلّق على طالب مش موجود، أو تكرار). مفيش حاجة اتعدلت تلقائيًا — راجعها بنفسك.</div>'
+        : '<div class="mut" style="font-size:12px;margin-top:6px">مفيش مدخلات غير معتادة: الدرجات جوه سقفها، التواريخ مش مستقبلية، وكل السجلات معلّقة على طلاب ومجموعات موجودة.</div>')
+      + '</div>';
+  }
+
+  W.g9Check = { checks: checks, card: card };
+
+  function headEl() {
+    try {
+      var v = D.getElementById('v'); if (!v) return null;
+      var kids = [].slice.call(v.children);
+      for (var i = 0; i < kids.length; i++) {
+        var c = String(kids[i].className || '');
+        if (c.indexOf('rl-ph') === 0 || c.indexOf('pt') === 0) {
+          var t = String(kids[i].innerText || '');
+          if (t.indexOf('أمان البيانات') === 0 || t.indexOf('النسخ والاسترجاع') === 0) return kids[i];
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function mount() {
+    try {
+      var v = D.getElementById('v'); if (!v) return;
+      var h = headEl(); if (!h) return;
+      if (v.querySelector('.g9-check')) return;
+      var d = D.createElement('div'); d.innerHTML = card();
+      var node = d.firstChild; if (!node) return;
+      if (h.nextSibling) v.insertBefore(node, h.nextSibling); else v.appendChild(node);
+    } catch (e) {}
+  }
+  try {
+    var v0 = D.getElementById('v');
+    if (v0) {
+      var tm = null;
+      var mo = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(mount, 80) });
+      mo.observe(v0, { childList: true });
+    }
+    setTimeout(mount, 500);
+    setTimeout(mount, 1400);
+  } catch (e) {}
 })();
 </script>

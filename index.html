@@ -5548,7 +5548,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v225';
+ var BUILD='v226';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -13343,6 +13343,130 @@ try{
     W.render = function () { var x = _r.apply(this, arguments); try { run() } catch (e) {} return x };
   }
   try { setTimeout(run, 1000) } catch (e) {}
+})();
+</script>
+
+
+<script>
+/* ============================================================================
+   v226 — المجموعة 6 (١): مؤشر تعثر مركّب + كشف هبوط تدريجي + اقتراح تواصل.
+   كل الحسابات محلية على بيانات الجهاز، بدون أي خدمة خارجية.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  function E(x) { try { return esc(x) } catch (e) { return String(x == null ? '' : x) } }
+  function recs(s) { try { return recsOf(s) || [] } catch (e) { return [] } }
+  function gnameOf(g) { try { return gname(g) || '' } catch (e) { return '' } }
+  function num(n) { try { return ar(n) } catch (e) { return String(n) } }
+
+  function gradeTrend(s) {
+    try {
+      var rows = gradeRows(s).filter(function (g) { return g && g.max });
+      if (rows.length < 4) return null;
+      var rowsS = rows.slice().sort(function (a, b) { return String(a.d || '').localeCompare(String(b.d || '')) });
+      var p = rowsS.map(function (g) { return Math.round(+g.sc / +g.max * 100) });
+      var last3 = p.slice(-3), prev3 = p.slice(-6, -3);
+      if (!prev3.length) return null;
+      var avg = function (a) { return Math.round(a.reduce(function (x, y) { return x + y }, 0) / a.length) };
+      return { now: avg(last3), before: avg(prev3), d: avg(last3) - avg(prev3) };
+    } catch (e) { return null }
+  }
+
+  function lastContact(id) {
+    try {
+      var L = (db.fu || []).filter(function (f) { return f.sid === id });
+      if (!L.length) return null;
+      var ts = Math.max.apply(null, L.map(function (f) { return +f.ts || 0 }));
+      return Math.round((Date.now() - ts) / 864e5);
+    } catch (e) { return null }
+  }
+
+  /* المؤشر المركّب */
+  function score(s) {
+    try {
+      var rs = recs(s).filter(function (x) { return x.c !== 'e' }).slice(-8);
+      var att = null, streak = 0;
+      if (rs.length) {
+        var pres = rs.filter(function (x) { return x.c === 'p' || x.c === 'l' }).length;
+        att = Math.round(pres / rs.length * 100);
+        for (var i = rs.length - 1; i >= 0; i--) { if (rs[i].c === 'a') streak++; else break }
+      }
+      var hw = null;
+      try { var h = hwOf(s); if (h && h.seen) hw = Math.round((h.seen - h.miss) / h.seen * 100) } catch (e) {}
+      var gt = gradeTrend(s);
+      var days = lastContact(s.id);
+      var drivers = [], risk = 0;
+      if (att != null) {
+        var aPen = Math.max(0, (92 - att)) * 0.9;
+        if (aPen > 2) { risk += Math.min(38, aPen); drivers.push('حضور ' + num(att) + '%') }
+      }
+      if (streak >= 2) { risk += Math.min(22, streak * 8); drivers.push(num(streak) + ' غياب ورا بعض') }
+      if (hw != null) {
+        var hPen = Math.max(0, (85 - hw)) * 0.45;
+        if (hPen > 2) { risk += Math.min(24, hPen); drivers.push('واجب ' + num(hw) + '%') }
+      }
+      if (gt && gt.d <= -8) { risk += Math.min(20, Math.abs(gt.d) * 0.5); drivers.push('نزول ' + num(Math.abs(gt.d)) + ' نقطة') }
+      if (days != null && days > 21) { risk += 6; drivers.push('آخر تواصل منذ ' + num(days) + ' يوم') }
+      risk = Math.max(0, Math.min(100, Math.round(risk)));
+      var level = risk >= 60 ? 'خطر عالي' : risk >= 35 ? 'متوسط' : risk >= 20 ? 'خفيف' : 'منخفض';
+      var tone = risk >= 60 ? 'var(--rl-bad)' : risk >= 35 ? 'var(--rl-warn)' : risk >= 20 ? 'var(--rl-slate)' : 'var(--rl-ok)';
+      /* اقتراح التواصل */
+      var kind = 'متابعة عامة', when = 'خلال الأسبوع';
+      if (streak >= 2 || (att != null && att < 70)) { kind = 'اتصال بولي الأمر — سبب الغياب'; when = 'النهاردة' }
+      else if (hw != null && hw < 65) { kind = 'رسالة واتساب — خطة تسليم الواجب'; when = 'خلال يومين' }
+      else if (gt && gt.d <= -10) { kind = 'مكالمة — مراجعة المستوى'; when = 'خلال 3 أيام' }
+      else if (risk >= 35) { kind = 'رسالة قصيرة تطمن'; when = 'خلال الأسبوع' }
+      return { id: s.id, name: s.name, gid: s.gid, risk: risk, level: level, tone: tone, drivers: drivers, kind: kind, when: when, att: att, hw: hw, trend: gt, days: days };
+    } catch (e) { return null }
+  }
+
+  function ranking() {
+    var out = [];
+    try { (sts() || []).forEach(function (s) { var r = score(s); if (r) out.push(r) }) } catch (e) {}
+    return out.sort(function (a, b) { return b.risk - a.risk });
+  }
+  W.g6Risk = { score: score, ranking: ranking, trend: gradeTrend };
+
+  function prioCard() {
+    try {
+      var all = ranking();
+      var L = all.filter(function (r) { return r.risk >= 20 });
+      if (!L.length) L = all.filter(function (r) { return r.risk > 0 });
+      if (!L.length) return '';
+      var top = L.slice(0, 3);
+      var row = function (r) {
+        return '<div class="g6-prio" style="display:flex;gap:9px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--rl-line)">'
+          + (W.g3Av ? W.g3Av(r.id) : '')
+          + '<div style="flex:1;min-width:0">'
+          + '<div style="display:flex;align-items:center;gap:6px"><b style="font-size:13.5px">' + E(r.name) + '</b>'
+          + '<span style="font-size:11px;font-weight:800;color:' + r.tone + ';background:' + r.tone + '1f;padding:1px 7px;border-radius:99px">' + r.level + ' ' + num(r.risk) + '</span></div>'
+          + '<div style="font-size:11.5px;color:var(--mut);margin-top:2px">' + E(r.drivers.slice(0, 3).join(' · ') || 'مفيش إشارات قوية') + '</div>'
+          + '<div style="font-size:11.5px;margin-top:3px">➜ ' + E(r.kind) + ' <span style="color:var(--mut)">(' + E(r.when) + ')</span></div>'
+          + '</div>'
+          + '<button class="g" style="flex:none;min-height:40px;border-radius:10px" onclick="prof(\'' + r.id + '\')">الملف</button>'
+          + '</div>';
+      };
+      return '<div class="card g6-card" style="padding:14px 16px!important">'
+        + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
+        + '<b style="flex:1;font-size:14.5px">' + (top[0] && top[0].risk >= 35 ? 'أولويات المتابعة' : 'أقرب ٣ للمتابعة') + '</b>'
+        + '<span class="tag" style="font-size:11.5px">' + num(L.length) + ' طالب</span></div>'
+        + top.map(row).join('')
+        + '<div style="font-size:11px;color:var(--mut);margin-top:8px">'
+        + (top[0] && top[0].risk >= 35 ? 'المؤشر مركّب من الحضور والواجب والدرجات وآخر تواصل — محسوب على الجهاز.' : 'مفيش خطر واضح دلوقتي — دي أعلى ٣ نسب في المؤشر المركّب، محسوب على الجهاز.')
+        + '</div>'
+        + '</div>';
+    } catch (e) { return '' }
+  }
+
+  var _fu = W.fu;
+  if (typeof _fu === 'function') {
+    W.fu = function () {
+      var h = _fu.apply(this, arguments);
+      try { if (typeof h === 'string' && h.indexOf('g6-card') < 0) h = prioCard() + h } catch (e) {}
+      return h;
+    };
+  }
 })();
 </script>
 

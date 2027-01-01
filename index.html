@@ -4440,7 +4440,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v190';
+ var BUILD='v191';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -11385,6 +11385,53 @@ body[data-rl-page=att] main{padding-bottom:40px !important}
 /* 8) أرقام ثابتة العرض واتجاه مظبوط */
 .rl-sum b,.qg b,.mini b,.stats b,.qs b,table td,table th,.rp-t td,.rp-t th{font-variant-numeric:tabular-nums}
 a[href^="tel:"]{direction:ltr;unicode-bidi:isolate}
+
+/* ===== بنود ٤/٦/٧: إكمال الفجوات (عرض بس) ===== */
+/* ٤) شارات: تغطية sa-tag/fu-pill/rl-badge + حالة info + خط الشارة 12.5 على الأقل */
+@media screen{
+  .tag,.pill,.bdg:not(#bc),.gbadge,.sa-tag,.fu-pill,.rl-badge{font-size:12.5px !important;line-height:1.6}
+}
+.sa-tag,.fu-pill,.rl-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-weight:700;border:1px solid var(--bd)}
+.sa-tag[data-bd]::before,.fu-pill[data-bd]::before,.rl-badge[data-bd]::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:currentColor}
+[data-bd="info"]{color:#1d4ed8 !important;border-color:#bfdbfe !important;background:#eff6ff !important}
+:root[data-theme=dark] [data-bd="info"]{color:#93c5fd !important;background:#16233f !important;border-color:#2b3f6b !important}
+/* شارات من غير data-bd (نصها مش حالة معروفة): تباين فاتح يوصل 4.5 على الأقل */
+.tag.ok,.tag.okk,.rl-badge.ok{color:#15803d !important;background:#f0fdf4 !important;border-color:#bbf7d0 !important}
+.tag.warn,.rl-badge.warn{color:#b45309 !important;background:#fffbeb !important;border-color:#fde68a !important}
+.tag.bad,.tag.d{color:#b91c1c !important;background:#fef2f2 !important;border-color:#fecaca !important}
+.tag.gold{color:#854d0e !important;background:#fef9c3 !important;border-color:#fde68a !important}
+.tag:not(.ok):not(.okk):not(.warn):not(.bad):not(.d):not(.gold):not([data-bd]),
+.rl-badge:not(.ok):not(.warn):not([data-bd]){color:#475569 !important;background:#f1f5f9 !important;border-color:#e2e8f0 !important}
+/* الليلي: تمييز ok/warn في rl-badge يفضل باين (مش كله لون واحد) وتباينه عالي */
+:root[data-theme=dark] .tag.ok,:root[data-theme=dark] .tag.okk,:root[data-theme=dark] .rl-badge.ok{color:#86efac !important;background:#12291c !important;border-color:#1f4d33 !important}
+:root[data-theme=dark] .tag.warn,:root[data-theme=dark] .rl-badge.warn{color:#fbd38d !important;background:#2e2410 !important;border-color:#4d3a12 !important}
+:root[data-theme=dark] .tag.bad,:root[data-theme=dark] .tag.d{color:#fca5a5 !important;background:#2f1517 !important;border-color:#55201f !important}
+:root[data-theme=dark] .tag:not(.ok):not(.okk):not(.warn):not(.bad):not(.d):not(.gold):not([data-bd]),
+:root[data-theme=dark] .rl-badge:not(.ok):not(.warn):not([data-bd]){color:#c7cbe0 !important;background:#1e2138 !important;border-color:#33385c !important}
+/* الزر الدهبي في الليلي: النص ثابت كحلي غامق، والأفاتار حروفه مقروءة في الليلي */
+:root[data-theme=dark] button.s,:root[data-theme=dark] .btn.s,:root[data-theme=dark] #fbar button.s{color:#101B32 !important}
+:root[data-theme=dark] .rl-av,:root[data-theme=dark] .rl-av.f{background:rgba(211,172,95,.16) !important;color:#EFD79C !important;border-color:rgba(211,172,95,.35) !important}
+
+/* ٦) بحث وفلاتر بشكل واحد: كل خانات البحث (مش type=search بس) + مسح 44px */
+input[type=search],.sa-q,.fu-q,input.srch-in{width:100%;min-height:44px;padding:10px 14px;padding-inline-end:50px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:14px}
+input[type=search]:focus,.sa-q:focus,.fu-q:focus,input.srch-in:focus{outline:none;border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 18%,transparent)}
+.srch-wrap{position:relative;display:block;flex:1 1 auto;min-width:0;margin:6px 0 10px}
+.srch-wrap>input{margin:0 !important;width:100%}
+button.srch-clear{position:absolute;inset-inline-end:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:44px;border-radius:50%;border:0;background:transparent !important;box-shadow:none !important;color:var(--mut);font-size:22px;line-height:1;cursor:pointer;padding:0;display:none;align-items:center;justify-content:center}
+button.srch-clear:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.srch-count{display:block;margin:6px 2px 10px;font-size:12.5px;color:var(--mut)}
+@media(max-width:1023px){.sa-filters .srch-wrap{flex:1 1 100%;order:-1}}
+@media(min-width:1024px){.sa-filters .srch-wrap{flex:1 1 240px}}
+.sa-chips button,.fu-rowchips button,.rl-chips button{min-height:44px;font-size:12.5px !important;padding:8px 14px;border-radius:99px}
+.sa-chips button.on,.fu-rowchips button.on,.rl-chips button.on{background:#0C1633 !important;color:#F5F1E8 !important;border-color:#0C1633 !important}
+:root[data-theme=dark] .sa-chips button.on,:root[data-theme=dark] .fu-rowchips button.on,:root[data-theme=dark] .rl-chips button.on{background:#E6C87E !important;color:#101B32 !important;border-color:#E6C87E !important}
+.sa-sel,.fu-sel{min-height:44px}
+
+/* ٧) حالات فاضية موحّدة + زر خطوة جاية */
+.empty,.fu-empty,.sa-empty{text-align:center}
+.empty,.fu-empty span,.sa-empty{font-size:12.5px !important;color:var(--mut) !important;line-height:1.8}
+.fu-empty b,.sa-empty b,.empty b{font-size:14.5px}
+button.empty-next{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;padding:10px 18px;border-radius:12px;font-weight:700;cursor:pointer}
 </style>
 
 
@@ -11393,47 +11440,66 @@ a[href^="tel:"]{direction:ltr;unicode-bidi:isolate}
 (function(){
   function bdOf(t){
     t = String(t||'');
-    if(/تمام|محفوظة|حاضر|مكتمل|تم\b/.test(t)) return 'ok';
-    if(/محتاج|متأخر|مسودة|جارية|انتباه|تقصير/.test(t)) return 'warn';
-    if(/مستبعد|غائب|مشكلة|عاجل|راسب|متكرر/.test(t)) return 'bad';
+    if(/عاجل|مستبعد|غائب|مشكلة|راسب|متكرر|فاتت|راجع الرقم/.test(t)) return 'bad';
+    if(/تمام|محفوظة|حاضر|مكتمل|تمت|ممتاز|جيد/.test(t)) return 'ok';
+    if(/محتاج|يحتاج|متأخر|مسودة|جارية|الآن|انتباه|تقصير|متوسط|مقبول/.test(t)) return 'warn';
+    if(/معلومة|معلوماتي/.test(t)) return 'info';
     if(/لسه|لم يبدأ|فاضي|مفيش/.test(t)) return 'idle';
+    return '';
+  }
+  function bdOfEl(el){
+    var c = el.classList;
+    if(c.contains('ok') || c.contains('okk')) return 'ok';
+    if(c.contains('warn')) return 'warn';
+    if(c.contains('bad') || c.contains('d')) return 'bad';
+    var k = bdOf(el.textContent);
+    if(k) return k;
+    if(c.contains('rl-badge')) return 'idle';
     return '';
   }
   function normBadges(){
     try{
-      document.querySelectorAll('.tag,.pill,.bdg,.gbadge,.rl-ac-al').forEach(function(el){
+      document.querySelectorAll('.tag,.pill,.bdg:not(#bc),.gbadge,.rl-ac-al,.sa-tag,.fu-pill,.rl-badge').forEach(function(el){
         if(el.hasAttribute('data-bd')) return;
-        var k = bdOf(el.textContent);
+        var k = bdOfEl(el);
         if(k) el.setAttribute('data-bd', k);
       });
     }catch(e){}
   }
   function countLine(inp){
     try{
-      var wrap = inp.parentNode; if(!wrap) return;
-      var line = wrap.parentNode && wrap.parentNode.querySelector('.srch-count');
-      if(!line){
+      var inList = !!inp.closest('.rl-search');
+      var host = inp.closest('.rl-search') || inp.closest('.fu-bar') || inp.closest('.sa-filters');
+      if(!host) return;
+      var wrap = inp.closest('.srch-wrap') || inp.parentNode; if(!wrap) return;
+      var anchor = inp.closest('.fu-bar,.sa-filters') || wrap;
+      var line = anchor.nextElementSibling;
+      if(!line || !line.classList || !line.classList.contains('srch-count')){
         line = document.createElement('span'); line.className = 'srch-count';
-        (wrap.parentNode || wrap).insertBefore(line, wrap.nextSibling);
+        anchor.parentNode.insertBefore(line, anchor.nextSibling);
       }
-      var scope = document.getElementById('v') || document.body;
-      var items = scope.querySelectorAll('.rl-srow,.rl-ac,.card.mut,.stu-row');
+      var vEl = document.getElementById('v');
+      if(vEl) vEl.querySelectorAll('.srch-count').forEach(function(el){ if(el !== line) el.remove(); });
+      var scope = inList ? (document.getElementById('ls') || vEl)
+                : (inp.closest('.modal') || vEl || document.body);
+      if(!scope) return;
+      var items = scope.querySelectorAll('.rl-srow,.rl-ac,.stu-row,.card.mut,.fu-card,.sa-card,.lgc');
       var tot = 0, vis = 0;
       items.forEach(function(it){
-        if(it.querySelector('input[type=search]')) return;
+        if(it.querySelector('input')) return;
         tot++;
-        if(it.style.display !== 'none' && it.offsetParent !== null) vis++;
+        if(it.style.display !== 'none' && it.getClientRects().length) vis++;
       });
-      var q = String(inp.value||'').trim();
-      line.textContent = q ? ('ظاهر ' + vis + ' من ' + tot) : '';
+      line.textContent = tot ? ('ظاهر ' + vis + ' من ' + tot) : '';
     }catch(e){}
   }
+  window.__srchCount = countLine;
   function scan(){
     try{
       normBadges();
-      document.querySelectorAll('input[type=search]').forEach(function(inp){
-        if(!inp.__cnt){ inp.__cnt = 1; inp.addEventListener('input', function(){ countLine(inp) }); }
-        if(inp.value) countLine(inp);
+      document.querySelectorAll('input[type=search],.sa-q,.fu-q,input.srch-in').forEach(function(inp){
+        if(!inp.__cnt){ inp.__cnt = 1; inp.addEventListener('input', function(){ setTimeout(function(){ countLine(inp) }, 60) }); }
+        countLine(inp);
       });
     }catch(e){}
   }
@@ -11447,19 +11513,42 @@ a[href^="tel:"]{direction:ltr;unicode-bidi:isolate}
     try{
       if(!inp || inp.__clr) return; inp.__clr = 1;
       var wrap = document.createElement('span');
-      wrap.style.cssText = 'position:relative;display:block;flex:1 1 auto;min-width:0';
+      wrap.className = 'srch-wrap';
       inp.parentNode.insertBefore(wrap, inp);
       wrap.appendChild(inp);
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'rl-clr'; b.textContent = '×'; b.setAttribute('aria-label', 'مسح البحث');
-      b.style.cssText = 'position:absolute;inset-inline-end:3px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:var(--rl-slate);font-size:22px;line-height:1;display:none;cursor:pointer;padding:0';
+      b.type = 'button'; b.className = 'srch-clear rl-clr'; b.textContent = '×'; b.setAttribute('aria-label', 'مسح البحث');
       b.onclick = function(){ inp.value = ''; inp.dispatchEvent(new Event('input', {bubbles:true})); b.style.display = 'none'; inp.focus(); };
-      inp.addEventListener('input', function(){ b.style.display = inp.value ? 'block' : 'none'; });
+      inp.addEventListener('input', function(){ b.style.display = inp.value ? 'flex' : 'none'; });
       wrap.appendChild(b);
-      if(inp.value) b.style.display = 'block';
+      if(inp.value) b.style.display = 'flex';
     }catch(e){}
   }
-  function scan(){ try{ document.querySelectorAll('input[type=search]').forEach(enhance) }catch(e){} }
+  function scan(){
+    try{
+      document.querySelectorAll('input[type=search],.sa-q,.fu-q').forEach(enhance);
+      document.querySelectorAll('input:not([type]),input[type=text]').forEach(function(inp){
+        if(/بحث|ابحث/.test(inp.placeholder || '')){ inp.classList.add('srch-in'); enhance(inp); }
+      });
+      /* حالة فاضية بسبب بحث: زر خطوة جاية يمسح البحث بنفس حدث الخانة الأصلي */
+      var v = document.getElementById('v');
+      if(v){
+        var inp2 = v.querySelector('input[type=search],.sa-q,.fu-q,input.srch-in');
+        v.querySelectorAll('.empty,#v .card.mut,.fu-empty,.sa-empty').forEach(function(el){
+          try{
+            if(el.dataset.next || el.querySelector('button')) return;
+            if(!/مفيش نتائج|لا توجد نتائج|جرّب اسم|امسح البحث/.test(el.textContent || '')) return;
+            if(!inp2 || !inp2.value) return;
+            el.dataset.next = '1';
+            var nb = document.createElement('button');
+            nb.type = 'button'; nb.className = 'g empty-next'; nb.textContent = 'مسح البحث';
+            nb.onclick = function(){ inp2.value = ''; inp2.dispatchEvent(new Event('input', {bubbles:true})); };
+            el.appendChild(document.createElement('br')); el.appendChild(nb);
+          }catch(e){}
+        });
+      }
+    }catch(e){}
+  }
   scan(); setInterval(scan, 1200);
 })();
 </script>

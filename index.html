@@ -3835,8 +3835,24 @@ function themeResolve(m){if(m==='dark')return 'dark';if(m==='light')return 'ligh
 function applyTheme(mode){if(mode!=='light'&&mode!=='dark')mode='auto';const t=themeResolve(mode),r=document.documentElement;r.dataset.theme=t;r.dataset.themeMode=mode;r.style.colorScheme=(t==='dark'?'dark':'only light');try{const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.setAttribute('content',t==='dark'?'#070a1a':'#10153a')}catch(e){}const i=$('#th i');if(i)i.textContent=t==='dark'?'🌙':'☀️'}
 function setTheme(mode){applyTheme(mode);try{localStorage.setItem('ctheme',mode)}catch(e){}}
 function go(p){if(p==='reg')rv='list';page=p;try{render()}catch(_e1){page='dash';try{render()}catch(_e2){}}try{var _vv=document.getElementById('v');if(_vv&&!String(_vv.innerText||'').trim()){page='dash';render()}}catch(_e3){}scrollTo(0,0)}
-function closeM(){$('#md').classList.remove('show')}
-function openM(h){$('#mc').innerHTML=h;$('#md').classList.add('show')}
+function closeM(){$('#md').classList.remove('show');
+ /* v210: إرجاع التركيز للعنصر اللي فتح النافذة */
+ try{var md=$('#md');md.setAttribute('aria-hidden','true');var r=window.__mFocus;window.__mFocus=null;if(r&&r.focus)r.focus()}catch(e){}}
+function openM(h){
+ try{window.__mFocus=document.activeElement}catch(e){}
+ $('#mc').innerHTML=h;$('#md').classList.add('show');
+ /* v210: النافذة بقت dialog معلن، والتركيز بيدخل جواها، والتاب بيلف جواها */
+ try{var md=$('#md');md.setAttribute('role','dialog');md.setAttribute('aria-modal','true');md.setAttribute('aria-hidden','false');
+  if(!md.getAttribute('aria-label'))md.setAttribute('aria-label','نافذة');
+  var f=md.querySelector('button,input,select,textarea,a[href]');if(f)f.focus()}catch(e){}}
+/* v210: حبس التركيز جوه النافذة المفتوحة */
+document.addEventListener('keydown',function(e){
+ if(e.key!=='Tab')return;var md=document.getElementById('md');if(!md||!md.classList.contains('show'))return;
+ var f=[].slice.call(md.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')).filter(function(x){return x.offsetParent!==null&&!x.disabled});
+ if(!f.length)return;var first=f[0],last=f[f.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+},true);
 
 function absences(sid){const out=[];for(const k in db.att){const r=db.att[k];if(r.st==='cancel'||r.st==='holiday')continue;if(r.rec[sid]==='a')out.push(r.d)}return out.sort().reverse()}
 function avg(s){const g=gradeRows(s);return g.length?Math.round(g.reduce((a,x)=>a+pct(x.sc,x.max),0)/g.length):null}
@@ -4810,7 +4826,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v209';
+ var BUILD='v210';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -8942,7 +8958,9 @@ W.list=function(){
   var el=D.getElementById('ls'); if(!el)return;
   var qq=String(q||'').trim();
   var pool=sts().filter(function(s){
-    return !qq || (String(s.name||'')+String(s.phone||'')+String(s.gphone||'')+String(s.school||'')).indexOf(qq)>=0;
+    if(!qq)return true;
+    try{ if(W.g2MatchStudent) return W.g2MatchStudent(qq,s) }catch(e){}
+    return (String(s.name||'')+String(s.phone||'')+String(s.gphone||'')+String(s.school||'')).indexOf(qq)>=0;
   });
   var G=gs().filter(function(g){return !rlg||g.id===rlg});
   var html=G.map(function(g){
@@ -12597,6 +12615,9 @@ html body,h1,h2,h3,h4,h5,h6,.pt,.hd,.sec,button,input,select,textarea,.hb3,#sp{
 /* 6) وضوح الخط وترتيب الكلام: عزل اتجاه العناوين المختلطة عربي/إنجليزي،
    وإلغاء letter-spacing لأنه بيكسر اتصال الحروف العربية وبيضعف الوضوح */
 html body{direction:rtl;letter-spacing:0;font-synthesis:none}
+/* v210: مؤشر تركيز واضح للكيبورد */
+:focus-visible{outline:3px solid var(--c-accent,#c6a45b) !important;outline-offset:2px !important;border-radius:6px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--c-accent,#c6a45b) !important;outline-offset:2px !important}
 h1,h2,h3,h4,h5,h6,.pt,.hd,.sec,.rl-ph,.rl-ph h1,.rl-ph .rl-sub,.rl-eyebrow,.hb3{
   direction:rtl;unicode-bidi:isolate;letter-spacing:0 !important}
 bdi{unicode-bidi:isolate}
@@ -13295,6 +13316,61 @@ bdi{unicode-bidi:isolate}
   function lstOpt() { try { var o = JSON.parse(localStorage.getItem('clst') || '{}') || {}; return { s: o.s || 'name', f: o.f || 'all' }; } catch (e) { return { s: 'name', f: 'all' }; } }
   W.lstOpt = lstOpt;
   W.lstSet = function (k, v) { var o = lstOpt(); o[k] = v; try { localStorage.setItem('clst', JSON.stringify(o)); } catch (e) {} try { window.list(); } catch (e) { render(); } };
+
+
+  /* ------------------------------------------------------------------
+     24) تطبيع واحد للبحث: نفس الحروف ونفس الأرقام في كل الشاشات
+     ------------------------------------------------------------------ */
+  W.g2Norm = function (v) {
+    return String(v == null ? '' : v)
+      .replace(/[\u064B-\u0652\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/[\u0660-\u0669]/g, function (c) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(c)) })
+      .replace(/[\u06F0-\u06F9]/g, function (c) { return String('\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9'.indexOf(c)) })
+      .replace(/\s+/g, ' ').trim().toLowerCase();
+  };
+  W.g2MatchStudent = function (q, s) {
+    var n = W.g2Norm(q); if (!n) return true;
+    var hay = W.g2Norm([s.name, s.phone, s.gphone, s.school].join(' '));
+    var digits = n.replace(/[^\d]/g, '');
+    if (hay.indexOf(n) >= 0) return true;
+    if (digits && W.g2Norm([s.phone, s.gphone].join(' ')).replace(/[^\d]/g, '').indexOf(digits) >= 0) return true;
+    return false;
+  };
+
+
+  /* ------------------------------------------------------------------
+     23) جولة تعريفية من ٣ خطوات أول مرة على جهاز جديد
+     ------------------------------------------------------------------ */
+  var TOUR = [
+    { i: '👥', t: '١. اعمل مجموعتك', b: 'من تبويب المجموعات: اسم المجموعة، ساعة البدء، وأيام الحصة. ده اللي بيبني جدولك وتنبيهاتك.' },
+    { i: '🧑‍🎓', t: '٢. سجّل طلابك', b: 'من تبويب الطلاب: الاسم ورقم ولي الأمر، أو الصق قائمة كاملة مرة واحدة.' },
+    { i: '✅', t: '٣. ابدأ الحصة', b: 'من الرئيسية دوس «ابدأ الحصة» وسجّل حاضر/متأخر/غايب. التطبيق بيحفظ لوحده، وفي الآخر «إنهاء الحصة» بيطلع تقرير ولي الأمر.' }
+  ];
+  W.g2Tour = function (i) {
+    i = i || 0;
+    var s = TOUR[i]; if (!s) return;
+    var last = i === TOUR.length - 1;
+    openM('<div style="text-align:center;padding:6px 4px 2px">' +
+      '<div style="font-size:38px;margin-bottom:6px">' + s.i + '</div>' +
+      '<h3 style="margin:0 0 8px">' + s.t + '</h3>' +
+      '<p class=mut style="line-height:1.9;margin:0 0 14px">' + s.b + '</p>' +
+      '<div class=mut style="font-size:12px;margin-bottom:12px">خطوة ' + (i + 1) + ' من ' + TOUR.length + '</div>' +
+      (last
+        ? '<button class=s style="width:100%" onclick="g2TourDone()">يلا نبدأ</button>'
+        : '<button class=s style="width:100%;margin-bottom:8px" onclick="g2Tour(' + (i + 1) + ')">التالي</button>' +
+          '<button class=g style="width:100%" onclick="g2TourDone()">تخطي</button>') +
+      '</div>');
+  };
+  W.g2TourDone = function () { try { localStorage.setItem('ctour', '1') } catch (e) {} closeM(); };
+  W.g2TourMaybe = function () {
+    try {
+      if (localStorage.getItem('ctour')) return;
+      if ((db.groups || []).length || (db.students || []).length) return;
+      W.g2Tour(0);
+    } catch (e) {}
+  };
+  setTimeout(function () { try { W.g2TourMaybe() } catch (e) {} }, 2200);
 
   W.__g2 = { counts: counts };
 })();

@@ -4154,6 +4154,7 @@ const __lockOK=!!(navigator.locks&&navigator.locks.request),__lockName='apex-wri
 function revGet(){try{return localStorage.getItem('cdbRev')||'0'}catch(e){return '0'}}
 function revBump(){try{localStorage.setItem('cdbRev',String((+revGet()||0)+1))}catch(e){}}
 function canWrite(){return __writer}
+try{window.canWrite=canWrite}catch(e){}
 function lockBar(){try{let b=document.getElementById('lockbar');const need=!__writer;
  if(need){if(!b){b=document.createElement('div');b.id='lockbar';b.style.cssText='position:relative;z-index:7;background:#fde68a;color:#7c2d12;padding:8px 12px;font-size:13px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #f0c76a';document.body.insertBefore(b,document.body.firstChild)}
   b.innerHTML=__lockOK?'<span style="flex:1">⚠️ التعديل مقفول هنا — البرنامج مفتوح في تاب تاني.</span><button class="g" style="padding:4px 10px" onclick="takeLock()">خد التعديل هنا</button>'
@@ -4417,7 +4418,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v186';
+ var BUILD='v187';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -7827,7 +7828,13 @@ function homeLine(){
   bk.innerHTML = bkBarHTML();
 }
 function bkDays(){
-  try{ var t = +(localStorage.getItem('cbkAt')||0); return t ? Math.floor((Date.now()-t)/864e5) : -1 }catch(e){ return -1 }
+  try{
+    var a = +(localStorage.getItem('cbkAt')||0);
+    var b = (typeof db!=='undefined' && db && db._lastExp) ? +db._lastExp : 0;
+    var t = Math.max(a,b);
+    if(t && !a){ try{ localStorage.setItem('cbkAt', String(t)) }catch(e){} }
+    return t ? Math.floor((Date.now()-t)/864e5) : -1;
+  }catch(e){ return -1 }
 }
 function todayKey(){
   var d = new Date();
@@ -7846,9 +7853,18 @@ function bkBarHTML(){
   }
   return '<div class="note" style="margin:0 0 14px;display:flex;flex-direction:column;gap:8px;border-inline-start:3px solid ' + col + '">'
     + '<span style="font-size:12.5px;line-height:1.6">' + E(txt) + ' — نزّل نسخة على مكان آمن</span>'
-    + '<div style="display:flex;gap:8px"><button class="g" style="padding:7px 14px" onclick="bk()">نزّل نسخة</button>'
+    + '<div style="display:flex;gap:8px"><button class="g" style="padding:7px 14px" onclick="bkFromBanner()">نزّل نسخة</button>'
     + '<button class="g" style="padding:7px 12px;opacity:.85" onclick="bkLater()">بعدين</button></div></div>';
 }
+window.bkFromBanner = function(){
+  try{
+    var r = window.bk();
+    if(r && typeof r.then === 'function'){
+      r.then(function(){ try{ homeLine(); if(typeof paint==='function') paint() }catch(e){} })
+       .catch(function(){ try{ homeLine() }catch(e){} });
+    } else { try{ homeLine() }catch(e){} }
+  }catch(e){}
+};
 window.bkLater = function(){
   try{ localStorage.setItem('cbkSkip', todayKey()) }catch(e){}
   try{ homeLine() }catch(e){}
@@ -8031,7 +8047,8 @@ function pageHead(p){
             mk=Object.keys(rr.rec||{}).filter(function(i){return rr.rec[i]}).length}catch(e){}
         sub=tot+' طالب · '+mk+' تم تسجيلهم';
         acts='<button class="g" onclick="cg=\'\';render()" aria-label="رجوع">'+ic('arrow')+'</button>'
-           + '<input type="date" value="'+cd+'" onchange="cd=this.value;render()" style="margin:0!important;width:auto!important;min-height:38px;padding:6px 9px!important;font-size:12px!important;border-radius:11px!important">';
+           + '<input type="date" value="'+cd+'" onchange="cd=this.value;render()" style="margin:0!important;width:auto!important;min-height:38px;padding:6px 9px!important;font-size:12px!important;border-radius:11px!important">'
+           ;
       }else{
         title='الحضور والغياب'; sub='اختار مجموعة عشان تبدأ تسجيل الحضور';
       }
@@ -8611,28 +8628,39 @@ W.att=function(){
     +(left>0?'<div class="card" style="padding:10px 12px!important"><button class="g" style="width:100%;min-height:40px;font-size:13px" onclick="rlAllPresent()">'+ic('check')+' الكل حاضر ('+left+')</button></div>':'')
     +((W.__undoP&&W.__undoP.k===k)?'<div class="card" style="padding:10px 12px!important;display:flex;gap:8px;align-items:center"><span style="flex:1;font-size:12.5px">اتسجّل حاضر لـ <b>'+W.__undoP.n+'</b> طالب</span><button class="g" style="padding:6px 14px" onclick="undoAllPresent()">تراجع</button></div>':'')
     +rows
-    +exam+hw+grp;
+    +exam+hw+grp
+    +'<div class="card" style="padding:10px 12px!important"><button class="s" style="width:100%;min-height:44px;font-size:13.5px;font-weight:700" onclick="attEndGo()">'+((db.att[k]&&!DR[k])?'تحديث الحصة':'إنهاء الحصة')+'</button></div>';
 };
+W.attEndGo=function(){ try{ endAsk() }catch(e){} };
 W.rlAllPresent=function(){
+  /* v187: حارس التاب المقفول — نفس حارس setSt3 */
+  try{ if(typeof W.canWrite==='function'&&!W.canWrite()){ toast('⚠️ مش بيتحفظ — البرنامج مفتوح في تاب تاني. دوس «خد التعديل هنا» فوق','warn'); try{lockBar()}catch(e){}; return } }catch(e){}
   var k=cg+'|'+cd,d=getD(k),st=sts().filter(function(s){return s.gid===cg});
   var todo=st.filter(function(s){return !d.rec[s.id]});
   if(!todo.length){toast('كل الطلاب متسجلين بالفعل');return}
-  /* v186: تأكيد فوق 15 طالب */
-  if(st.length>15&&!confirm('هيتسجل حاضر لـ '+todo.length+' طالب من '+st.length+'. متأكد؟'))return;
-  var before=JSON.parse(JSON.stringify(d.rec||{}));
-  todo.forEach(function(s){d.rec[s.id]='p'});
+  /* v187: التأكيد على عدد الفاضلين مش حجم المجموعة */
+  if(todo.length>15&&!confirm('هيتسجل حاضر لـ '+todo.length+' طالب. متأكد؟'))return;
+  var ids=[];
+  todo.forEach(function(s){d.rec[s.id]='p';ids.push(s.id)});
   saveDR();
-  W.__undoP={k:k,rec:before,n:todo.length};
+  W.__undoP={k:k,ids:ids,n:ids.length};
   try{clearTimeout(W.__undoT)}catch(e){}
   W.__undoT=setTimeout(function(){W.__undoP=null;try{render()}catch(e){}},10000);
   keep();
-  toast('✓ اتسجّل '+todo.length+' طالب حاضر');
+  toast('✓ اتسجّل '+ids.length+' طالب حاضر');
 };
 W.undoAllPresent=function(){
   var u=W.__undoP;if(!u)return;
-  var d=getD(u.k);d.rec=u.rec||{};
+  try{ if(typeof W.canWrite==='function'&&!W.canWrite()){ toast('⚠️ مش بيتحفظ — البرنامج مفتوح في تاب تاني','warn'); return } }catch(e){}
+  var d=getD(u.k),n=0;
+  /* v187: تراجع جراحي — بيرجّع بس اللي «الكل حاضر» علّمهم ولسه «حاضر»،
+     وأي تعديل يدوي بعد كده بيفضل زي ما هو */
+  (u.ids||[]).forEach(function(id){
+    if(d.rec[id]==='p'){ delete d.rec[id]; n++ }
+  });
   W.__undoP=null;try{clearTimeout(W.__undoT)}catch(e){}
-  saveDR();keep();toast('✓ رجعنا زي ما كان');
+  saveDR();keep();
+  toast(n?('✓ رجعنا '+n+' طالب زي ما كان'):'مفيش حاجة ترجع — فيه تعديلات اتعملت بعد كده');
 };
 })();
 
@@ -10891,7 +10919,7 @@ if(typeof _set95==='function'){window.setPg=function(){return PX.protectCard()+_
   if(typeof _s!=='function')return;
   window.setSt3=function(){
     try{
-      if(typeof __writer!=='undefined'&&!__writer){
+      if(typeof window.canWrite==='function'&&!window.canWrite()){
         try{toast('⚠️ مش بيتحفظ — البرنامج مفتوح في تاب تاني. دوس «خد التعديل هنا» فوق','warn')}catch(e){}
         try{lockBar()}catch(e){}
         return;
@@ -11238,6 +11266,153 @@ try{
 }catch(e){}
 })();
 
+</script>
+<style id="v187-polish">
+/* ================= v187 · دفعة المكاسب السريعة (شكل وعرض بس) ================= */
+/* 1) حد أدنى لحجم النصوص الصغيرة */
+@media screen{
+  .tag,.mini div,.bdg,.arh .al,.ax label,.s4 div,.stats div,.rp-brand,.rp-meta span,.rp-stats div,.rp-ft,.chip,.pill,.qs .qg div,.ac-n,.ac-al,.ac-sub,.tt-dn small,.tt-now,.tt-p span,.tt-p i,.tpc,.hgq button,.hwl,.aql,.lgs span,.dst div,.exl,.fu19-sc,.pmt,.hmt,.hnote,.rl-sub,.rl-ac-sub,.rl-ac-al,small,.mut,.note,.rl-eyebrow,.rl-meta,.rl-mt{font-size:12.5px !important}
+  nav button{font-size:11.5px !important}
+  .rl-eyebrow,.tag,.pill,.bdg,.gbadge{line-height:1.6}
+}
+
+/* 2) أزرار اللمس 44 بكسل على الموبايل */
+@media (pointer:coarse){
+  .rl-seg button,.ng button,.tmi button,.ait button,.rl-srow,button.g,button.s,button.d,.hgs button,.chc button{min-height:44px}
+  .rl-seg{gap:8px}
+  .ng{gap:8px}
+  .chc{gap:8px}
+}
+
+/* 3) تباين أوضح للرمادي (الوضع الليلي له قيمه الخاصة وما بيتأثرش) */
+:root{--mut:#5f6478;--rl-slate:#55607a}
+
+/* 4) شارات موحّدة: نفس الشكل والحجم، ومعاها علامة مش لون بس */
+.tag,.pill,.bdg{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:600;line-height:1.6;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.tag::before,.pill::before,.bdg::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7;flex:none}
+.gbadge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:700;line-height:1.6}
+.rl-ac-al{display:inline-flex;align-items:center;gap:4px;font-weight:600}
+
+/* 5) تراكم الشريط العائم والتنبيهات */
+body.has-fbar main{padding-bottom:calc(240px + env(safe-area-inset-bottom,0px)) !important}
+body.has-fbar #toasts{bottom:calc(200px + env(safe-area-inset-bottom,0px)) !important}
+#fbar{box-shadow:0 4px 14px -10px rgba(16,27,50,.28) !important}
+@media (max-height:760px){
+  body.has-fbar main{padding-bottom:calc(262px + env(safe-area-inset-bottom,0px)) !important}
+  #fbar{padding:6px !important}
+  #fbar button{padding:10px 8px !important}
+}
+
+/* 6) شكل موحّد للبحث */
+input[type=search]{width:100%;min-height:44px;padding:10px 42px 10px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:14px}
+input[type=search]:focus{outline:none;border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 18%,transparent)}
+
+/* 7) الحالات الفاضية موحّدة */
+#v .card.mut{text-align:center;padding:24px 18px;line-height:1.9}
+
+
+/* v187: الشريط العائم اتشال من صفحة الحضور — الإجراء بقى في رأس الصفحة فمفيش أي كارت بيتغطى */
+body[data-rl-page=att] #fbar{display:none !important}
+body[data-rl-page=att] main{padding-bottom:40px !important}
+
+/* v187: الحالات الفاضية — أيقونة هادية فوق النص */
+#v .card.mut::before{content:"✦";display:block;font-size:20px;line-height:1;opacity:.3;margin-bottom:8px}
+
+/* v187: شارات موحّدة بأربع حالات — الشكل واحد والكلمة موجودة دايمًا */
+.tag[data-bd],.pill[data-bd],.bdg[data-bd],.gbadge[data-bd],.rl-ac-al[data-bd]{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-weight:700;line-height:1.6;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.tag[data-bd]::before,.pill[data-bd]::before,.bdg[data-bd]::before,.gbadge[data-bd]::before,.rl-ac-al[data-bd]::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:currentColor}
+[data-bd="ok"]{color:#15803d !important;border-color:#bbf7d0 !important;background:#f0fdf4 !important}
+[data-bd="warn"]{color:#b45309 !important;border-color:#fde68a !important;background:#fffbeb !important}
+[data-bd="bad"]{color:#b91c1c !important;border-color:#fecaca !important;background:#fef2f2 !important}
+[data-bd="idle"]{color:#475569 !important;border-color:#e2e8f0 !important;background:#f8fafc !important}
+:root[data-theme=dark] [data-bd="ok"]{color:#86efac !important;background:#12291c !important;border-color:#1f4d33 !important}
+:root[data-theme=dark] [data-bd="warn"]{color:#fbd38d !important;background:#2e2410 !important;border-color:#4d3a12 !important}
+:root[data-theme=dark] [data-bd="bad"]{color:#fca5a5 !important;background:#2f1517 !important;border-color:#55201f !important}
+:root[data-theme=dark] [data-bd="idle"]{color:#c7cbe0 !important;background:#1e2138 !important;border-color:#33385c !important}
+
+/* v187: سطر «ظاهر X من Y» تحت خانة البحث */
+.srch-count{display:block;margin:6px 2px 0;font-size:12px;color:var(--mut)}
+
+/* 8) أرقام ثابتة العرض واتجاه مظبوط */
+.rl-sum b,.qg b,.mini b,.stats b,.qs b,table td,table th,.rp-t td,.rp-t th{font-variant-numeric:tabular-nums}
+a[href^="tel:"]{direction:ltr;unicode-bidi:isolate}
+</style>
+
+
+<script>
+/* v187: توحيد شارات الحالة (أربع حالات) + سطر «ظاهر X من Y» تحت البحث */
+(function(){
+  function bdOf(t){
+    t = String(t||'');
+    if(/تمام|محفوظة|حاضر|مكتمل|تم\b/.test(t)) return 'ok';
+    if(/محتاج|متأخر|مسودة|جارية|انتباه|تقصير/.test(t)) return 'warn';
+    if(/مستبعد|غائب|مشكلة|عاجل|راسب|متكرر/.test(t)) return 'bad';
+    if(/لسه|لم يبدأ|فاضي|مفيش/.test(t)) return 'idle';
+    return '';
+  }
+  function normBadges(){
+    try{
+      document.querySelectorAll('.tag,.pill,.bdg,.gbadge,.rl-ac-al').forEach(function(el){
+        if(el.hasAttribute('data-bd')) return;
+        var k = bdOf(el.textContent);
+        if(k) el.setAttribute('data-bd', k);
+      });
+    }catch(e){}
+  }
+  function countLine(inp){
+    try{
+      var wrap = inp.parentNode; if(!wrap) return;
+      var line = wrap.parentNode && wrap.parentNode.querySelector('.srch-count');
+      if(!line){
+        line = document.createElement('span'); line.className = 'srch-count';
+        (wrap.parentNode || wrap).insertBefore(line, wrap.nextSibling);
+      }
+      var scope = document.getElementById('v') || document.body;
+      var items = scope.querySelectorAll('.rl-srow,.rl-ac,.card.mut,.stu-row');
+      var tot = 0, vis = 0;
+      items.forEach(function(it){
+        if(it.querySelector('input[type=search]')) return;
+        tot++;
+        if(it.style.display !== 'none' && it.offsetParent !== null) vis++;
+      });
+      var q = String(inp.value||'').trim();
+      line.textContent = q ? ('ظاهر ' + vis + ' من ' + tot) : '';
+    }catch(e){}
+  }
+  function scan(){
+    try{
+      normBadges();
+      document.querySelectorAll('input[type=search]').forEach(function(inp){
+        if(!inp.__cnt){ inp.__cnt = 1; inp.addEventListener('input', function(){ countLine(inp) }); }
+        if(inp.value) countLine(inp);
+      });
+    }catch(e){}
+  }
+  scan(); setInterval(scan, 1200);
+})();
+</script>
+<script>
+/* v187: زرار مسح موحّد لكل خانة بحث + تحديث تلقائي للخانات اللي بتترسم بعدين */
+(function(){
+  function enhance(inp){
+    try{
+      if(!inp || inp.__clr) return; inp.__clr = 1;
+      var wrap = document.createElement('span');
+      wrap.style.cssText = 'position:relative;display:block;flex:1 1 auto;min-width:0';
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'مسح البحث');
+      b.style.cssText = 'position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--mut);font-size:20px;line-height:1;display:none;cursor:pointer;padding:0';
+      b.onclick = function(){ inp.value = ''; inp.dispatchEvent(new Event('input', {bubbles:true})); b.style.display = 'none'; inp.focus(); };
+      inp.addEventListener('input', function(){ b.style.display = inp.value ? 'block' : 'none'; });
+      wrap.appendChild(b);
+      if(inp.value) b.style.display = 'block';
+    }catch(e){}
+  }
+  function scan(){ try{ document.querySelectorAll('input[type=search]').forEach(enhance) }catch(e){} }
+  scan(); setInterval(scan, 1200);
+})();
 </script>
 <script>
 /* v186: الشريط العائم يختفي وهو بيتسكرول لتحت ويرجع لما السكرول يقف أو يبقى لفوق */

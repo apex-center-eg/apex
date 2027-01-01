@@ -5548,7 +5548,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v233';
+ var BUILD='v234';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -14913,5 +14913,164 @@ try{
     setTimeout(mount, 400);
     setTimeout(mount, 1200);
   } catch (e) {}
+})();
+</script>
+
+<script>
+/* ============================================================================
+   v234 — بند 5: المساعد المحلي يفهم أسئلة مركبة، وبيطلب تأكيد قبل أي إجراء.
+   كل الحساب والتنفيذ جوّه الجهاز، مفيش أي اتصال خارجي.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  var PENDING = null;
+
+  function N(x) {
+    try { return aiN(x) } catch (e) {
+      return String(x || '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+    }
+  }
+  function today() {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function shift(n) {
+    var d = new Date(); d.setDate(d.getDate() + n);
+    var p = function (x) { return (x < 10 ? '0' : '') + x };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function E(x) {
+    try { return esc(x) } catch (e) {
+      return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+  }
+
+  /* ---------- 1) تفكيك السؤال المركب ---------- */
+  var ASK = ['مين', 'كام', 'هل', 'ايه', 'إيه', 'ليه', 'فين', 'متى', 'امتى', 'أنهي', 'انهي'];
+  function splitParts(q) {
+    var s = String(q || '').trim();
+    if (!s) return [];
+    var out = s.split(/\s*[؟?]\s*|\s*[،,؛]\s*|\s+(?:وكمان|و كمان|وبرضه|و برضه|وكذلك)\s+/);
+    var res = [];
+    out.forEach(function (piece) {
+      var bits = String(piece).split(/\s+و(?=(?:مين|كام|هل|ايه|إيه|ليه|فين|متى|امتى|أنهي|انهي)\s)/);
+      bits.forEach(function (b) { b = String(b).trim(); if (b.length > 1) res.push(b) });
+    });
+    return res;
+  }
+
+  /* ---------- 2) أفعال بتتنفذ (بتتطلب تأكيد الأول) ---------- */
+  function findGroup(t) {
+    var gs = (db.groups || []), best = null;
+    gs.forEach(function (g) {
+      var gn = N(g.name), hit = N(t).indexOf(gn) >= 0;
+      if (!hit) { var num = String(g.name).replace(/[^0-9٠-٩]/g, ''); if (num) { var an = String(num).replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632) }); if (new RegExp('(^|\\s)' + an + '($|\\s)').test(N(t))) hit = true } }
+      if (hit) best = g;
+    });
+    return best;
+  }
+  function when(t) {
+    var n = N(t);
+    if (/بكره|بكرة|غدا/.test(n)) return shift(1);
+    if (/امبارح/.test(n)) return shift(-1);
+    return today();
+  }
+  function parseAction(q) {
+    var t = N(q);
+    if (!t) return null;
+    var g = findGroup(q);
+    /* إضافة حصة */
+    if (/(ضيف|اضف|اعمل|أضف|إضافة|اضافه)\s*(حصة|حصه)/.test(t) || /(حصة|حصه)\s*(تعويضية|تعويضيه|جديدة|جديده)/.test(t)) {
+      if (!g) return { kind: 'needgroup', what: 'إضافة حصة' };
+      var d = when(q), key = g.id + '|' + d;
+      if ((db.sessions || []).some(function (s) { return String(s.k) === key })) return { kind: 'exists', what: 'إضافة حصة', group: g, date: d, key: key };
+      return { kind: 'addSession', what: 'إضافة حصة', group: g, date: d, key: key };
+    }
+    /* تسجيل حضور الجميع */
+    if (/(سجل|سجّل|سجلها|اعمل)\s*(حضور)/.test(t) && /(الكل|كلهم|الجميع|كل الطلاب)/.test(t)) {
+      if (!g) return { kind: 'needgroup', what: 'تسجيل حضور الجميع' };
+      var d2 = when(q), key2 = g.id + '|' + d2, a = db.att && db.att[key2];
+      var n = (db.students || []).filter(function (s) { return s.gid === g.id }).length;
+      var hasSes = (db.sessions || []).some(function (s) { return String(s.k) === key2 });
+      if (!hasSes) return { kind: 'nosession', what: 'تسجيل حضور الجميع', group: g, date: d2, key: key2 };
+      if (a && a.rec && Object.keys(a.rec).length) return { kind: 'hasrec', what: 'تسجيل حضور الجميع', group: g, date: d2, key: key2, count: Object.keys(a.rec).length };
+      return { kind: 'markAll', what: 'تسجيل حضور الجميع', group: g, date: d2, key: key2, count: n };
+    }
+    return null;
+  }
+
+  function confirmCard(a) {
+    var line = '';
+    if (a.kind === 'addSession') line = 'هضيف حصة لـ <b>' + E(a.group.name) + '</b> بتاريخ <b>' + E(a.date) + '</b> (موضوعها فاضي، تقدر تكتبه بعدين).';
+    else if (a.kind === 'markAll') line = 'هسجّل حضور <b>' + a.count + ' طالب</b> في <b>' + E(a.group.name) + '</b> بتاريخ <b>' + E(a.date) + '</b> — الكل حاضر.';
+    var problem = '';
+    if (a.kind === 'exists') problem = 'الحصة موجودة أصلاً في <b>' + E(a.group.name) + '</b> بتاريخ ' + E(a.date) + ' — مش هعمل نسخة تانية.';
+    if (a.kind === 'nosession') problem = 'مفيش حصة مسجّلة لـ <b>' + E(a.group.name) + '</b> بتاريخ ' + E(a.date) + ' — لازم تضيف الحصة الأول.';
+    if (a.kind === 'hasrec') problem = 'الحضور متسجل جزئيًا (' + a.count + ' طالب) في <b>' + E(a.group.name) + '</b> بتاريخ ' + E(a.date) + ' — مش هعدّل تسجيل موجود.';
+    if (a.kind === 'needgroup') problem = 'مش عارف المجموعة. اكتب اسم المجموعة في السؤال، مثال: «ضيف حصة لمجموعة 1 النهاردة».';
+    if (problem) return '<div class="card"><b>مش هعمل الإجراء ده</b><p class="mut" style="margin:6px 0 0">' + problem + '</p></div>';
+    PENDING = a;
+    return '<div class="card" style="border-color:#C6A45B">'
+      + '<b style="font-size:15px">تأكيد قبل التنفيذ</b>'
+      + '<p style="margin:6px 0;line-height:1.9">' + line + '</p>'
+      + '<div class="row" style="gap:8px;margin-top:6px">'
+      + '<button type="button" class="s" onclick="g6Confirm(1)">✓ تأكيد</button>'
+      + '<button type="button" class="g" onclick="g6Confirm(0)">إلغاء</button></div>'
+      + '<p class="mut" style="font-size:12px;margin:8px 0 0">مفيش حاجة بتتنفذ غير لما تدوس «تأكيد».</p></div>';
+  }
+
+  W.g6Confirm = function (ok) {
+    var a = PENDING; PENDING = null;
+    var b = D.getElementById('aib2'); if (!b) return;
+    if (!ok) { b.innerHTML = '<div class="card"><p class="mut" style="margin:0">تمام، اتلغى — مفيش حاجة اتغيرت.</p></div>'; return }
+    try {
+      if (a.kind === 'addSession') {
+        db.sessions = db.sessions || [];
+        db.sessions.push({ k: a.key, topic: '', note: '', hw: '' });
+        save(); try { render() } catch (e) {}
+        b.innerHTML = '<div class="card"><b>اتعمل ✓</b><p class="mut" style="margin:6px 0 0">حصة جديدة لـ ' + E(a.group.name) + ' بتاريخ ' + E(a.date) + '.</p>'
+          + '<div class="row" style="margin-top:6px"><button type="button" class="g" onclick="openSes(\'' + a.key + '\')">افتح الحصة</button></div></div>';
+      } else if (a.kind === 'markAll') {
+        if (!db.att[a.key]) db.att[a.key] = { k: a.key, gid: a.group.id, d: a.date, rec: {}, tm: {} };
+        var rec = db.att[a.key].rec || (db.att[a.key].rec = {});
+        (db.students || []).filter(function (s) { return s.gid === a.group.id }).forEach(function (s) { if (!rec[s.id]) rec[s.id] = 'p' });
+        save(); try { render() } catch (e) {}
+        b.innerHTML = '<div class="card"><b>اتسجل ✓</b><p class="mut" style="margin:6px 0 0">حضور ' + a.count + ' طالب في ' + E(a.group.name) + ' بتاريخ ' + E(a.date) + ' — تقدر تعدّل أي طالب من شاشة الحضور.</p>'
+          + '<div class="row" style="margin-top:6px"><button type="button" class="g" onclick="openSes(\'' + a.key + '\')">افتح الحصة</button></div></div>';
+      } else {
+        b.innerHTML = '<div class="card"><p class="mut" style="margin:0">مفيش إجراء محفوظ.</p></div>';
+      }
+    } catch (e) {
+      b.innerHTML = '<div class="card"><p class="mut" style="margin:0">حصلت مشكلة، مفيش حاجة اتغيرت.</p></div>';
+    }
+  };
+
+  /* ---------- 3) الواجهة: سؤال مركب أو إجراء أو سؤال عادي ---------- */
+  var _ask = W.aiAsk;
+  if (typeof _ask !== 'function') return;
+  W.aiAsk = function (q) {
+    q = String(q || '').trim();
+    var inp = D.getElementById('aiq2'); if (inp) inp.value = q;
+    var box = D.getElementById('aib2'); if (!box) return;
+    var act = null;
+    try { act = parseAction(q) } catch (e) { act = null }
+    if (act) { PENDING = null; box.innerHTML = confirmCard(act); return }
+    var parts = splitParts(q);
+    if (parts.length > 1) {
+      var html = '';
+      parts.forEach(function (p) {
+        var inner = '';
+        try { _ask(p); inner = box.innerHTML } catch (e) { inner = '' }
+        html += '<div class="mut" style="font-size:12px;margin:10px 2px 0">' + E(p) + '</div>' + (inner || '<div class="card"><p class="mut" style="margin:0">مفيش إجابة للجزء ده.</p></div>');
+      });
+      box.innerHTML = html;
+      return;
+    }
+    PENDING = null;
+    _ask(q);
+  };
 })();
 </script>

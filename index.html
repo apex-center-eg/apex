@@ -4424,6 +4424,7 @@ window.persist=function(){
    try{localStorage.setItem('cdb',s)}catch(_){}
   }
   if(lsGet('cdb')===s){ok=true;_cnt=p.students.length;__saved=s;revBump()}
+  try{ window.__wOk=ok; window.__wAt=Date.now() }catch(e){}
  }catch(e){}
  setSy(ok?'✓ محفوظ':'⚠️ فشل الحفظ');if(!ok){const _n=Date.now();if(!window.__svE||_n-window.__svE>30000){window.__svE=_n;try{errBox('المساحة على الموبايل امتلت — البرنامج مش قادر يحفظ','جرّبنا نفضّي نسخ الأمان القديمة من مساحة المتصفح وبرضه ماقدرناش نكتب. آخر تعديل لسه في الشاشة ومش محفوظ على الجهاز.','١) من «النسخ والاسترجاع» صدّر نسخة على واتساب أو فلاشة. ٢) من إعدادات الموبايل: Chrome ← التخزين ← فضّي مساحة (أو امسح بيانات المواقع التانية). ٣) ارجع للبرنامج ودوس حفظ تاني.',()=>save())}catch(_){toast('⚠️ تعذّر الحفظ — صدّر نسخة احتياطية الآن')}}}
  clearTimeout(_pt);_pt=setTimeout(async()=>{let idbOK=true;try{await run('kv','readwrite',o=>o.put(s,'cur'))}catch(e){idbOK=false}
@@ -4701,7 +4702,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v200';
+ var BUILD='v201';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -7253,8 +7254,11 @@ function cp(o){ try{ return JSON.parse(JSON.stringify(o)) }catch(e){ return o } 
 function dtm(t){ try{ return new Date(t).toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}) }catch(e){ return '' } }
 function validData(d){ return !!(d && Array.isArray(d.groups) && Array.isArray(d.students) && d.students.every(function(s){ return s && s.id && typeof s.name === 'string' })) }
 function writer(){
-  /* التطبيق بيستخدم قفل Web Locks: التاب اللي مش واخد القفل بيبقى قراءة فقط
-     وبيظهر فيه شريط #lockbar. المزامنة بتحصل من التاب الكاتب بس. */
+  /* v201: المصدر الحقيقي هو __writer (حالة قفل Web Locks)، مش شريط #lockbar.
+     الشريط ممكن يكون مخفي ونصه موجود، فكان بيرجّع true لتاب مش كاتب،
+     والمزامنة تحاول تكتب وترجع write_fail بدل ما تقول إنها مش كاتبة.
+     كل مسارات المزامنة (dirty · visibilitychange · online · المؤقت · applyLocal) بتسأل الدالة دي. */
+  try{ if(typeof __writer!=='undefined') return !!__writer }catch(e){}
   try{ var b = document.getElementById('lockbar'); if(b && b.style.display !== 'none' && b.textContent) return false; return true }catch(e){ return true }
 }
 function modalOpen(){ try{ var m = document.getElementById('md'); return !!(m && m.classList.contains('show')) }catch(e){ return false } }
@@ -7735,15 +7739,34 @@ function neverLess(out, remote){
 function applyLocal(n, why){
   return new Promise(function(res, rej){
     if(!validData(n)) return rej(new Error('bad_data'));
-    if(!writer()) return rej(new Error('readonly_tab'));
+    /* v201: كل سبب بيتقال باسمه — بدل write_fail واحد كان بيظهر تحت عنوان «السيرفر» */
+    /* v201: كل سبب محلي بيظهر في سطر الحالة بنصه — مش «محفوظ» ولا «السيرفر» */
+    function _loc(c){ try{ setSy('⚠️ ' + whyText(c)) }catch(e){} return rej(new Error(c)) }
+    if(!writer()) return _loc('readonly_tab');
+    try{ if(!__lockOK) return _loc('storage_blocked') }catch(e){}
+    try{ if(__dbBad && !window.__rec) return _loc('db_bad') }catch(e){}
     try{ window.snap(why) }catch(e){}
     var keep = db;
     db = n;
     try{
       suppressStamp = true;
+      try{ window.__wAt = 0; window.__wOk = false }catch(e){}
+      var _rev0 = null; try{ _rev0 = localStorage.getItem('cdbRev') }catch(e){}
       save();
-      var after = null; try{ after = localStorage.getItem('cdb') }catch(e){}
-      if(!after || after !== JSON.stringify(db)) throw new Error('write_fail');
+      /* v201: الحكم على الكتابة من نتيجة persist نفسها (بتقارن فورًا بعد setItem)،
+         مش من إعادة قراءة بعد ما دالة تانية تكون كتبت cdb — ده كان بيطلع write_fail
+         كاذب لما يكون فيه سياق تاني بيكتب في نفس اللحظة. */
+      var _wok = false;
+      try{ _wok = !!(window.__wOk && window.__wAt && (Date.now() - window.__wAt) < 5000) }catch(e){}
+      if(!_wok){
+        /* v201: لو سياق تاني كتب cdb في نفس اللحظة (نافذة مفتوحة مرتين مثلًا)،
+           ده مش فشل عندنا — بنسيب الدورة الجاية تدمج، بدل ما نعلن write_fail كاذب. */
+        var _rev1 = null; try{ _rev1 = localStorage.getItem('cdbRev') }catch(e){}
+        if(_rev0 !== _rev1){ suppressStamp = false; db = keep; try{ render() }catch(e){}; return res(false) }
+        var _full = false;
+        try{ localStorage.setItem('__apexProbe','1'); localStorage.removeItem('__apexProbe') }catch(_e){ _full = true }
+        throw new Error(_full ? 'quota' : 'write_fail');
+      }
       suppressStamp = false; resetSnap();
       try{ render() }catch(e){}
       res(true);
@@ -7923,13 +7946,26 @@ function fail(e){
 }
 
 /* ---------- سطر الحالة ---------- */
+/* v201: أسباب محلية ليها كلامها — عشان مفيش فشل حفظ يظهر كأنه فشل سيرفر */
+function whyText(c){
+  var m = {
+    readonly_tab: 'التطبيق مش الكاتب هنا — افتح نسخة واحدة بس وسيبها في المقدمة',
+    storage_blocked: 'المتصفح ده مش بيسمح للتطبيق يحفظ',
+    db_bad: 'البيانات على الجهاز محتاجة مراجعة — صدّر نسخة قبل أي حاجة',
+    quota: 'مساحة الجهاز خلصت — صدّر نسخة وفضّي المساحة',
+    write_fail: 'مش قادر يحفظ على الجهاز'
+  };
+  return m[c] || '';
+}
 var justUp = 0, forced = false, dlMode = false, justDl = 0, dlTxt = '';
 function statusText(){
   if(justUp && Date.now() - justUp < 15000) return 'بياناتك محفوظة على السيرفر · ' + hhmm(justUp);
   if(justDl && Date.now() - justDl < 15000) return 'تم تنزيل الجديد · ' + hhmm(justDl) + ' · ' + (dlTxt || 'مفيش جديد');
   if(state === 'syncing') return dlMode ? 'جارٍ التنزيل…' : (forced ? 'جارٍ الرفع…' : 'جارٍ المزامنة…');
   if(state === 'offline') return 'مفيش نت · شغلك محفوظ على الموبايل وهيروح للسيرفر لما النت يرجع';
-  if(state === 'error'){ var c = shortErr(); return 'مش قادر يوصل للسيرفر' + (c ? (' (' + c + ')') : '') + ' · شغلك على الموبايل زي ما هو' }
+  if(state === 'error'){ var c = shortErr(), w = whyText(c);
+   if(w) return w + ' · شغلك على الموبايل زي ما هو';
+   return 'مش قادر يوصل للسيرفر' + (c ? (' (' + c + ')') : '') + ' · شغلك على الموبايل زي ما هو' }
   if(!sxLinked()) return 'التزامن مش مفعّل على الجهاز ده';
   if(justUp && Date.now() - justUp < 15000) return 'بياناتك محفوظة على السيرفر · ' + hhmm(justUp);
   if(justDl && Date.now() - justDl < 15000) return 'تم تنزيل الجديد · ' + hhmm(justDl) + ' · ' + (dlTxt || 'مفيش جديد');

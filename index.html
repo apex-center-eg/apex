@@ -4610,7 +4610,7 @@ window.waCopyAll=function(){var d=window.__waLong;if(!d)return;var t=d.text;try{
 window.waSendPart=function(i){var d=window.__waLong;if(!d)return;var parts=waSplit(d.text,3000);var p=parts[i];if(!p)return;
  var u=(d.num?'https://wa.me/'+phoneWa(d.num):'https://wa.me/')+'?text='+encodeURIComponent(waSig(p));try{window.open(u,'_blank')}catch(e){}
  if(i+1<parts.length){openM('<h3>📤 جزء '+(i+1)+' من '+parts.length+'</h3><p class=mut>ابعت الجزء اللي اتفتح، وبعدين كمّل اللي بعده.</p><button class=s style="width:100%;margin-bottom:8px" onclick="waSendPart('+(i+1)+')">📤 ابعت الجزء '+(i+2)+'</button><button class=g style="width:100%" onclick=closeM()>خلصت</button>')}
- else{closeM();toast('✓ اتبعتت كل الأجزاء')}};
+ else{closeM();toast('اتفتح واتساب — ابعتها')}};
 function openWa(num,m){m=waSig(m);
  /* v207: واتساب بيقصّ الرسائل الطويلة — بنقول للمدرس قبل ما يفتح، ونقسم الرسالة */
  try{
@@ -5440,7 +5440,9 @@ async function applyDb(n,why){if(!valid(n))throw 0;
     بيرجّع «تعذّر الاستيراد» غلط لنسخة سليمة. بنعيد الحفظ مرة ونقارن تاني. */
  try{save();var _sv1=JSON.stringify(JSON.parse(lsGet('cdb'))),_sv2=JSON.stringify(db);
   if(_sv1!==_sv2){save();_sv1=JSON.stringify(JSON.parse(lsGet('cdb')));_sv2=JSON.stringify(db);if(_sv1!==_sv2)throw 0}
- }catch(e){db=keep;save();throw 0}}
+ }catch(e){db=keep;save();throw 0}
+ /* v245: أي مسودة كانت مفتوحة قبل الاسترجاع بتتشال، عشان ما تغطّيش على البيانات اللي رجعت */
+ try{DR={};try{localStorage.removeItem('cdraft')}catch(e){}}catch(e){}}
 window.__applyDb=applyDb;
 window.snapAsk=i=>{getSnaps().then(function(a){const x=a[i]||{};openM('<h3>↩ استرجاع نسخة</h3><p>النسخة دي فيها: الطلاب <b>'+(x.n!=null?x.n:'؟')+'</b> · المجموعات <b>'+(x.g!=null?x.g:'؟')+'</b> · من '+dt(x.t)+'</p><p>لو كمّلت: بياناتك الحالية (الطلاب <b>'+db.students.length+'</b> · المجموعات <b>'+db.groups.length+'</b>) هتتشال، وتتحط مكانها النسخة دي.</p><p class=mut style="margin:6px 0 0">هيتاخد نسخة أمان من بياناتك الحالية الأول.</p><div class=row><button onclick="snapGo('+i+')">متابعة الاسترجاع</button><button class=g onclick=closeM()>إلغاء</button></div>')}).catch(function(){})};
 window.snapGo=async function(i){if(!canWrite()){closeM();toast('⚠️ التعديل مقفول هنا — اعمل التعديل من التاب الشغال','warn');return}try{const a=await getSnaps();const j=await getSnapJson(a[i].t);if(!j)throw 0;await applyDb(JSON.parse(j),'قبل استرجاع نسخة');closeM();render();toast('✓ تم الاسترجاع')}catch(e){if(String(e&&e.message||e)==='safety-copy-failed'){errBox('مقدرناش ناخد نسخة أمان','الاسترجاع اتوقف قبل أي تغيير، وبياناتك زي ما هي.','فضّي مساحة على الجهاز أو صدّر نسخة احتياطية، وبعدها جرّب الاسترجاع تاني.');return}errBox('تعذّر استرجاع النسخة','النسخة دي تالفة أو مش متاحة. بياناتك الحالية سليمة ومتغيّرتش.','اختار نسخة تانية من القائمة وجرّب تاني.',()=>snapGo(i))}};
@@ -5464,11 +5466,16 @@ window.rsGo=function(){const r=new FileReader();
    if(h&&h!==m.sha){errBox('الملف اتغيّر بعد التصدير','بصمة الملف مش مطابقة للنسخة اللي اتصدّرت. بياناتك الحالية سليمة ومتغيّرتش.','لو الملف اتعدّل يدويًا، صدّر نسخة جديدة من الجهاز اللي فيه البيانات.');return}}
   if(bad){errBox('الملف غير صالح أو ناقص','الملف ده مش نسخة احتياطية كاملة من التطبيق. بياناتك الحالية سليمة ومتغيّرتش.','اختار ملف النسخة الاحتياطية (.json) اللي اتصدّر من التطبيق نفسه، من "النسخ والاسترجاع".');return}
   openM('<h3>⬆️ استيراد نسخة</h3><p>'+fileSummary(n)+'</p><p class=mut style="margin:6px 0 0">هيتاخد نسخة أمان من بياناتك الحالية الأول.</p><div class=row><button onclick="__impGo()">استورد</button><button class=g onclick=closeM()>إلغاء</button></div>');
-  window.__impGo=async function(){closeM();try{await applyDb(n,'قبل استيراد ملف');render();toast('✓ تم الاستيراد')}catch(e){if(String(e&&e.message||e)==='safety-copy-failed'){errBox('مقدرناش ناخد نسخة أمان','الاستيراد اتوقف قبل أي تغيير، وبياناتك زي ما هي.','فضّي مساحة على الجهاز أو صدّر نسخة احتياطية، وبعدها جرّب الاستيراد تاني.');return}errBox('تعذّر الاستيراد','النسخة دي تالفة أو مش متاحة. بياناتك الحالية سليمة ومتغيّرتش.','جرّب ملف تاني.')}};
+  window.__impGo=async function(){closeM();try{await applyDb(n,'قبل استيراد ملف');
+  /* v245: رجّع إعدادات التنبيهات والثيم ووقت آخر تصدير من الملف */
+  try{var _st=m&&m.settings;_st&&_st.notif!=null&&localStorage.setItem('cnotif',_st.notif);_st&&_st.theme!=null&&(function(){try{setTheme(_st.theme)}catch(e){localStorage.setItem('ctheme',_st.theme)}})();if(m&&m.at){db._lastExp=+m.at;save()}}catch(e){}
+  render();toast('✓ تم الاستيراد — '+(db.students||[]).length+' طالب · '+Object.keys(db.att||{}).length+' حصة')}catch(e){if(String(e&&e.message||e)==='safety-copy-failed'){errBox('مقدرناش ناخد نسخة أمان','الاستيراد اتوقف قبل أي تغيير، وبياناتك زي ما هي.','فضّي مساحة على الجهاز أو صدّر نسخة احتياطية، وبعدها جرّب الاستيراد تاني.');return}errBox('تعذّر الاستيراد','النسخة دي تالفة أو مش متاحة. بياناتك الحالية سليمة ومتغيّرتش.','جرّب ملف تاني.')}};
  }catch(e){try{errBox('تعذّر الاستيراد','حصل خطأ وإحنا بنقرا الملف. بياناتك الحالية سليمة ومتغيّرتش.','جرّب ملف تاني.')}catch(_){try{alert('تعذّر الاستيراد')}catch(__){}}}};r.readAsText(pf)};
 window.bk=async function(){
  const base=Object.assign({},db);delete base._meta;
- const meta={app:'apex',at:Date.now(),n:db.students.length,g:db.groups.length,schema:2,build:(typeof BUILD!=='undefined'?BUILD:'')};
+ const meta={app:'apex',at:Date.now(),n:db.students.length,g:db.groups.length,schema:2,build:(typeof BUILD!=='undefined'?BUILD:''),
+  /* v245: إعدادات التنبيهات والثيم كانت بره db فماكانتش بترجع مع النسخة */
+  settings:{notif:lsGet('cnotif'),theme:lsGet('ctheme')}};
  let s=JSON.stringify(Object.assign({},base,{_meta:meta}));
  try{if(!valid(JSON.parse(s)))throw 0}catch(e){return errBox('فشل التحقق من النسخة','النسخة اللي اتحفظت مش مطابقة للأصل، فاتوقف الإجراء.','بياناتك الحالية سليمة. جرّب تاني، ولو استمرت صدّر نسخة احتياطية كملف.')}
  try{const h=await shaOf(base);if(h){meta.sha=h;s=JSON.stringify(Object.assign({},base,{_meta:meta}))}}catch(e){}
@@ -5548,7 +5555,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v244';
+ var BUILD='v245';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -14208,7 +14215,7 @@ try{
       var ev = [];
       (db.fu || []).forEach(function (x) {
         if (x.sid !== id) return;
-        var kind = x.wa ? 'رسالة واتساب' : (x.closed ? 'متابعة تمت' : 'متابعة');
+        var kind = x.wa ? (x.wac ? 'رسالة واتساب' : 'اتفتح واتساب — ابعتها') : (x.closed ? 'متابعة تمت' : 'متابعة');
         var txt = String(x.note || '').trim() || String(x.why || '').trim();
         ev.push({ ts: +x.ts || 0, ic: x.wa ? '💬' : (x.closed ? '✅' : '🎯'), t: kind, s: txt });
       });
@@ -14240,22 +14247,33 @@ try{
   };
   function g2AqDraw() {
     var q = W.__aq; if (!q) return;
+    q.opened = q.opened || {};
     var rows = q.ids.map(function (sid) {
-      var s = S(sid) || { name: '?' }, done = q.done[sid];
-      return '<div style="display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)">' +
+      var s = S(sid) || { name: '?' }, done = q.done[sid], opened = q.opened[sid];
+      var state = done ? '<span class=tag style="background:var(--c-okfill);color:#fff">اتبعتت ✓</span>'
+        : (opened ? '<span class=tag style="background:var(--c-warnfill);color:#fff">اتفتح واتساب — ابعتها</span>' : '');
+      var btns;
+      if (done) btns = '';
+      else if (opened) btns = '<button class=s style="padding:7px 12px" onclick="g2AqConfirm(\'' + sid + '\')">✓ اتبعتت</button>' +
+        '<button class=g style="padding:7px 10px" onclick="g2AqSend(\'' + sid + '\')">↻ افتح تاني</button>';
+      else btns = (s.gphone ? '<button class=s style="padding:7px 12px" onclick="g2AqSend(\'' + sid + '\')">💬 ابعت</button>' : '<span class=mut style="font-size:11.5px">مفيش رقم</span>') +
+        '<button class=g style="padding:7px 10px" onclick="g2AqSkip(\'' + sid + '\')">تخطي</button>';
+      return '<div style="padding:9px 0;border-bottom:1px solid var(--bd)">' +
+        '<div style="display:flex;gap:8px;align-items:center">' +
         '<div style="flex:1;min-width:0"><b style="font-size:13px">' + esc(s.name) + '</b>' +
         '<div class="mut" style="font-size:11.5px">' + (s.gphone ? esc(s.gphone) : 'مفيش رقم') + '</div></div>' +
-        (done ? '<span class=tag style="background:var(--c-okfill);color:#fff">اتبعتت ✓</span>'
-          : (s.gphone ? '<button class=s style="padding:7px 12px" onclick="g2AqSend(\'' + sid + '\')">💬 ابعت</button>' : '<span class=mut style="font-size:11.5px">مفيش رقم</span>') +
-            '<button class=g style="padding:7px 10px" onclick="g2AqSkip(\'' + sid + '\')">تخطي</button>') +
-        '</div>';
+        '<div style="display:flex;gap:6px;flex:none">' + btns + '</div></div>' +
+        (state ? '<div style="margin-top:6px">' + state + '</div>' : '') + '</div>';
     }).join('');
-    var doneN = Object.keys(q.done).length;
+    var doneN = Object.keys(q.done).filter(function (k) { return q.done[k] }).length;
+    var openN = Object.keys(q.opened).filter(function (k) { return q.opened[k] && !q.done[k] }).length;
     openM('<h3>💬 رسائل الغياب</h3><p class=mut style="margin-top:0">' + esc(gname(cg)) + ' · ' + esc(fd(cd, 1)) + '</p>' +
       '<div class=bar style="margin-bottom:8px"><i style="width:' + Math.round(doneN / q.ids.length * 100) + '%"></i></div>' +
-      '<div class=mut style="font-size:12px;margin-bottom:8px">اتبعت ' + doneN + ' من ' + q.ids.length + '</div>' +
+      '<div class=mut style="font-size:12px;margin-bottom:8px">اتبعت ' + doneN + ' من ' + q.ids.length +
+      (openN ? ' · اتفتح واتساب ' + openN + ' (مستنية تأكيدك)' : '') + '</div>' +
       rows + '<button class=g style="width:100%;margin-top:10px" onclick="closeM();W.__aq=null">إغلاق</button>');
   }
+  /* v245: فتح واتساب مش إرسال — بنسجّل «اتفتح واتساب — ابعتها» وبنسأل المدرس يأكد */
   W.g2AqSend = function (sid) {
     var q = W.__aq; if (!q) return;
     var s = S(sid) || {};
@@ -14264,14 +14282,23 @@ try{
       'نحيطكم علمًا إن ' + (s.sex === 'f' ? 'الطالبة' : 'الطالب') + ' ما حضرتش حصة ' + gname(cg) + ' بتاريخ ' + fd(cd, 1) + '.\n' +
       'نرجو المتابعة، ولو فيه عذر ياريت تعرفونا.\n\nMs.Samar';
     try { openWa(s.gphone, msg); } catch (e) {}
+    q.opened = q.opened || {};
+    q.opened[sid] = Date.now();
+    g2AqDraw();
+    toast('اتفتح واتساب — ابعتها وبعدين اضغط «اتبعتت»');
+  };
+  W.g2AqConfirm = function (sid) {
+    var q = W.__aq; if (!q) return;
     q.done[sid] = Date.now();
     try {
-      (db.fu = db.fu || []).unshift({ id: uid(), sid: sid, ts: Date.now(), note: '', nkey: '', why: 'غياب — رسالة واتساب لولي الأمر من طابور الغياب', closed: false, k: q.k, wa: 1, wac: 0 });
+      (db.fu = db.fu || []).unshift({ id: uid(), sid: sid, ts: Date.now(), note: '', nkey: '', why: 'غياب — اتبعتت رسالة واتساب لولي الأمر (أكّد المدرس)', closed: false, k: q.k, wa: 1, wac: 1 });
       save();
     } catch (e) {}
+    try { nC = null } catch (e) {}
     g2AqDraw();
+    toast('✓ اتسجلت الرسالة كمُرسلة');
   };
-  W.g2AqSkip = function (sid) { var q = W.__aq; if (!q) return; q.done[sid] = 0; g2AqDraw(); };
+  W.g2AqSkip = function (sid) { var q = W.__aq; if (!q) return; q.done[sid] = 0; if (q.opened) delete q.opened[sid]; g2AqDraw(); };
 
 
   /* ------------------------------------------------------------------
@@ -15615,6 +15642,8 @@ try{
         });
       } catch (e) {}
       recs.sort(function (a, b) { return String(a.d).localeCompare(String(b.d)) });
+      /* v245: مفيش توقع من سجل واحد — لازم 3 حصص مسجّلة على الأقل للطالب */
+      if (recs.length < 3) return;
       var last8 = recs.slice(-8);
       if (!last8.length) return;
       var abs = last8.filter(function (x) { return x.c === 'a' }).length;
@@ -15672,7 +15701,7 @@ try{
           id: id, base: 40 + Math.min(30, L[0].sc - 55) + (L.length > 2 ? 8 : 0),
           kind: 'توقع غياب',
           t: 'متوقع يغيبوا في ' + g.name + ' — ' + label(d),
-          w: names.join('، ') + (L.length > 4 ? ' وكمان ' + (L.length - 4) : '') + ' · احتمال ' + L[0].sc + '%',
+          w: names.join('، ') + (L.length > 4 ? ' وكمان ' + (L.length - 4) : '') + ' · احتمال ' + L[0].sc + '%' + (L[0].of ? ' (من ' + L[0].of + ' حصة)' : ''),
           msg: 'تذكير: ' + g.name + ' عليها حصة ' + label(d) + '. لو فيه أي ظرف يمنع الحضور قولّي عشان نظبط المواعيد.',
           act: 'copy'
         });

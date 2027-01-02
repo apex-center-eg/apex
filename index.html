@@ -5548,7 +5548,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v241';
+ var BUILD='v242';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -9098,6 +9098,12 @@ function todayKey(){
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
 function bkBarHTML(){
+  /* v242: البانر ده اتوحّد مع كارت «نسخة احتياطية» الجديد في الرئيسية —
+     الكارت بقى هو اللي بيعرض الحالة وزرار التصدير، فالبانر بيرجع فاضي
+     عشان ما يبقاش فيه تنبيهين بيتكلموا عن نفس الحاجة تحت بعض. */
+  return '';
+}
+function bkBarHTMLOld(){
   var d = bkDays(), skip = '', col = '', txt = '', need = false;
   try{ skip = localStorage.getItem('cbkSkip')||'' }catch(e){}
   if(d < 0){ col = '#b91c1c'; txt = 'مفيش نسخة خارجية لسه'; need = true }

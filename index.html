@@ -5548,7 +5548,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v239';
+ var BUILD='v240';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -15627,12 +15627,26 @@ try{
   }
 
   /* ---------- 12) تحسّن حقيقي ---------- */
+  /* التحسّن الحقيقي: لازم درجات مسجّلة فعلاً على الطرفين (٣ و٣)،
+     ومفيش درجة صفر ولا غياب في الفترة القديمة — وإلا يبقى نقص بيانات مش مستوى. */
   function improved() {
     var out = [];
     try {
-      (W.g6Risk && W.g6Risk.ranking ? W.g6Risk.ranking() : []).forEach(function (r) {
-        if (!r || !r.trend) return;
-        if (r.trend.d >= 8) out.push({ id: r.id, name: r.name, d: r.trend.d, now: r.trend.now, before: r.trend.before });
+      (db.students || []).forEach(function (s) {
+        var rows = (s.grades || []).filter(function (g) {
+          return g && g.d && +g.max > 0 && !g.ab && g.sc != null && +g.sc >= 0;
+        });
+        rows.sort(function (a, b) { return String(a.d).localeCompare(String(b.d)) });
+        if (rows.length < 6) return;
+        var last3 = rows.slice(-3), prev3 = rows.slice(-6, -3);
+        if (last3.length !== 3 || prev3.length !== 3) return;
+        var pct = function (g) { return +g.sc / +g.max * 100 };
+        var pv = prev3.map(pct), nv = last3.map(pct);
+        if (pv.some(function (x) { return x <= 0 })) return;          /* صفر أو فاضي = بيانات ناقصة */
+        var av = function (a) { return a.reduce(function (x, y) { return x + y }, 0) / a.length };
+        var before = Math.round(av(pv)), now = Math.round(av(nv)), d = now - before;
+        if (d < 8) return;
+        out.push({ id: s.id, name: s.name, d: d, now: now, before: before });
       });
     } catch (e) {}
     out.sort(function (a, b) { return b.d - a.d });
@@ -15731,6 +15745,128 @@ try{
       var html = card();
       if (old) old.parentNode.removeChild(old);
       if (!html) return;
+      var d = D.createElement('div'); d.innerHTML = html;
+      var node = d.firstChild; if (!node) return;
+      if (h.nextSibling) v.insertBefore(node, h.nextSibling); else v.appendChild(node);
+    } catch (e) {}
+  }
+  try {
+    var v0 = D.getElementById('v');
+    if (v0) {
+      var tm = null;
+      var mo = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(mount, 90) });
+      mo.observe(v0, { childList: true });
+    }
+    setTimeout(mount, 500);
+    setTimeout(mount, 1500);
+  } catch (e) {}
+})();
+</script>
+
+<script>
+/* ============================================================================
+   v240 — بند 13: ملخص ذكي بعد إنهاء الحصة + اقتراح الخطوة الجاية للمجموعة.
+   محلي بالكامل من سجل الحصة نفسه.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  var DAYS = ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  var MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  function E(x) {
+    try { return esc(x) } catch (e) {
+      return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+  }
+  function N(x) { return String(x == null ? 0 : x) }
+  function label(d) {
+    try { var p = String(d).split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]); return DAYS[dt.getDay()] + ' ' + dt.getDate() + ' ' + MON[dt.getMonth()] } catch (e) { return String(d) }
+  }
+  function gn(gid) { try { return gname(gid) || gid } catch (e) { return gid } }
+
+  /* آخر حصة اتسجل فيها حضور */
+  function lastRecorded() {
+    var best = null;
+    try {
+      Object.keys(db.att || {}).forEach(function (k) {
+        var r = db.att[k];
+        if (!r || r.st === 'cancel' || r.st === 'holiday') return;
+        if (!r.rec || !Object.keys(r.rec).length) return;
+        var d = String(r.d || String(k).split('|')[1] || '');
+        if (!best || d > best.d) best = { key: k, gid: r.gid, d: d, rec: r.rec, hws: r.hws || {} };
+      });
+    } catch (e) {}
+    return best;
+  }
+
+  function summary(x) {
+    if (!x) return null;
+    var ss = (db.students || []).filter(function (s) { return String(s.gid) === String(x.gid) });
+    var p = 0, l = 0, a = 0, e = 0;
+    ss.forEach(function (s) {
+      var c = x.rec[s.id];
+      if (!c) return;
+      if (c === 'e') e++;
+      else if (c === 'a') a++;
+      else if (c === 'l') l++;
+      else p++;
+    });
+    var un = ss.length - (p + l + a + e);
+    var ht = 0, hm = 0;
+    Object.keys(x.hws || {}).forEach(function (sid) { ht++; if (x.hws[sid] !== 'd') hm++ });
+    var topic = '';
+    try {
+      (db.sessions || []).forEach(function (s) { if (String(s.k) === String(x.key)) topic = String(s.topic || '') });
+    } catch (err) {}
+    var step = '';
+    if (un > 0) step = 'لسه ' + N(un) + ' طالب من غير تسجيل — كمّل الحضور الأول.';
+    else if (a >= 2) step = 'راجع موضوع الحصة مع ' + N(a) + ' غايبين قبل الحصة الجاية.';
+    else if (a === 1) step = 'اطمن على الغايب وابعتله واجب الحصة.';
+    else if (hm > 0) step = 'تابع واجب ' + (hm === 1 ? 'طالب واحد' : hm === 2 ? 'طالبين' : (hm <= 10 ? N(hm) + ' طلاب' : N(hm) + ' طالب')) + ' ناقص.';
+    else step = 'الحصة اتسجلت بالكامل — مفيش حاجة مطلوبة.';
+    if (!topic) step += ' واكتب موضوع الحصة عشان يظهر في البحث والملخصات.';
+    return { key: x.key, gid: x.gid, d: x.d, p: p, l: l, a: a, e: e, un: un, ht: ht, hm: hm, topic: topic, step: step };
+  }
+
+  function card() {
+    var S = summary(lastRecorded());
+    if (!S) return '';
+    return '<div class="card g13-sum" style="padding:14px 16px!important">'
+      + '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:14.5px">ملخص آخر حصة</b>'
+      + '<span class="tag" style="font-size:11px">' + E(label(S.d)) + '</span></div>'
+      + '<div class="mut" style="font-size:12px;margin-top:2px">' + E(gn(S.gid)) + (S.topic ? ' · ' + E(S.topic) : '') + '</div>'
+      + '<div style="font-size:12.5px;margin-top:6px">حاضر ' + N(S.p) + ' · متأخر ' + N(S.l) + ' · غايب ' + N(S.a)
+      + (S.e ? ' · استئذان ' + N(S.e) : '') + (S.un ? ' · لسه ' + N(S.un) : '') + '</div>'
+      + (S.ht ? '<div class="mut" style="font-size:11.5px;margin-top:2px">واجب: ناقص ' + N(S.hm) + ' من ' + N(S.ht) + '</div>' : '')
+      + '<div style="font-size:12.5px;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--rl-gold-3)">الخطوة الجاية: ' + E(S.step) + '</div>'
+      + '<div class="row" style="margin-top:8px"><button class="g" style="min-height:36px;font-size:12px" onclick="openSes(\'' + S.key + '\')">افتح الحصة</button></div>'
+      + '</div>';
+  }
+
+  W.g13 = { lastRecorded: lastRecorded, summary: summary, card: card };
+
+  function headEl() {
+    try {
+      var v = D.getElementById('v'); if (!v) return null;
+      var kids = [].slice.call(v.children);
+      for (var i = 0; i < kids.length; i++) {
+        var c = String(kids[i].className || '');
+        if (c.indexOf('rl-ph') === 0 || c.indexOf('pt') === 0) {
+          var t0 = String(kids[i].innerText || '');
+          if (t0.indexOf('السجل') === 0 || t0.indexOf('سجل الحصص') === 0) return kids[i];
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function mount() {
+    try {
+      var v = D.getElementById('v'); if (!v) return;
+      var h = headEl(); if (!h) return;
+      if (v.querySelector('.g13-sum')) return;
+      var html = card(); if (!html) return;
       var d = D.createElement('div'); d.innerHTML = html;
       var node = d.firstChild; if (!node) return;
       if (h.nextSibling) v.insertBefore(node, h.nextSibling); else v.appendChild(node);

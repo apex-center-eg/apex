@@ -5548,7 +5548,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v242';
+ var BUILD='v243';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -15981,6 +15981,290 @@ try{
     }
     setTimeout(mount, 520);
     setTimeout(mount, 1600);
+  } catch (e) {}
+})();
+</script>
+
+<script>
+/* ============================================================================
+   v243 — المجموعة 7 (التحفيز): نقاط، أوسمة، سلسلة انتظام، وطالب الأسبوع.
+   كلها محسوبة على الجهاز من بياناته المحلية. مفيش أي مشاركة، ولا صورة،
+   ولا أي حاجة بتطلع بره التطبيق.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  var DAYS = ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  var MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  function E(x) {
+    try { return esc(x) } catch (e) {
+      return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+  }
+  function N(x) { return String(x == null ? 0 : x) }
+  function iso(d) { var p = function (n) { return (n < 10 ? '0' : '') + n }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) }
+  function today() { return iso(new Date()) }
+  function shift(n) { var d = new Date(); d.setDate(d.getDate() + n); return iso(d) }
+
+  /* سجل الطالب مرتّب بالتاريخ */
+  function rows(s) {
+    var out = [];
+    try {
+      Object.keys(db.att || {}).forEach(function (k) {
+        var r = db.att[k];
+        if (!r || String(r.gid) !== String(s.gid)) return;
+        if (r.st === 'cancel' || r.st === 'holiday') return;
+        var d = String(r.d || String(k).split('|')[1] || '');
+        if (!d) return;
+        var c = (r.rec || {})[s.id];
+        var hw = (r.hws || {})[s.id];
+        out.push({ d: d, c: c || '', hw: hw || '' });
+      });
+    } catch (e) {}
+    out.sort(function (a, b) { return a.d.localeCompare(b.d) });
+    return out;
+  }
+
+  function grades(s) {
+    try {
+      return (s.grades || []).filter(function (g) { return g && g.d && +g.max > 0 && !g.ab && g.sc != null })
+        .map(function (g) { return { d: String(g.d), pct: +g.sc / +g.max * 100 } })
+        .sort(function (a, b) { return a.d.localeCompare(b.d) });
+    } catch (e) { return [] }
+  }
+
+  /* ---------- 1) النقاط ---------- */
+  function points(s) {
+    var R = rows(s), G = grades(s);
+    var att = 0, hw = 0, gr = 0;
+    R.forEach(function (x) {
+      if (x.c === 'p') att += 10;
+      else if (x.c === 'l') att += 6;
+      /* غياب واستئذان = صفر، عشان الغياب ما يبقاش زي الحضور */
+      if (x.hw === 'd') hw += 6;
+    });
+    G.forEach(function (g) { gr += Math.max(1, Math.round(g.pct / 10)) });
+    return { att: att, hw: hw, gr: gr, total: att + hw + gr };
+  }
+  /* نقاط آخر ٧ أيام */
+  function weekPoints(s) {
+    var from = shift(-6), R = rows(s), G = grades(s), p = 0;
+    R.forEach(function (x) {
+      if (x.d < from) return;
+      if (x.c === 'p') p += 10; else if (x.c === 'l') p += 6;
+      if (x.hw === 'd') p += 6;
+    });
+    G.forEach(function (g) { if (g.d >= from) p += Math.max(1, Math.round(g.pct / 10)) });
+    return p;
+  }
+
+  /* ---------- 3) السلسلة ---------- */
+  function streak(s) {
+    var R = rows(s);
+    var cur = 0, best = 0, run = 0;
+    R.forEach(function (x) {
+      if (x.c === 'p' || x.c === 'l') { run++; if (run > best) best = run }
+      else if (x.c === 'a') run = 0;
+      /* استئذان أو غير مسجل ما يقطعش السلسلة */
+    });
+    cur = run;
+    var hcur = 0, hbest = 0, hrun = 0;
+    R.forEach(function (x) {
+      if (x.hw === 'd') { hrun++; if (hrun > hbest) hbest = hrun }
+      else if (x.hw === 'm') hrun = 0;
+    });
+    hcur = hrun;
+    return { cur: cur, best: best, hwCur: hcur, hwBest: hbest };
+  }
+
+  /* ---------- 2) الأوسمة ---------- */
+  function badges(s) {
+    var out = [], R = rows(s), G = grades(s), st = streak(s);
+    if (st.best >= 10) out.push({ k: 'att10', t: 'حضور ١٠ حصص ورا بعض' });
+    if (st.hwBest >= 10) out.push({ k: 'hw10', t: 'واجب ١٠ مرات ورا بعض' });
+    var strong = G.slice(-5).filter(function (g) { return g.pct >= 80 }).length;
+    if (G.length >= 5 && strong === 5) out.push({ k: 'top5', t: '٥ درجات فوق ٨٠٪' });
+    var avg = G.length ? G.reduce(function (a, g) { return a + g.pct }, 0) / G.length : null;
+    if (avg != null && avg >= 85 && G.length >= 3) out.push({ k: 'avg85', t: 'متوسط فوق ٨٥٪' });
+    /* قفزة حقيقية: نفس شرط بند 12 (٣ و٣، بدون صفر) */
+    if (G.length >= 6) {
+      var p3 = G.slice(-6, -3), n3 = G.slice(-3);
+      if (p3.every(function (g) { return g.pct > 0 })) {
+        var a1 = p3.reduce(function (a, g) { return a + g.pct }, 0) / 3, a2 = n3.reduce(function (a, g) { return a + g.pct }, 0) / 3;
+        if (a2 - a1 >= 10) out.push({ k: 'jump', t: 'قفزة +' + Math.round(a2 - a1) + ' نقطة' });
+      }
+    }
+    /* عودة قوية: غيابين ورا بعض بعدهم ٥ حضور */
+    var idx = -1;
+    for (var i = 1; i < R.length; i++) {
+      if (R[i].c === 'a' && R[i - 1].c === 'a') { idx = i; break }
+    }
+    if (idx > 0) {
+      var after = R.slice(idx + 1, idx + 6).filter(function (x) { return x.c === 'p' || x.c === 'l' }).length;
+      if (after >= 5) out.push({ k: 'comeback', t: 'عودة قوية بعد غياب' });
+    }
+    return out;
+  }
+
+  /* ---------- 4) طالب الأسبوع ---------- */
+  function weekWinner() {
+    var from = shift(-6), best = null;
+    (db.students || []).forEach(function (s) {
+      var R = rows(s).filter(function (x) { return x.d >= from && (x.c === 'p' || x.c === 'l' || x.c === 'a') });
+      if (!R.length) return;                  /* لازم حضور مسجل فعلاً في الأسبوع */
+      var p = weekPoints(s);
+      if (p <= 0) return;
+      if (!best || p > best.p) best = { id: s.id, name: s.name, p: p, n: R.length };
+    });
+    return best;
+  }
+
+  W.g7 = { points: points, weekPoints: weekPoints, streak: streak, badges: badges, weekWinner: weekWinner };
+
+  /* ---------- العرض: كارت في ملف الطالب ---------- */
+  function profCard(s) {
+    var P = points(s), St = streak(s), B = badges(s);
+    var chips = B.length ? B.map(function (b) {
+      return '<span class="tag" style="font-size:11px;margin:0 4px 4px 0;display:inline-block">' + E(b.t) + '</span>';
+    }).join('') : '<span class="mut" style="font-size:11.5px">لسه مفيش أوسمة — أول وسام عند ١٠ حصص حضور ورا بعض.</span>';
+    return '<div class="card g7-card" style="padding:12px 14px!important">'
+      + '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:13.5px">النقاط والتحفيز</b>'
+      + '<span style="font-size:12px;font-weight:800;color:#8a6d1f;background:#C6A45B1f;padding:1px 8px;border-radius:99px">' + N(P.total) + ' نقطة</span></div>'
+      + '<div class="mut" style="font-size:11.5px;margin-top:3px">حضور ' + N(P.att) + ' · واجب ' + N(P.hw) + ' · درجات ' + N(P.gr) + '</div>'
+      + '<div style="font-size:12px;margin-top:5px">سلسلة الحضور: ' + (St.cur ? N(St.cur) + ' حصة ورا بعض' : 'مقطوعة') + (St.best > St.cur ? ' · أطول سلسلة ' + N(St.best) : '')
+      + (St.hwCur ? ' · واجب ' + N(St.hwCur) + ' ورا بعض' : '') + '</div>'
+      + '<div style="margin-top:6px">' + chips + '</div></div>';
+  }
+
+  function homeCard() {
+    var w = weekWinner();
+    if (!w) return '';
+    return '<div class="card g7-week" style="padding:14px 16px!important">'
+      + '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:14.5px">طالب الأسبوع</b>'
+      + '<span class="tag" style="font-size:11px">آخر ٧ أيام</span></div>'
+      + '<div style="display:flex;align-items:center;gap:10px;margin-top:8px">'
+      + '<div style="width:38px;height:38px;border-radius:12px;background:var(--rl-gold-3);display:grid;place-items:center;font-weight:800;color:var(--c-accent);flex:none">' + E(String(w.name).trim().slice(0, 2)) + '</div>'
+      + '<div style="flex:1;min-width:0"><b style="font-size:13.5px">' + E(w.name) + '</b>'
+      + '<div class="mut" style="font-size:11.5px">' + N(w.p) + ' نقطة · ' + N(w.n) + ' حصة مسجّلة</div></div>'
+      + '<button class="g" style="min-height:36px;font-size:11.5px" onclick="prof(\'' + w.id + '\')">الملف</button></div>'
+      + '<div class="mut" style="font-size:11px;margin-top:6px">النقاط من الحضور والواجب والدرجات، محسوبة على الجهاز.</div></div>';
+  }
+
+  /* كارت المجموعات: أعلى طالب بالنقاط في كل مجموعة */
+  function groupCard() {
+    var rows = [];
+    (db.groups || []).forEach(function (g) {
+      var ss = (db.students || []).filter(function (s) { return String(s.gid) === String(g.id) });
+      if (!ss.length) return;
+      var best = null;
+      ss.forEach(function (s) {
+        var p = points(s).total;
+        if (!best || p > best.p) best = { id: s.id, name: s.name, p: p };
+      });
+      if (best && best.p > 0) rows.push({ g: g.name, id: best.id, name: best.name, p: best.p });
+    });
+    if (!rows.length) return '';
+    rows.sort(function (a, b) { return b.p - a.p });
+    return '<div class="card g7-groups" style="padding:14px 16px!important">'
+      + '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:14.5px">تحفيز المجموعات</b>'
+      + '<span class="tag" style="font-size:11px">أعلى نقاط</span></div>'
+      + rows.map(function (r) {
+        return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--rl-line)">'
+          + '<div style="flex:1;min-width:0"><b style="font-size:13px">' + E(r.name) + '</b>'
+          + '<div class="mut" style="font-size:11px">' + E(r.g) + '</div></div>'
+          + '<span style="font-size:12px;font-weight:800;color:#8a6d1f;background:#C6A45B1f;padding:1px 8px;border-radius:99px">' + N(r.p) + '</span>'
+          + '<button class="g" style="min-height:34px;font-size:11.5px" onclick="prof(\'' + r.id + '\')">الملف</button></div>';
+      }).join('')
+      + '<div class="mut" style="font-size:11px;margin-top:8px">النقاط من الحضور والواجب والدرجات — محسوبة على الجهاز.</div></div>';
+  }
+
+  W.g7ProfCard = profCard;
+
+  /* ملف الطالب */
+  var _prof = W.prof;
+  if (typeof _prof === 'function') {
+    W.prof = function (id) {
+      var r = _prof.apply(this, arguments);
+      try {
+        var mc = D.getElementById('mc'), s = null;
+        try { s = S(id) } catch (e) {}
+        if (s && mc && !mc.querySelector('.g7-card')) {
+          var d = D.createElement('div');
+          d.innerHTML = profCard(s);
+          var node = d.firstChild;
+          var anchor = mc.querySelector('.g8-cmp') || mc.querySelector('.phd') || mc.firstChild;
+          if (anchor && anchor.parentNode === mc && anchor.nextSibling) mc.insertBefore(node, anchor.nextSibling);
+          else mc.appendChild(node);
+        }
+      } catch (e) {}
+      return r;
+    };
+  }
+
+  /* الرئيسية */
+  function homeHead() {
+    try {
+      var v = D.getElementById('v'); if (!v) return null;
+      var kids = [].slice.call(v.children);
+      for (var i = 0; i < kids.length; i++) {
+        var c = String(kids[i].className || '');
+        if (c.indexOf('rl-ph') === 0 || c.indexOf('pt') === 0) {
+          if (String(kids[i].innerText || '').indexOf('الرئيسية') === 0) return kids[i];
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function mount() {
+    try {
+      var v = D.getElementById('v'); if (!v) return;
+      var h = homeHead(); if (!h) return;
+      if (v.querySelector('.g7-week')) return;
+      var html = homeCard(); if (!html) return;
+      var d = D.createElement('div'); d.innerHTML = html;
+      var node = d.firstChild; if (!node) return;
+      var anchor = v.querySelector('.g15-bak') || v.querySelector('.g6-tasks') || h;
+      if (anchor && anchor.nextSibling) v.insertBefore(node, anchor.nextSibling);
+      else if (anchor) v.appendChild(node);
+    } catch (e) {}
+  }
+  function groupsHead() {
+    try {
+      var v = D.getElementById('v'); if (!v) return null;
+      var kids = [].slice.call(v.children);
+      for (var i = 0; i < kids.length; i++) {
+        var c = String(kids[i].className || '');
+        if (c.indexOf('rl-ph') === 0 || c.indexOf('pt') === 0) {
+          if (String(kids[i].innerText || '').indexOf('المجموعات') === 0) return kids[i];
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function mountGroups() {
+    try {
+      var v = D.getElementById('v'); if (!v) return;
+      var h = groupsHead(); if (!h) return;
+      if (v.querySelector('.g7-groups')) return;
+      var html = groupCard(); if (!html) return;
+      var d = D.createElement('div'); d.innerHTML = html;
+      var node = d.firstChild; if (!node) return;
+      var anchor = v.querySelector('.g9-check') || v.querySelector('.g7-health') || h;
+      if (anchor && anchor.nextSibling) v.insertBefore(node, anchor.nextSibling);
+      else if (anchor) v.appendChild(node);
+    } catch (e) {}
+  }
+  try {
+    var v0 = D.getElementById('v');
+    if (v0) {
+      var tm = null;
+      var mo = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(function () { mount(); mountGroups() }, 90) });
+      mo.observe(v0, { childList: true });
+    }
+    setTimeout(function () { mount(); mountGroups() }, 540);
+    setTimeout(function () { mount(); mountGroups() }, 1700);
   } catch (e) {}
 })();
 </script>

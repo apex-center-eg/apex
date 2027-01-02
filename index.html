@@ -5548,7 +5548,7 @@ const N=x=>nrm(AD(x));/* ===== الداشبورد ===== */
 /* ===== PWA: Service Worker + تخزين دائم ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  var __hadCtl=!!navigator.serviceWorker.controller,__swr=0;
- var BUILD='v240';
+ var BUILD='v241';
  /* v137: صفر ريلود تلقائي. الريلود التلقائي (فحص النسخة + takeover الـSW) هو اللي
     كان بيخلي الصفحة تتحمل كذا مرة وهي بتفتح. دلوقتي التحديث بيظهر في شريط فوق
     والمستخدم هو اللي بيدوس «تحديث». الإصدار الجديد بييجي لوحده في أول فتحة
@@ -15881,6 +15881,100 @@ try{
     }
     setTimeout(mount, 500);
     setTimeout(mount, 1500);
+  } catch (e) {}
+})();
+</script>
+
+<script>
+/* ============================================================================
+   v241 — النسخة الاحتياطية في مكان واضح على الرئيسية.
+   البيانات محفوظة على الجهاز بس، فالتصدير هو خط الأمان الوحيد لو اتغيّر الموبايل
+   أو اتمسحت بيانات المتصفح. الكارت ده بيقول الحالة وبيوصل للتصدير بضغطة.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  function E(x) {
+    try { return esc(x) } catch (e) {
+      return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+  }
+  function dt(t) {
+    try {
+      var d = new Date(t);
+      var M = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      return d.getDate() + ' ' + M[d.getMonth()] + ' ' + d.getFullYear();
+    } catch (e) { return '' }
+  }
+  function state() {
+    var last = 0;
+    try { last = +(db._lastExp || 0) } catch (e) {}
+    var days = last ? Math.floor((Date.now() - last) / 864e5) : null;
+    return { last: last, days: days, stale: !last || days >= 7 };
+  }
+  function card() {
+    var s = state();
+    var line = s.last
+      ? (s.stale ? 'آخر نسخة خارجية: ' + dt(s.last) + ' (من ' + s.days + ' يوم)' : 'آخر نسخة خارجية: ' + dt(s.last))
+      : 'لسه ماخدتش نسخة خارجية';
+    var tone = s.stale ? '#C0392B' : '#2E7D5B';
+    return '<div class="card g15-bak" style="padding:14px 16px!important">'
+      + '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:14.5px">نسخة احتياطية</b>'
+      + '<span class="tag" style="font-size:11px;color:' + tone + ';background:' + tone + '1f">' + E(s.stale ? 'محتاجة تحديث' : 'محدّثة') + '</span></div>'
+      + '<div style="font-size:12px;margin-top:3px;color:' + tone + '">' + E(line) + '</div>'
+      + '<div class="mut" style="font-size:11.5px;margin-top:4px">بياناتك محفوظة على جهازك بس — مفيش نسخة على أي سيرفر. لو الموبايل اتغيّر أو بيانات المتصفح اتمسحت، النسخة دي هي اللي ترجّع كل حاجة.</div>'
+      + '<div class="row" style="gap:8px;margin-top:9px">'
+      + '<button class="s" style="flex:1;min-height:40px;font-size:12.5px" onclick="bk()">نزّل نسخة احتياطية</button>'
+      + '<button class="g" style="flex:1;min-height:40px;font-size:12.5px" onclick="go(\'tools\')">استرجاع / استيراد</button>'
+      + '</div></div>';
+  }
+  W.g15Backup = { card: card, state: state };
+  function isHome() {
+    try {
+      var v = D.getElementById('v'); if (!v) return false;
+      var kids = [].slice.call(v.children);
+      for (var i = 0; i < kids.length; i++) {
+        var c = String(kids[i].className || '');
+        if (c.indexOf('rl-ph') === 0 || c.indexOf('pt') === 0) {
+          var t = String(kids[i].innerText || '');
+          if (t.indexOf('الرئيسية') === 0) return kids[i];
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function mount() {
+    try {
+      var v = D.getElementById('v'); if (!v) return;
+      var h = isHome(); if (!h) return;
+      var old = v.querySelector('.g15-bak');
+      var html = card();
+      if (old) {
+        /* نحدّث المحتوى بس لو الحالة اتغيرت */
+        if (old.getAttribute('data-sig') === sig()) return;
+        old.parentNode.removeChild(old);
+      }
+      var d = D.createElement('div'); d.innerHTML = html;
+      var node = d.firstChild; if (!node) return;
+      node.setAttribute('data-sig', sig());
+      /* بعد كارت المهام لو موجود، وإلا بعد العنوان */
+      var anchor = v.querySelector('.g6-tasks') || h;
+      if (anchor && anchor.nextSibling) v.insertBefore(node, anchor.nextSibling);
+      else if (anchor) v.appendChild(node);
+    } catch (e) {}
+  }
+  function sig() { var s = state(); return (s.last || 0) + '|' + (s.stale ? 1 : 0) }
+  try {
+    var v0 = D.getElementById('v');
+    if (v0) {
+      var tm = null;
+      var mo = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(mount, 90) });
+      mo.observe(v0, { childList: true });
+    }
+    setTimeout(mount, 520);
+    setTimeout(mount, 1600);
   } catch (e) {}
 })();
 </script>
